@@ -93,9 +93,13 @@ every part has a checker; until then the honest ceiling is a claim at L0, or at 
 
 - The regenerated `u = 5`/`u = 6` bundles are about 65 GB raw (1.1 GB CNF, 63 GB LRAT).
   `cake_lpr` time summed over all pairs is about 2,500 s (about 42 min single core). The raw
-  proofs cannot live in git. They need a host CI can fetch: the schema's `lrat_asset.url` only
-  accepts GitHub Release assets on `Brsanch/certbounds` (2 GB per file), so either sharded
-  assets (compressed) or a schema change that admits a Zenodo file URL.
+  proofs cannot live in git. They need a host CI can fetch.
+- **Hosting decision (2026-12-02):** host those proofs as sharded GitHub Release assets on
+  `Brsanch/certbounds`, each compressed shard under the existing 2 GB per-file Release cap,
+  and pin every shard with the current `lrat_asset.url` scheme (no schema change to admit
+  Zenodo file URLs). CI is not built in this change; a later `heavy-verify` workflow will
+  fetch the shards, check both compressed and decompressed digests, and run `cake_lpr`
+  against CNFs regenerated from the final v1.1 encoder.
 - A full replay needs its own workflow (`heavy-verify`), not the 10-minute PR job.
 - CNFs must be regenerated in CI. The regenerated `u = 6` CNFs differ from the v1.0.1 encoder
   output, so the pinned encoder must be the final v1.1 one; do not pin to the v1.0.1 `u = 6`
