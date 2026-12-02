@@ -32,7 +32,7 @@ statement:
     distance_mode: pure
     assumptions: []
     proves: For n >= 2, a stabilizer AME(n, 3) state exists iff n in {2, 3, 4, 5, 6, 7, 9, 10}. All 8 existence cells are
-      L2-certified in cells/, while nonexistence lengths are not CI-rechecked.
+      L2-certified in cells/. Nonexistence at n = 8, 12 and 13 is separately L2-certified per cell by an exact LP Farkas dual; nonexistence at n = 11, 14 and 15 is not CI-rechecked.
   summary: Complete classification of qutrit stabilizer AME(n, 3) states for all n >= 2.
 status: literature-cited
 highest_trust_level: L0

@@ -66,6 +66,8 @@ def _cert_kind_short(cert: dict[str, Any] | None) -> str:
         return "logical cap"
     if kind == "class_nonexistence_lrat":
         return "class UNSAT"
+    if kind == "lp_farkas_exact":
+        return "LP dual"
     if kind == "propagation_step":
         prop = cert.get("propagation") if isinstance(cert.get("propagation"), dict) else {}
         return f"prop:{prop.get('rule', 'step')}"

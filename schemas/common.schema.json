@@ -161,6 +161,15 @@
         },
         {
           "type": "object",
+          "required": ["certificate_kind", "artifact_id"],
+          "properties": {
+            "certificate_kind": { "const": "lp_farkas_exact" },
+            "artifact_id": { "$ref": "#/$defs/Sha256Prefixed" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
           "required": ["certificate_kind", "propagation"],
           "properties": {
             "certificate_kind": { "const": "propagation_step" },
@@ -210,7 +219,7 @@
               "certificate": {
                 "required": ["certificate_kind"],
                 "properties": {
-                  "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "propagation_step"] }
+                  "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "lp_farkas_exact", "propagation_step"] }
                 }
               }
             }
@@ -235,7 +244,7 @@
             "properties": {
               "certificate": {
                 "required": ["certificate_kind"],
-                "properties": { "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "reproducible_run"] } }
+                "properties": { "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "lp_farkas_exact", "reproducible_run"] } }
               }
             }
           },

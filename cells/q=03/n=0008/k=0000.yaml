@@ -28,6 +28,30 @@ claimed:
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
-      proves: No stabilizer AME(8, 3) = [[8, 0, 5]]_3 state exists (prior result summarized in Theorem 2; not CI-rechecked).
+      proves: No stabilizer AME(8, 3) = [[8, 0, 5]]_3 state exists (prior result summarized in Theorem 2; CI-rechecked by the L2 lp_farkas_exact certificate under certified.d_upper).
 history: []
 disputes: []
+certified:
+  d_upper:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:7636299b9a08737837949f29e14a120b41a2f994b8d09c9f302a145a3769ff7c
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Exact-integer Farkas dual for the MacWilliams (self-dual) and shadow linear program of pure k=0 additive
+        stabilizer codes [[8, 0, 5]]_3, regenerated from the certificate parameters in CI (profile macwilliams_rains_shadow_selfdual_v1;
+        this dual uses one shadow inequality row). The program is infeasible, so no pure additive stabilizer code of distance >= 5 exists, certifying d_upper = 4.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:7636299b9a08737837949f29e14a120b41a2f994b8d09c9f302a145a3769ff7c
+    credits:
+      curation:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-02T18:45:00Z'

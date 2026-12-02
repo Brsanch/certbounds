@@ -18,7 +18,7 @@ from certbounds.class_cnf import (
     generate_class_existence_cnf,
 )
 from certbounds.diagnostics import Diagnostic
-from certbounds.semantics import _is_int, raw_file_sha256, resolve_artifact_path
+from certbounds.semantics import _is_int, _validate_lp_farkas, raw_file_sha256, resolve_artifact_path
 from certbounds.stabilizer import (
     validate_logical_witness,
     validate_stabilizer_tableau,
@@ -377,6 +377,9 @@ def verify_certificate_math(
     kind = cert.get("certificate_kind")
     params = cert.get("parameters", {})
     field_spec = cert.get("field_spec", {})
+
+    if kind == "lp_farkas_exact":
+        return _validate_lp_farkas(cert, display_path)
 
     if kind == "stabilizer_and_lrat":
         validated, diags = validate_stabilizer_tableau(

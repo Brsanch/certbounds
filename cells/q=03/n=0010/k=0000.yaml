@@ -66,5 +66,28 @@ certified:
         role: system
     verified_at: '2026-12-01T22:00:00Z'
     source_claim_id: doi:10.5281/zenodo.24603361#thm-2-ame-10-3-existence
+  d_upper:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:35fe9a0e21b719411bc67ea33012d9f2985d7e4180a21dfb1cb8a9de46a24bde
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Exact-integer Farkas dual for the MacWilliams (self-dual) and shadow linear program of pure k=0 additive
+        stabilizer codes [[10, 0, 7]]_3, regenerated from the certificate parameters in CI (profile macwilliams_rains_shadow_selfdual_v1;
+        this dual uses one shadow inequality row). The program is infeasible, so no pure additive stabilizer code of distance >= 7 exists, certifying d_upper = 6.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:35fe9a0e21b719411bc67ea33012d9f2985d7e4180a21dfb1cb8a9de46a24bde
+    credits:
+      curation:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-02T18:45:00Z'
 history: []
 disputes: []

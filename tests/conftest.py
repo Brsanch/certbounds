@@ -34,6 +34,17 @@ def schema_bundle() -> SchemaBundle:
     return load_schema_bundle(REPO_ROOT / "schemas")
 
 
+@pytest.fixture(scope="session")
+def lp_farkas_certificates() -> dict[int, tuple[Path, dict[str, Any]]]:
+    certs = {}
+    for path in sorted((REPO_ROOT / "certificates" / "sha256").rglob("*.cert.json")):
+        cert = json.loads(path.read_text(encoding="utf-8"))
+        if cert.get("certificate_kind") == "lp_farkas_exact":
+            certs[cert["parameters"]["n"]] = (path, cert)
+    assert {8, 13} <= certs.keys()
+    return certs
+
+
 def write_lrat_artifact(certs_root: Path, content: bytes = b"1 0\n") -> tuple[str, Path]:
     """Write a raw content-addressed .lrat file and return (sha256:<hex>, path)."""
     digest = hashlib.sha256(content).hexdigest()

@@ -62,6 +62,7 @@
     if (kind === "stabilizer_and_lrat") return "stab+LRAT";
     if (kind === "stabilizer_and_logical_cap") return "logical cap";
     if (kind === "class_nonexistence_lrat") return "class UNSAT";
+    if (kind === "lp_farkas_exact") return "LP dual";
     if (kind === "propagation_step") {
       const rule = cert.propagation && cert.propagation.rule ? cert.propagation.rule : "step";
       return "prop:" + rule;

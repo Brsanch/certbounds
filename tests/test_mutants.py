@@ -1,4 +1,4 @@
-"""Mandatory soundness mutant suite M-01 .. M-15 (spec §4.2, plus Release-asset pins).
+"""Mandatory soundness mutant suite M-01 .. M-22 (spec §4.2, plus Release-asset pins).
 
 Every mutant represents a broken certificate, encoder defect, or unsound derivation;
 every test asserts that the mutant is caught and rejected fail-closed.
@@ -1672,3 +1672,93 @@ def test_m18_l3_comparator_report_binding_fails_closed(
     }
     cell_thm = _make_cell(q=4, n=11, k=3, certified={"d_upper": lean_thm})
     assert "l3_lean_verifier_unimplemented" in _l3_codes(cell_thm, schema_bundle)
+
+
+# ---------------------------------------------------------------------------
+# M-20 .. M-22: exact LP dual, row identity, and certificate role guards
+# ---------------------------------------------------------------------------
+
+
+def test_m20_tampered_lp_dual_rejected(lp_farkas_certificates, tmp_path: Path) -> None:
+    from certbounds.semantics import validate_certificate_semantics
+    from conftest import write_cert_artifact
+
+    cert = copy.deepcopy(lp_farkas_certificates[8][1])
+    assert verify_certificate_math(cert) == []
+    cert["lp_farkas"]["y_eq"][0] = "-1000000000000000000000000000000"
+    artifact_id, path = write_cert_artifact(tmp_path / "certificates", cert)
+    diags = validate_certificate_semantics(
+        cert, str(path), cert_path=path, expected_artifact_id=artifact_id,
+    )
+    assert any(d.code == "lp_farkas_invalid" for d in diags)
+    assert any(d.code == "lp_farkas_invalid" for d in verify_certificate_math(cert))
+
+
+def test_m21_lp_rows_hash_from_another_length_rejected(lp_farkas_certificates, tmp_path: Path) -> None:
+    from certbounds.semantics import validate_certificate_semantics
+    from conftest import write_cert_artifact
+
+    cert = copy.deepcopy(lp_farkas_certificates[8][1])
+    cert["lp_farkas"]["rows_sha256"] = lp_farkas_certificates[13][1]["lp_farkas"]["rows_sha256"]
+    artifact_id, path = write_cert_artifact(tmp_path / "certificates", cert)
+    diags = validate_certificate_semantics(
+        cert, str(path), cert_path=path, expected_artifact_id=artifact_id,
+    )
+    assert any(d.code == "lp_rows_hash_mismatch" for d in diags)
+    assert any(d.code == "lp_rows_hash_mismatch" for d in verify_certificate_math(cert))
+
+
+@pytest.mark.parametrize("role", ["cell_lower", "claim_lower", "family_classification"])
+def test_m22_lp_lower_bound_and_classification_rejected(
+    role: str, lp_farkas_certificates, schema_bundle: SchemaBundle, tmp_path: Path,
+) -> None:
+    from conftest import write_cert_artifact
+
+    cert_root = tmp_path / "certificates"
+    artifact_id, _ = write_cert_artifact(cert_root, lp_farkas_certificates[8][1])
+    entry = {
+        "value": 4,
+        "trust_level": "L2",
+        "verification_id": artifact_id,
+        "scope": {
+            "code_family": "additive_stabilizer", "distance_mode": "pure", "assumptions": [],
+            "proves": "An LP upper certificate used in an unsupported role.",
+        },
+        "certificate": {"certificate_kind": "lp_farkas_exact", "artifact_id": artifact_id},
+        "credits": {"verification": [{"name": "Checker", "role": "system"}]},
+        "verified_at": "2026-12-02T00:00:00Z",
+    }
+    if role == "cell_lower":
+        record = _make_cell(q=3, n=8, k=0, certified={"d_lower": entry})
+        schema_name = "cell"
+        expected_code = "lp_bound_direction_mismatch"
+    else:
+        entry.pop("value")
+        entry["outcome"] = "confirmed"
+        record = {
+            "schema_version": "1.2",
+            "record_type": "paper_claim",
+            "claim_id": "arxiv:2610.99999#m22-lp-role",
+            "source": {"arxiv": "2610.99999", "locator": "Proposition 1", "authors": ["Tester"], "year": 2026},
+            "statement": {
+                "kind": "code_distance_bound" if role == "claim_lower" else "family_classification",
+                "linked_cells": ["q3-n8-k0"],
+                "parameters": {"q": 3, "n": 8, "k": 0, "d_lower" if role == "claim_lower" else "d_upper": 4},
+                "declared_scope": copy.deepcopy(entry["scope"]),
+                "summary": "An LP upper certificate cannot establish this claim.",
+            },
+            "status": "certified",
+            "highest_trust_level": "L2",
+            "verifications": [entry],
+            "disputes": [],
+        }
+        schema_name = "claim"
+        expected_code = (
+            "missing_d_upper_for_class_nonexistence" if role == "claim_lower" else "invalid_highest_trust_level"
+        )
+    assert validate_record_schema(record, schema_name, "m22.yaml", schema_bundle)
+    diags = validate_record_semantics(
+        schema_name, record, "m22.yaml", schema_bundle, cert_roots=[cert_root],
+        repo_root=tmp_path, require_certificates=True,
+    )
+    assert any(d.code == expected_code for d in diags), [d.format() for d in diags]

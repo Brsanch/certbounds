@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import rfc8785
 
-from certbounds import lean_l3
+from certbounds import lean_l3, lp_bounds
 from certbounds.diagnostics import Diagnostic, json_pointer
 from certbounds.schemas import SchemaBundle, validate_structured_file
 
@@ -53,10 +53,10 @@ FAMILY_ANCESTORS: dict[str, frozenset[str]] = {
 }
 
 UNIVERSAL_UPPER_CERT_KINDS = frozenset(
-    {"class_nonexistence_lrat", "closed_form_bound", "lean_theorem", "propagation_step"}
+    {"class_nonexistence_lrat", "lp_farkas_exact", "closed_form_bound", "lean_theorem", "propagation_step"}
 )
 NON_CAP_CERT_KINDS = frozenset(
-    {"stabilizer_and_lrat", "class_nonexistence_lrat", "closed_form_bound", "lean_theorem", "propagation_step"}
+    {"stabilizer_and_lrat", "class_nonexistence_lrat", "lp_farkas_exact", "closed_form_bound", "lean_theorem", "propagation_step"}
 )
 
 
@@ -274,6 +274,69 @@ def _check_referenced_lrat(
     return []
 
 
+def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnostic]:
+    """Regenerate the pinned LP rows and check the archived integer dual exactly."""
+    params = cert.get("parameters", {})
+    field_spec = cert.get("field_spec", {})
+    proof = cert.get("lp_farkas")
+    if not isinstance(proof, dict):
+        return [Diagnostic(display_path, "/lp_farkas", "lp_farkas_invalid", "lp_farkas must be an object")]
+    if (
+        proof.get("encoding_profile") != lp_bounds.PROFILE
+        or not _is_int(field_spec.get("p")) or field_spec.get("p") != 3
+        or not _is_int(field_spec.get("m")) or field_spec.get("m") != 1
+        or not _is_int(params.get("q")) or params.get("q") != 3
+    ):
+        return [Diagnostic(
+            display_path, "/lp_farkas/encoding_profile", "lp_profile_unsupported",
+            f"{lp_bounds.PROFILE} requires field_spec p=3, m=1 and parameters.q=3",
+        )]
+    n, k, d_target = params.get("n"), params.get("k"), params.get("d_target")
+    if (
+        not _is_int(n) or not 2 <= n <= 64
+        or not _is_int(k) or k != 0 or params.get("distance_mode") != "pure"
+        or not _is_int(d_target) or not 2 <= d_target <= n
+    ):
+        return [Diagnostic(
+            display_path, "/parameters", "lp_parameters_invalid",
+            "lp_farkas_exact requires 2 <= n <= 64, k=0, distance_mode='pure' and 2 <= d_target <= n",
+        )]
+
+    rows = lp_bounds.build_rows(3, n, d_target - 1)
+    diagnostics: list[Diagnostic] = []
+    expected_hash = lp_bounds.rows_sha256(rows)
+    if proof.get("rows_sha256") != expected_hash:
+        diagnostics.append(Diagnostic(
+            display_path, "/lp_farkas/rows_sha256", "lp_rows_hash_mismatch",
+            f"Regenerated rows SHA-256 {expected_hash} != rows_sha256 {proof.get('rows_sha256')!r}",
+        ))
+    vectors: list[list[int]] = []
+    for label, pattern in (("y_eq", r"-?[0-9]+"), ("y_ub", r"[0-9]+")):
+        vector = proof.get(label)
+        if not isinstance(vector, list) or any(
+            not isinstance(value, str) or re.fullmatch(pattern, value) is None
+            for value in vector
+        ):
+            qualifier = "nonnegative " if label == "y_ub" else ""
+            diagnostics.append(Diagnostic(
+                display_path, f"/lp_farkas/{label}", "lp_farkas_invalid",
+                f"{label} must be an array of {qualifier}decimal integer strings",
+            ))
+            return diagnostics
+        try:
+            vectors.append([int(value) for value in vector])
+        except ValueError as exc:
+            diagnostics.append(Diagnostic(
+                display_path, f"/lp_farkas/{label}", "lp_farkas_invalid",
+                f"Unable to parse {label} integer strings: {exc}",
+            ))
+            return diagnostics
+    valid, reason = lp_bounds.verify_farkas(rows, vectors[0], vectors[1])
+    if not valid:
+        diagnostics.append(Diagnostic(display_path, "/lp_farkas", "lp_farkas_invalid", reason))
+    return diagnostics
+
+
 def validate_certificate_semantics(
     cert: dict[str, Any],
     display_path: str,
@@ -415,6 +478,9 @@ def validate_certificate_semantics(
                             f"{key}={val} must satisfy 1 <= d <= n - k + 1 = {max_d}",
                         )
                     )
+
+    if cert.get("certificate_kind") == "lp_farkas_exact":
+        diagnostics.extend(_validate_lp_farkas(cert, display_path))
 
     stabilizer = cert.get("stabilizer")
     if isinstance(stabilizer, dict) and _is_int(n) and _is_int(q):
@@ -696,7 +762,7 @@ def _check_verification_id_binding(
     entry_ptr: str,
 ) -> list[Diagnostic]:
     cert_kind = cert_ptr.get("certificate_kind")
-    if cert_kind in {"stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat"} or (
+    if cert_kind in {"stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "lp_farkas_exact"} or (
         cert_kind == "reproducible_run" and isinstance(cert_ptr.get("artifact_id"), str)
     ):
         art_id = cert_ptr.get("artifact_id")
@@ -930,6 +996,16 @@ def _check_scope_vs_cert(
                     "scope.code_family='graph_state' requires k == 0",
                 )
             )
+
+    if cert_kind == "lp_farkas_exact" and code_family not in {"additive_stabilizer", "graph_state"}:
+        diagnostics.append(
+            Diagnostic(
+                display_path,
+                entry_ptr + "/scope/code_family",
+                "nonexistence_family_mismatch",
+                "lp_farkas_exact requires scope.code_family in {'additive_stabilizer', 'graph_state'}",
+            )
+        )
 
     nonex = cert.get("nonexistence_unsat")
     if isinstance(nonex, dict) and isinstance(code_family, str):
@@ -1218,6 +1294,15 @@ def validate_cell_semantics(
                 )
             )
         cert_kind = cert_ptr.get("certificate_kind")
+        if cert_kind == "lp_farkas_exact" and direction != "upper":
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    entry_ptr + "/certificate/certificate_kind",
+                    "lp_bound_direction_mismatch",
+                    "lp_farkas_exact can only certify an upper bound (d_upper)",
+                )
+            )
         lrat_id = cert_ptr.get("lrat_sha256")
         artifact_id = cert_ptr.get("artifact_id")
         cert_data = None
@@ -1265,7 +1350,7 @@ def validate_cell_semantics(
                                 f"Pointer lrat_sha256={lrat_id!r} != certificate distance_unsat.lrat_sha256={cert_lrat!r}",
                             )
                         )
-                elif cert_kind == "class_nonexistence_lrat":
+                elif cert_kind in {"class_nonexistence_lrat", "lp_farkas_exact"}:
                     d_target = cert_params.get("d_target")
                     if _is_int(d_target) and val != d_target - 1:
                         diagnostics.append(
@@ -1375,7 +1460,7 @@ def _check_verification_scope_compatibility(
     is_lower_cert = cert_kind == "stabilizer_and_lrat" or (
         cert_kind == "propagation_step" and prop_dir == "lower"
     )
-    is_upper_universal = cert_kind in {"class_nonexistence_lrat", "closed_form_bound"} or (
+    is_upper_universal = cert_kind in {"class_nonexistence_lrat", "lp_farkas_exact", "closed_form_bound"} or (
         cert_kind == "propagation_step" and prop_dir == "upper"
     )
 
@@ -1870,14 +1955,14 @@ def validate_claim_semantics(
                         "stabilizer_and_lrat (outcome='confirmed') requires statement.parameters.d_lower",
                     )
                 )
-        if cert_kind == "class_nonexistence_lrat" and outcome == "confirmed":
+        if cert_kind in {"class_nonexistence_lrat", "lp_farkas_exact"} and outcome == "confirmed":
             if isinstance(params, dict) and "d_upper" not in params:
                 diagnostics.append(
                     Diagnostic(
                         display_path,
                         ver_ptr + "/certificate/certificate_kind",
                         "missing_d_upper_for_class_nonexistence",
-                        "class_nonexistence_lrat (outcome='confirmed') on a parameterized claim requires statement.parameters.d_upper",
+                        f"{cert_kind} (outcome='confirmed') on a parameterized claim requires statement.parameters.d_upper",
                     )
                 )
 
@@ -1958,7 +2043,7 @@ def validate_claim_semantics(
             and trust_level in {"L2", "L3"}
             and not has_assumptions
             and (
-                cert_kind in {"class_nonexistence_lrat", "closed_form_bound", "lean_theorem"}
+                cert_kind in {"class_nonexistence_lrat", "lp_farkas_exact", "closed_form_bound", "lean_theorem"}
                 or (
                     cert_kind == "propagation_step"
                     and cert_ptr.get("propagation", {}).get("direction") == "upper"
@@ -2016,7 +2101,7 @@ def validate_claim_semantics(
                             )
                     if outcome == "confirmed" and trust_level == "L2" and not has_assumptions:
                         loaded_lrat_certs.append((ver_ptr, cert_data))
-                elif cert_kind == "class_nonexistence_lrat":
+                elif cert_kind in {"class_nonexistence_lrat", "lp_farkas_exact"}:
                     d_target = cert_params.get("d_target")
                     if isinstance(params, dict) and "d_upper" in params and _is_int(d_target):
                         if params["d_upper"] != d_target - 1:
@@ -2315,7 +2400,7 @@ def validate_claim_semantics(
             if out == "confirmed":
                 if ck in {"stabilizer_and_lrat", "lean_theorem"} or (ck == "propagation_step" and p_dir == "lower"):
                     lower_ranks.append(rk)
-                if ck in {"class_nonexistence_lrat", "closed_form_bound", "lean_theorem"} or (
+                if ck in {"class_nonexistence_lrat", "lp_farkas_exact", "closed_form_bound", "lean_theorem"} or (
                     ck == "propagation_step" and p_dir == "upper"
                 ):
                     upper_ranks.append(rk)

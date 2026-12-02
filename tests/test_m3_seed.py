@@ -327,9 +327,23 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
             assert cell["certified"]["d_upper"]["scope"]["distance_mode"] == "pure"
             assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "class_nonexistence_lrat"
         else:
-            assert "d_upper" not in cell["certified"]
+            # n = 9, 10: exact-integer LP Farkas dual (lp_farkas_exact) makes d_upper tight.
+            assert cell["certified"]["d_upper"]["value"] == n_ex // 2 + 1
+            assert cell["certified"]["d_upper"]["trust_level"] == "L2"
+            assert cell["certified"]["d_upper"]["scope"]["code_family"] == "additive_stabilizer"
+            assert cell["certified"]["d_upper"]["scope"]["distance_mode"] == "pure"
+            assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
 
-    for n_no, d_up in ((8, 4), (11, 5), (12, 6), (13, 6), (14, 7)):
+    # Nonexistence lengths settled by an L2 LP Farkas dual: certified d_upper only (no known d_lower).
+    for n_lp, d_up in ((8, 4), (12, 6), (13, 6)):
+        cell = cells[f"q3-n{n_lp}-k0"]
+        assert set(cell["certified"]) == {"d_upper"}
+        assert cell["certified"]["d_upper"]["value"] == d_up
+        assert cell["certified"]["d_upper"]["trust_level"] == "L2"
+        assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
+        assert cell["claimed"]["d_upper"]["value"] == d_up
+    # Not settled by the LP: still claimed only.
+    for n_no, d_up in ((11, 5), (14, 7)):
         cell = cells[f"q3-n{n_no}-k0"]
         assert "certified" not in cell
         assert cell["claimed"]["d_upper"]["value"] == d_up

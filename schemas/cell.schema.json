@@ -194,7 +194,7 @@
             "certificate": {
               "required": ["certificate_kind"],
               "properties": {
-                "certificate_kind": { "enum": ["class_nonexistence_lrat", "propagation_step", "lean_theorem", "closed_form_bound"] },
+                "certificate_kind": { "enum": ["class_nonexistence_lrat", "lp_farkas_exact", "propagation_step", "lean_theorem", "closed_form_bound"] },
                 "propagation": { "properties": { "direction": { "const": "upper" } } }
               }
             }
@@ -239,7 +239,7 @@
                       "certificate": {
                         "required": ["certificate_kind"],
                         "properties": {
-                          "certificate_kind": { "enum": ["class_nonexistence_lrat", "propagation_step", "lean_theorem", "closed_form_bound"] },
+                          "certificate_kind": { "enum": ["class_nonexistence_lrat", "lp_farkas_exact", "propagation_step", "lean_theorem", "closed_form_bound"] },
                           "propagation": { "properties": { "direction": { "const": "upper" } } }
                         }
                       }

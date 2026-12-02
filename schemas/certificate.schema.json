@@ -140,6 +140,92 @@
         "nonexistence_unsat"
       ],
       "additionalProperties": false
+    },
+    {
+      "properties": {
+        "cert_schema_version": {
+          "const": "1.2"
+        },
+        "certificate_kind": {
+          "const": "lp_farkas_exact"
+        },
+        "field_spec": {
+          "$ref": "#/$defs/FieldSpec"
+        },
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CertParametersBase"
+            },
+            {
+              "required": [
+                "d_target"
+              ],
+              "properties": {
+                "d_target": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "k": {
+                  "const": 0
+                },
+                "distance_mode": {
+                  "const": "pure"
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "d_upper_witness"
+                ]
+              }
+            }
+          ]
+        },
+        "lp_farkas": {
+          "type": "object",
+          "required": [
+            "encoding_profile",
+            "rows_sha256",
+            "y_eq",
+            "y_ub"
+          ],
+          "properties": {
+            "encoding_profile": {
+              "const": "macwilliams_rains_shadow_selfdual_v1"
+            },
+            "rows_sha256": {
+              "$ref": "common.schema.json#/$defs/Sha256Prefixed"
+            },
+            "y_eq": {
+              "type": "array",
+              "minItems": 4,
+              "items": {
+                "type": "string",
+                "pattern": "^-?[0-9]+$"
+              }
+            },
+            "y_ub": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cert_schema_version",
+        "certificate_kind",
+        "field_spec",
+        "parameters",
+        "lp_farkas"
+      ],
+      "additionalProperties": false
     }
   ],
   "allOf": [

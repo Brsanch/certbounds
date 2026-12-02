@@ -191,7 +191,7 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     assert idx["totals"]["cells_with_certified_lower"] >= 20
     assert idx["totals"]["cells_with_certified_upper"] >= 15
     assert idx["totals"]["cells_exact_certified"] >= 11
-    assert idx["totals"]["cells_claimed_only"] >= 7
+    assert idx["totals"]["cells_claimed_only"] >= 4
     assert idx["totals"]["papers_total"] == expected_papers >= 2
     assert idx["totals"]["claims_total"] == expected_claims >= 16
     assert set(idx["by_q"].keys()) == {"2", "3", "4"}
@@ -211,7 +211,7 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     gaps = _load_json(out_dir / "api" / "gaps.json")
     assert gaps["schema_version"] == "1.2"
     assert gaps["count"] == len(gaps["gaps"])
-    assert gaps["count"] == idx["totals"]["cells_with_gap"] >= 14
+    assert gaps["count"] == idx["totals"]["cells_with_gap"] >= 9
     sort_keys = []
     for entry in gaps["gaps"]:
         p = entry["parameters"]
@@ -385,8 +385,8 @@ def test_seeded_honesty_and_codetables_credit_in_html_drawers(tmp_path: Path) ->
     assert "Markus Grassl" in drawer_12_4
     assert "codetables_import" in drawer_12_4
 
-    # q3-n8-k0: claimed-only with paper_claim provenance (no codetables_import source_type)
-    drawer_8_0 = (out_dir / "cells" / "q3-n8-k0" / "index.html").read_text(encoding="utf-8")
+    # q3-n11-k0: claimed-only with paper_claim provenance (no codetables_import source_type)
+    drawer_8_0 = (out_dir / "cells" / "q3-n11-k0" / "index.html").read_text(encoding="utf-8")
     assert "UNCERTIFIED (CLAIMED L0 ONLY)" in drawer_8_0
     assert "Baseline credit and navigation link" in drawer_8_0
     assert "codetables_import" not in drawer_8_0
@@ -433,6 +433,8 @@ def test_seeded_honesty_and_codetables_credit_in_html_drawers(tmp_path: Path) ->
             "q3-n5-k0": 3,
             "q3-n6-k0": 4,
             "q3-n7-k0": 4,
+            "q3-n9-k0": 5,
+            "q3-n10-k0": 6,
             "q4-n9-k1": 5,
             "q4-n11-k2": 5,
             "q4-n11-k3": 5,
