@@ -18,3 +18,5 @@ name = "QeccFarkas"
 
 [[lean_lib]]
 name = "CertBounds"
+# Comparator is a separate root: the generated check file imports it.
+roots = ["CertBounds", "CertBounds.Comparator"]
