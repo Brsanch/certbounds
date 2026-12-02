@@ -30,7 +30,8 @@ claimed:
       code_family: fq2_hermitian
       distance_mode: pure
       proves: Unique GRS Hermitian self-orthogonal [17, 4, 14]_16 code yields pure [[17, 9,
-        5]]_4. claimed.d_upper is the Quantum Singleton bound and is not Lean-checked in CI.
+        5]]_4. claimed.d_upper is the Quantum Singleton bound; the same numerical bound is
+        certified at L3 for additive stabilizer codes.
   d_upper:
     value: 5
     trust_level: L0
@@ -42,7 +43,8 @@ claimed:
     scope:
       code_family: general_quantum
       distance_mode: degenerate
-      proves: Quantum Singleton upper bound d <= 5 for [[17, 9]]_4 (not Lean-checked in CI).
+      proves: Quantum Singleton upper bound d <= 5 for [[17, 9]]_4 (certified at L3 for
+        additive stabilizer codes).
 history: []
 disputes: []
 certified:
