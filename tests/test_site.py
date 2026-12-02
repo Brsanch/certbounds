@@ -1312,6 +1312,13 @@ def test_repo_metadata_keywords_and_launch_checklist_present() -> None:
     assert zen["license"] == "CC-BY-4.0"
     assert zen["creators"][0]["orcid"] == "0009-0000-6080-5407"
     assert cff["url"] == "https://brsanch.github.io/certbounds/"
+    assert cff["version"] == "1.0.0"
+    assert cff["doi"] == "10.5281/zenodo.24740076"
+    ids = {(i.get("description"), i.get("value")) for i in cff.get("identifiers", [])}
+    assert ("The concept DOI for all versions", "10.5281/zenodo.24740076") in ids
+    assert ("The version DOI for v1.0.0", "10.5281/zenodo.24740085") in ids
+    assert "https://doi.org/10.5281/zenodo.24740076" in readme
+    assert "https://doi.org/10.5281/zenodo.24740085" in readme
 
     pages = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8"))
     assert pages[True]["workflow_run"]["workflows"] == ["Verify PR and Main"]

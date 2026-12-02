@@ -2,7 +2,11 @@
 
 Machine-checked minimum distance bounds for `[[n, k, d]]_q` quantum codes — covering qubit and qudit stabilizer codes and general quantum error-correcting codes — paired with an identifier-keyed per-paper claims view. Building on Markus Grassl's [codetables.de](https://www.codetables.de/) as the foundational `L0` baseline, CertBounds separates literature claims from CI-verified official records backed by SAT/LRAT (`cake_lpr`) proofs and Lean 4 kernel theorems.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24740076.svg)](https://doi.org/10.5281/zenodo.24740076)
+
 **Live site:** <https://brsanch.github.io/certbounds/> (static, free GitHub Pages; JSON/CSV feeds under `/api/`, agent summary at `/llms.txt`).
+
+**DOI:** concept [10.5281/zenodo.24740076](https://doi.org/10.5281/zenodo.24740076) (all versions); this version (`v1.0.0`) [10.5281/zenodo.24740085](https://doi.org/10.5281/zenodo.24740085).
 
 **Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), propagation checker, Lean 4 `QeccFarkas` axiom gate, Lean 4 quantum Singleton bound with an L3 declaration comparator, seeded `q=3` and `q=4` cells and paper claims, and deterministic static site generator.
 

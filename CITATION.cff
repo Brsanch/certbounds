@@ -6,6 +6,15 @@ authors:
   - family-names: "Sanchez"
     given-names: "Bryan"
     orcid: "https://orcid.org/0009-0000-6080-5407"
+version: "1.0.0"
+doi: 10.5281/zenodo.24740076
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24740076
+    description: The concept DOI for all versions
+  - type: doi
+    value: 10.5281/zenodo.24740085
+    description: The version DOI for v1.0.0
 license:
   - MIT
   - CC-BY-4.0
