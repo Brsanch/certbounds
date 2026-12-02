@@ -62,6 +62,8 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
     required_paths = [
         "index.html",
         "llms.txt",
+        "LICENSE",
+        "LICENSE-DATA",
         "q2/index.html",
         "q3/index.html",
         "q4/index.html",
@@ -107,6 +109,35 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
         gz_len = len(gzip.compress(raw, mtime=0))
         assert gz_len == result.grid_gzip_bytes[q]
         assert gz_len < MAX_GRID_GZIP_BYTES, f"grid-q{q}.json gzipped size {gz_len} >= 40 KB"
+
+
+def test_footer_and_llms_txt_mention_both_licenses(tmp_path: Path) -> None:
+    out_dir = tmp_path / "site_build"
+    build_site(REPO_ROOT, out_dir=out_dir)
+
+    footer = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert 'class="site-footer"' in footer
+    assert "MIT" in footer
+    assert "CC BY 4.0" in footer
+    assert 'href="./LICENSE"' in footer or 'href="LICENSE"' in footer
+    assert "LICENSE-DATA" in footer
+    assert "cite CertBounds and the original papers" in footer
+
+    llms = (out_dir / "llms.txt").read_text(encoding="utf-8")
+    assert llms == (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert "MIT" in llms
+    assert "CC BY 4.0" in llms
+    assert "LICENSE-DATA" in llms
+    assert "cite CertBounds" in llms
+    assert "CodeTables.de" in llms
+
+    built_license = (out_dir / "LICENSE").read_bytes()
+    built_data = (out_dir / "LICENSE-DATA").read_bytes()
+    assert built_license == (REPO_ROOT / "LICENSE").read_bytes()
+    assert built_data == (REPO_ROOT / "LICENSE-DATA").read_bytes()
+    assert b"SPDX-License-Identifier: MIT" in built_license
+    assert b"SPDX-License-Identifier: CC-BY-4.0" in built_data
+    assert b"Attribution 4.0 International" in built_data
 
 
 def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
@@ -387,6 +418,8 @@ def test_synthetic_fixture_exact_cell_and_all_four_claim_statuses(
     shutil.copytree(REPO_ROOT / "schemas", repo / "schemas")
     shutil.copytree(REPO_ROOT / "site" / "assets", repo / "site" / "assets")
     shutil.copy2(REPO_ROOT / "llms.txt", repo / "llms.txt")
+    shutil.copy2(REPO_ROOT / "LICENSE", repo / "LICENSE")
+    shutil.copy2(REPO_ROOT / "LICENSE-DATA", repo / "LICENSE-DATA")
 
     # 1. Exact L2+L3 cell q2-n5-k1
     exact_cell = {
@@ -763,6 +796,8 @@ def test_certify_site_cli_makefile_and_localhost_preview_server(tmp_path: Path) 
             ("/papers/index.html", "text/html"),
             ("/papers/doi/10.5281/zenodo.24603361/index.html", "text/html"),
             ("/llms.txt", "text/plain"),
+            ("/LICENSE", "text/plain"),
+            ("/LICENSE-DATA", "text/plain"),
             ("/api/index.json", "application/json"),
             ("/api/gaps.json", "application/json"),
             ("/api/literature-cited-claims.json", "application/json"),

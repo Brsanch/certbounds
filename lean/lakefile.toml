@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 name = "qecc_farkas"
 version = "0.1.0"
 keywords = ["math", "qecc", "farkas"]

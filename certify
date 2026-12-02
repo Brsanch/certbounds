@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: MIT
 # Single-command CertBounds contributor CLI wrapper.
 set -eu
 

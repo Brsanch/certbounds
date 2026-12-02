@@ -87,6 +87,32 @@ To hash additional 2-to-6-token phrases for `checkers/venue_hashes.txt` without 
 .venv/bin/python checkers/check_schema_and_policy.py --hash-venues
 ```
 
-## Citation policy & License
+## License
 
-Sources are cited strictly by persistent identifiers (`arXiv`, `DOI`, repository commit, or `codetables.de` URL). Periodical, conference, and publisher names never appear in records, docs, or commit messages, and CI enforces this. Licensed under the [MIT License](LICENSE) (see also [CITATION.cff](CITATION.cff)).
+CertBounds is dual-licensed. SPDX identifiers: `MIT` for software and
+`CC-BY-4.0` for data.
+
+**Software — [MIT](LICENSE).** This covers the checkers, `./certify` CLI,
+scripts, site generator, templates, Lean sources, and the other software in
+this repository.
+
+**Data — [CC BY 4.0](LICENSE-DATA).** This covers:
+
+- `cells/` grid-cell records
+- `claims/` per-paper claim and paper records
+- `certificates/` content-addressed certificate records and in-repo LRAT proofs
+- generated site pages and machine-readable feeds (`site/_build/`, including
+  `/api/*.json`)
+- GitHub Release proof assets (`proofs-v1`, `proofs-v2`, and later proof
+  releases)
+
+### Attribution
+
+When you use the data, cite CertBounds (see [CITATION.cff](CITATION.cff)) and
+the original papers identified on each cell or claim. Credit
+[Markus Grassl / CodeTables.de](https://www.codetables.de/) as the L0 baseline
+for the quantum code tables that CertBounds builds on.
+
+## Citation policy
+
+Sources are cited strictly by persistent identifiers (`arXiv`, `DOI`, repository commit, or `codetables.de` URL). Periodical, conference, and publisher names never appear in records, docs, or commit messages, and CI enforces this.

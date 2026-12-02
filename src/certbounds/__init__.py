@@ -1,5 +1,7 @@
 """CertBounds schema validation, cross-file semantic gate, policy linter, and M2 checkers."""
 
+# SPDX-License-Identifier: MIT
+
 from certbounds.cnf import (
     ENCODER_VERSION,
     TRIVIAL_UNSAT_CNF_BYTES,

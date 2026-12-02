@@ -7,7 +7,7 @@ name = "certbounds"
 version = "0.2.0"
 description = "Schemas, cross-file semantic validator, and venue/tone policy linter for CertBounds"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = { text = "MIT AND CC-BY-4.0" }
 requires-python = ">=3.11"
 dependencies = [
   "jsonschema>=4.21",
@@ -30,3 +30,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.setuptools]
+license-files = ["LICENSE", "LICENSE-DATA"]

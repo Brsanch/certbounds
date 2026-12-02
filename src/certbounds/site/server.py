@@ -20,6 +20,12 @@ class _QuietStaticHandler(SimpleHTTPRequestHandler):
         ".js": "application/javascript; charset=utf-8",
     }
 
+    def guess_type(self, path: str) -> str:  # type: ignore[override]
+        name = Path(path).name
+        if name in {"LICENSE", "LICENSE-DATA"}:
+            return "text/plain; charset=utf-8"
+        return super().guess_type(path)
+
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         sys.stderr.write(f"[site-preview] {self.address_string()} - {format % args}\n")
 

@@ -214,12 +214,16 @@ def check_file(
     if name.endswith(".lrat"):
         return verify_lrat_file(path, display_path=label, repo_root=repo_root)
 
-    if name.endswith((".md", ".lean")) or name == "llms.txt":
+    if name.endswith((".md", ".lean")) or name in {"llms.txt", "LICENSE", "LICENSE-DATA"}:
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
             return [Diagnostic(label, "1", "io_error", f"Unable to read text file: {exc}")]
-        check_structural = not (allow_meta_exempt and label in POLICY_SPEC_META_EXEMPT_PATHS)
+        # Official license legal code is scanned for venue names only.
+        license_legal = name in {"LICENSE", "LICENSE-DATA"}
+        check_structural = (not license_legal) and not (
+            allow_meta_exempt and label in POLICY_SPEC_META_EXEMPT_PATHS
+        )
         return lint_markdown_text(
             text,
             display_path=label,
@@ -275,7 +279,7 @@ def check_file(
 
 
 def collect_repo_files(repo_root: Path) -> list[Path]:
-    """Collect all scannable repository records, certificates, docs, SVGs, Lean, assets, CITATION.cff, and llms.txt."""
+    """Collect all scannable repository records, certificates, docs, SVGs, Lean, assets, CITATION.cff, llms.txt, and license files."""
     files: list[Path] = []
     seen: set[Path] = set()
 
@@ -336,7 +340,7 @@ def collect_repo_files(repo_root: Path) -> list[Path]:
             if p.is_file() and p.name.endswith((".css", ".js")):
                 _add(p)
 
-    for root_file in ("llms.txt", "CITATION.cff"):
+    for root_file in ("llms.txt", "CITATION.cff", "LICENSE", "LICENSE-DATA"):
         cand = repo_root / root_file
         if cand.is_file():
             _add(cand)
@@ -437,12 +441,12 @@ def build_parser() -> argparse.ArgumentParser:
         "paths",
         nargs="*",
         type=Path,
-        help="Explicit files or directories to validate (YAML, *.cert.json, *.lrat, *.md, *.lean, *.svg, *.html, *.json, *.css, *.js, CITATION.cff, llms.txt).",
+        help="Explicit files or directories to validate (YAML, *.cert.json, *.lrat, *.md, *.lean, *.svg, *.html, *.json, *.css, *.js, CITATION.cff, llms.txt, LICENSE, LICENSE-DATA).",
     )
     parser.add_argument(
         "--all",
         action="store_true",
-        help="Validate all repository records, certificates, examples, docs, SVGs, Lean, site assets, CITATION.cff, and llms.txt.",
+        help="Validate all repository records, certificates, examples, docs, SVGs, Lean, site assets, CITATION.cff, llms.txt, and license files.",
     )
     parser.add_argument(
         "--root",

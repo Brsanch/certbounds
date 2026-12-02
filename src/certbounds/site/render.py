@@ -175,6 +175,9 @@ def _render_footer(*, base: str, active_q: int | None) -> str:
       L0 baseline credited to <a href="{_e(CODETABLES_HOME_URL)}" target="_blank" rel="noopener">Markus Grassl (CodeTables.de)</a>
       (<a href="{_e(CODETABLES_CITATION_URL)}" target="_blank" rel="noopener">citation guide</a>)
       &middot; Official records count CERTIFIED (L2/L3) only
+      &middot; Code <a href="{_e(base)}LICENSE">MIT</a>
+      &middot; Data <a href="{_e(base)}LICENSE-DATA">CC BY 4.0</a>
+      (cite CertBounds and the original papers)
     </div>
     <div class="footer-links">
       <a href="{_e(base)}llms.txt">llms.txt</a>

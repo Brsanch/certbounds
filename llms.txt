@@ -33,3 +33,8 @@
 4. Commit with a venue-free conventional header and open PR:
    `certify(q=4,n=11,k=3): L2 d>=5 via stabilizer+LRAT`
    `claim(arxiv:2610.36700#table-8-q2-n93-k5): L1 reproduced`
+
+## License and Attribution
+- Software (checkers, CLI, scripts, site generator, templates, Lean sources): MIT. See /LICENSE.
+- Data (cells/, claims/, certificates/, generated feeds and site pages, and Release proof assets): CC BY 4.0. See /LICENSE-DATA.
+- Attribution: cite CertBounds (CITATION.cff) and the original papers identified on each cell or claim; credit Markus Grassl / CodeTables.de as the L0 baseline.

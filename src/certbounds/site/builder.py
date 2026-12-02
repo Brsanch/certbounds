@@ -33,6 +33,8 @@ DEFAULT_GRID_Q = 4
 _MANAGED_TOP_ENTRIES: tuple[str, ...] = (
     "index.html",
     "llms.txt",
+    "LICENSE",
+    "LICENSE-DATA",
     "q2",
     "q3",
     "q4",
@@ -188,9 +190,14 @@ def build_site(repo_root: Path, out_dir: Path | None = None) -> SiteBuildResult:
     def _write_text(rel_posix: str, text: str) -> None:
         _write_bytes(rel_posix, text.encode("utf-8"))
 
-    # 1. Copy verbatim llms.txt
+    # 1. Copy verbatim llms.txt and license files
     llms_src = _resolve_llms_txt(root)
     _write_bytes("llms.txt", llms_src.read_bytes())
+    for license_name in ("LICENSE", "LICENSE-DATA"):
+        license_src = root / license_name
+        if not license_src.is_file():
+            raise FileNotFoundError(f"Missing {license_name} at {license_src}")
+        _write_bytes(license_name, license_src.read_bytes())
 
     # 2. Copy all five v1.2 Draft 2020-12 JSON Schemas
     for _, filename in sorted(SCHEMA_FILES.items(), key=lambda kv: kv[1]):
