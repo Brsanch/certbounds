@@ -1,0 +1,79 @@
+{
+  "record_type": "certbounds_evidence_manifest",
+  "manifest_version": "1",
+  "status": "interim_snapshot",
+  "snapshot_date": "2026-12-02",
+  "note": "Hashes below pin interim files from an unpublished release-preparation branch. They must be refreshed when the final v1.1 release is cut. This file is not a schema-validated CertBounds record and does not change any certification status.",
+  "paper": {
+    "title": "Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME States",
+    "preprint_doi": "10.5281/zenodo.24603361",
+    "preprint_concept_doi": "10.5281/zenodo.24603359",
+    "code_archive_doi": "10.5281/zenodo.24600109",
+    "code_archive_concept_doi": "10.5281/zenodo.24600108",
+    "repo_url": "https://github.com/Brsanch/qutrit-stabilizer-ame",
+    "pinned_commit_in_cells": "a780e7c8c15fddf3abe7a888b2174dc6af1314f5",
+    "v1_1_branch": "release-certs-v1.1",
+    "v1_1_head_at_snapshot": "3789d3a",
+    "v1_1_release_location": null
+  },
+  "artifacts": [
+    {
+      "id": "ame_15_3_stage1",
+      "path_in_certbounds": "evidence/qutrit-stabilizer-ame/ame_15_3_stage1.json",
+      "sha256": "sha256:0e46210fa14451b57a2a4a32a6b1de40ab94d29fdb359fb9896ce8a42f02750b",
+      "kind": "exact integer Farkas dual plus unique-enumerator solve, for the MacWilliams and shadow LP",
+      "supports_claim": "doi:10.5281/zenodo.24603361#thm-2-nonexistence-ame-15-3 (Stage 1 only)",
+      "checker": "checkers/check_qutrit_ame_stage1.py",
+      "certbounds_status": "CI-checked (pytest) as a sub-lemma; settles no cell by itself"
+    },
+    {
+      "id": "pure_u6_lrat",
+      "supports_claim": "doi:10.5281/zenodo.24603361#thm-1-nonexistence-11-2-5 (pure u=6 case)",
+      "classes_covered": 39,
+      "classes_expected": 63,
+      "classes_missing": "10 hardest classes (50, 53-57, 59-62) have no certificate; 14 analytic classes (0-13) are not LRAT",
+      "cnf_lrat_pairs": 1600,
+      "all_pairs_pass_lrat_check_and_cake_lpr": true,
+      "cake_lpr_seconds_summed": 600.7,
+      "cake_lpr_seconds_longest_single": 44.085,
+      "raw_cnf_bytes": 1017146857,
+      "raw_lrat_bytes": 13397830080,
+      "per_file_hash_manifest": {
+        "name": "manifest.json",
+        "sha256": "sha256:73a79f17d1d8c3d207155033e9584c6b7573c7da3495804071a3351e70152daa"
+      },
+      "per_file_sha256sums": {
+        "name": "SHA256SUMS",
+        "sha256": "sha256:216aa3a79c28efada834019e3030e7d8e262046c8918da0e21d9203ed150dc6c"
+      },
+      "raw_files_location": "not in git; local scratch folder qutrit-certgen-20261202 on the preparing machine (about 65 GB total)",
+      "public_location": null,
+      "certbounds_status": "archived evidence only: not CI-regenerated, not bound to a CertBounds CNF encoder, class list incomplete"
+    },
+    {
+      "id": "pure_u5_lrat",
+      "supports_claim": "doi:10.5281/zenodo.24603361#thm-1-nonexistence-11-2-5 (pure u=5 case)",
+      "classes_covered": 151,
+      "classes_expected": 155,
+      "classes_missing": "classes 132, 137, 138, 144 (each takes more than 30 minutes) are not yet certified (each takes more than 30 minutes)",
+      "cnf_lrat_pairs": 192,
+      "all_pairs_pass_lrat_check_and_cake_lpr": true,
+      "cake_lpr_seconds_summed": 1898.3,
+      "cake_lpr_seconds_longest_single": 173.28,
+      "raw_cnf_bytes": 114362991,
+      "raw_lrat_bytes": 50048988863,
+      "per_file_hash_manifest": {
+        "name": "manifest.json",
+        "sha256": "sha256:5097f2b93c37fe820eaa06d8dfe1ed21b11e0587c0b84f87d3b20c4db73a9491"
+      },
+      "per_file_sha256sums": {
+        "name": "SHA256SUMS",
+        "sha256": "sha256:050aa420b12611ff63aed70a166712feeab80c8a5212858e1f9cfc3dc5479f90"
+      },
+      "raw_files_location": "not in git; local scratch folder qutrit-certgen-20261202 on the preparing machine (about 65 GB total)",
+      "public_location": null,
+      "certbounds_status": "archived evidence only: not CI-regenerated, not bound to a CertBounds CNF encoder, class list incomplete"
+    }
+  ],
+  "known_discrepancy": "The regenerated u=6 CNFs differ from the v1.0.1 archived encoder output (about 360-450 more variables and 1,900-2,300 more clauses on 22 whole-class instances; some orbit-split classes close at a different stage). All regenerated instances are UNSAT. Do not pin to the v1.0.1 archived u=6 summaries. The u=5 CNFs match the archived sizes."
+}

@@ -58,7 +58,7 @@ claimed:
       distance_mode: pure
       proves: 'No stabilizer AME(15, 3) = [[15, 0, 8]]_3 code exists (22 LC classes, 155 B_X
         CNF+LRAT proofs; not CI-rechecked: multi-case orbit-cover LRAT replay is not yet pinned
-        and the 20 MB tarball is excluded from git).'
+        and the 20 MB tarball is excluded from git). Stage 1 (unique enumerator with A_8 = 12870, and infeasibility of minimum stabilizer weight >= 9) is CI-checked as a sub-lemma by checkers/check_qutrit_ame_stage1.py; it does not certify this bound.'
 history: []
 disputes: []
 certified:
