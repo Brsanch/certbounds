@@ -10,6 +10,7 @@ license:
   - MIT
   - CC-BY-4.0
 repository-code: "https://github.com/Brsanch/certbounds"
+url: "https://brsanch.github.io/certbounds/"
 keywords:
   - quantum error-correcting codes
   - quantum codes

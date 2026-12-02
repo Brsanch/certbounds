@@ -1,0 +1,25 @@
+{
+  "title": "CertBounds: machine-checked bounds for quantum error-correcting codes",
+  "description": "CertBounds is a machine-checked registry of [[n, k, d]]_q quantum error-correcting code bounds and identifier-indexed per-paper claim verifications. Entries are certified by SAT/LRAT proofs checked with cake_lpr and by Lean 4 kernel-checked theorems; code witnesses and literature-cited bounds are kept in separate layers.",
+  "upload_type": "dataset",
+  "creators": [
+    {
+      "name": "Sanchez, Bryan",
+      "orcid": "0009-0000-6080-5407"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "quantum error correction",
+    "quantum codes",
+    "stabilizer codes",
+    "qudit",
+    "coding theory",
+    "Lean 4",
+    "SAT",
+    "LRAT",
+    "formal verification",
+    "codetables"
+  ],
+  "access_right": "open"
+}

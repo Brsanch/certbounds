@@ -3,6 +3,7 @@
 > Public, CI-verified registry of [[n, k, d]]_q quantum error-correcting code bounds (crediting Markus Grassl's codetables.de as foundational L0 baseline) and identifier-indexed per-paper claim verifications. Only L2 (certificate-checked) and L3 (Lean 4 kernel-checked) entries count as official records.
 
 ## Machine-Readable Feeds (Do Not Scrape HTML)
+- Base URL: https://brsanch.github.io/certbounds/ (all paths below are relative to it, e.g. /api/index.json -> https://brsanch.github.io/certbounds/api/index.json)
 - Site index & coverage summary: /api/index.json
 - Open grid certification gaps (smallest q^n first): /api/gaps.json, /api/gaps.csv
 - Literature-cited paper claims queue: /api/literature-cited-claims.json

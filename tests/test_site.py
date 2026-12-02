@@ -920,11 +920,11 @@ def test_configurable_base_url_normalization_placeholder_and_override(
     from certbounds.site.render import _serialize_json_ld
 
     assert DEFAULT_SITE_BASE_URL == "https://brsanch.github.io/certbounds/"
-    assert DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER is True
+    assert DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER is False
 
     default_cfg = SiteConfig()
     assert default_cfg.base_url == "https://brsanch.github.io/certbounds/"
-    assert default_cfg.is_placeholder_base_url is True
+    assert default_cfg.is_placeholder_base_url is False
     assert default_cfg.abs_url("") == "https://brsanch.github.io/certbounds/"
     assert default_cfg.abs_url("/q4/") == "https://brsanch.github.io/certbounds/q4/"
     assert default_cfg.abs_url("//q4//n11/k3/") == "https://brsanch.github.io/certbounds/q4/n11/k3/"
@@ -934,9 +934,9 @@ def test_configurable_base_url_normalization_placeholder_and_override(
     assert custom_cfg.base_url == "https://custom.example.org/cb/"
     assert custom_cfg.is_placeholder_base_url is False
 
-    # Flipping DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER to False clears placeholder flag even on default URL
-    monkeypatch.setattr(site_config_mod, "DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER", False)
-    assert site_config_mod.make_site_config(DEFAULT_SITE_BASE_URL).is_placeholder_base_url is False
+    # Setting DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER to True marks the default URL as a placeholder again
+    monkeypatch.setattr(site_config_mod, "DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER", True)
+    assert site_config_mod.make_site_config(DEFAULT_SITE_BASE_URL).is_placeholder_base_url is True
     monkeypatch.undo()
 
     # Script-tag breakout safety in JSON-LD serializer
@@ -961,11 +961,11 @@ def test_configurable_base_url_normalization_placeholder_and_override(
     with pytest.raises(ValueError):
         normalize_base_url("https://example.org/a b")
 
-    # Default build uses TBD placeholder base URL
+    # Default build uses the public Pages base URL
     out_default = tmp_path / "default_site"
     res_default = build_site(REPO_ROOT, out_dir=out_default)
     assert res_default.site_base_url == "https://brsanch.github.io/certbounds/"
-    assert res_default.site_base_url_is_placeholder is True
+    assert res_default.site_base_url_is_placeholder is False
     assert "Sitemap: https://brsanch.github.io/certbounds/sitemap.xml" in (
         out_default / "robots.txt"
     ).read_text(encoding="utf-8")
@@ -1296,7 +1296,8 @@ def test_repo_metadata_keywords_and_launch_checklist_present() -> None:
         assert kw.lower() in first_para.lower(), f"Missing keyword {kw!r} in README first paragraph"
 
     checklist = (REPO_ROOT / "docs" / "LAUNCH_CHECKLIST.md").read_text(encoding="utf-8")
-    assert "NOT APPROVED" in checklist
+    assert "APPROVED AND BEING EXECUTED" in checklist
+    assert "Not approved" in checklist
     assert "private" in checklist.lower()
     assert "https://brsanch.github.io/certbounds/" in checklist
     assert "@Branchez7" in checklist
@@ -1304,3 +1305,14 @@ def test_repo_metadata_keywords_and_launch_checklist_present() -> None:
     assert "Zenodo" in checklist
     assert "Google Search Console" in checklist
     assert "Bing Webmaster Tools" in checklist
+
+    import json as _json
+
+    zen = _json.loads((REPO_ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    assert zen["license"] == "CC-BY-4.0"
+    assert zen["creators"][0]["orcid"] == "0009-0000-6080-5407"
+    assert cff["url"] == "https://brsanch.github.io/certbounds/"
+
+    pages = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8"))
+    assert pages[True]["workflow_run"]["workflows"] == ["Verify PR and Main"]
+    assert pages["permissions"] == {"contents": "read"}

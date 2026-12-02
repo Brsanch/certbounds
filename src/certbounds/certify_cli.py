@@ -887,7 +887,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--base-url",
         type=str,
         default=None,
-        help="Public base URL for canonical, Open Graph, JSON-LD, sitemap, and robots links (defaults to TBD placeholder https://brsanch.github.io/certbounds/).",
+        help="Public base URL for canonical, Open Graph, JSON-LD, sitemap, and robots links (defaults to https://brsanch.github.io/certbounds/).",
     )
     p_site.add_argument(
         "--serve",

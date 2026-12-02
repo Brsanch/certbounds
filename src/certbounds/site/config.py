@@ -1,8 +1,7 @@
 """Site-level configuration for CertBounds static output and discoverability metadata.
 
-NOTE: DEFAULT_SITE_BASE_URL is a **TBD placeholder** only. No custom domain has been
-purchased and GitHub Pages is NOT enabled. Do not treat this URL as live until the
-go-public launch checklist (docs/LAUNCH_CHECKLIST.md) is explicitly approved.
+DEFAULT_SITE_BASE_URL is the public GitHub Pages URL of the project site (free hosting;
+no custom domain). Pass --base-url to ``certify site`` to build for a different host.
 """
 
 from __future__ import annotations
@@ -10,9 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
-# TBD placeholder public base URL (GitHub Pages is NOT enabled; no domain purchased).
+# Public base URL (GitHub Pages project site).
 DEFAULT_SITE_BASE_URL = "https://brsanch.github.io/certbounds/"
-DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER = True
+DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER = False
 
 DEFAULT_SITE_NAME = "CertBounds"
 DEFAULT_DATA_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
@@ -104,7 +103,7 @@ class SiteConfig:
 
 
 def make_site_config(base_url: str | None = None) -> SiteConfig:
-    """Build a SiteConfig using base_url (or the TBD placeholder default when omitted)."""
+    """Build a SiteConfig using base_url (or the default public Pages URL when omitted)."""
     if base_url is None:
         return SiteConfig()
     normalized = normalize_base_url(base_url)
