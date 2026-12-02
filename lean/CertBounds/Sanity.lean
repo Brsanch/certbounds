@@ -5,7 +5,15 @@ Non-vacuity check for `CertBounds.Spec`: the definitions admit a code, so
 `UpperBound` is not trivially true. The zero stabilizer on one qubit encodes
 `k = 1` with distance `1`, hence `UpperBound 2 1 1 1 0` is false.
 -/
-import Mathlib
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.BilinearMap
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Set.Card
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 import CertBounds.Spec
 
 namespace CertBounds.Sanity

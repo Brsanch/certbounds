@@ -13,7 +13,15 @@ Apply this to disjoint `A`, `B` of size `≤ d - 1`, use superadditivity
 `s_X + s_Y ≤ s_(X ∪ Y)` for disjoint sets, and add: `m (|A| + |B|) ≤ dim S =
 m (n - k)`.
 -/
-import Mathlib
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.BilinearMap
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Set.Card
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum.Prime
 import CertBounds.Spec
 
 namespace CertBounds
