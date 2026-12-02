@@ -761,7 +761,7 @@ def _cmd_site(args: argparse.Namespace, repo_root: Path) -> int:
     out_dir = args.out if args.out is not None else (repo_root / "site" / "_build")
     if not (args.serve and args.no_build and (out_dir / "index.html").is_file()):
         try:
-            result = build_site(repo_root, out_dir=out_dir)
+            result = build_site(repo_root, out_dir=out_dir, base_url=args.base_url)
         except Exception as exc:
             print(f"site:1 [site_build_error] {exc}", file=sys.stderr)
             return 1
@@ -882,6 +882,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="Output directory for generated static files (default: site/_build).",
+    )
+    p_site.add_argument(
+        "--base-url",
+        type=str,
+        default=None,
+        help="Public base URL for canonical, Open Graph, JSON-LD, sitemap, and robots links (defaults to TBD placeholder https://brsanch.github.io/certbounds/).",
     )
     p_site.add_argument(
         "--serve",

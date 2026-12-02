@@ -10,3 +10,12 @@ license:
   - MIT
   - CC-BY-4.0
 repository-code: "https://github.com/Brsanch/certbounds"
+keywords:
+  - quantum error-correcting codes
+  - quantum codes
+  - stabilizer codes
+  - qudit
+  - minimum distance bounds
+  - codetables
+  - Lean
+  - SAT/LRAT

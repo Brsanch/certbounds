@@ -3,10 +3,20 @@
 > Public, CI-verified registry of [[n, k, d]]_q quantum error-correcting code bounds (crediting Markus Grassl's codetables.de as foundational L0 baseline) and identifier-indexed per-paper claim verifications. Only L2 (certificate-checked) and L3 (Lean 4 kernel-checked) entries count as official records.
 
 ## Machine-Readable Feeds (Do Not Scrape HTML)
-- Open grid certification gaps (smallest q^n first): /api/gaps.json
+- Site index & coverage summary: /api/index.json
+- Open grid certification gaps (smallest q^n first): /api/gaps.json, /api/gaps.csv
 - Literature-cited paper claims queue: /api/literature-cited-claims.json
+- Stable tabular CSV exports (UTF-8): /api/cells.csv (all committed cells), /api/claims.csv (all per-paper claims)
 - Per-dimension grids: /api/grid-q2.json, /api/grid-q3.json, /api/grid-q4.json
+- Per-paper scorecards: /api/papers/<kind>/<id>.json (e.g., /api/papers/doi/10.5281/zenodo.24603361.json)
+- Crawl discovery: /sitemap.xml, /robots.txt
 - JSON Schemas (Draft 2020-12, v1.2): /schemas/common.schema.json, /schemas/cell.schema.json, /schemas/claim.schema.json, /schemas/certificate.schema.json, /schemas/paper.schema.json
+
+## Canonical URL Patterns & Structured Metadata
+- Dimension grids: /q<q>/ (v1 covers q in {2, 3, 4}, n <= 30; / defaults to q=4)
+- Individual cells (unpadded integers): /q<q>/n<n>/k<k>/ (e.g., /q4/n11/k3/; legacy /cells/q<q>-n<n>-k<k>/ remains served with canonical pointing to the pretty URL)
+- Paper scorecards: /papers/ and /papers/<arxiv|doi>/<id>/
+- Every HTML page embeds schema.org JSON-LD (`Dataset` on grids and cells; `ScholarlyArticle` + `Dataset` on paper scorecards).
 
 ## Core Soundness Rules for Agents
 1. Check open PRs before running heavy search: `gh pr list --state open --search "q<q>-n<n>-k<k>"`

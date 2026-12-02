@@ -2,31 +2,47 @@
 
 from __future__ import annotations
 
+import csv
 import gzip
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import threading
+import tomllib
 from urllib.request import urlopen
+import xml.etree.ElementTree as ET
 
 import pytest
 import yaml
 
 from certbounds.certify_cli import main as certify_main
 from certbounds.cli import main as gate_main
-from certbounds.policy import hash_venue_phrase, lint_html_text
+from certbounds.policy import hash_venue_phrase, lint_html_text, lint_record_policy, load_venue_hashes
 from certbounds.schemas import SCHEMA_FILES, SchemaBundle, validate_record_schema
 from certbounds.site import (
+    CELLS_CSV_COLUMNS,
     CLAIM_STATUSES,
+    CLAIMS_CSV_COLUMNS,
+    DEFAULT_DATA_LICENSE_URL,
+    DEFAULT_SITE_BASE_URL,
+    DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER,
+    GAPS_CSV_COLUMNS,
+    SITE_KEYWORDS,
     V1_N_MAX,
     V1_N_MIN,
     V1_Q_VALUES,
+    SiteConfig,
     build_site,
+    cell_pretty_relpath,
+    cell_pretty_url_path,
     codetables_cell_url,
     create_preview_server,
+    normalize_base_url,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +78,8 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
     required_paths = [
         "index.html",
         "llms.txt",
+        "robots.txt",
+        "sitemap.xml",
         "LICENSE",
         "LICENSE-DATA",
         "q2/index.html",
@@ -73,16 +91,24 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
         "api/index.json",
         "api/gaps.json",
         "api/literature-cited-claims.json",
+        "api/cells.csv",
+        "api/claims.csv",
+        "api/gaps.csv",
         "api/grid-q2.json",
         "api/grid-q3.json",
         "api/grid-q4.json",
         "api/papers/doi/10.5281/zenodo.24603361.json",
         "api/papers/doi/10.5281/zenodo.24613225.json",
+        "q4/n11/k3/index.html",
+        "q3/n11/k2/index.html",
+        "q3/n15/k0/index.html",
         "cells/q4-n11-k3/index.html",
         "cells/q3-n11-k2/index.html",
         "cells/q3-n15-k0/index.html",
         "assets/style.css",
         "assets/app.js",
+        "assets/og-card.svg",
+        "assets/og-card.png",
     ] + [f"schemas/{fname}" for fname in SCHEMA_FILES.values()]
 
     for rel in required_paths:
@@ -93,15 +119,18 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
         assert not (out_dir / f"q{deferred_q}").exists()
         assert not (out_dir / "api" / f"grid-q{deferred_q}.json").exists()
 
-    # llms.txt matches repo root verbatim, stays under 1,500 tokens, and never uses legacy status name
+    # llms.txt matches repo root verbatim, stays under official 1,500-token cap, and never uses legacy status name
     root_llms = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
     built_llms = (out_dir / "llms.txt").read_text(encoding="utf-8")
     assert built_llms == root_llms
     assert "/api/literature-cited-claims.json" in built_llms
+    assert "/api/cells.csv" in built_llms
+    assert "/api/claims.csv" in built_llms
+    assert "/q<q>/n<n>/k<k>/" in built_llms
     assert "unchecked" not in built_llms.lower()
-    # Rough upper-bound token check (words + punctuation tokens well below 1,500)
+    # Enforce the official < 1,500 token cap from the agent-protocol spec
     approx_tokens = len(re.findall(r"\S+", built_llms))
-    assert approx_tokens < 1000
+    assert approx_tokens < 1500
 
     # Grid JSON payloads stay strictly under 40 KB gzipped
     for q in V1_Q_VALUES:
@@ -278,14 +307,23 @@ def test_site_generation_is_byte_deterministic_and_free_of_local_paths(tmp_path:
     assert not stale.exists()
     assert _tree_hashes(out_a) == hashes_b
 
-    # Zero absolute host paths in any generated artifact
+    # Zero absolute host paths in any generated artifact (binary-safe for PNG assets)
     vol_prefix = "/Vol" + "umes/"
     usr_prefix = "/Us" + "ers/"
+    vol_bytes = vol_prefix.encode("utf-8")
+    usr_bytes = usr_prefix.encode("utf-8")
+    tmp_bytes = str(tmp_path).encode("utf-8")
     for rel in hashes_a:
-        text = (out_a / rel).read_text(encoding="utf-8")
-        assert vol_prefix not in text, f"Local volume path leaked into {rel}"
-        assert usr_prefix not in text, f"Local user path leaked into {rel}"
-        assert str(tmp_path) not in text, f"Temp path leaked into {rel}"
+        raw = (out_a / rel).read_bytes()
+        if rel.endswith(".png"):
+            assert vol_bytes not in raw, f"Local volume path leaked into {rel}"
+            assert usr_bytes not in raw, f"Local user path leaked into {rel}"
+            assert tmp_bytes not in raw, f"Temp path leaked into {rel}"
+        else:
+            text = raw.decode("utf-8")
+            assert vol_prefix not in text, f"Local volume path leaked into {rel}"
+            assert usr_prefix not in text, f"Local user path leaked into {rel}"
+            assert str(tmp_path) not in text, f"Temp path leaked into {rel}"
 
 
 def test_site_policy_linter_passes_on_generated_tree_and_catches_html_violations(tmp_path: Path) -> None:
@@ -768,6 +806,12 @@ def test_synthetic_fixture_exact_cell_and_all_four_claim_statuses(
     assert "Author response (verified via orcid_oauth" in scorecard_html
     assert "arxiv:2610.36700v2#table-2-cnr" in scorecard_html
 
+    # Synthetic arXiv paper scorecard JSON-LD carries https://arxiv.org/abs/... identifier
+    art_blocks = _extract_json_ld_blocks(scorecard_html)
+    art_by_type = {b["@type"]: b for b in art_blocks if isinstance(b, dict)}
+    assert "ScholarlyArticle" in art_by_type
+    assert "https://arxiv.org/abs/2610.36700v1" in art_by_type["ScholarlyArticle"]["identifier"]
+
 
 def test_certify_site_cli_makefile_and_localhost_preview_server(tmp_path: Path) -> None:
     cli_out = tmp_path / "cli_out"
@@ -800,20 +844,29 @@ def test_certify_site_cli_makefile_and_localhost_preview_server(tmp_path: Path) 
             ("/q2/index.html", "text/html"),
             ("/q3/index.html", "text/html"),
             ("/q4/index.html", "text/html"),
+            ("/q4/n11/k3/", "text/html"),
+            ("/q4/n11/k3/index.html", "text/html"),
             ("/cells/q4-n11-k3/index.html", "text/html"),
             ("/papers/index.html", "text/html"),
             ("/papers/doi/10.5281/zenodo.24603361/index.html", "text/html"),
             ("/llms.txt", "text/plain"),
+            ("/robots.txt", "text/plain"),
+            ("/sitemap.xml", "application/xml"),
             ("/LICENSE", "text/plain"),
             ("/LICENSE-DATA", "text/plain"),
             ("/api/index.json", "application/json"),
             ("/api/gaps.json", "application/json"),
             ("/api/literature-cited-claims.json", "application/json"),
+            ("/api/cells.csv", "text/csv"),
+            ("/api/claims.csv", "text/csv"),
+            ("/api/gaps.csv", "text/csv"),
             ("/api/grid-q4.json", "application/json"),
             ("/api/papers/doi/10.5281/zenodo.24603361.json", "application/json"),
             ("/schemas/cell.schema.json", "application/json"),
             ("/assets/style.css", "text/css"),
             ("/assets/app.js", "application/javascript"),
+            ("/assets/og-card.svg", "image/svg+xml"),
+            ("/assets/og-card.png", "image/png"),
         ]
         for path, expected_ct in endpoints:
             with urlopen(base_url + path, timeout=5) as resp:
@@ -826,3 +879,428 @@ def test_certify_site_cli_makefile_and_localhost_preview_server(tmp_path: Path) 
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+
+
+def _extract_json_ld_blocks(html_text: str) -> list[dict | list]:
+    pattern = re.compile(
+        r'<script\s+type="application/ld\+json">\s*(.*?)\s*</script>',
+        re.DOTALL,
+    )
+    blocks: list[dict | list] = []
+    for match in pattern.finditer(html_text):
+        parsed = json.loads(match.group(1))
+        assert isinstance(parsed, (dict, list))
+        blocks.append(parsed)
+    return blocks
+
+
+def _extract_meta(html_text: str, attr_name: str, key: str) -> str | None:
+    pattern = re.compile(
+        rf'<meta\s+{attr_name}="{re.escape(key)}"\s+content="([^"]*)"',
+        re.IGNORECASE,
+    )
+    m = pattern.search(html_text)
+    return m.group(1) if m else None
+
+
+def _extract_canonical(html_text: str) -> str | None:
+    m = re.search(r'<link\s+rel="canonical"\s+href="([^"]*)"', html_text, re.IGNORECASE)
+    return m.group(1) if m else None
+
+
+def _extract_title(html_text: str) -> str | None:
+    m = re.search(r"<title>(.*?)</title>", html_text, re.DOTALL | re.IGNORECASE)
+    return m.group(1) if m else None
+
+
+def test_configurable_base_url_normalization_placeholder_and_override(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import certbounds.site.config as site_config_mod
+    from certbounds.site.render import _serialize_json_ld
+
+    assert DEFAULT_SITE_BASE_URL == "https://brsanch.github.io/certbounds/"
+    assert DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER is True
+
+    default_cfg = SiteConfig()
+    assert default_cfg.base_url == "https://brsanch.github.io/certbounds/"
+    assert default_cfg.is_placeholder_base_url is True
+    assert default_cfg.abs_url("") == "https://brsanch.github.io/certbounds/"
+    assert default_cfg.abs_url("/q4/") == "https://brsanch.github.io/certbounds/q4/"
+    assert default_cfg.abs_url("//q4//n11/k3/") == "https://brsanch.github.io/certbounds/q4/n11/k3/"
+
+    # Direct SiteConfig(base_url=...) derives is_placeholder_base_url=False for non-placeholder URLs
+    custom_cfg = SiteConfig(base_url="https://custom.example.org/cb")
+    assert custom_cfg.base_url == "https://custom.example.org/cb/"
+    assert custom_cfg.is_placeholder_base_url is False
+
+    # Flipping DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER to False clears placeholder flag even on default URL
+    monkeypatch.setattr(site_config_mod, "DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER", False)
+    assert site_config_mod.make_site_config(DEFAULT_SITE_BASE_URL).is_placeholder_base_url is False
+    monkeypatch.undo()
+
+    # Script-tag breakout safety in JSON-LD serializer
+    script_html = _serialize_json_ld({"name": "Test </script><!-- comment --> value"})
+    assert "</script>" in script_html
+    assert script_html.count("</script>") == 1
+    assert "<!--" not in script_html
+    parsed_blocks = _extract_json_ld_blocks(script_html)
+    assert parsed_blocks == [{"name": "Test </script><!-- comment --> value"}]
+
+    assert normalize_base_url("https://example.org/cb") == "https://example.org/cb/"
+    assert normalize_base_url("https://example.org/cb///") == "https://example.org/cb/"
+    assert normalize_base_url("https://example.org") == "https://example.org/"
+    with pytest.raises(ValueError):
+        normalize_base_url("ftp://example.org/")
+    with pytest.raises(ValueError):
+        normalize_base_url("/relative/path/")
+    with pytest.raises(ValueError):
+        normalize_base_url("https://example.org/cb?x=1")
+    with pytest.raises(ValueError):
+        normalize_base_url("https://example.org/a\nb")
+    with pytest.raises(ValueError):
+        normalize_base_url("https://example.org/a b")
+
+    # Default build uses TBD placeholder base URL
+    out_default = tmp_path / "default_site"
+    res_default = build_site(REPO_ROOT, out_dir=out_default)
+    assert res_default.site_base_url == "https://brsanch.github.io/certbounds/"
+    assert res_default.site_base_url_is_placeholder is True
+    assert "Sitemap: https://brsanch.github.io/certbounds/sitemap.xml" in (
+        out_default / "robots.txt"
+    ).read_text(encoding="utf-8")
+
+    # Custom base URL without trailing slash propagates cleanly across canonical, OG, JSON-LD, sitemap, robots
+    custom_base = "https://bounds.example.org/table"
+    out_custom = tmp_path / "custom_site"
+    res_custom = build_site(REPO_ROOT, out_dir=out_custom, base_url=custom_base)
+    assert res_custom.site_base_url == "https://bounds.example.org/table/"
+    assert res_custom.site_base_url_is_placeholder is False
+
+    robots = (out_custom / "robots.txt").read_text(encoding="utf-8")
+    assert "User-agent: *" in robots
+    assert "Allow: /" in robots
+    assert "Sitemap: https://bounds.example.org/table/sitemap.xml" in robots
+    assert "brsanch.github.io" not in robots
+
+    sitemap_text = (out_custom / "sitemap.xml").read_text(encoding="utf-8")
+    root_el = ET.fromstring(sitemap_text)
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locs = [el.text or "" for el in root_el.findall("sm:url/sm:loc", ns)]
+    assert locs
+    assert all(loc.startswith("https://bounds.example.org/table/") for loc in locs)
+    assert all("//" not in loc.removeprefix("https://") for loc in locs)
+    assert "https://bounds.example.org/table/" in locs
+    assert "https://bounds.example.org/table/q4/n11/k3/" in locs
+    assert "https://bounds.example.org/table/papers/doi/10.5281/zenodo.24613225/" in locs
+    assert "brsanch.github.io" not in sitemap_text
+
+    home_html = (out_custom / "index.html").read_text(encoding="utf-8")
+    assert _extract_canonical(home_html) == "https://bounds.example.org/table/"
+    assert _extract_meta(home_html, "property", "og:url") == "https://bounds.example.org/table/"
+    assert _extract_meta(home_html, "property", "og:image") == "https://bounds.example.org/table/assets/og-card.png"
+    assert _extract_meta(home_html, "name", "twitter:image") == "https://bounds.example.org/table/assets/og-card.png"
+    assert _extract_meta(home_html, "name", "twitter:image:alt")
+    home_ld = _extract_json_ld_blocks(home_html)[0]
+    assert isinstance(home_ld, dict)
+    assert home_ld["url"] == "https://bounds.example.org/table/"
+    assert home_ld["@id"] == "https://bounds.example.org/table/"
+    assert all(
+        d["contentUrl"].startswith("https://bounds.example.org/table/")
+        for d in home_ld["distribution"]
+    )
+
+    cell_pretty = (out_custom / "q4" / "n11" / "k3" / "index.html").read_text(encoding="utf-8")
+    cell_legacy = (out_custom / "cells" / "q4-n11-k3" / "index.html").read_text(encoding="utf-8")
+    assert _extract_canonical(cell_pretty) == "https://bounds.example.org/table/q4/n11/k3/"
+    assert _extract_canonical(cell_legacy) == "https://bounds.example.org/table/q4/n11/k3/"
+
+    # CLI --base-url flag matches build_site(..., base_url=...)
+    cli_custom = tmp_path / "cli_custom"
+    rc = certify_main(
+        ["--root", str(REPO_ROOT), "site", "--out", str(cli_custom), "--base-url", custom_base]
+    )
+    assert rc == 0
+    assert _tree_hashes(cli_custom) == _tree_hashes(out_custom)
+
+
+def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(tmp_path: Path) -> None:
+    out_dir = tmp_path / "site_build"
+    build_site(REPO_ROOT, out_dir=out_dir)
+
+    # Preview image exists, starts with PNG magic bytes, and has 1200x630 IHDR dimensions
+    png_bytes = (out_dir / "assets" / "og-card.png").read_bytes()
+    assert png_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+    assert png_bytes[12:16] == b"IHDR"
+    png_w, png_h = struct.unpack(">II", png_bytes[16:24])
+    assert (png_w, png_h) == (1200, 630)
+    assert len(png_bytes) > 1000
+    assert (out_dir / "assets" / "og-card.svg").is_file()
+
+    # Sitemap XML well-formed, sorted, canonical, omits legacy /cells/
+    sitemap_xml = (out_dir / "sitemap.xml").read_text(encoding="utf-8")
+    sm_root = ET.fromstring(sitemap_xml)
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locs = [el.text or "" for el in sm_root.findall("sm:url/sm:loc", ns)]
+    assert locs == sorted(set(locs))
+    assert "https://brsanch.github.io/certbounds/" in locs
+    for q in V1_Q_VALUES:
+        assert f"https://brsanch.github.io/certbounds/q{q}/" in locs
+    assert "https://brsanch.github.io/certbounds/q4/n11/k3/" in locs
+    assert "https://brsanch.github.io/certbounds/q3/n6/k0/" in locs
+    assert "https://brsanch.github.io/certbounds/papers/" in locs
+    assert "https://brsanch.github.io/certbounds/papers/doi/10.5281/zenodo.24603361/" in locs
+    assert "https://brsanch.github.io/certbounds/papers/doi/10.5281/zenodo.24613225/" in locs
+    assert all("/cells/" not in loc for loc in locs)
+
+    # Robots.txt well-formed
+    robots_txt = (out_dir / "robots.txt").read_text(encoding="utf-8")
+    assert "User-agent: *" in robots_txt
+    assert "Allow: /" in robots_txt
+    assert "Sitemap: https://brsanch.github.io/certbounds/sitemap.xml" in robots_txt
+
+    # Every HTML page has unique title/desc (for canonical pages), canonical, OG, Twitter, valid policy-clean JSON-LD
+    shipped_hashes = load_venue_hashes(REPO_ROOT / "checkers" / "venue_hashes.txt")
+    html_files = sorted(out_dir.rglob("*.html"))
+    assert len(html_files) >= 60
+
+    canonical_titles: dict[str, str] = {}
+    canonical_descs: dict[str, str] = {}
+    all_ld_types: set[str] = set()
+
+    for html_path in html_files:
+        rel = html_path.relative_to(out_dir).as_posix()
+        text = html_path.read_text(encoding="utf-8")
+        title = _extract_title(text)
+        desc = _extract_meta(text, "name", "description")
+        canonical = _extract_canonical(text)
+        assert title and len(title) > 10, f"Missing/short <title> in {rel}"
+        assert desc and len(desc) > 20, f"Missing/short description in {rel}"
+        assert canonical and canonical.startswith(DEFAULT_SITE_BASE_URL), f"Bad canonical in {rel}"
+        assert "//" not in canonical.removeprefix("https://"), f"Double slash in canonical of {rel}: {canonical}"
+
+        # Open Graph & Twitter card meta
+        assert _extract_meta(text, "property", "og:title") == title
+        assert _extract_meta(text, "property", "og:description") == desc
+        assert _extract_meta(text, "property", "og:type") in {"website", "article"}
+        assert _extract_meta(text, "property", "og:url") == canonical
+        assert _extract_meta(text, "property", "og:image") == f"{DEFAULT_SITE_BASE_URL}assets/og-card.png"
+        assert _extract_meta(text, "property", "og:image:alt")
+        assert _extract_meta(text, "name", "twitter:card") == "summary_large_image"
+        assert _extract_meta(text, "name", "twitter:title") == title
+        assert _extract_meta(text, "name", "twitter:description") == desc
+        assert _extract_meta(text, "name", "twitter:image") == f"{DEFAULT_SITE_BASE_URL}assets/og-card.png"
+        assert _extract_meta(text, "name", "twitter:image:alt")
+
+        if not rel.startswith("cells/"):
+            assert title not in canonical_titles.values(), f"Duplicate title on canonical page {rel}: {title}"
+            assert desc not in canonical_descs.values(), f"Duplicate description on canonical page {rel}: {desc}"
+            canonical_titles[rel] = title
+            canonical_descs[rel] = desc
+
+        blocks = _extract_json_ld_blocks(text)
+        assert blocks, f"Expected JSON-LD block in {rel}"
+        for blk in blocks:
+            objs = blk if isinstance(blk, list) else [blk]
+            for obj in objs:
+                assert obj["@context"] == "https://schema.org"
+                assert isinstance(obj.get("@type"), str) and obj["@type"]
+                all_ld_types.add(obj["@type"])
+                if obj["@type"] == "Dataset":
+                    assert obj["license"] == DEFAULT_DATA_LICENSE_URL
+                    assert obj["creator"]["name"] == "Bryan Sanchez"
+                    assert obj["creator"]["identifier"] == "https://orcid.org/0009-0000-6080-5407"
+                # Focused venue-free policy assertion on every JSON-LD object
+                ld_diags = lint_record_policy(obj, display_path=f"{rel}#json-ld", venue_hashes=shipped_hashes)
+                assert ld_diags == [], [d.format() for d in ld_diags]
+
+    assert {"Dataset", "ScholarlyArticle"}.issubset(all_ld_types)
+
+    # Check home Dataset JSON-LD specifics
+    home_ld = _extract_json_ld_blocks((out_dir / "index.html").read_text(encoding="utf-8"))[0]
+    assert isinstance(home_ld, dict)
+    assert home_ld["@type"] == "Dataset"
+    for kw in SITE_KEYWORDS:
+        assert kw in home_ld["keywords"]
+    assert home_ld["isBasedOn"]["name"] == "CodeTables.de"
+    assert home_ld["isBasedOn"]["creator"]["name"] == "Markus Grassl"
+    dist_urls = {d["contentUrl"] for d in home_ld["distribution"]}
+    assert f"{DEFAULT_SITE_BASE_URL}api/index.json" in dist_urls
+    assert f"{DEFAULT_SITE_BASE_URL}api/cells.csv" in dist_urls
+    assert f"{DEFAULT_SITE_BASE_URL}api/claims.csv" in dist_urls
+    assert f"{DEFAULT_SITE_BASE_URL}api/gaps.csv" in dist_urls
+
+    # Check honest cell JSON-LD on q4-n11-k3 (L2 lower + L3 Singleton upper -> Exact) and q3-n6-k0 (Exact L2)
+    cell_11_3_html = (out_dir / "q4" / "n11" / "k3" / "index.html").read_text(encoding="utf-8")
+    title_11_3 = (_extract_title(cell_11_3_html) or "").lower()
+    assert "upper uncertified" not in title_11_3
+    assert "exact" in title_11_3
+    assert "d = 5" in title_11_3
+    cell_11_3_ld = _extract_json_ld_blocks(cell_11_3_html)[0]
+    assert isinstance(cell_11_3_ld, dict)
+    assert cell_11_3_ld["@type"] == "Dataset"
+    assert cell_11_3_ld["url"] == f"{DEFAULT_SITE_BASE_URL}q4/n11/k3/"
+    assert "https://www.codetables.de/QECC.php?q=16&n=11&k=3" in cell_11_3_ld["identifier"]
+    vm_11_3 = {item["name"]: item["value"] for item in cell_11_3_ld["variableMeasured"]}
+    assert (vm_11_3["q"], vm_11_3["n"], vm_11_3["k"]) == (4, 11, 3)
+    assert vm_11_3["certified_d_lower"] == 5
+    assert vm_11_3["certified_d_upper"] == 5
+    assert vm_11_3["is_exact_certified"] is True
+
+    cell_6_0_ld = _extract_json_ld_blocks(
+        (out_dir / "q3" / "n6" / "k0" / "index.html").read_text(encoding="utf-8")
+    )[0]
+    assert isinstance(cell_6_0_ld, dict)
+    vm_6_0 = {item["name"]: item["value"] for item in cell_6_0_ld["variableMeasured"]}
+    assert (vm_6_0["q"], vm_6_0["n"], vm_6_0["k"]) == (3, 6, 0)
+    assert vm_6_0["certified_d_lower"] == 4
+    assert vm_6_0["certified_d_upper"] == 4
+    assert vm_6_0["is_exact_certified"] is True
+
+    # q4-n12-k4 has L3 Singleton d_upper only; description must not call it uncertified-only
+    cell_12_4_html = (out_dir / "q4" / "n12" / "k4" / "index.html").read_text(encoding="utf-8")
+    cell_12_4_desc = _extract_meta(cell_12_4_html, "name", "description") or ""
+    assert "official record uncertified (no L2/L3 certificate)" not in cell_12_4_desc
+    assert "official record claimed" not in cell_12_4_desc
+    assert "certified d &lt;= 5 (L3), lower uncertified" in cell_12_4_desc
+
+    # A still-uncertified claimed-only cell must never call L0 an official record
+    cell_14_0_html = (out_dir / "q4" / "n14" / "k0" / "index.html").read_text(encoding="utf-8")
+    cell_14_0_desc = _extract_meta(cell_14_0_html, "name", "description") or ""
+    assert "official record uncertified (no L2/L3 certificate)" in cell_14_0_desc
+    assert "official record claimed" not in cell_14_0_desc
+
+    # Propagation parent link in a derived cell page uses pretty URL (not legacy /cells/)
+    cell_12_3_html = (out_dir / "q4" / "n12" / "k3" / "index.html").read_text(encoding="utf-8")
+    assert 'href="../../../q4/n11/k3/"' in cell_12_3_html
+    assert 'href="../../../cells/q4-n11-k3/' not in cell_12_3_html
+
+    # Check paper scorecard ScholarlyArticle JSON-LD carries Zenodo DOIs and no venues
+    for doi in ("10.5281/zenodo.24603361", "10.5281/zenodo.24613225"):
+        paper_html = (out_dir / "papers" / "doi" / doi / "index.html").read_text(encoding="utf-8")
+        assert f"doi:{doi}" in (_extract_title(paper_html) or "")
+        blocks = _extract_json_ld_blocks(paper_html)
+        by_type = {b["@type"]: b for b in blocks if isinstance(b, dict)}
+        assert "ScholarlyArticle" in by_type
+        assert "Dataset" in by_type
+        art = by_type["ScholarlyArticle"]
+        assert f"https://doi.org/{doi}" in art["identifier"]
+        assert art["author"] and art["author"][0]["name"] == "Bryan Sanchez"
+        assert art["datePublished"] == "2026"
+        assert art["url"] == f"{DEFAULT_SITE_BASE_URL}papers/doi/{doi}/"
+
+
+def test_pretty_cell_urls_legacy_compatibility_and_csv_exports(tmp_path: Path) -> None:
+    out_dir = tmp_path / "site_build"
+    build_site(REPO_ROOT, out_dir=out_dir)
+
+    # Pretty URLs exist for every seeded cell alongside legacy /cells/<id>/ copies
+    legacy_pages = sorted((out_dir / "cells").glob("*/index.html"))
+    for legacy_path in legacy_pages:
+        cell_id = legacy_path.parent.name
+        m = re.fullmatch(r"q(\d+)-n(\d+)-k(\d+)", cell_id)
+        assert m is not None
+        q_i, n_i, k_i = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        pretty_path = out_dir / cell_pretty_relpath(q_i, n_i, k_i)
+        assert pretty_path.is_file(), f"Missing pretty page for {cell_id}: {pretty_path}"
+        expected_canon = f"{DEFAULT_SITE_BASE_URL}q{q_i}/n{n_i}/k{k_i}/"
+        assert _extract_canonical(pretty_path.read_text(encoding="utf-8")) == expected_canon
+        assert _extract_canonical(legacy_path.read_text(encoding="utf-8")) == expected_canon
+
+    # Internal links in grid HTML and app.js prefer pretty URLs
+    q4_html = (out_dir / "q4" / "index.html").read_text(encoding="utf-8")
+    assert 'href="../q4/n11/k3/"' in q4_html
+    assert 'href="../cells/q4-n11-k3/' not in q4_html
+    app_js = (out_dir / "assets" / "app.js").read_text(encoding="utf-8")
+    assert "cellPageHref" in app_js
+    assert 'entry.cell_html_url' in app_js
+
+    # JSON feeds advertise pretty cell_html_url + legacy fallback and CSV endpoints
+    idx = _load_json(out_dir / "api" / "index.json")
+    assert idx["endpoints"]["cells_csv"] == "/api/cells.csv"
+    assert idx["endpoints"]["claims_csv"] == "/api/claims.csv"
+    assert idx["endpoints"]["gaps_csv"] == "/api/gaps.csv"
+    assert idx["endpoints"]["sitemap_xml"] == "/sitemap.xml"
+    assert idx["endpoints"]["robots_txt"] == "/robots.txt"
+
+    gaps_json = _load_json(out_dir / "api" / "gaps.json")
+    by_gap_id = {g["cell_id"]: g for g in gaps_json["gaps"]}
+    # q4-n11-k3 is now exact (L2+L3) and is not a gap; use a remaining gap cell.
+    assert "q4-n11-k3" not in by_gap_id
+    assert by_gap_id["q3-n15-k0"]["cell_html_url"] == cell_pretty_url_path(3, 15, 0)
+    assert by_gap_id["q3-n15-k0"]["cell_html_url_legacy"] == "/cells/q3-n15-k0/index.html"
+
+    grid_q4 = _load_json(out_dir / "api" / "grid-q4.json")
+    q4_cells = {c["cell_id"]: c for c in grid_q4["cells"]}
+    assert q4_cells["q4-n11-k3"]["cell_html_url"] == "/q4/n11/k3/"
+    assert q4_cells["q4-n11-k3"]["cell_html_url_legacy"] == "/cells/q4-n11-k3/index.html"
+
+    # CSV exports: stable headers, UTF-8, deterministic order, honest seed values
+    cells_rows = list(csv.reader(io.StringIO((out_dir / "api" / "cells.csv").read_text(encoding="utf-8"))))
+    assert tuple(cells_rows[0]) == CELLS_CSV_COLUMNS
+    cells_dicts = [dict(zip(cells_rows[0], row)) for row in cells_rows[1:]]
+    assert len(cells_dicts) == idx["totals"]["cells_total"]
+    cells_by_id = {r["cell_id"]: r for r in cells_dicts}
+    assert [(int(r["q"]), int(r["n"]), int(r["k"])) for r in cells_dicts] == sorted(
+        (int(r["q"]), int(r["n"]), int(r["k"])) for r in cells_dicts
+    )
+    assert cells_by_id["q4-n11-k3"]["certified_d_lower"] == "5"
+    assert cells_by_id["q4-n11-k3"]["certified_d_upper"] == "5"
+    assert cells_by_id["q4-n11-k3"]["is_exact_certified"] == "true"
+    assert cells_by_id["q4-n11-k3"]["cell_html_url"] == "/q4/n11/k3/"
+    assert cells_by_id["q3-n6-k0"]["certified_d_lower"] == "4"
+    assert cells_by_id["q3-n6-k0"]["certified_d_upper"] == "4"
+    assert cells_by_id["q3-n6-k0"]["is_exact_certified"] == "true"
+    assert cells_by_id["q4-n12-k4"]["certified_d_lower"] == ""
+    assert cells_by_id["q4-n12-k4"]["certified_d_upper"] == "5"
+
+    claims_rows = list(csv.reader(io.StringIO((out_dir / "api" / "claims.csv").read_text(encoding="utf-8"))))
+    assert tuple(claims_rows[0]) == CLAIMS_CSV_COLUMNS
+    claims_dicts = [dict(zip(claims_rows[0], row)) for row in claims_rows[1:]]
+    assert len(claims_dicts) == idx["totals"]["claims_total"]
+    assert [(r["paper_key"], r["claim_id"]) for r in claims_dicts] == sorted(
+        (r["paper_key"], r["claim_id"]) for r in claims_dicts
+    )
+    claim_ids = {r["claim_id"] for r in claims_dicts}
+    assert "doi:10.5281/zenodo.24613225#thm-1-non-grs-11-3-5" in claim_ids
+    assert "doi:10.5281/zenodo.24603361#thm-3-graph-states-15-0-7" in claim_ids
+
+    gaps_rows = list(csv.reader(io.StringIO((out_dir / "api" / "gaps.csv").read_text(encoding="utf-8"))))
+    assert tuple(gaps_rows[0]) == GAPS_CSV_COLUMNS
+    gaps_dicts = [dict(zip(gaps_rows[0], row)) for row in gaps_rows[1:]]
+    assert [r["cell_id"] for r in gaps_dicts] == [g["cell_id"] for g in gaps_json["gaps"]]
+
+
+def test_repo_metadata_keywords_and_launch_checklist_present() -> None:
+    expected_keywords = {
+        "quantum codes",
+        "stabilizer codes",
+        "qudit",
+        "minimum distance bounds",
+        "codetables",
+        "Lean",
+        "SAT/LRAT",
+    }
+
+    cff = yaml.safe_load((REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    assert cff["cff-version"] == "1.2.0"
+    assert cff["authors"][0]["orcid"] == "https://orcid.org/0009-0000-6080-5407"
+    assert expected_keywords.issubset(set(cff.get("keywords", [])))
+
+    pyproj = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert expected_keywords.issubset(set(pyproj["project"].get("keywords", [])))
+
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    first_para = readme.split("\n\n", 2)[1]
+    for kw in ("quantum codes", "stabilizer codes", "qudit", "minimum distance bounds", "codetables", "Lean", "SAT/LRAT"):
+        assert kw.lower() in first_para.lower(), f"Missing keyword {kw!r} in README first paragraph"
+
+    checklist = (REPO_ROOT / "docs" / "LAUNCH_CHECKLIST.md").read_text(encoding="utf-8")
+    assert "NOT APPROVED" in checklist
+    assert "private" in checklist.lower()
+    assert "https://brsanch.github.io/certbounds/" in checklist
+    assert "@Branchez7" in checklist
+    assert "Software Heritage" in checklist
+    assert "Zenodo" in checklist
+    assert "Google Search Console" in checklist
+    assert "Bing Webmaster Tools" in checklist

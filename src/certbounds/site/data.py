@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass
+import io
 from pathlib import Path
 import re
 import subprocess
@@ -65,6 +67,26 @@ def parse_cell_id(cell_id: str) -> tuple[int, int, int] | None:
 def cell_yaml_relpath(q: int, n: int, k: int) -> str:
     """Return canonical zero-padded cell YAML path relative to repo root."""
     return f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml"
+
+
+def cell_pretty_relpath(q: int, n: int, k: int) -> str:
+    """Return human-readable cell HTML path relative to site root (unpadded integers)."""
+    return f"q{q}/n{n}/k{k}/index.html"
+
+
+def cell_pretty_url_path(q: int, n: int, k: int) -> str:
+    """Return canonical root-relative pretty URL path for a cell, e.g. '/q4/n11/k3/'."""
+    return f"/q{q}/n{n}/k{k}/"
+
+
+def cell_legacy_relpath(cell_id: str) -> str:
+    """Return legacy cell HTML path relative to site root."""
+    return f"cells/{cell_id}/index.html"
+
+
+def cell_legacy_url_path(cell_id: str) -> str:
+    """Return legacy root-relative cell HTML path, e.g. '/cells/q4-n11-k3/index.html'."""
+    return f"/cells/{cell_id}/index.html"
 
 
 def format_bound_range(d_lower: int | None, d_upper: int | None) -> str:
@@ -600,8 +622,13 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
         "papers": papers_index,
         "endpoints": {
             "llms_txt": "/llms.txt",
+            "robots_txt": "/robots.txt",
+            "sitemap_xml": "/sitemap.xml",
             "index": "/api/index.json",
             "gaps": "/api/gaps.json",
+            "gaps_csv": "/api/gaps.csv",
+            "cells_csv": "/api/cells.csv",
+            "claims_csv": "/api/claims.csv",
             "literature_cited_claims": "/api/literature-cited-claims.json",
             "grids": {str(q): f"/api/grid-q{q}.json" for q in V1_Q_VALUES},
             "schemas": {
@@ -638,7 +665,8 @@ def build_gaps_feed(dataset: SiteDataset) -> dict[str, Any]:
                 "certified_d_upper": c.certified_d_upper,
                 "codetables_url": c.codetables_url,
                 "codetables_credit": CODETABLES_CREDIT_TEXT,
-                "cell_html_url": f"/cells/{c.cell_id}/index.html",
+                "cell_html_url": cell_pretty_url_path(c.q, c.n, c.k),
+                "cell_html_url_legacy": cell_legacy_url_path(c.cell_id),
                 "record": c.record,
             }
         )
@@ -763,7 +791,8 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
                     if summary.has_any_certified
                     else None
                 )
-                entry["cell_html_url"] = f"/cells/{summary.cell_id}/index.html"
+                entry["cell_html_url"] = cell_pretty_url_path(summary.q, summary.n, summary.k)
+                entry["cell_html_url_legacy"] = cell_legacy_url_path(summary.cell_id)
                 entry["linked_claims"] = [
                     {
                         "claim_id": ref.claim_id,
@@ -812,3 +841,200 @@ def build_paper_feed(paper: PaperBundle) -> dict[str, Any]:
         "counts": dict(paper.counts),
         "claims": list(paper.claims),
     }
+
+
+CELLS_CSV_COLUMNS: tuple[str, ...] = (
+    "cell_id",
+    "q",
+    "n",
+    "k",
+    "default_family",
+    "state",
+    "claimed_d_lower",
+    "claimed_d_lower_trust",
+    "claimed_d_upper",
+    "claimed_d_upper_trust",
+    "certified_d_lower",
+    "certified_d_lower_trust",
+    "certified_d_upper",
+    "certified_d_upper_trust",
+    "is_exact_certified",
+    "has_gap",
+    "gap_sides",
+    "cell_html_url",
+    "codetables_url",
+    "yaml_path",
+)
+
+CLAIMS_CSV_COLUMNS: tuple[str, ...] = (
+    "claim_id",
+    "paper_key",
+    "paper_display_id",
+    "paper_title",
+    "paper_authors",
+    "year",
+    "doi",
+    "arxiv",
+    "arxiv_version",
+    "repo_url",
+    "commit",
+    "locator",
+    "kind",
+    "q",
+    "n",
+    "k",
+    "d_lower",
+    "d_upper",
+    "code_family",
+    "distance_mode",
+    "status",
+    "highest_trust_level",
+    "linked_cells",
+    "summary",
+    "paper_html_url",
+)
+
+GAPS_CSV_COLUMNS: tuple[str, ...] = (
+    "cell_id",
+    "q",
+    "n",
+    "k",
+    "hilbert_dim",
+    "default_family",
+    "gap_sides",
+    "claimed_d_lower",
+    "claimed_d_upper",
+    "certified_d_lower",
+    "certified_d_upper",
+    "cell_html_url",
+    "codetables_url",
+)
+
+
+def _csv_val(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
+
+
+def build_cells_csv(dataset: SiteDataset) -> str:
+    """Build deterministic UTF-8 /api/cells.csv ordered by ascending (q, n, k)."""
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(CELLS_CSV_COLUMNS)
+    ordered = sorted(dataset.cells_by_id.values(), key=lambda c: (c.q, c.n, c.k))
+    for c in ordered:
+        assert c.record is not None
+        writer.writerow(
+            [
+                c.cell_id,
+                c.q,
+                c.n,
+                c.k,
+                c.record["default_family"],
+                c.state,
+                _csv_val(c.claimed_d_lower),
+                _csv_val(c.claimed_d_lower_trust),
+                _csv_val(c.claimed_d_upper),
+                _csv_val(c.claimed_d_upper_trust),
+                _csv_val(c.certified_d_lower),
+                _csv_val(c.certified_d_lower_trust),
+                _csv_val(c.certified_d_upper),
+                _csv_val(c.certified_d_upper_trust),
+                _csv_val(c.is_exact_certified),
+                _csv_val(c.has_gap),
+                ";".join(c.gap_sides),
+                cell_pretty_url_path(c.q, c.n, c.k),
+                c.codetables_url,
+                cell_yaml_relpath(c.q, c.n, c.k),
+            ]
+        )
+    return buf.getvalue()
+
+
+def build_claims_csv(dataset: SiteDataset) -> str:
+    """Build deterministic UTF-8 /api/claims.csv ordered by ascending (paper_key, claim_id)."""
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(CLAIMS_CSV_COLUMNS)
+    rows: list[tuple[str, str, PaperBundle, dict[str, Any]]] = []
+    for pb in dataset.papers:
+        for rec in pb.claims:
+            rows.append((pb.paper_key, str(rec["claim_id"]), pb, rec))
+    rows.sort(key=lambda item: (item[0], item[1]))
+
+    for _, cid, pb, rec in rows:
+        p_src = pb.paper_record["source"]
+        c_src = rec["source"]
+        stmt = rec["statement"]
+        params = stmt.get("parameters") if isinstance(stmt.get("parameters"), dict) else {}
+        declared = stmt["declared_scope"]
+        doi = c_src.get("doi") or p_src.get("doi") or ""
+        arxiv = c_src.get("arxiv") or p_src.get("arxiv") or ""
+        arxiv_ver = c_src.get("version") or p_src.get("version") or ""
+        repo_url = c_src.get("repo_url") or p_src.get("repo_url") or ""
+        commit = c_src.get("commit") or p_src.get("commit") or ""
+        year = c_src.get("year") if c_src.get("year") is not None else p_src.get("year")
+        authors = p_src.get("authors") or c_src.get("authors") or []
+        linked_cells = ";".join(str(x) for x in stmt.get("linked_cells", []))
+        writer.writerow(
+            [
+                cid,
+                pb.paper_key,
+                pb.display_id,
+                p_src["title"],
+                "; ".join(str(a) for a in authors),
+                _csv_val(year),
+                str(doi),
+                str(arxiv),
+                str(arxiv_ver),
+                str(repo_url),
+                str(commit),
+                str(c_src.get("locator", "")),
+                str(stmt.get("kind", "")),
+                _csv_val(params.get("q")),
+                _csv_val(params.get("n")),
+                _csv_val(params.get("k")),
+                _csv_val(params.get("d_lower")),
+                _csv_val(params.get("d_upper")),
+                str(declared.get("code_family", "")),
+                str(declared.get("distance_mode", "")),
+                str(rec["status"]),
+                str(rec["highest_trust_level"]),
+                linked_cells,
+                str(stmt.get("summary", "")),
+                f"{pb.html_url}#{claim_anchor_slug(cid)}",
+            ]
+        )
+    return buf.getvalue()
+
+
+def build_gaps_csv(dataset: SiteDataset) -> str:
+    """Build deterministic UTF-8 /api/gaps.csv ordered by ascending (q^n, n, k, q)."""
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(GAPS_CSV_COLUMNS)
+    gap_cells = [c for c in dataset.cells_by_id.values() if c.has_gap]
+    gap_cells.sort(key=lambda c: (c.q**c.n, c.n, c.k, c.q))
+    for c in gap_cells:
+        assert c.record is not None
+        writer.writerow(
+            [
+                c.cell_id,
+                c.q,
+                c.n,
+                c.k,
+                c.q**c.n,
+                c.record["default_family"],
+                ";".join(c.gap_sides),
+                _csv_val(c.claimed_d_lower),
+                _csv_val(c.claimed_d_upper),
+                _csv_val(c.certified_d_lower),
+                _csv_val(c.certified_d_upper),
+                cell_pretty_url_path(c.q, c.n, c.k),
+                c.codetables_url,
+            ]
+        )
+    return buf.getvalue()

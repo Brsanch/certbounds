@@ -1,6 +1,6 @@
 # CertBounds
 
-Machine-checked bounds for `[[n, k, d]]_q` quantum error-correcting codes, plus an identifier-keyed per-paper claims view.
+Machine-checked minimum distance bounds for `[[n, k, d]]_q` quantum codes — covering qubit and qudit stabilizer codes and general quantum error-correcting codes — paired with an identifier-keyed per-paper claims view. Building on Markus Grassl's [codetables.de](https://www.codetables.de/) as the foundational `L0` baseline, CertBounds separates literature claims from CI-verified official records backed by SAT/LRAT (`cake_lpr`) proofs and Lean 4 kernel theorems.
 
 **Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), propagation checker, Lean 4 `QeccFarkas` axiom gate, Lean 4 quantum Singleton bound with an L3 declaration comparator, seeded `q=3` and `q=4` cells and paper claims, and deterministic static site generator.
 
@@ -45,7 +45,7 @@ Run the unit test suite, schema + policy gate, and full offline verification gat
 
 ## Static site generation
 
-Build the deterministic static views, JSON feeds, copied schemas, and `llms.txt` into the gitignored `site/_build/` directory:
+Build the deterministic static views, JSON and CSV feeds (`/api/*.json`, `/api/*.csv`), `sitemap.xml`, `robots.txt`, copied schemas, and `llms.txt` into the gitignored `site/_build/` directory:
 
 ```bash
 ./certify site
@@ -102,7 +102,7 @@ this repository.
 - `claims/` per-paper claim and paper records
 - `certificates/` content-addressed certificate records and in-repo LRAT proofs
 - generated site pages and machine-readable feeds (`site/_build/`, including
-  `/api/*.json`)
+  `/api/*.json` and `/api/*.csv`)
 - GitHub Release proof assets (`proofs-v1`, `proofs-v2`, and later proof
   releases)
 

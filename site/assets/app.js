@@ -39,6 +39,23 @@
     return String(num).padStart(width, "0");
   }
 
+  function parseCellId(cellId) {
+    const m = /^q([0-9]+)-n([0-9]+)-k([0-9]+)$/.exec(String(cellId ?? ""));
+    if (!m) return null;
+    return { q: Number(m[1]), n: Number(m[2]), k: Number(m[3]) };
+  }
+
+  function cellPageHref(base, cellId, entry) {
+    if (entry && typeof entry.cell_html_url === "string" && entry.cell_html_url) {
+      return base + entry.cell_html_url.replace(/^\//, "");
+    }
+    const parsed = parseCellId(cellId);
+    if (parsed) {
+      return base + "q" + parsed.q + "/n" + parsed.n + "/k" + parsed.k + "/";
+    }
+    return base + "cells/" + encodeURIComponent(String(cellId)) + "/index.html";
+  }
+
   function certKindShort(cert) {
     if (!cert || !cert.certificate_kind) return "certificate";
     const kind = cert.certificate_kind;
@@ -162,7 +179,7 @@
     }
     if (sideData.certificate && sideData.certificate.propagation) {
       const p = sideData.certificate.propagation;
-      const parentUrl = base + "cells/" + encodeURIComponent(String(p.parent_cell_id)) + "/index.html";
+      const parentUrl = cellPageHref(base, p.parent_cell_id, null);
       detail += ' &middot; ' + esc(p.rule) + " (" + esc(p.direction) + ') from <a href="' + esc(parentUrl) + '">' +
         esc(p.parent_cell_id) + "</a>";
     }
@@ -212,7 +229,7 @@
     let standaloneLink = "";
     if (entry.has_record) {
       standaloneLink =
-        '<a class="pill pill-outline" href="' + esc(base + "cells/" + encodeURIComponent(String(cellId)) + "/index.html") +
+        '<a class="pill pill-outline" href="' + esc(cellPageHref(base, cellId, entry)) +
         '">Standalone page &rarr;</a>';
     }
 

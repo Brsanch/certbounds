@@ -2,24 +2,39 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import gzip
 import json
 from pathlib import Path
+import re
 import shutil
 from typing import Any
 
 from certbounds.cli import default_repo_root
 from certbounds.schemas import SCHEMA_FILES, default_schemas_dir, load_schema_bundle, validate_record_schema
 from certbounds.semantics import validate_record_semantics
+from certbounds.site.config import (
+    DEFAULT_SITE_BASE_URL,
+    DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER,
+    SiteConfig,
+    is_placeholder_url,
+    make_site_config,
+    normalize_base_url,
+)
 from certbounds.site.data import (
     SiteDataset,
     V1_Q_VALUES,
+    build_cells_csv,
+    build_claims_csv,
+    build_gaps_csv,
     build_gaps_feed,
     build_grid_feed,
     build_index_feed,
     build_literature_cited_feed,
     build_paper_feed,
+    cell_legacy_relpath,
+    cell_pretty_relpath,
+    cell_pretty_url_path,
     load_site_dataset,
 )
 from certbounds.site.render import (
@@ -27,12 +42,16 @@ from certbounds.site.render import (
     render_grid_page,
     render_paper_scorecard_page,
     render_papers_index_page,
+    render_robots_txt,
+    render_sitemap_xml,
 )
 
 DEFAULT_GRID_Q = 4
 _MANAGED_TOP_ENTRIES: tuple[str, ...] = (
     "index.html",
     "llms.txt",
+    "robots.txt",
+    "sitemap.xml",
     "LICENSE",
     "LICENSE-DATA",
     "q2",
@@ -58,6 +77,8 @@ class SiteBuildResult:
     gaps_total: int
     literature_cited_total: int
     grid_gzip_bytes: dict[int, int]
+    site_base_url: str = DEFAULT_SITE_BASE_URL
+    site_base_url_is_placeholder: bool = DEFAULT_SITE_BASE_URL_IS_PLACEHOLDER
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -69,6 +90,8 @@ class SiteBuildResult:
             "gaps_total": self.gaps_total,
             "literature_cited_total": self.literature_cited_total,
             "grid_gzip_bytes": {str(q): size for q, size in sorted(self.grid_gzip_bytes.items())},
+            "site_base_url": self.site_base_url,
+            "site_base_url_is_placeholder": self.site_base_url_is_placeholder,
         }
 
 
@@ -81,6 +104,9 @@ def _base_prefix(rel_posix_path: str) -> str:
     return "../" * depth
 
 
+_MANAGED_Q_DIR_RE = re.compile(r"^q[0-9]+$")
+
+
 def _clean_managed_entries(out_dir: Path) -> None:
     if not out_dir.exists():
         return
@@ -90,6 +116,9 @@ def _clean_managed_entries(out_dir: Path) -> None:
             shutil.rmtree(target)
         elif target.exists() or target.is_symlink():
             target.unlink()
+    for child in list(out_dir.iterdir()):
+        if child.is_dir() and _MANAGED_Q_DIR_RE.fullmatch(child.name):
+            shutil.rmtree(child)
 
 
 def _resolve_schemas_dir(repo_root: Path) -> Path:
@@ -168,10 +197,29 @@ def _validate_dataset_records(dataset: SiteDataset, schemas_dir: Path, repo_root
         raise ValueError(f"Site dataset failed schema/semantic validation ({len(errors)} issue(s)): {preview}")
 
 
-def build_site(repo_root: Path, out_dir: Path | None = None) -> SiteBuildResult:
+def build_site(
+    repo_root: Path,
+    out_dir: Path | None = None,
+    *,
+    base_url: str | None = None,
+    config: SiteConfig | None = None,
+) -> SiteBuildResult:
     """Build the complete static CertBounds site deterministically into out_dir."""
     root = repo_root.resolve()
     target_dir = (out_dir if out_dir is not None else (root / "site" / "_build")).resolve()
+    if config is not None:
+        if base_url is not None:
+            norm = normalize_base_url(base_url)
+            site_config = replace(
+                config,
+                base_url=norm,
+                is_placeholder_base_url=is_placeholder_url(norm),
+            )
+        else:
+            site_config = config
+    else:
+        site_config = make_site_config(base_url)
+
     schemas_dir = _resolve_schemas_dir(root)
     dataset = load_site_dataset(root)
     _validate_dataset_records(dataset, schemas_dir, root)
@@ -204,14 +252,14 @@ def build_site(repo_root: Path, out_dir: Path | None = None) -> SiteBuildResult:
         schema_path = schemas_dir / filename
         _write_bytes(f"schemas/{filename}", schema_path.read_bytes())
 
-    # 3. Copy static CSS / JS assets
+    # 3. Copy static CSS / JS / SVG / PNG assets
     assets_dir = _resolve_assets_dir(root)
     for asset_path in sorted(assets_dir.rglob("*")):
         if asset_path.is_file():
             rel = asset_path.relative_to(assets_dir).as_posix()
             _write_bytes(f"assets/{rel}", asset_path.read_bytes())
 
-    # 4. Emit JSON feeds (protocol §1.1)
+    # 4. Emit JSON and CSV feeds (protocol §1.1 + stable tabular exports)
     index_feed = build_index_feed(dataset)
     gaps_feed = build_gaps_feed(dataset)
     lit_feed = build_literature_cited_feed(dataset)
@@ -219,6 +267,9 @@ def build_site(repo_root: Path, out_dir: Path | None = None) -> SiteBuildResult:
     _write_bytes("api/index.json", _dump_json_bytes(index_feed))
     _write_bytes("api/gaps.json", _dump_json_bytes(gaps_feed))
     _write_bytes("api/literature-cited-claims.json", _dump_json_bytes(lit_feed))
+    _write_text("api/cells.csv", build_cells_csv(dataset))
+    _write_text("api/claims.csv", build_claims_csv(dataset))
+    _write_text("api/gaps.csv", build_gaps_csv(dataset))
 
     grid_gzip_bytes: dict[int, int] = {}
     for q in V1_Q_VALUES:
@@ -231,24 +282,63 @@ def build_site(repo_root: Path, out_dir: Path | None = None) -> SiteBuildResult:
         paper_feed = build_paper_feed(paper)
         _write_bytes(f"api/papers/{paper.paper_key}.json", _dump_json_bytes(paper_feed))
 
-    # 5. Emit HTML views
+    # 5. Emit HTML views and collect canonical public URLs for sitemap.xml
+    sitemap_urls: list[str] = []
+
     # Root index.html defaults to q=4 grid (active dimension in grid-view.svg)
-    _write_text("index.html", render_grid_page(dataset, DEFAULT_GRID_Q, base=_base_prefix("index.html")))
+    _write_text(
+        "index.html",
+        render_grid_page(
+            dataset,
+            DEFAULT_GRID_Q,
+            base=_base_prefix("index.html"),
+            config=site_config,
+            is_home=True,
+        ),
+    )
+    sitemap_urls.append(site_config.abs_url(""))
 
     for q in V1_Q_VALUES:
         rel = f"q{q}/index.html"
-        _write_text(rel, render_grid_page(dataset, q, base=_base_prefix(rel)))
+        _write_text(
+            rel,
+            render_grid_page(dataset, q, base=_base_prefix(rel), config=site_config, is_home=False),
+        )
+        sitemap_urls.append(site_config.abs_url(f"q{q}/"))
 
     for cell_id, summary in dataset.cells_by_id.items():
-        rel = f"cells/{cell_id}/index.html"
-        _write_text(rel, render_cell_page(dataset, summary, base=_base_prefix(rel)))
+        pretty_rel = cell_pretty_relpath(summary.q, summary.n, summary.k)
+        _write_text(
+            pretty_rel,
+            render_cell_page(dataset, summary, base=_base_prefix(pretty_rel), config=site_config),
+        )
+        sitemap_urls.append(site_config.abs_url(cell_pretty_url_path(summary.q, summary.n, summary.k)))
+
+        # Keep legacy /cells/<cell_id>/ route working (canonical points at the pretty URL)
+        legacy_rel = cell_legacy_relpath(cell_id)
+        _write_text(
+            legacy_rel,
+            render_cell_page(dataset, summary, base=_base_prefix(legacy_rel), config=site_config),
+        )
 
     papers_idx_rel = "papers/index.html"
-    _write_text(papers_idx_rel, render_papers_index_page(dataset, base=_base_prefix(papers_idx_rel)))
+    _write_text(
+        papers_idx_rel,
+        render_papers_index_page(dataset, base=_base_prefix(papers_idx_rel), config=site_config),
+    )
+    sitemap_urls.append(site_config.abs_url("papers/"))
 
     for paper in dataset.papers:
         rel = f"papers/{paper.paper_key}/index.html"
-        _write_text(rel, render_paper_scorecard_page(dataset, paper, base=_base_prefix(rel)))
+        _write_text(
+            rel,
+            render_paper_scorecard_page(dataset, paper, base=_base_prefix(rel), config=site_config),
+        )
+        sitemap_urls.append(site_config.abs_url(f"papers/{paper.paper_key}/"))
+
+    # 6. Emit crawl discovery files (sitemap.xml + robots.txt)
+    _write_text("sitemap.xml", render_sitemap_xml(sitemap_urls))
+    _write_text("robots.txt", render_robots_txt(site_config))
 
     written.sort()
     return SiteBuildResult(
@@ -260,4 +350,6 @@ def build_site(repo_root: Path, out_dir: Path | None = None) -> SiteBuildResult:
         gaps_total=int(gaps_feed["count"]),
         literature_cited_total=int(lit_feed["count"]),
         grid_gzip_bytes=grid_gzip_bytes,
+        site_base_url=site_config.base_url,
+        site_base_url_is_placeholder=bool(site_config.is_placeholder_base_url),
     )

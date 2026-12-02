@@ -5,9 +5,11 @@ from __future__ import annotations
 import html
 import json
 import re
-from typing import Any
+from typing import Any, Sequence
 from urllib.parse import quote
+from xml.sax.saxutils import escape as xml_escape
 
+from certbounds.site.config import SiteConfig, make_site_config
 from certbounds.site.data import (
     CERTIFIED_TRUST_LEVELS,
     CLAIM_STATUSES,
@@ -15,6 +17,7 @@ from certbounds.site.data import (
     CODETABLES_CREDIT_TEXT,
     CODETABLES_HOME_URL,
     DEFERRED_Q_VALUES,
+    SCHEMA_VERSION,
     V1_N_MAX,
     V1_N_MIN,
     V1_Q_VALUES,
@@ -22,6 +25,7 @@ from certbounds.site.data import (
     LinkedClaimRef,
     PaperBundle,
     SiteDataset,
+    cell_pretty_url_path,
     cell_yaml_relpath,
     claim_anchor_slug,
     parse_cell_id,
@@ -29,6 +33,11 @@ from certbounds.site.data import (
 )
 
 _EXTERNAL_HTTP_RE = re.compile(r"^https?://[^\s\"'<>]+$")
+_Q_DIM_LABELS: dict[int, str] = {
+    2: "qubit",
+    3: "qutrit",
+    4: "ququart",
+}
 
 
 def _e(value: Any) -> str:
@@ -184,27 +193,470 @@ def _render_footer(*, base: str, active_q: int | None) -> str:
       <a href="{_e(base)}api/index.json">api/index.json</a>
       <a href="{_e(base)}api/gaps.json">api/gaps.json</a>
       <a href="{_e(base)}api/literature-cited-claims.json">api/literature-cited-claims.json</a>
+      <a href="{_e(base)}api/cells.csv">api/cells.csv</a>
+      <a href="{_e(base)}api/claims.csv">api/claims.csv</a>
+      <a href="{_e(base)}api/gaps.csv">api/gaps.csv</a>
       {grid_feed_link}
       <a href="{_e(base)}schemas/cell.schema.json">schemas/</a>
+      <a href="{_e(base)}sitemap.xml">sitemap.xml</a>
     </div>
   </footer>"""
+
+
+def _serialize_json_ld(obj: dict[str, Any]) -> str:
+    raw = json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False)
+    safe = raw.replace("</", "<\\/").replace("<!--", "\\u003c!--")
+    return f'  <script type="application/ld+json">\n{safe}\n  </script>'
+
+
+def _creator_json_ld(config: SiteConfig) -> dict[str, Any]:
+    return {
+        "@type": "Person",
+        "name": config.creator_name,
+        "identifier": config.creator_orcid,
+        "sameAs": config.creator_orcid,
+    }
+
+
+def _codetables_baseline_json_ld(url: str = CODETABLES_HOME_URL) -> dict[str, Any]:
+    return {
+        "@type": "Dataset",
+        "name": "CodeTables.de",
+        "url": url,
+        "creator": {
+            "@type": "Person",
+            "name": "Markus Grassl",
+        },
+    }
+
+
+def _data_download_ld(name: str, encoding_format: str, content_url: str) -> dict[str, Any]:
+    return {
+        "@type": "DataDownload",
+        "name": name,
+        "encodingFormat": encoding_format,
+        "contentUrl": content_url,
+    }
+
+
+def _cell_honest_status_summary(summary: CellSummary) -> str:
+    """Return a concise, strictly honest summary of a cell's claimed/certified bounds."""
+    if summary.is_exact_certified and not summary.has_gap and summary.certified_d_lower is not None:
+        trust = summary.exact_trust_level or "L2"
+        return f"exact {trust} d = {summary.certified_d_lower}"
+    if summary.certified_d_lower is not None and summary.certified_d_upper is not None:
+        return f"certified {summary.certified_d_lower} <= d <= {summary.certified_d_upper}"
+    if summary.certified_d_lower is not None:
+        return f"certified d >= {summary.certified_d_lower} ({summary.certified_d_lower_trust}), upper uncertified"
+    if summary.certified_d_upper is not None:
+        return f"certified d <= {summary.certified_d_upper} ({summary.certified_d_upper_trust}), lower uncertified"
+    if summary.display_claimed:
+        trusts = sorted(
+            {
+                t
+                for t in (summary.claimed_d_lower_trust, summary.claimed_d_upper_trust)
+                if isinstance(t, str) and t
+            }
+        )
+        trust_label = "/".join(trusts) if trusts else "L0"
+        return f"claimed {trust_label} {summary.display_claimed}, uncertified"
+    return "no recorded bounds"
+
+
+def _collect_source_identifiers(sources: Sequence[dict[str, Any]]) -> list[str]:
+    """Extract canonical external identifier URLs from YAML source records (venue-free)."""
+    ids: list[str] = []
+    seen: set[str] = set()
+
+    def _add(val: str) -> None:
+        if val and val not in seen:
+            seen.add(val)
+            ids.append(val)
+
+    for src in sources:
+        if not isinstance(src, dict):
+            continue
+        doi = src.get("doi")
+        if isinstance(doi, str) and doi:
+            _add(f"https://doi.org/{doi}")
+        arxiv = src.get("arxiv")
+        if isinstance(arxiv, str) and arxiv:
+            ver = str(src.get("version", ""))
+            _add(f"https://arxiv.org/abs/{arxiv}{ver}")
+        repo_url = _safe_external_href(src.get("repo_url"))
+        if repo_url is not None:
+            commit = src.get("commit")
+            if isinstance(commit, str) and commit:
+                _add(f"{repo_url}/tree/{commit}")
+            else:
+                _add(repo_url)
+        ct_url = _safe_external_href(src.get("codetables_url"))
+        if ct_url is not None:
+            _add(ct_url)
+    return ids
+
+
+def _collect_cell_identifiers(summary: CellSummary) -> list[str]:
+    ids: list[str] = [summary.cell_id, summary.codetables_url]
+    seen = set(ids)
+    rec = summary.record
+    if isinstance(rec, dict):
+        sources: list[dict[str, Any]] = []
+        claimed = rec.get("claimed")
+        if isinstance(claimed, dict):
+            for side in ("d_lower", "d_upper"):
+                entry = claimed.get(side)
+                if isinstance(entry, dict) and isinstance(entry.get("sources"), list):
+                    sources.extend(s for s in entry["sources"] if isinstance(s, dict))
+        for ext_id in _collect_source_identifiers(sources):
+            if ext_id not in seen:
+                seen.add(ext_id)
+                ids.append(ext_id)
+    return ids
+
+
+def _build_grid_json_ld(
+    *,
+    q: int,
+    canonical_url: str,
+    description: str,
+    config: SiteConfig,
+    is_home: bool,
+) -> dict[str, Any]:
+    creator = _creator_json_ld(config)
+    if is_home:
+        distributions = [
+            _data_download_ld("Site Index JSON", "application/json", config.abs_url("api/index.json")),
+            _data_download_ld("Open Certification Gaps JSON", "application/json", config.abs_url("api/gaps.json")),
+            _data_download_ld(
+                "Literature-Cited Claims JSON",
+                "application/json",
+                config.abs_url("api/literature-cited-claims.json"),
+            ),
+        ] + [
+            _data_download_ld(
+                f"q={qv} Grid JSON", "application/json", config.abs_url(f"api/grid-q{qv}.json")
+            )
+            for qv in V1_Q_VALUES
+        ] + [
+            _data_download_ld("Cells Table CSV", "text/csv", config.abs_url("api/cells.csv")),
+            _data_download_ld("Paper Claims CSV", "text/csv", config.abs_url("api/claims.csv")),
+            _data_download_ld("Open Certification Gaps CSV", "text/csv", config.abs_url("api/gaps.csv")),
+        ]
+        return {
+            "@context": "https://schema.org",
+            "@type": "Dataset",
+            "@id": canonical_url,
+            "name": "CertBounds: Machine-Checked [[n, k, d]]_q Quantum Error-Correcting Code Bounds",
+            "description": description,
+            "url": canonical_url,
+            "version": SCHEMA_VERSION,
+            "license": config.data_license_url,
+            "isAccessibleForFree": True,
+            "creator": creator,
+            "author": creator,
+            "creditText": CODETABLES_CREDIT_TEXT,
+            "isBasedOn": _codetables_baseline_json_ld(CODETABLES_HOME_URL),
+            "sameAs": config.repo_url,
+            "keywords": list(config.keywords),
+            "distribution": distributions,
+        }
+
+    dim_label = _Q_DIM_LABELS.get(q, f"q={q}")
+    distributions = [
+        _data_download_ld(f"q={q} Grid JSON", "application/json", config.abs_url(f"api/grid-q{q}.json")),
+        _data_download_ld("Cells Table CSV", "text/csv", config.abs_url("api/cells.csv")),
+        _data_download_ld("Open Certification Gaps CSV", "text/csv", config.abs_url("api/gaps.csv")),
+        _data_download_ld("Site Index JSON", "application/json", config.abs_url("api/index.json")),
+    ]
+    return {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "@id": canonical_url,
+        "name": f"CertBounds q={q} ({dim_label}) [[n, k, d]]_{q} Quantum Code Bounds Grid",
+        "description": description,
+        "url": canonical_url,
+        "version": SCHEMA_VERSION,
+        "license": config.data_license_url,
+        "isAccessibleForFree": True,
+        "creator": creator,
+        "author": creator,
+        "creditText": CODETABLES_CREDIT_TEXT,
+        "isBasedOn": _codetables_baseline_json_ld(CODETABLES_HOME_URL),
+        "isPartOf": {
+            "@type": "Dataset",
+            "@id": config.abs_url(""),
+            "name": config.site_name,
+            "url": config.abs_url(""),
+        },
+        "keywords": list(config.keywords) + [f"q={q}", dim_label],
+        "distribution": distributions,
+    }
+
+
+def _build_cell_json_ld(
+    *,
+    summary: CellSummary,
+    canonical_url: str,
+    description: str,
+    config: SiteConfig,
+) -> dict[str, Any]:
+    creator = _creator_json_ld(config)
+    measured: list[dict[str, Any]] = [
+        {"@type": "PropertyValue", "name": "q", "value": summary.q},
+        {"@type": "PropertyValue", "name": "n", "value": summary.n},
+        {"@type": "PropertyValue", "name": "k", "value": summary.k},
+        {"@type": "PropertyValue", "name": "state", "value": summary.state},
+        {"@type": "PropertyValue", "name": "is_exact_certified", "value": summary.is_exact_certified},
+    ]
+    if summary.claimed_d_lower is not None:
+        measured.append({"@type": "PropertyValue", "name": "claimed_d_lower", "value": summary.claimed_d_lower})
+    if summary.claimed_d_upper is not None:
+        measured.append({"@type": "PropertyValue", "name": "claimed_d_upper", "value": summary.claimed_d_upper})
+    if summary.certified_d_lower is not None:
+        measured.append({"@type": "PropertyValue", "name": "certified_d_lower", "value": summary.certified_d_lower})
+        if summary.certified_d_lower_trust is not None:
+            measured.append(
+                {
+                    "@type": "PropertyValue",
+                    "name": "certified_d_lower_trust",
+                    "value": summary.certified_d_lower_trust,
+                }
+            )
+    if summary.certified_d_upper is not None:
+        measured.append({"@type": "PropertyValue", "name": "certified_d_upper", "value": summary.certified_d_upper})
+        if summary.certified_d_upper_trust is not None:
+            measured.append(
+                {
+                    "@type": "PropertyValue",
+                    "name": "certified_d_upper_trust",
+                    "value": summary.certified_d_upper_trust,
+                }
+            )
+
+    distributions = [
+        _data_download_ld("Cells Table CSV", "text/csv", config.abs_url("api/cells.csv")),
+    ]
+    if summary.q in V1_Q_VALUES:
+        distributions.insert(
+            0,
+            _data_download_ld(
+                f"q={summary.q} Grid JSON",
+                "application/json",
+                config.abs_url(f"api/grid-q{summary.q}.json"),
+            ),
+        )
+    parent_url = config.abs_url(f"q{summary.q}/") if summary.q in V1_Q_VALUES else config.abs_url("")
+    parent_name = f"CertBounds q={summary.q} Grid" if summary.q in V1_Q_VALUES else config.site_name
+
+    return {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "@id": canonical_url,
+        "name": f"CertBounds Cell [[{summary.n}, {summary.k}, d]]_{summary.q} ({summary.cell_id})",
+        "description": description,
+        "url": canonical_url,
+        "version": SCHEMA_VERSION,
+        "identifier": _collect_cell_identifiers(summary),
+        "license": config.data_license_url,
+        "isAccessibleForFree": True,
+        "creator": creator,
+        "creditText": CODETABLES_CREDIT_TEXT,
+        "isBasedOn": _codetables_baseline_json_ld(summary.codetables_url),
+        "isPartOf": {
+            "@type": "Dataset",
+            "@id": parent_url,
+            "name": parent_name,
+            "url": parent_url,
+        },
+        "keywords": list(config.keywords)
+        + [summary.cell_id, f"[[{summary.n}, {summary.k}, d]]_{summary.q}", f"q={summary.q}"],
+        "variableMeasured": measured,
+        "distribution": distributions,
+    }
+
+
+def _build_paper_json_ld(
+    *,
+    paper: PaperBundle,
+    canonical_url: str,
+    description: str,
+    config: SiteConfig,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    src = paper.paper_record["source"]
+    ext_identifiers = _collect_source_identifiers([src])
+    pub_same_as = [
+        u
+        for u in ext_identifiers
+        if u.startswith("https://doi.org/") or u.startswith("https://arxiv.org/abs/")
+    ]
+    article_id = pub_same_as[0] if pub_same_as else (ext_identifiers[0] if ext_identifiers else canonical_url)
+
+    article_ld: dict[str, Any] = {
+        "@context": "https://schema.org",
+        "@type": "ScholarlyArticle",
+        "@id": article_id,
+        "name": src["title"],
+        "author": [{"@type": "Person", "name": str(a)} for a in src.get("authors", [])],
+        "datePublished": str(src["year"]),
+        "url": canonical_url,
+        "mainEntityOfPage": canonical_url,
+        "identifier": ext_identifiers if ext_identifiers else [paper.display_id],
+    }
+    if pub_same_as:
+        article_ld["sameAs"] = pub_same_as
+
+    creator = _creator_json_ld(config)
+    dataset_ld: dict[str, Any] = {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "@id": canonical_url,
+        "name": f"{paper.display_id} Claims Scorecard — CertBounds",
+        "description": description,
+        "url": canonical_url,
+        "version": SCHEMA_VERSION,
+        "license": config.data_license_url,
+        "isAccessibleForFree": True,
+        "creator": creator,
+        "about": {
+            "@type": "ScholarlyArticle",
+            "@id": article_id,
+            "name": src["title"],
+        },
+        "isPartOf": {
+            "@type": "Dataset",
+            "@id": config.abs_url("papers/"),
+            "name": "CertBounds Per-Paper Claims",
+            "url": config.abs_url("papers/"),
+        },
+        "keywords": list(config.keywords) + [paper.display_id],
+        "distribution": [
+            _data_download_ld(
+                f"{paper.display_id} Scorecard JSON",
+                "application/json",
+                config.abs_url(paper.api_url.lstrip("/")),
+            ),
+            _data_download_ld("Paper Claims CSV", "text/csv", config.abs_url("api/claims.csv")),
+        ],
+    }
+    return article_ld, dataset_ld
+
+
+def _build_papers_index_json_ld(
+    *,
+    dataset: SiteDataset,
+    canonical_url: str,
+    description: str,
+    config: SiteConfig,
+) -> dict[str, Any]:
+    creator = _creator_json_ld(config)
+    parts: list[dict[str, Any]] = []
+    for pb in dataset.papers:
+        src = pb.paper_record["source"]
+        ext_ids = _collect_source_identifiers([src])
+        scorecard_url = config.abs_url(f"papers/{pb.paper_key}/")
+        part: dict[str, Any] = {
+            "@type": "Dataset",
+            "@id": scorecard_url,
+            "name": f"{pb.display_id} Claims Scorecard — CertBounds",
+            "url": scorecard_url,
+            "license": config.data_license_url,
+            "about": {
+                "@type": "ScholarlyArticle",
+                "name": src["title"],
+                "datePublished": str(src["year"]),
+                "identifier": ext_ids if ext_ids else [pb.display_id],
+            },
+        }
+        parts.append(part)
+
+    return {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "@id": canonical_url,
+        "name": "CertBounds Per-Paper Claims Index",
+        "description": description,
+        "url": canonical_url,
+        "version": SCHEMA_VERSION,
+        "license": config.data_license_url,
+        "isAccessibleForFree": True,
+        "creator": creator,
+        "author": creator,
+        "isPartOf": {
+            "@type": "Dataset",
+            "@id": config.abs_url(""),
+            "name": config.site_name,
+            "url": config.abs_url(""),
+        },
+        "keywords": list(config.keywords),
+        "hasPart": parts,
+        "distribution": [
+            _data_download_ld("Paper Claims CSV", "text/csv", config.abs_url("api/claims.csv")),
+            _data_download_ld(
+                "Literature-Cited Claims JSON",
+                "application/json",
+                config.abs_url("api/literature-cited-claims.json"),
+            ),
+            _data_download_ld("Site Index JSON", "application/json", config.abs_url("api/index.json")),
+        ],
+    }
+
+
+def render_sitemap_xml(urls: Sequence[str]) -> str:
+    """Render a deterministic, valid UTF-8 sitemap.xml from absolute public URLs."""
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for url in sorted(set(urls)):
+        lines.append(f"  <url><loc>{xml_escape(url)}</loc></url>")
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def render_robots_txt(config: SiteConfig) -> str:
+    """Render robots.txt allowing crawling and advertising the configured sitemap URL."""
+    return f"User-agent: *\nAllow: /\n\nSitemap: {config.abs_url('sitemap.xml')}\n"
 
 
 def _wrap_page(
     *,
     title: str,
+    description: str,
+    canonical_url: str,
     base: str,
     body_html: str,
+    config: SiteConfig,
+    og_type: str = "website",
+    json_ld: Sequence[dict[str, Any]] = (),
     data_q: int | None = None,
 ) -> str:
     q_attr = f' data-q="{_e(data_q)}"' if data_q is not None else ""
+    og_image_url = config.og_image_url
+    ld_html = ("\n" + "\n".join(_serialize_json_ld(obj) for obj in json_ld)) if json_ld else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{_e(title)} — CertBounds</title>
-  <link rel="stylesheet" href="{_e(base)}assets/style.css">
+  <title>{_e(title)}</title>
+  <meta name="description" content="{_e(description)}">
+  <link rel="canonical" href="{_e(canonical_url)}">
+  <meta property="og:site_name" content="{_e(config.site_name)}">
+  <meta property="og:type" content="{_e(og_type)}">
+  <meta property="og:title" content="{_e(title)}">
+  <meta property="og:description" content="{_e(description)}">
+  <meta property="og:url" content="{_e(canonical_url)}">
+  <meta property="og:image" content="{_e(og_image_url)}">
+  <meta property="og:image:alt" content="{_e(config.og_image_alt)}">
+  <meta property="og:image:width" content="{_e(config.og_image_width)}">
+  <meta property="og:image:height" content="{_e(config.og_image_height)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{_e(title)}">
+  <meta name="twitter:description" content="{_e(description)}">
+  <meta name="twitter:image" content="{_e(og_image_url)}">
+  <meta name="twitter:image:alt" content="{_e(config.og_image_alt)}">
+  <link rel="stylesheet" href="{_e(base)}assets/style.css">{ld_html}
 </head>
 <body data-base="{_e(base)}"{q_attr}>
   <div class="page-shell">
@@ -256,7 +708,7 @@ def render_cell_drawer_section(
         else f"./certify code --q {q} --generators <path> --d-target <d> --solve-lrat --propagate"
     )
     standalone_btn = (
-        f'<a class="pill pill-outline" href="{_e(base)}cells/{_e(summary.cell_id)}/index.html">Standalone page &rarr;</a>'
+        f'<a class="pill pill-outline" href="{_e(base)}q{_e(q)}/n{_e(n)}/k{_e(k)}/">Standalone page &rarr;</a>'
         if (include_standalone_link and summary.has_record)
         else ""
     )
@@ -318,7 +770,12 @@ def render_cell_drawer_section(
         if isinstance(cert_ptr.get("propagation"), dict):
             prop = cert_ptr["propagation"]
             parent_id = str(prop["parent_cell_id"])
-            parent_href = f"{base}cells/{quote(parent_id, safe='')}/index.html"
+            parent_parsed = parse_cell_id(parent_id)
+            if parent_parsed is not None:
+                pq, pn, pk = parent_parsed
+                parent_href = f"{base}q{pq}/n{pn}/k{pk}/"
+            else:
+                parent_href = f"{base}cells/{quote(parent_id, safe='')}/index.html"
             details.append(
                 f'{_e(prop["rule"])} ({_e(prop["direction"])}) from '
                 f'<a href="{_e(parent_href)}">{_e(parent_id)}</a>'
@@ -484,10 +941,18 @@ def render_cell_drawer_section(
     </div>"""
 
 
-def render_grid_page(dataset: SiteDataset, q: int, *, base: str) -> str:
+def render_grid_page(
+    dataset: SiteDataset,
+    q: int,
+    *,
+    base: str,
+    config: SiteConfig | None = None,
+    is_home: bool = False,
+) -> str:
     """Render the v1 Grid View page for q in {2, 3, 4}, n = 1..30, 0 <= k <= n."""
     if q not in V1_Q_VALUES:
         raise ValueError(f"q={q} is outside v1 scope {V1_Q_VALUES}")
+    site_cfg = config if config is not None else make_site_config()
 
     populated: list[CellSummary] = []
     for n in range(V1_N_MIN, V1_N_MAX + 1):
@@ -516,7 +981,7 @@ def render_grid_page(dataset: SiteDataset, q: int, *, base: str) -> str:
                 continue
             cid = f"q{q}-n{n}-k{k}"
             summary = dataset.cells_by_id.get(cid) or summarize_cell(q, n, k, None)
-            href = f"{base}cells/{cid}/index.html" if summary.has_record else f"#cell={cid}"
+            href = f"{base}q{q}/n{n}/k{k}/" if summary.has_record else f"#cell={cid}"
             claimed_txt = _e(summary.display_claimed) if summary.display_claimed else "&mdash;"
             cert_txt = _e(summary.display_certified) if summary.display_certified else "&mdash;"
             title_parts = [f"Cell [[{n}, {k}, d]]_{q} ({cid})"]
@@ -550,7 +1015,7 @@ def render_grid_page(dataset: SiteDataset, q: int, *, base: str) -> str:
     quick_jump_html = ""
     if populated:
         chips = "".join(
-            f'<a class="quick-chip state-{_e(c.state)}" href="{_e(base)}cells/{_e(c.cell_id)}/index.html" '
+            f'<a class="quick-chip state-{_e(c.state)}" href="{_e(base)}q{_e(c.q)}/n{_e(c.n)}/k{_e(c.k)}/" '
             f'data-cell-id="{_e(c.cell_id)}">{_e(c.cell_id)} '
             f'({_e(c.display_claimed or "—")} | {_e(c.display_certified or "—")})</a>'
             for c in populated
@@ -618,11 +1083,54 @@ def render_grid_page(dataset: SiteDataset, q: int, *, base: str) -> str:
 
 {_render_footer(base=base, active_q=q)}"""
 
-    return _wrap_page(title=f"q={q} Grid (n <= {V1_N_MAX})", base=base, body_html=body, data_q=q)
+    dim_label = _Q_DIM_LABELS.get(q, f"q={q}")
+    if is_home:
+        page_title = "CertBounds — Machine-Checked [[n, k, d]]_q Quantum Error-Correcting Code Bounds"
+        page_desc = (
+            f"CertBounds is a CI-verified registry of machine-checked [[n, k, d]]_q quantum "
+            f"error-correcting code bounds (q in {{2, 3, 4}}, n <= {V1_N_MAX}) and identifier-indexed "
+            f"per-paper claims. L0 baseline credited to Markus Grassl (CodeTables.de)."
+        )
+        canonical_url = site_cfg.abs_url("")
+    else:
+        page_title = f"q={q} ({dim_label}) [[n, k, d]]_{q} Quantum Code Bounds Grid (n <= {V1_N_MAX}) — CertBounds"
+        page_desc = (
+            f"CertBounds v1 grid of [[n, k, d]]_{q} {dim_label} stabilizer code minimum distance bounds "
+            f"for n = {V1_N_MIN}..{V1_N_MAX}: {len(populated)} populated cells, "
+            f"{n_cert_lower} L2/L3 certified lower bounds, {n_exact} exact L2/L3 cells. "
+            f"L0 baseline credited to Markus Grassl (CodeTables.de)."
+        )
+        canonical_url = site_cfg.abs_url(f"q{q}/")
+
+    grid_ld = _build_grid_json_ld(
+        q=q,
+        canonical_url=canonical_url,
+        description=page_desc,
+        config=site_cfg,
+        is_home=is_home,
+    )
+    return _wrap_page(
+        title=page_title,
+        description=page_desc,
+        canonical_url=canonical_url,
+        base=base,
+        body_html=body,
+        config=site_cfg,
+        og_type="website",
+        json_ld=(grid_ld,),
+        data_q=q,
+    )
 
 
-def render_cell_page(dataset: SiteDataset, summary: CellSummary, *, base: str) -> str:
-    """Render standalone static Cell Drawer page at /cells/<cell_id>/index.html."""
+def render_cell_page(
+    dataset: SiteDataset,
+    summary: CellSummary,
+    *,
+    base: str,
+    config: SiteConfig | None = None,
+) -> str:
+    """Render standalone static Cell Drawer page (pretty /q<q>/n<n>/k<k>/ and legacy /cells/<cell_id>/)."""
+    site_cfg = config if config is not None else make_site_config()
     linked = dataset.linked_claims_by_cell.get(summary.cell_id, ())
     active_q = summary.q if summary.q in V1_Q_VALUES else None
     back_href = f"{base}q{summary.q}/index.html#cell={quote(summary.cell_id, safe='')}" if active_q else f"{base}index.html"
@@ -640,10 +1148,44 @@ def render_cell_page(dataset: SiteDataset, summary: CellSummary, *, base: str) -
 
 {_render_footer(base=base, active_q=active_q)}"""
 
+    honest_summary = _cell_honest_status_summary(summary)
+    if summary.is_exact_certified and not summary.has_gap and summary.certified_d_lower is not None:
+        param_str = f"[[{summary.n}, {summary.k}, {summary.certified_d_lower}]]_{summary.q}"
+    else:
+        param_str = f"[[{summary.n}, {summary.k}, d]]_{summary.q}"
+    family = (
+        str(summary.record["default_family"])
+        if isinstance(summary.record, dict) and summary.record.get("default_family")
+        else "additive_stabilizer"
+    )
+    claimed_summary = summary.display_claimed or "none"
+    canonical_url = site_cfg.abs_url(cell_pretty_url_path(summary.q, summary.n, summary.k))
+    page_title = f"{param_str} ({summary.cell_id}) — {honest_summary} — CertBounds"
+    official_clause = (
+        f"official record {honest_summary}"
+        if summary.has_any_certified
+        else "official record uncertified (no L2/L3 certificate)"
+    )
+    page_desc = (
+        f"CertBounds record for {param_str} ({summary.cell_id}, {family}): "
+        f"claimed baseline {claimed_summary}; {official_clause}. "
+        f"L0 baseline credited to Markus Grassl (CodeTables.de)."
+    )
+    cell_ld = _build_cell_json_ld(
+        summary=summary,
+        canonical_url=canonical_url,
+        description=page_desc,
+        config=site_cfg,
+    )
     return _wrap_page(
-        title=f"Cell [[{summary.n}, {summary.k}, d]]_{summary.q} ({summary.cell_id})",
+        title=page_title,
+        description=page_desc,
+        canonical_url=canonical_url,
         base=base,
         body_html=body,
+        config=site_cfg,
+        og_type="article",
+        json_ld=(cell_ld,),
         data_q=active_q,
     )
 
@@ -689,6 +1231,8 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
         parsed = parse_cell_id(str(linked_id))
         if parsed and parsed[0] in V1_Q_VALUES and V1_N_MIN <= parsed[1] <= V1_N_MAX:
             href = f"{base}q{parsed[0]}/index.html#cell={quote(str(linked_id), safe='')}"
+        elif parsed and str(linked_id) in dataset.cells_by_id:
+            href = f"{base}q{parsed[0]}/n{parsed[1]}/k{parsed[2]}/"
         elif str(linked_id) in dataset.cells_by_id:
             href = f"{base}cells/{quote(str(linked_id), safe='')}/index.html"
         else:
@@ -797,8 +1341,15 @@ def _render_paper_count_pills(counts: dict[str, int]) -> str:
     )
 
 
-def render_paper_scorecard_page(dataset: SiteDataset, paper: PaperBundle, *, base: str) -> str:
+def render_paper_scorecard_page(
+    dataset: SiteDataset,
+    paper: PaperBundle,
+    *,
+    base: str,
+    config: SiteConfig | None = None,
+) -> str:
     """Render /papers/<kind>/<id>/index.html matching docs/mockups/paper-claims-scorecard.svg."""
+    site_cfg = config if config is not None else make_site_config()
     src = paper.paper_record["source"]
     authors_str = ", ".join(src.get("authors", []))
     year = src.get("year", "")
@@ -865,11 +1416,41 @@ def render_paper_scorecard_page(dataset: SiteDataset, paper: PaperBundle, *, bas
 
 {_render_footer(base=base, active_q=None)}"""
 
-    return _wrap_page(title=f"{paper.display_id} Claims Scorecard", base=base, body_html=body)
+    canonical_url = site_cfg.abs_url(f"papers/{paper.paper_key}/")
+    page_title = f"{paper.display_id}: {src['title']} — Claims Scorecard — CertBounds"
+    page_desc = (
+        f"CertBounds venue-neutral claims scorecard for {paper.display_id} ({authors_str}, {year}) — "
+        f"{src['title']}: {paper.counts['total']} claims "
+        f"({paper.counts['certified']} certified, {paper.counts['reproduced']} reproduced, "
+        f"{paper.counts['literature-cited']} literature-cited, "
+        f"{paper.counts['could-not-reproduce']} could-not-reproduce)."
+    )
+    paper_ld = _build_paper_json_ld(
+        paper=paper,
+        canonical_url=canonical_url,
+        description=page_desc,
+        config=site_cfg,
+    )
+    return _wrap_page(
+        title=page_title,
+        description=page_desc,
+        canonical_url=canonical_url,
+        base=base,
+        body_html=body,
+        config=site_cfg,
+        og_type="article",
+        json_ld=paper_ld,
+    )
 
 
-def render_papers_index_page(dataset: SiteDataset, *, base: str) -> str:
+def render_papers_index_page(
+    dataset: SiteDataset,
+    *,
+    base: str,
+    config: SiteConfig | None = None,
+) -> str:
     """Render /papers/index.html listing all identifier-indexed papers and status totals."""
+    site_cfg = config if config is not None else make_site_config()
     totals: dict[str, int] = {st: 0 for st in CLAIM_STATUSES}
     for pb in dataset.papers:
         for st in CLAIM_STATUSES:
@@ -923,4 +1504,28 @@ def render_papers_index_page(dataset: SiteDataset, *, base: str) -> str:
 
 {_render_footer(base=base, active_q=None)}"""
 
-    return _wrap_page(title="Per-Paper Claims", base=base, body_html=body)
+    canonical_url = site_cfg.abs_url("papers/")
+    page_title = "Per-Paper Claims — Identifier-Indexed Quantum Code Verifications — CertBounds"
+    page_desc = (
+        f"Identifier-indexed, venue-neutral per-paper claims view on CertBounds: "
+        f"{len(dataset.papers)} indexed papers and {total_claims} atomic quantum code claims "
+        f"({totals['certified']} certified, {totals['reproduced']} reproduced, "
+        f"{totals['literature-cited']} literature-cited, "
+        f"{totals['could-not-reproduce']} could-not-reproduce)."
+    )
+    index_ld = _build_papers_index_json_ld(
+        dataset=dataset,
+        canonical_url=canonical_url,
+        description=page_desc,
+        config=site_cfg,
+    )
+    return _wrap_page(
+        title=page_title,
+        description=page_desc,
+        canonical_url=canonical_url,
+        base=base,
+        body_html=body,
+        config=site_cfg,
+        og_type="website",
+        json_ld=(index_ld,),
+    )

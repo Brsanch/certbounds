@@ -5,10 +5,20 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "certbounds"
 version = "0.2.0"
-description = "Schemas, cross-file semantic validator, and venue/tone policy linter for CertBounds"
+description = "Schemas, cross-file semantic validator, policy linter, certificate verifiers, and static site generator for CertBounds quantum error-correcting code bounds"
 readme = "README.md"
 license = { text = "MIT AND CC-BY-4.0" }
 requires-python = ">=3.11"
+keywords = [
+  "quantum error-correcting codes",
+  "quantum codes",
+  "stabilizer codes",
+  "qudit",
+  "minimum distance bounds",
+  "codetables",
+  "Lean",
+  "SAT/LRAT",
+]
 dependencies = [
   "jsonschema>=4.21",
   "referencing",

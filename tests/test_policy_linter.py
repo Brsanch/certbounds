@@ -443,3 +443,115 @@ def test_s2_01_yaml_comments_dict_keys_html_attrs_svg_lean_and_cff(
         for d in check_file(bad_cff, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES)
     )
 
+
+def test_check_file_supports_robots_txt_csv_xml_and_png(tmp_path: Path, repo_root: Path) -> None:
+    bundle = load_schema_bundle(repo_root / "schemas")
+
+    # 1. robots.txt linted as text (like llms.txt), while arbitrary unknown .txt still fails closed
+    good_robots = tmp_path / "robots.txt"
+    good_robots.write_text(
+        "User-agent: *\nAllow: /\n\nSitemap: https://brsanch.github.io/certbounds/sitemap.xml\n",
+        encoding="utf-8",
+    )
+    assert check_file(good_robots, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES) == []
+
+    bad_robots_dir = tmp_path / "bad_robots"
+    bad_robots_dir.mkdir()
+    bad_robots = bad_robots_dir / "robots.txt"
+    bad_robots.write_text("# Listed in Example Periodical of Widgets\nUser-agent: *\nAllow: /\n", encoding="utf-8")
+    assert any(
+        d.code == "policy_venue_hash"
+        for d in check_file(bad_robots, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES)
+    )
+
+    unknown_txt = tmp_path / "weird.txt"
+    unknown_txt.write_text("hello", encoding="utf-8")
+    assert any(
+        d.code == "unknown_file_type"
+        for d in check_file(unknown_txt, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES)
+    )
+
+    # 2. .csv linted as text
+    good_csv = tmp_path / "cells.csv"
+    good_csv.write_text("cell_id,q,n,k\nq4-n11-k3,4,11,3\n", encoding="utf-8")
+    assert check_file(good_csv, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES) == []
+
+    bad_csv = tmp_path / "bad.csv"
+    bad_csv.write_text("id,note\n1,Published in Quarterly Widgets\n", encoding="utf-8")
+    assert any(
+        d.code == "policy_venue_leadin"
+        for d in check_file(bad_csv, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES)
+    )
+
+    # 3. .xml (e.g. sitemap.xml) linted as markup including element text, comments, CDATA, and PIs
+    good_xml = tmp_path / "sitemap.xml"
+    good_xml.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url><loc>https://brsanch.github.io/certbounds/q4/n11/k3/</loc></url>\n"
+        "</urlset>\n",
+        encoding="utf-8",
+    )
+    assert check_file(good_xml, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES) == []
+
+    bad_xml_comment = tmp_path / "bad_comment.xml"
+    bad_xml_comment.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        "<urlset><url><loc>https://example.org/</loc><!-- Submitted to Example Conference --></url></urlset>\n",
+        encoding="utf-8",
+    )
+    assert any(
+        d.code == "policy_venue_leadin"
+        for d in check_file(bad_xml_comment, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES)
+    )
+
+    bad_xml_loc = tmp_path / "bad_loc.xml"
+    bad_xml_loc.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        "<urlset><url><loc>https://example.org/example-periodical-of-widgets/</loc></url></urlset>\n",
+        encoding="utf-8",
+    )
+    assert any(
+        d.code == "policy_venue_hash"
+        for d in check_file(bad_xml_loc, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES)
+    )
+
+    bad_xml_cdata = tmp_path / "bad_cdata.xml"
+    bad_xml_cdata.write_text(
+        "<root><![CDATA[Published in Example Venue]]></root>\n",
+        encoding="utf-8",
+    )
+    assert any(
+        d.code == "policy_venue_leadin"
+        for d in check_file(bad_xml_cdata, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES)
+    )
+
+    bad_xml_pi = tmp_path / "bad_pi.xml"
+    bad_xml_pi.write_text(
+        '<?xml version="1.0"?><?note Published in Example Venue?><root/>\n',
+        encoding="utf-8",
+    )
+    assert any(
+        d.code == "policy_venue_leadin"
+        for d in check_file(bad_xml_pi, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES)
+    )
+
+    # 4. .png binary validated via PNG magic bytes without UTF-8 decoding
+    good_png = tmp_path / "card.png"
+    good_png.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\xff\xfe\xfd")
+    assert check_file(good_png, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES) == []
+
+    empty_png = tmp_path / "empty.png"
+    empty_png.write_bytes(b"")
+    assert any(
+        d.code == "invalid_png"
+        for d in check_file(empty_png, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES)
+    )
+
+    corrupt_png = tmp_path / "corrupt.png"
+    corrupt_png.write_text("not actually a png", encoding="utf-8")
+    assert any(
+        d.code == "invalid_png"
+        for d in check_file(corrupt_png, repo_root=tmp_path, bundle=bundle, venue_hashes=SYNTHETIC_VENUE_HASHES)
+    )
+

@@ -40,6 +40,8 @@ POLICY_SPEC_META_EXEMPT_PATHS: frozenset[str] = frozenset(
     }
 )
 
+_PNG_MAGIC_BYTES = b"\x89PNG\r\n\x1a\n"
+
 _IGNORED_DIRS = frozenset(
     {
         ".git",
@@ -214,7 +216,7 @@ def check_file(
     if name.endswith(".lrat"):
         return verify_lrat_file(path, display_path=label, repo_root=repo_root)
 
-    if name.endswith((".md", ".lean")) or name in {"llms.txt", "LICENSE", "LICENSE-DATA"}:
+    if name.endswith((".md", ".lean", ".csv")) or name in {"llms.txt", "robots.txt", "LICENSE", "LICENSE-DATA"}:
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
@@ -231,7 +233,7 @@ def check_file(
             check_structural_and_tone=check_structural,
         )
 
-    if name.endswith((".html", ".htm", ".svg")):
+    if name.endswith((".html", ".htm", ".svg", ".xml")):
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
@@ -241,6 +243,25 @@ def check_file(
             display_path=label,
             venue_hashes=venue_hashes,
         )
+
+    if name.endswith(".png"):
+        try:
+            with path.open("rb") as fh:
+                header = fh.read(len(_PNG_MAGIC_BYTES))
+        except OSError as exc:
+            return [Diagnostic(label, "1", "io_error", f"Unable to read PNG file: {exc}")]
+        if not header:
+            return [Diagnostic(label, "1", "invalid_png", "PNG file is empty")]
+        if header != _PNG_MAGIC_BYTES:
+            return [
+                Diagnostic(
+                    label,
+                    "1",
+                    "invalid_png",
+                    "File with .png extension does not start with valid PNG magic bytes",
+                )
+            ]
+        return []
 
     if name.endswith(".json"):
         try:
@@ -330,14 +351,14 @@ def collect_repo_files(repo_root: Path) -> list[Path]:
                 continue
             _add(p)
 
-    # Static site CSS and JS source assets
+    # Static site CSS, JS, and PNG source assets (SVGs are already collected globally above)
     site_assets = repo_root / "site" / "assets"
     if site_assets.is_dir():
         for p in sorted(site_assets.rglob("*")):
             rel_parts = p.relative_to(repo_root).parts
             if any(part in _IGNORED_DIRS for part in rel_parts):
                 continue
-            if p.is_file() and p.name.endswith((".css", ".js")):
+            if p.is_file() and p.name.endswith((".css", ".js", ".png")):
                 _add(p)
 
     for root_file in ("llms.txt", "CITATION.cff", "LICENSE", "LICENSE-DATA"):
@@ -441,7 +462,7 @@ def build_parser() -> argparse.ArgumentParser:
         "paths",
         nargs="*",
         type=Path,
-        help="Explicit files or directories to validate (YAML, *.cert.json, *.lrat, *.md, *.lean, *.svg, *.html, *.json, *.css, *.js, CITATION.cff, llms.txt, LICENSE, LICENSE-DATA).",
+        help="Explicit files or directories to validate (YAML, *.cert.json, *.lrat, *.md, *.lean, *.csv, *.svg, *.xml, *.html, *.json, *.css, *.js, *.png, CITATION.cff, llms.txt, robots.txt, LICENSE, LICENSE-DATA).",
     )
     parser.add_argument(
         "--all",

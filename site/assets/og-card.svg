@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="CertBounds — machine-checked quantum error-correcting code bounds">
+  <!-- Canvas background -->
+  <rect width="1200" height="630" fill="#f3f5f8"/>
+  <rect x="0" y="0" width="720" height="10" fill="#1a6ce6"/>
+  <rect x="720" y="0" width="480" height="10" fill="#00784c"/>
+
+  <!-- Outer card frame -->
+  <rect x="28" y="34" width="1144" height="562" rx="24" fill="#ffffff" stroke="#d8dadc" stroke-width="1.5"/>
+
+  <!-- Left column: Brand & proposition -->
+  <rect x="72" y="82" width="276" height="36" rx="18" fill="#dcf1ff" stroke="#1a6ce6" stroke-width="1.25"/>
+  <text x="210" y="105" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#1a6ce6">CI-VERIFIED QECC REGISTRY</text>
+
+  <text x="72" y="196" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="-1" fill="#0f1419">CertBounds</text>
+
+  <text x="72" y="252" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#1f2933">Machine-checked [[n, k, d]]_q</text>
+  <text x="72" y="290" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#1f2933">quantum code bounds</text>
+
+  <text x="72" y="344" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#5f6368">Separating literature baselines (L0) from official</text>
+  <text x="72" y="372" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#5f6368">L2/L3 certified records &amp; identifier-indexed paper claims</text>
+
+  <!-- Feature pills -->
+  <rect x="72" y="420" width="222" height="40" rx="20" fill="#daf9d4"/>
+  <text x="183" y="445" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="14.5" font-weight="600" fill="#00784c">L2 Stabilizer + LRAT</text>
+
+  <rect x="308" y="420" width="154" height="40" rx="20" fill="#dcf1ff"/>
+  <text x="385" y="445" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="14.5" font-weight="600" fill="#1a6ce6">L3 Lean 4</text>
+
+  <rect x="476" y="420" width="220" height="40" rx="20" fill="#f2f0f0" stroke="#d8dadc" stroke-width="1"/>
+  <text x="586" y="445" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="14.5" font-weight="600" fill="#1f2933">JSON / CSV / llms.txt</text>
+
+  <!-- Right column: Stylized bounds matrix preview -->
+  <rect x="740" y="82" width="392" height="390" rx="20" fill="#f2f0f0" stroke="#d8dadc" stroke-width="1.25"/>
+  <text x="768" y="120" font-family="SF Mono, Menlo, Consolas, monospace" font-size="14.5" font-weight="700" fill="#1f2933">Cell format: claimed | CERTIFIED</text>
+
+  <!-- Header pills -->
+  <rect x="768" y="140" width="124" height="32" rx="16" fill="#e8e6e6"/>
+  <text x="830" y="161" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="13" fill="#5f6368">Cell ID</text>
+  <rect x="904" y="140" width="204" height="32" rx="16" fill="#e8e6e6"/>
+  <text x="1006" y="161" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#1f2933">claimed | CERTIFIED</text>
+
+  <!-- Row 1: real seeded exact L2 cell q3-n6-k0 -->
+  <rect x="768" y="186" width="124" height="44" rx="16" fill="#e8e6e6"/>
+  <text x="830" y="213" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="13.5" font-weight="600" fill="#1f2933">q3-n6-k0</text>
+  <rect x="904" y="186" width="204" height="44" rx="16" fill="#daf9d4"/>
+  <text x="954" y="213" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="14" fill="#5f6368">4</text>
+  <line x1="1002" y1="196" x2="1002" y2="220" stroke="#b9e6b2" stroke-width="1.25"/>
+  <text x="1054" y="213" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#00784c">4 L2</text>
+
+  <!-- Row 2: real seeded exact cell q4-n11-k3 (L2 lower + L3 Singleton upper) -->
+  <rect x="768" y="244" width="124" height="44" rx="16" fill="#e8e6e6"/>
+  <text x="830" y="271" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="13.5" font-weight="600" fill="#1f2933">q4-n11-k3</text>
+  <rect x="904" y="244" width="204" height="44" rx="16" fill="#daf9d4"/>
+  <text x="954" y="271" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="14" fill="#5f6368">5</text>
+  <line x1="1002" y1="254" x2="1002" y2="278" stroke="#b9e6b2" stroke-width="1.25"/>
+  <text x="1054" y="271" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#00784c">5 Exact</text>
+
+  <!-- Row 3: real seeded L3-upper-only gap cell q4-n12-k4 -->
+  <rect x="768" y="302" width="124" height="44" rx="16" fill="#e8e6e6"/>
+  <text x="830" y="329" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="13.5" font-weight="600" fill="#1f2933">q4-n12-k4</text>
+  <rect x="904" y="302" width="204" height="44" rx="16" fill="#dcf1ff"/>
+  <text x="954" y="329" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="14" fill="#5f6368">4-5</text>
+  <line x1="1002" y1="312" x2="1002" y2="336" stroke="#9cc5f8" stroke-width="1.25"/>
+  <text x="1054" y="329" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#1a6ce6">-- 5 L3</text>
+
+  <!-- Legend pills inside right panel -->
+  <rect x="768" y="370" width="114" height="30" rx="15" fill="#daf9d4"/>
+  <text x="825" y="390" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#00784c">Exact L2/L3</text>
+
+  <rect x="892" y="370" width="118" height="30" rx="15" fill="#fef3d6"/>
+  <text x="951" y="390" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#8c650c">Open gap</text>
+
+  <rect x="1020" y="370" width="88" height="30" rx="15" fill="#dcf1ff"/>
+  <text x="1064" y="390" text-anchor="middle" font-family="SF Mono, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#1a6ce6">Partial</text>
+
+  <text x="768" y="444" font-family="SF Mono, Menlo, Consolas, monospace" font-size="12.5" fill="#5f6368">q=2 (qubit) | q=3 (qutrit) | q=4 (ququart)</text>
+
+  <!-- Footer bar -->
+  <line x1="72" y1="514" x2="1128" y2="514" stroke="#e4e6e8" stroke-width="1.25"/>
+  <text x="72" y="554" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" fill="#5f6368">L0 baseline credited to Markus Grassl (CodeTables.de)  |  Code MIT / Data CC BY 4.0</text>
+  <text x="1128" y="554" text-anchor="end" font-family="SF Mono, Menlo, Consolas, monospace" font-size="15" fill="#1a6ce6">github.com/Brsanch/certbounds</text>
+</svg>

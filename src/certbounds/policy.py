@@ -510,6 +510,7 @@ _HTML_BLOCK_TAGS = frozenset(
         "blockquote",
         "br",
         "caption",
+        "changefreq",
         "dd",
         "defs",
         "desc",
@@ -529,13 +530,16 @@ _HTML_BLOCK_TAGS = frozenset(
         "h6",
         "header",
         "hr",
+        "lastmod",
         "li",
+        "loc",
         "main",
         "nav",
         "ol",
         "option",
         "p",
         "pre",
+        "priority",
         "section",
         "summary",
         "svg",
@@ -550,6 +554,8 @@ _HTML_BLOCK_TAGS = frozenset(
         "tr",
         "tspan",
         "ul",
+        "url",
+        "urlset",
     }
 )
 
@@ -563,6 +569,8 @@ class _HtmlPolicyTextExtractor(HTMLParser):
         self.attr_entries: list[tuple[int, str]] = []
         self.comment_entries: list[tuple[int, str]] = []
         self.embedded_entries: list[tuple[int, str]] = []
+        self.pi_entries: list[tuple[int, str]] = []
+        self.decl_entries: list[tuple[int, str]] = []
         self._embedded_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -597,6 +605,17 @@ class _HtmlPolicyTextExtractor(HTMLParser):
     def handle_comment(self, data: str) -> None:
         if data.strip():
             self.comment_entries.append((self.getpos()[0], data))
+
+    def handle_pi(self, data: str) -> None:
+        if data.strip():
+            self.pi_entries.append((self.getpos()[0], data))
+
+    def unknown_decl(self, data: str) -> None:
+        payload = data
+        if payload.upper().startswith("CDATA["):
+            payload = payload[6:]
+        if payload.strip():
+            self.decl_entries.append((self.getpos()[0], payload))
 
 
 def extract_html_text(html_text: str) -> str:
@@ -661,6 +680,28 @@ def lint_html_text(
         diagnostics.extend(
             lint_text(
                 embedded_val,
+                display_path=display_path,
+                location=str(line_no),
+                venue_hashes=venue_hashes,
+                check_structural_and_tone=check_structural_and_tone,
+            )
+        )
+
+    for line_no, pi_val in parser.pi_entries:
+        diagnostics.extend(
+            lint_text(
+                pi_val,
+                display_path=display_path,
+                location=str(line_no),
+                venue_hashes=venue_hashes,
+                check_structural_and_tone=check_structural_and_tone,
+            )
+        )
+
+    for line_no, decl_val in parser.decl_entries:
+        diagnostics.extend(
+            lint_text(
+                decl_val,
                 display_path=display_path,
                 location=str(line_no),
                 venue_hashes=venue_hashes,
