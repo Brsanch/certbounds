@@ -1,0 +1,24 @@
+schema_version: "1.2"
+record_type: "cell"
+cell_id: "q3-n4-k0"
+parameters: { q: 3, n: 4, k: 0 }
+default_family: "additive_stabilizer"
+certified:
+  d_lower:
+    value: 3
+    trust_level: "L2"
+    verification_id: "sha256:ca4270964e0601172f87c00cbb429e91033d5c22aedc5b2edfdfee7acef6c057"
+    scope:
+      code_family: "css"
+      distance_mode: "pure"
+      assumptions: []
+      proves: "Explicit commuting four-qutrit CSS stabilizer generators of F_3-rank 4 on n=4 qutrits (k=0, pure) with cake_lpr UNSAT proof for d_target=3."
+    certificate:
+      certificate_kind: "stabilizer_and_lrat"
+      artifact_id: "sha256:ca4270964e0601172f87c00cbb429e91033d5c22aedc5b2edfdfee7acef6c057"
+      lrat_sha256: "sha256:57d1cc44aed10e77512d66865a17e18795ba8b17b2294bb24ddd582fc3634177"
+    credits:
+      verification: [{ name: "CertBounds M2 Checker", role: "system" }]
+    verified_at: "2026-12-01T14:00:00Z"
+history: []
+disputes: []

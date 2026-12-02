@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.certbounds.local/v1/paper.schema.json",
+  "title": "Per-Paper Metadata Header (paper.yaml)",
+  "type": "object",
+  "required": ["schema_version", "record_type", "source"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/SchemaVersion" },
+    "record_type": { "type": "string", "const": "paper_metadata" },
+    "source": {
+      "allOf": [
+        { "$ref": "common.schema.json#/$defs/BibliographicFields" },
+        { "required": ["title", "authors", "year"] }
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "additionalProperties": false
+}

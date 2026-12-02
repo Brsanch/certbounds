@@ -1,0 +1,35 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n13-k1
+parameters:
+  q: 4
+  n: 13
+  k: 1
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 6
+    trust_level: L0
+    source_type: codetables_import
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=13&k=1
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de ?q=16 entry [[13, 1]]_4 ([6, 7])
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: CodeTables.de ?q=16 baseline lower bound d >= 6 for [[13, 1]]_4 stabilizer codes.
+  d_upper:
+    value: 7
+    trust_level: L0
+    source_type: analytic_bound
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=13&k=1
+      accessed: '2026-12-01'
+      credit_note: Quantum Singleton / CodeTables.de ?q=16 bound d <= 7 (F_4-linear d <= 6 in linked claim doi:10.5281/zenodo.24613225#thm-3-qmds-classification-q4; F_2-additive d = 7 remains open)
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      proves: Quantum Singleton / CodeTables.de ?q=16 upper bound d <= 7 for [[13, 1]]_4; F_16- and F_4-linear codes satisfy d <= 6 in linked claim doi:10.5281/zenodo.24613225#thm-3-qmds-classification-q4 while F_2-additive d = 7 remains open.
+history: []
+disputes: []

@@ -1,0 +1,54 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24603361#thm-2-ame-10-3-existence
+source:
+  doi: 10.5281/zenodo.24603361
+  repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
+  commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
+  locator: Theorem 2 existence set (n = 10 in {2, 3, 4, 5, 6, 7, 9, 10})
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: code_construction
+  linked_cells:
+  - q3-n10-k0
+  parameters:
+    q: 3
+    n: 10
+    k: 0
+    d_lower: 6
+  declared_scope:
+    code_family: graph_state
+    distance_mode: pure
+    assumptions: []
+    proves: Existence of a pure stabilizer AME(10, 3) = [[10, 0, 6]]_3 qutrit graph state.
+  summary: Existence of pure qutrit stabilizer AME(10, 3) = [[10, 0, 6]]_3 graph state.
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: sha256:a4576b9e75d068bdf37d90e019f00bb72544f85a9bc925dd369aff6448ae4bff
+  outcome: confirmed
+  trust_level: L2
+  doi: 10.5281/zenodo.24603361
+  scope:
+    code_family: graph_state
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked loopless 2x5 block-circulant F_3 graph-state stabilizer (F_3-rank 10, k=0, pure) with pinned qecc-dist-cnf-v1.2
+      CNF and cake_lpr-verified binary LRAT UNSAT proof for d_target=6.
+  certificate:
+    certificate_kind: stabilizer_and_lrat
+    artifact_id: sha256:a4576b9e75d068bdf37d90e019f00bb72544f85a9bc925dd369aff6448ae4bff
+    lrat_sha256: sha256:70305b0ee9ed0181c3a941b099f4f3965b56955f1b61dc05018a0cdd3afe5892
+  credits:
+    curation:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+disputes: []

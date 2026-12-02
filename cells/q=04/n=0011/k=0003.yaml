@@ -1,0 +1,76 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n11-k3
+parameters:
+  q: 4
+  n: 11
+  k: 3
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 5
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.5281/zenodo.24613225#thm-1-non-grs-11-3-5
+    sources:
+    - doi: 10.5281/zenodo.24613225
+      repo_url: https://github.com/Brsanch/ququad-qmds-classification
+      commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+      title: Existence and Sporadic Non-GRS Construction of F16- and F4-Linear Ququart Quantum MDS Codes
+      authors:
+      - Bryan Sanchez
+      year: 2026
+      accessed: '2026-12-01'
+      credit_note: Theorem 1 sporadic non-GRS [[11, 3, 5]]_4 code (Zenodo concept DOI 10.5281/zenodo.24613225; v1.0.3 archive DOI 10.5281/zenodo.24615741; v1.0.4 repo commit 7fe94519)
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=11&k=3
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de baseline entry (4-5 raised to 5 by Theorem 1)
+    scope:
+      code_family: fq2_hermitian
+      subfamily: non_grs_ququart_qmds
+      distance_mode: pure
+      proves: Explicit Sym_3-symmetric Hermitian self-orthogonal [11, 4, 8]_16 non-GRS MDS code yielding pure [[11, 3, 5]]_4.
+  d_upper:
+    value: 5
+    trust_level: L0
+    source_type: analytic_bound
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=11&k=3
+      accessed: '2026-12-01'
+      credit_note: Quantum Singleton bound 2d <= n - k + 2 = 10 gives d <= 5
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      proves: Quantum Singleton upper bound d <= 5 for [[11, 3]]_4 (not Lean-checked in CI).
+certified:
+  d_lower:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:a3f119a7cc222f6d0cfc56bbd2d0077c80965e94658df03ecaac8642ae19d047
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit F_16-linear Hermitian self-orthogonal [11, 4]_16 generator matrix G_11 (Conway(2, 4) = x^4 + x + 1,
+        F_2-rank 16) with pinned qecc-dist-cnf-v1.2 pure-mode CNF and cake_lpr-verified binary LRAT proof that no nonzero
+        operator in N(S) has weight <= 4.
+      subfamily: non_grs_ququart_qmds
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:a3f119a7cc222f6d0cfc56bbd2d0077c80965e94658df03ecaac8642ae19d047
+      lrat_sha256: sha256:980f21b124ad0b6253441af78c5c0057f5bd56a119d4075ce86b2e0daa72afa7
+    credits:
+      construction:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      verification:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+    source_claim_id: doi:10.5281/zenodo.24613225#thm-1-non-grs-11-3-5
+history: []
+disputes: []

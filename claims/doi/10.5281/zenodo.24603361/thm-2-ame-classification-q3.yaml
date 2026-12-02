@@ -1,0 +1,40 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24603361#thm-2-ame-classification-q3
+source:
+  doi: 10.5281/zenodo.24603361
+  repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
+  commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
+  locator: Theorem 2 (complete stabilizer AME(n, 3) classification for n >= 2)
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: family_classification
+  linked_cells:
+  - q3-n2-k0
+  - q3-n3-k0
+  - q3-n4-k0
+  - q3-n5-k0
+  - q3-n6-k0
+  - q3-n7-k0
+  - q3-n8-k0
+  - q3-n9-k0
+  - q3-n10-k0
+  - q3-n11-k0
+  - q3-n12-k0
+  - q3-n13-k0
+  - q3-n14-k0
+  - q3-n15-k0
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: For n >= 2, a stabilizer AME(n, 3) state exists iff n in {2, 3, 4, 5, 6, 7, 9, 10}. All 8 existence cells are
+      L2-certified in cells/, while nonexistence lengths are not CI-rechecked.
+  summary: Complete classification of qutrit stabilizer AME(n, 3) states for all n >= 2.
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

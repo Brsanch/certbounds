@@ -1,0 +1,69 @@
+<svg viewBox="0 0 680 396" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    :root {
+      --lumi-ink: light-dark(#000000, #e0e0e0);
+      --lumi-muted: light-dark(#5f6368, #9aa0a6);
+      --lumi-dim: light-dark(#f2f0f0, #242528);
+      --lumi-bright: light-dark(#ffffff, #1c1c1c);
+      --lumi-container: light-dark(#e8e6e6, #2d2f33);
+      --lumi-outline: light-dark(#727676, #9a9b9c);
+      --lumi-accent-bg: light-dark(#dcf1ff, #192967);
+      --lumi-primary: light-dark(#3186ff, #9dd2ff);
+      --lumi-pos-bg: light-dark(#daf9d4, #0d2b1d);
+      --lumi-pos: light-dark(#008052, #50e389);
+      --lumi-warn-bg: light-dark(#fef3d6, #332607);
+      --lumi-warn: light-dark(#997112, #f5d77f);
+      --lumi-sans: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif);
+      --lumi-mono: 'Google Sans Code', ui-monospace, monospace;
+    }
+    text { font-weight: 400; stroke: none; }
+    .t-h { font-family: var(--lumi-sans); font-size: 15px; fill: var(--lumi-ink); }
+    .t-body { font-family: var(--lumi-sans); font-size: 13px; fill: var(--lumi-ink); }
+    .t-sub { font-family: var(--lumi-sans); font-size: 12px; fill: var(--lumi-muted); }
+    .t-mono { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-ink); }
+    .t-mono-pri { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-primary); }
+    .t-mono-pos { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-pos); }
+    .t-mono-warn { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-warn); }
+    .card-dim { fill: var(--lumi-dim); stroke: none; }
+    .card-store { fill: var(--lumi-container); stroke: none; }
+    .card-reply { fill: var(--lumi-bright); stroke: var(--lumi-outline); stroke-width: 1; }
+    .pill-pos { fill: var(--lumi-pos-bg); stroke: none; }
+    .pill-pri { fill: var(--lumi-accent-bg); stroke: none; }
+    .pill-warn { fill: var(--lumi-warn-bg); stroke: none; }
+  </style>
+
+  <rect class="card-dim" x="20" y="16" width="640" height="62" rx="20"/>
+  <text class="t-h" x="38" y="38" dominant-baseline="central">arXiv:2610.36700v1  ·  Lu, Xu, Yang, Fu (2026)</text>
+  <text class="t-sub" x="38" y="60" dominant-baseline="central">Identifier-indexed claims view (venue-neutral)  ·  Click any cell badge to jump to grid</text>
+  <rect data-role="edge-pill" class="pill-pos" x="420" y="28" width="108" height="20" rx="10"/>
+  <text class="t-mono-pos" x="474" y="38" text-anchor="middle" dominant-baseline="central">3 certified</text>
+  <rect data-role="edge-pill" class="pill-pri" x="536" y="28" width="110" height="20" rx="10"/>
+  <text class="t-mono-pri" x="591" y="38" text-anchor="middle" dominant-baseline="central">1 reproduced</text>
+
+  <rect class="card-dim" x="20" y="90" width="640" height="62" rx="16"/>
+  <text class="t-body" x="38" y="111" dominant-baseline="central">Table VI  ·  [[56, 9, 12]]_2 quasi-cyclic stabilizer code</text>
+  <rect data-role="edge-pill" class="card-store" x="372" y="101" width="102" height="20" rx="10"/>
+  <text class="t-mono-pri" x="423" y="111" text-anchor="middle" dominant-baseline="central">q2-n56-k9 →</text>
+  <rect data-role="edge-pill" class="pill-pos" x="524" y="101" width="122" height="20" rx="10"/>
+  <text class="t-mono-pos" x="585" y="111" text-anchor="middle" dominant-baseline="central">CERTIFIED · L2</text>
+  <text class="t-sub" x="38" y="135" dominant-baseline="central">Constructed: Lu et al.  ·  Verified by: A. Edwards (commutation + cake_lpr UNSAT)</text>
+
+  <rect class="card-dim" x="20" y="162" width="640" height="62" rx="16"/>
+  <text class="t-body" x="38" y="183" dominant-baseline="central">Table VIII  ·  [[93, 5, 20]]_2 candidate exact distance</text>
+  <rect data-role="edge-pill" class="card-store" x="366" y="173" width="134" height="20" rx="10"/>
+  <text class="t-mono-pri" x="433" y="183" text-anchor="middle" dominant-baseline="central">q2-n93-k5 (+9) →</text>
+  <rect data-role="edge-pill" class="pill-pri" x="514" y="173" width="132" height="20" rx="10"/>
+  <text class="t-mono-pri" x="580" y="183" text-anchor="middle" dominant-baseline="central">REPRODUCED · L1</text>
+  <text class="t-sub" x="38" y="207" dominant-baseline="central">d ≤ 20 L2 witness + pinned CUDA run (220,874 s)  ·  Verified: A. Edwards (10.5281/zenodo.24485591)</text>
+
+  <rect class="card-store" x="20" y="236" width="640" height="144" rx="20"/>
+  <text class="t-body" x="38" y="259" dominant-baseline="central">UI State Demo (arXiv:0000.00000v1 · Table 2, [[14, 2, 6]]_2)</text>
+  <rect data-role="edge-pill" class="pill-warn" x="468" y="249" width="178" height="20" rx="10"/>
+  <text class="t-mono-warn" x="557" y="259" text-anchor="middle" dominant-baseline="central">COULD-NOT-REPRODUCE</text>
+  <text class="t-sub" x="38" y="283" dominant-baseline="central">Diagnostic (parameter_mismatch): Literal v1 generator polynomial has commuting L outside S of</text>
+  <text class="t-sub" x="38" y="301" dominant-baseline="central">weight 4 (witness sha256:9c41...). Evaluates v1 transcription only; cell q2-n14-k2 unchanged.</text>
+
+  <rect class="card-reply" x="36" y="316" width="608" height="52" rx="16"/>
+  <text class="t-mono-pos" x="52" y="334" dominant-baseline="central">Author response (ORCID verified · status: superseded_by_new_version)</text>
+  <text class="t-sub" x="52" y="353" dominant-baseline="central">Term x^7 in g_2(x) was misprinted as x^5 in v1; fixed in v2 → arxiv:0000.00000v2#table-2 (CERTIFIED L2).</text>
+</svg>

@@ -1,0 +1,72 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n12-k3
+parameters:
+  q: 4
+  n: 12
+  k: 3
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 5
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.5281/zenodo.24613225#cor-1-derived-12-3-5
+    sources:
+    - doi: 10.5281/zenodo.24613225
+      repo_url: https://github.com/Brsanch/ququad-qmds-classification
+      commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+      title: Existence and Sporadic Non-GRS Construction of F16- and F4-Linear Ququart Quantum MDS Codes
+      authors:
+      - Bryan Sanchez
+      year: 2026
+      accessed: '2026-12-01'
+      credit_note: Corollary 1 one-ququart ancilla Z-lengthening of [[11, 3, 5]]_4
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=12&k=3
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de baseline entry (4-5 raised to 5 by Corollary 1)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Ancilla Z-lengthening of [[11, 3, 5]]_4 yields degenerate [[12, 3, 5]]_4 stabilizer code.
+  d_upper:
+    value: 5
+    trust_level: L0
+    source_type: analytic_bound
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=12&k=3
+      accessed: '2026-12-01'
+      credit_note: Quantum Singleton bound 2d <= n - k + 2 = 11 gives d <= 5
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      proves: Quantum Singleton upper bound d <= 5 for [[12, 3]]_4 (not Lean-checked in CI).
+certified:
+  d_lower:
+    value: 5
+    trust_level: L2
+    verification_id: prop:lengthen-q4-n11-k3-to-q4-n12-k3
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Single-ququart ancilla Z-lengthening from CI-certified [[11, 3, 5]]_4 premise cell q4-n11-k3 yields degenerate
+        [[12, 3, >=5]]_4 additive stabilizer code.
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q4-n11-k3
+    credits:
+      construction:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+    source_claim_id: doi:10.5281/zenodo.24613225#cor-1-derived-12-3-5
+history: []
+disputes: []

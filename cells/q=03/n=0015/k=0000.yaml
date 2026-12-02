@@ -1,0 +1,94 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q3-n15-k0
+parameters:
+  q: 3
+  n: 15
+  k: 0
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 7
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.5281/zenodo.24603361#thm-3-graph-states-15-0-7
+    sources:
+    - doi: 10.5281/zenodo.24603361
+      repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
+      commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
+      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer
+        AME States
+      authors:
+      - Bryan Sanchez
+      year: 2026
+      accessed: '2026-12-01'
+      credit_note: Theorem 3 two LC-inequivalent Z_5-symmetric [[15, 0, 7]]_3 graph states
+        (archive DOI 10.5281/zenodo.24600109)
+    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=15&k=0
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de entry [[15, 0]]_3 (6-8 closed to 7 by Theorems 2 and 3)
+    scope:
+      code_family: graph_state
+      distance_mode: pure
+      proves: Two LC-inequivalent Z_5-symmetric [[15, 0, 7]]_3 graph states (results/witness_15_0_7_q3.json;
+        witness_2 loopless). claimed.d_upper remains the AME(15, 3) nonexistence bound, which
+        is not CI-rechecked.
+  d_upper:
+    value: 7
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.5281/zenodo.24603361#thm-2-nonexistence-ame-15-3
+    sources:
+    - doi: 10.5281/zenodo.24603361
+      repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
+      commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
+      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer
+        AME States
+      authors:
+      - Bryan Sanchez
+      year: 2026
+      accessed: '2026-12-01'
+      credit_note: Theorem 2 nonexistence of stabilizer AME(15, 3) = [[15, 0, 8]]_3 (archive
+        DOI 10.5281/zenodo.24600109)
+    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=15&k=0
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de entry [[15, 0]]_3
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: 'No stabilizer AME(15, 3) = [[15, 0, 8]]_3 code exists (22 LC classes, 155 B_X
+        CNF+LRAT proofs; not CI-rechecked: multi-case orbit-cover LRAT replay is not yet pinned
+        and the 20 MB tarball is excluded from git).'
+history: []
+disputes: []
+certified:
+  d_lower:
+    value: 7
+    trust_level: L2
+    verification_id: sha256:1092e6ea5968ad2abe79480d07329dadf20b275f7eebac0c1d31eb3be9a31bd2
+    scope:
+      code_family: graph_state
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit loopless F_3 graph-state stabilizer [I_15 | Gamma] of F_3-rank 15 (k=0,
+        pure, witness_2) with pinned qecc-dist-cnf-v1.2 CNF regenerated in CI and cake_lpr-verified
+        binary LRAT (Release asset proofs-v1, sha256-pinned) that no nonzero stabilizer operator
+        has weight <= 6, certifying d >= 7.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:1092e6ea5968ad2abe79480d07329dadf20b275f7eebac0c1d31eb3be9a31bd2
+      lrat_sha256: sha256:15326121a38556e3994da60f4962e83669af191ae747699aa204f503251f8b6c
+    credits:
+      construction:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      curation:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+    source_claim_id: doi:10.5281/zenodo.24603361#thm-3-graph-states-15-0-7

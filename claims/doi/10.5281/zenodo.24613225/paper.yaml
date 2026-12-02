@@ -1,0 +1,12 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  title: Existence and Sporadic Non-GRS Construction of F16- and F4-Linear Ququart Quantum MDS Codes
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+  credit_note: Zenodo concept DOI 10.5281/zenodo.24613225 (v1.0.3 archive DOI 10.5281/zenodo.24615741; v1.0.4 repo commit 7fe94519).

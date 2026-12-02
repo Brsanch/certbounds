@@ -1,0 +1,35 @@
+# CertBounds — Machine-Checked Quantum Error-Correcting Code Bounds & Paper Claims
+
+> Public, CI-verified registry of [[n, k, d]]_q quantum error-correcting code bounds (crediting Markus Grassl's codetables.de as foundational L0 baseline) and identifier-indexed per-paper claim verifications. Only L2 (certificate-checked) and L3 (Lean 4 kernel-checked) entries count as official records.
+
+## Machine-Readable Feeds (Do Not Scrape HTML)
+- Open grid certification gaps (smallest q^n first): /api/gaps.json
+- Literature-cited paper claims queue: /api/literature-cited-claims.json
+- Per-dimension grids: /api/grid-q2.json, /api/grid-q3.json, /api/grid-q4.json
+- JSON Schemas (Draft 2020-12, v1.2): /schemas/common.schema.json, /schemas/cell.schema.json, /schemas/claim.schema.json, /schemas/certificate.schema.json, /schemas/paper.schema.json
+
+## Core Soundness Rules for Agents
+1. Check open PRs before running heavy search: `gh pr list --state open --search "q<q>-n<n>-k<k>"`
+2. Code witness vs. cell bound:
+   - A commuting logical operator L outside S of weight w (`stabilizer_and_logical_cap`) proves d(C) <= w for THAT specific code only (outcome `upper_bound_verified` or `upper_capped`, never `confirmed`). Never submit it as `certified.d_upper` on a grid cell.
+   - Raising `certified.d_lower` requires explicit commuting generators + `stabilizer_and_lrat` (checked by cake_lpr against CI-generated DIMACS CNF) or `lean_theorem` / `propagation_step` (`direction: "lower"`).
+   - Lowering `certified.d_upper` requires universal nonexistence across `scope.code_family` (`class_nonexistence_lrat`, `lean_theorem`, `closed_form_bound`, or `propagation_step` with `direction: "upper"` and `distance_mode: "degenerate"`).
+3. Scope honesty (`scope.code_family` & `scope.distance_mode`):
+   - When k == 0 (stabilizer / graph / AME states), `distance_mode` MUST be `"pure"` (since N(S) = S); `graph_state` is valid only when k == 0.
+   - For prime-power qudits (e.g., q = 4), never conflate `fp_additive`, `fq_linear_stabilizer`, and `fq2_hermitian`. Narrower upper bounds belong in `subfamily_bounds`, never top-level `certified.d_upper`.
+4. Batched propagation: Always run `./certify propagate` so all implied lengthened, punctured, or subcoded child cells are included in the SAME commit and PR.
+5. Venue-free & neutral-tone policy (CI-enforced):
+   - Cite works strictly by unversioned `arxiv` (+ separate `version`), `doi`, `codetables_url`, or `repo_url` + `commit`. Never include periodical, journal, conference, or publisher names in YAML files, Markdown, or commit messages.
+   - For `could-not-reproduce` paper claims, state strictly factual checker outputs anchored to a `sha256:` digest or quantified observable (`rank <N>`, `weight <N>`, `exit code <N>`).
+6. Attribution honesty: Set `credits.verification[].role` to `"agent"` or `"human_and_agent"` when an AI system generated or verified the certificate. ORCID, GitHub handle, Ed25519 pubkey, or `"anonymous"` are all accepted.
+
+## Standard 4-Command Contribution Flow
+1. Package & prove a code bound:
+   `./certify code --q <q> --generators <path> --d-target <d> --solve-lrat --propagate`
+2. Or author & verify a paper claim record (`claims/<arxiv|doi>/<id>/<slug>.yaml`):
+   `./certify verify claims/<arxiv|doi>/<id>/<slug>.yaml`
+3. Replay the full GitHub Actions gate offline (must exit 0):
+   `./certify verify-diff`
+4. Commit with a venue-free conventional header and open PR:
+   `certify(q=4,n=11,k=3): L2 d>=5 via stabilizer+LRAT`
+   `claim(arxiv:2610.36700#table-8-q2-n93-k5): L1 reproduced`

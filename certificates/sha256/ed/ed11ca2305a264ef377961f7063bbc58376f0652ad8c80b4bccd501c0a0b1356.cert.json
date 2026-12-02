@@ -1,0 +1,33 @@
+{
+  "cert_schema_version": "1.2",
+  "certificate_kind": "class_nonexistence_lrat",
+  "field_spec": {
+    "p": 3,
+    "m": 1,
+    "modulus_poly": [
+      0,
+      1
+    ],
+    "element_encoding": "base_p_le"
+  },
+  "parameters": {
+    "q": 3,
+    "n": 4,
+    "k": 0,
+    "distance_mode": "pure",
+    "d_target": 4
+  },
+  "nonexistence_unsat": {
+    "encoding_profile": "graph_state_selfdual_v1",
+    "code_family": "additive_stabilizer",
+    "proof_format": "lrat_binary",
+    "cases": [
+      {
+        "case_id": "full",
+        "fixed_entries": [],
+        "expected_cnf_sha256": "sha256:25d4efb1d53b5a051b0d0b88c0c3e448b01143ba6a54e05b54f83764dea22aad",
+        "lrat_sha256": "sha256:30e4f989a9dff2efbf1b080d23a64295873ad542e228ce73d7e4684c0b8ab3f5"
+      }
+    ]
+  }
+}

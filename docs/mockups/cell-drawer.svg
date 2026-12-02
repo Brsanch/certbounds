@@ -1,0 +1,67 @@
+<svg viewBox="0 0 680 356" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    :root {
+      --lumi-ink: light-dark(#000000, #e0e0e0);
+      --lumi-muted: light-dark(#5f6368, #9aa0a6);
+      --lumi-dim: light-dark(#f2f0f0, #242528);
+      --lumi-bright: light-dark(#ffffff, #1c1c1c);
+      --lumi-container: light-dark(#e8e6e6, #2d2f33);
+      --lumi-outline: light-dark(#727676, #9a9b9c);
+      --lumi-accent-bg: light-dark(#dcf1ff, #192967);
+      --lumi-primary: light-dark(#3186ff, #9dd2ff);
+      --lumi-pos-bg: light-dark(#daf9d4, #0d2b1d);
+      --lumi-pos: light-dark(#008052, #50e389);
+      --lumi-sans: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif);
+      --lumi-mono: 'Google Sans Code', ui-monospace, monospace;
+    }
+    text { font-weight: 400; stroke: none; }
+    .t-h { font-family: var(--lumi-sans); font-size: 15px; fill: var(--lumi-ink); }
+    .t-body { font-family: var(--lumi-sans); font-size: 13px; fill: var(--lumi-ink); }
+    .t-sub { font-family: var(--lumi-sans); font-size: 12px; fill: var(--lumi-muted); }
+    .t-mono { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-ink); }
+    .t-mono-pri { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-primary); }
+    .t-mono-pos { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-pos); }
+    .card-dim { fill: var(--lumi-dim); stroke: none; }
+    .card-cert { fill: var(--lumi-accent-bg); stroke: var(--lumi-primary); stroke-width: 1.25; }
+    .card-store { fill: var(--lumi-container); stroke: none; }
+    .pill-pos { fill: var(--lumi-pos-bg); stroke: none; }
+    .pill-dim { fill: var(--lumi-bright); stroke: var(--lumi-outline); stroke-width: 1; }
+  </style>
+
+  <rect class="card-dim" x="20" y="16" width="640" height="42" rx="20"/>
+  <text class="t-h" x="40" y="37" dominant-baseline="central">Cell [[11, 3, d]]_4  ·  q4-n11-k3</text>
+  <rect data-role="edge-pill" class="pill-pos" x="268" y="27" width="108" height="20" rx="10"/>
+  <text class="t-mono-pos" x="322" y="37" text-anchor="middle" dominant-baseline="central">EXACT d = 5</text>
+  <rect data-role="edge-pill" class="pill-dim" x="386" y="27" width="264" height="20" rx="10"/>
+  <text class="t-mono" x="518" y="37" text-anchor="middle" dominant-baseline="central">./certify verify cells/q=04/n=0011/k=0003.yaml</text>
+
+  <rect class="card-dim" x="20" y="70" width="256" height="118" rx="20"/>
+  <text class="t-sub" x="38" y="92" dominant-baseline="central">CLAIMED BASELINE (L0)</text>
+  <text class="t-h" x="38" y="118" dominant-baseline="central">5 ≤ d ≤ 5</text>
+  <text class="t-sub" x="38" y="144" dominant-baseline="central">Source: CodeTables.de (?q=16, n=11, k=3)</text>
+  <text class="t-sub" x="38" y="166" dominant-baseline="central">Credit: Markus Grassl · 2026-11-30</text>
+
+  <rect class="card-cert" x="290" y="70" width="370" height="118" rx="20"/>
+  <text class="t-mono-pri" x="310" y="92" dominant-baseline="central">CERTIFIED RECORD (COUNTS AS RECORD)</text>
+  <text class="t-body" x="310" y="118" dominant-baseline="central">d ≥ 5</text>
+  <rect data-role="edge-pill" class="pill-pos" x="358" y="108" width="108" height="20" rx="10"/>
+  <text class="t-mono-pos" x="412" y="118" text-anchor="middle" dominant-baseline="central">L2 stab+LRAT</text>
+  <text class="t-mono" x="478" y="118" dominant-baseline="central">sha256:7d91...91a2</text>
+  <text class="t-body" x="310" y="144" dominant-baseline="central">d ≤ 5</text>
+  <rect data-role="edge-pill" class="pill-pos" x="358" y="134" width="108" height="20" rx="10"/>
+  <text class="t-mono-pos" x="412" y="144" text-anchor="middle" dominant-baseline="central">L3 Singleton</text>
+  <text class="t-mono" x="478" y="144" dominant-baseline="central">lean:QSingleton</text>
+  <text class="t-mono-pri" x="310" y="168" dominant-baseline="central">Linked claim: repo:Brsanch/ququad-qmds...#thm-11-3-5 →</text>
+
+  <rect class="card-dim" x="20" y="200" width="640" height="96" rx="20"/>
+  <text class="t-mono" x="38" y="222" dominant-baseline="central">Scope: additive_stabilizer · distance_mode: degenerate · assumptions: []</text>
+  <text class="t-sub" x="38" y="246" dominant-baseline="central">Proves: Rank-16 F_2 trace-symplectic generators, weight-5 logical, and cake_lpr UNSAT for wt ≤ 4.</text>
+  <text class="t-sub" x="38" y="274" dominant-baseline="central">Scoped subfamilies:</text>
+  <rect data-role="edge-pill" class="card-store" x="158" y="264" width="236" height="20" rx="10"/>
+  <text class="t-mono" x="276" y="274" text-anchor="middle" dominant-baseline="central">fq2_hermitian GRS: d ≤ 4 (L2)</text>
+  <rect data-role="edge-pill" class="pill-pos" x="404" y="264" width="236" height="20" rx="10"/>
+  <text class="t-mono-pos" x="522" y="274" text-anchor="middle" dominant-baseline="central">non_grs_ququart_qmds: d = 5</text>
+
+  <rect class="card-store" x="20" y="308" width="640" height="34" rx="16"/>
+  <text class="t-sub" x="38" y="325" dominant-baseline="central">Construction: B. Sanchez (ORCID 0009-0000-6080-5407)  ·  Verified by: B. Sanchez  ·  CI check: 42 ms</text>
+</svg>

@@ -1,0 +1,84 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24613225#cor-1-derived-11-2-5
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  locator: Corollary 1 and verifiers/verify_q4_constructions.py (S_9)
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: code_distance_exact
+  linked_cells:
+  - q4-n11-k2
+  parameters:
+    q: 4
+    n: 11
+    k: 2
+    d_lower: 5
+    d_upper: 5
+  declared_scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Derived 9x22 F_4-linear symplectic self-orthogonal stabilizer code S_9 = S_8 + <v_9> with exact pure distance
+      5.
+  summary: Derived pure F_4-linear [[11, 2, 5]]_4 stabilizer subcode S_9 from G_11.
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: sha256:79371aaaeeed96495c393f6503b9113671976309e7d31a6d6b0b2e2df2729558
+  outcome: confirmed
+  trust_level: L2
+  doi: 10.5281/zenodo.24613225
+  scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked 9x22 F_4-linear stabilizer S_9 (F_2-rank 18, k=2) with pinned qecc-dist-cnf-v1.2 pure-mode CNF and
+      cake_lpr-verified binary LRAT UNSAT proof confirming d_pure(S_9) >= 5.
+  certificate:
+    certificate_kind: stabilizer_and_lrat
+    artifact_id: sha256:79371aaaeeed96495c393f6503b9113671976309e7d31a6d6b0b2e2df2729558
+    lrat_sha256: sha256:c9311f1bcc95432f2c82a20003d78ff093e7064522e3c38623414e4d142f0a63
+  credits:
+    construction:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+- verification_id: sha256:b664151642ab20976928c1a27c2452afb38b718ea33764d1327426fc87ee39c4
+  outcome: upper_bound_verified
+  trust_level: L2
+  doi: 10.5281/zenodo.24613225
+  scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked weight-5 nonzero operator in N(S_9) on the byte-identical S_9 stabilizer tableau confirming d_pure(S_9)
+      <= 5.
+  certificate:
+    certificate_kind: stabilizer_and_logical_cap
+    artifact_id: sha256:b664151642ab20976928c1a27c2452afb38b718ea33764d1327426fc87ee39c4
+  credits:
+    construction:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+disputes: []

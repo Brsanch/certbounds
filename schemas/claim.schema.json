@@ -1,0 +1,847 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.certbounds.local/v1/claim.schema.json",
+  "title": "Per-Paper Scientific Claim Record",
+  "type": "object",
+  "required": ["schema_version", "record_type", "claim_id", "source", "statement", "status", "highest_trust_level", "verifications", "disputes"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/SchemaVersion" },
+    "record_type": { "type": "string", "const": "paper_claim" },
+    "claim_id": { "$ref": "common.schema.json#/$defs/ClaimRef" },
+    "source": {
+      "allOf": [
+        { "$ref": "common.schema.json#/$defs/BibliographicFields" },
+        { "type": "object", "required": ["locator", "authors", "year"], "properties": { "locator": { "type": "string", "minLength": 2, "maxLength": 160 } } }
+      ],
+      "unevaluatedProperties": false
+    },
+    "statement": {
+      "type": "object",
+      "required": ["kind", "linked_cells", "declared_scope", "summary"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["code_construction", "code_distance_exact", "code_distance_bound", "nonexistence_bound", "family_classification", "general_bound_theorem"] },
+        "linked_cells": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/CellId" }, "uniqueItems": true },
+        "parameters": {
+          "type": "object",
+          "required": ["q", "n", "k"],
+          "properties": {
+            "q": { "type": "integer", "minimum": 2, "maximum": 64 },
+            "n": { "type": "integer", "minimum": 1, "maximum": 4096 },
+            "k": { "type": "integer", "minimum": 0, "maximum": 4096 },
+            "d_lower": { "type": "integer", "minimum": 1 },
+            "d_upper": { "type": "integer", "minimum": 1 }
+          },
+          "anyOf": [{ "required": ["d_lower"] }, { "required": ["d_upper"] }],
+          "additionalProperties": false
+        },
+        "declared_scope": { "$ref": "common.schema.json#/$defs/Scope" },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["parameters"] },
+          "then": { "properties": { "linked_cells": { "minItems": 1, "maxItems": 1 } } }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "code_distance_exact" } } },
+          "then": { "required": ["parameters"], "properties": { "linked_cells": { "minItems": 1, "maxItems": 1 }, "parameters": { "required": ["d_lower", "d_upper"] } } }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "code_construction" } } },
+          "then": {
+            "required": ["parameters"],
+            "properties": {
+              "linked_cells": { "minItems": 1, "maxItems": 1 },
+              "parameters": { "required": ["d_lower"], "not": { "required": ["d_upper"] } }
+            }
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "code_distance_bound" } } },
+          "then": { "required": ["parameters"], "properties": { "linked_cells": { "minItems": 1, "maxItems": 1 } } }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "nonexistence_bound" } } },
+          "then": {
+            "required": ["parameters"],
+            "properties": {
+              "linked_cells": { "minItems": 1, "maxItems": 1 },
+              "parameters": { "required": ["d_upper"], "not": { "required": ["d_lower"] } }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "status": { "type": "string", "enum": ["literature-cited", "reproduced", "certified", "could-not-reproduce"] },
+    "highest_trust_level": { "$ref": "common.schema.json#/$defs/TrustLevel" },
+    "verifications": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/VerificationEntry" } },
+    "disputes": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/DisputeEntry" } }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["status"], "properties": { "status": { "const": "literature-cited" } } },
+      "then": { "properties": { "highest_trust_level": { "const": "L0" }, "verifications": { "maxItems": 0 } } }
+    },
+    {
+      "if": { "required": ["status"], "properties": { "status": { "const": "reproduced" } } },
+      "then": {
+        "properties": {
+          "highest_trust_level": { "const": "L1" },
+          "verifications": {
+            "minItems": 1,
+            "contains": {
+              "type": "object",
+              "required": ["outcome", "trust_level", "scope"],
+              "properties": {
+                "outcome": { "const": "confirmed" },
+                "trust_level": { "const": "L1" },
+                "scope": { "properties": { "assumptions": { "maxItems": 0 } } }
+              }
+            },
+            "not": { "contains": { "type": "object", "required": ["outcome"], "properties": { "outcome": { "enum": ["upper_capped", "reproduction_mismatch"] } } } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "required": ["status"], "properties": { "status": { "const": "certified" } } },
+      "then": {
+        "properties": {
+          "highest_trust_level": { "enum": ["L2", "L3"] },
+          "statement": { "properties": { "declared_scope": { "properties": { "assumptions": { "maxItems": 0 } } } } },
+          "verifications": {
+            "minItems": 1,
+            "not": { "contains": { "type": "object", "required": ["outcome"], "properties": { "outcome": { "enum": ["upper_capped", "reproduction_mismatch"] } } } }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": ["statement"],
+              "properties": {
+                "statement": {
+                  "required": ["kind", "parameters"],
+                  "properties": {
+                    "kind": { "const": "code_distance_bound" },
+                    "parameters": {
+                      "required": ["d_upper"],
+                      "not": { "required": ["d_lower"] }
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "verifications": {
+                      "contains": {
+                        "type": "object",
+                        "required": ["outcome", "trust_level", "scope", "certificate"],
+                        "properties": {
+                          "outcome": { "const": "confirmed" },
+                          "trust_level": { "enum": ["L2", "L3"] },
+                          "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                          "certificate": {
+                            "required": ["certificate_kind"],
+                            "properties": {
+                              "certificate_kind": { "enum": ["class_nonexistence_lrat", "closed_form_bound", "lean_theorem", "propagation_step"] },
+                              "propagation": { "properties": { "direction": { "const": "upper" } } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "statement": {
+                      "properties": {
+                        "declared_scope": {
+                          "required": ["subfamily"]
+                        }
+                      }
+                    },
+                    "verifications": {
+                      "contains": {
+                        "type": "object",
+                        "required": ["outcome", "trust_level", "scope", "certificate"],
+                        "properties": {
+                          "outcome": { "const": "upper_bound_verified" },
+                          "trust_level": { "const": "L2" },
+                          "scope": {
+                            "required": ["subfamily"],
+                            "properties": { "assumptions": { "maxItems": 0 } }
+                          },
+                          "certificate": {
+                            "required": ["certificate_kind"],
+                            "properties": { "certificate_kind": { "const": "stabilizer_and_logical_cap" } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "else": {
+              "properties": {
+                "verifications": {
+                  "contains": {
+                    "type": "object",
+                    "required": ["outcome", "trust_level", "scope"],
+                    "properties": {
+                      "outcome": { "const": "confirmed" },
+                      "trust_level": { "enum": ["L2", "L3"] },
+                      "scope": { "properties": { "assumptions": { "maxItems": 0 } } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": { "required": ["status", "highest_trust_level"], "properties": { "status": { "const": "certified" }, "highest_trust_level": { "const": "L3" } } },
+      "then": {
+        "properties": {
+          "verifications": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome", "trust_level", "scope"],
+              "properties": {
+                "outcome": { "const": "confirmed" },
+                "trust_level": { "const": "L3" },
+                "scope": { "properties": { "assumptions": { "maxItems": 0 } } }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": ["statement"],
+              "properties": {
+                "statement": {
+                  "anyOf": [
+                    { "required": ["kind"], "properties": { "kind": { "const": "code_construction" } } },
+                    {
+                      "required": ["kind", "parameters"],
+                      "properties": {
+                        "kind": { "enum": ["code_distance_exact", "code_distance_bound"] },
+                        "parameters": { "required": ["d_lower"] }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "verifications": {
+                  "contains": {
+                    "type": "object",
+                    "required": ["outcome", "trust_level", "scope", "certificate"],
+                    "properties": {
+                      "outcome": { "const": "confirmed" },
+                      "trust_level": { "const": "L3" },
+                      "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                      "certificate": {
+                        "required": ["certificate_kind"],
+                        "properties": {
+                          "certificate_kind": { "enum": ["lean_theorem", "propagation_step"] },
+                          "propagation": { "properties": { "direction": { "const": "lower" } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": ["statement"],
+              "properties": {
+                "statement": {
+                  "anyOf": [
+                    { "required": ["kind"], "properties": { "kind": { "const": "nonexistence_bound" } } },
+                    {
+                      "required": ["kind", "parameters"],
+                      "properties": {
+                        "kind": { "enum": ["code_distance_exact", "code_distance_bound"] },
+                        "parameters": { "required": ["d_upper"] }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "verifications": {
+                  "contains": {
+                    "type": "object",
+                    "required": ["outcome", "trust_level", "scope", "certificate"],
+                    "properties": {
+                      "outcome": { "const": "confirmed" },
+                      "trust_level": { "const": "L3" },
+                      "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                      "certificate": {
+                        "required": ["certificate_kind"],
+                        "properties": {
+                          "certificate_kind": { "enum": ["closed_form_bound", "lean_theorem", "propagation_step"] },
+                          "propagation": { "properties": { "direction": { "const": "upper" } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": ["statement"],
+              "properties": {
+                "statement": {
+                  "required": ["kind"],
+                  "properties": { "kind": { "const": "family_classification" } }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "verifications": {
+                  "contains": {
+                    "type": "object",
+                    "required": ["outcome", "trust_level", "scope", "certificate"],
+                    "properties": {
+                      "outcome": { "const": "confirmed" },
+                      "trust_level": { "const": "L3" },
+                      "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                      "certificate": {
+                        "required": ["certificate_kind"],
+                        "properties": { "certificate_kind": { "const": "lean_theorem" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "statement"],
+        "properties": { "status": { "const": "certified" }, "statement": { "required": ["kind"], "properties": { "kind": { "enum": ["code_construction", "code_distance_exact"] } } } }
+      },
+      "then": {
+        "properties": {
+          "verifications": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome", "trust_level", "scope", "certificate"],
+              "properties": {
+                "outcome": { "const": "confirmed" },
+                "trust_level": { "enum": ["L2", "L3"] },
+                "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                "certificate": {
+                  "required": ["certificate_kind"],
+                  "properties": {
+                    "certificate_kind": { "enum": ["stabilizer_and_lrat", "propagation_step", "lean_theorem"] },
+                    "propagation": { "properties": { "direction": { "const": "lower" } } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "statement"],
+        "properties": { "status": { "const": "certified" }, "statement": { "required": ["kind"], "properties": { "kind": { "const": "code_distance_exact" } } } }
+      },
+      "then": {
+        "properties": {
+          "verifications": {
+            "anyOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "required": ["outcome", "trust_level", "scope", "certificate"],
+                  "properties": {
+                    "outcome": { "const": "confirmed" },
+                    "trust_level": { "enum": ["L2", "L3"] },
+                    "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                    "certificate": {
+                      "required": ["certificate_kind"],
+                      "properties": {
+                        "certificate_kind": { "enum": ["class_nonexistence_lrat", "closed_form_bound", "lean_theorem", "propagation_step"] },
+                        "propagation": { "properties": { "direction": { "const": "upper" } } }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["outcome", "trust_level", "scope", "certificate"],
+                      "properties": {
+                        "outcome": { "const": "confirmed" },
+                        "trust_level": { "const": "L2" },
+                        "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                        "certificate": {
+                          "required": ["certificate_kind"],
+                          "properties": { "certificate_kind": { "const": "stabilizer_and_lrat" } }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["outcome", "trust_level", "scope", "certificate"],
+                      "properties": {
+                        "outcome": { "const": "upper_bound_verified" },
+                        "trust_level": { "const": "L2" },
+                        "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                        "certificate": {
+                          "required": ["certificate_kind"],
+                          "properties": { "certificate_kind": { "const": "stabilizer_and_logical_cap" } }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "statement"],
+        "properties": { "status": { "const": "certified" }, "statement": { "required": ["kind"], "properties": { "kind": { "const": "nonexistence_bound" } } } }
+      },
+      "then": {
+        "properties": {
+          "verifications": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome", "trust_level", "scope", "certificate"],
+              "properties": {
+                "outcome": { "const": "confirmed" },
+                "trust_level": { "enum": ["L2", "L3"] },
+                "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                "certificate": {
+                  "required": ["certificate_kind"],
+                  "properties": {
+                    "certificate_kind": { "enum": ["class_nonexistence_lrat", "propagation_step", "lean_theorem", "closed_form_bound"] },
+                    "propagation": { "properties": { "direction": { "const": "upper" } } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "statement"],
+        "properties": { "status": { "const": "certified" }, "statement": { "required": ["kind", "parameters"], "properties": { "kind": { "const": "code_distance_bound" }, "parameters": { "required": ["d_lower"] } } } }
+      },
+      "then": {
+        "properties": {
+          "verifications": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome", "trust_level", "scope", "certificate"],
+              "properties": {
+                "outcome": { "const": "confirmed" },
+                "trust_level": { "enum": ["L2", "L3"] },
+                "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                "certificate": {
+                  "required": ["certificate_kind"],
+                  "properties": {
+                    "certificate_kind": { "enum": ["stabilizer_and_lrat", "propagation_step", "lean_theorem"] },
+                    "propagation": { "properties": { "direction": { "const": "lower" } } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "statement"],
+        "properties": { "status": { "const": "certified" }, "statement": { "required": ["kind", "parameters"], "properties": { "kind": { "const": "code_distance_bound" }, "parameters": { "required": ["d_upper"] } } } }
+      },
+      "then": {
+        "properties": {
+          "verifications": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome", "trust_level", "scope", "certificate"],
+              "properties": {
+                "scope": { "properties": { "assumptions": { "maxItems": 0 } } }
+              },
+              "anyOf": [
+                {
+                  "properties": {
+                    "outcome": { "const": "confirmed" },
+                    "trust_level": { "enum": ["L2", "L3"] },
+                    "certificate": {
+                      "required": ["certificate_kind"],
+                      "properties": {
+                        "certificate_kind": { "enum": ["class_nonexistence_lrat", "closed_form_bound", "lean_theorem", "propagation_step"] },
+                        "propagation": { "properties": { "direction": { "const": "upper" } } }
+                      }
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "outcome": { "const": "upper_bound_verified" },
+                    "trust_level": { "const": "L2" },
+                    "certificate": {
+                      "required": ["certificate_kind"],
+                      "properties": {
+                        "certificate_kind": { "const": "stabilizer_and_logical_cap" }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "statement"],
+        "properties": {
+          "status": { "const": "certified" },
+          "statement": {
+            "required": ["kind", "parameters"],
+            "properties": {
+              "kind": { "const": "code_distance_bound" },
+              "parameters": { "required": ["d_lower", "d_upper"] }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verifications": {
+            "anyOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "required": ["outcome", "trust_level", "scope", "certificate"],
+                  "properties": {
+                    "outcome": { "const": "confirmed" },
+                    "trust_level": { "enum": ["L2", "L3"] },
+                    "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                    "certificate": {
+                      "required": ["certificate_kind"],
+                      "properties": {
+                        "certificate_kind": { "enum": ["class_nonexistence_lrat", "closed_form_bound", "lean_theorem", "propagation_step"] },
+                        "propagation": { "properties": { "direction": { "const": "upper" } } }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["outcome", "trust_level", "scope", "certificate"],
+                      "properties": {
+                        "outcome": { "const": "confirmed" },
+                        "trust_level": { "const": "L2" },
+                        "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                        "certificate": {
+                          "required": ["certificate_kind"],
+                          "properties": { "certificate_kind": { "const": "stabilizer_and_lrat" } }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["outcome", "trust_level", "scope", "certificate"],
+                      "properties": {
+                        "outcome": { "const": "upper_bound_verified" },
+                        "trust_level": { "const": "L2" },
+                        "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                        "certificate": {
+                          "required": ["certificate_kind"],
+                          "properties": { "certificate_kind": { "const": "stabilizer_and_logical_cap" } }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "statement"],
+        "properties": { "status": { "const": "certified" }, "statement": { "required": ["kind"], "properties": { "kind": { "const": "general_bound_theorem" } } } }
+      },
+      "then": {
+        "properties": {
+          "highest_trust_level": { "const": "L3" },
+          "verifications": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome", "trust_level", "scope", "certificate"],
+              "properties": {
+                "outcome": { "const": "confirmed" },
+                "trust_level": { "const": "L3" },
+                "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                "certificate": { "required": ["certificate_kind"], "properties": { "certificate_kind": { "const": "lean_theorem" } } }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "statement"],
+        "properties": { "status": { "const": "certified" }, "statement": { "required": ["kind"], "properties": { "kind": { "const": "family_classification" } } } }
+      },
+      "then": {
+        "properties": {
+          "verifications": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome", "trust_level", "scope", "certificate"],
+              "properties": {
+                "outcome": { "const": "confirmed" },
+                "trust_level": { "enum": ["L2", "L3"] },
+                "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                "certificate": { "required": ["certificate_kind"], "properties": { "certificate_kind": { "enum": ["class_nonexistence_lrat", "lean_theorem"] } } }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "anyOf": [
+                { "properties": { "statement": { "not": { "required": ["parameters"] } } } },
+                { "properties": { "statement": { "properties": { "linked_cells": { "maxItems": 0 } } } } },
+                { "properties": { "statement": { "properties": { "linked_cells": { "minItems": 2 } } } } }
+              ]
+            },
+            "then": {
+              "properties": {
+                "highest_trust_level": { "const": "L3" },
+                "verifications": {
+                  "contains": {
+                    "type": "object",
+                    "required": ["outcome", "trust_level", "scope", "certificate"],
+                    "properties": {
+                      "outcome": { "const": "confirmed" },
+                      "trust_level": { "const": "L3" },
+                      "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                      "certificate": { "required": ["certificate_kind"], "properties": { "certificate_kind": { "const": "lean_theorem" } } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "statement": {
+                  "required": ["parameters"],
+                  "properties": { "parameters": { "required": ["d_lower"] } }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "verifications": {
+                  "contains": {
+                    "type": "object",
+                    "required": ["outcome", "trust_level", "scope", "certificate"],
+                    "properties": {
+                      "outcome": { "const": "confirmed" },
+                      "trust_level": { "enum": ["L2", "L3"] },
+                      "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                      "certificate": {
+                        "required": ["certificate_kind"],
+                        "properties": {
+                          "certificate_kind": { "enum": ["stabilizer_and_lrat", "propagation_step", "lean_theorem"] },
+                          "propagation": { "properties": { "direction": { "const": "lower" } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "statement": {
+                  "required": ["parameters"],
+                  "properties": { "parameters": { "required": ["d_upper"] } }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "verifications": {
+                  "anyOf": [
+                    {
+                      "contains": {
+                        "type": "object",
+                        "required": ["outcome", "trust_level", "scope", "certificate"],
+                        "properties": {
+                          "outcome": { "const": "confirmed" },
+                          "trust_level": { "enum": ["L2", "L3"] },
+                          "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                          "certificate": {
+                            "required": ["certificate_kind"],
+                            "properties": {
+                              "certificate_kind": { "enum": ["class_nonexistence_lrat", "closed_form_bound", "lean_theorem", "propagation_step"] },
+                              "propagation": { "properties": { "direction": { "const": "upper" } } }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "contains": {
+                            "type": "object",
+                            "required": ["outcome", "trust_level", "scope", "certificate"],
+                            "properties": {
+                              "outcome": { "const": "confirmed" },
+                              "trust_level": { "const": "L2" },
+                              "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                              "certificate": {
+                                "required": ["certificate_kind"],
+                                "properties": { "certificate_kind": { "const": "stabilizer_and_lrat" } }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "contains": {
+                            "type": "object",
+                            "required": ["outcome", "trust_level", "scope", "certificate"],
+                            "properties": {
+                              "outcome": { "const": "upper_bound_verified" },
+                              "trust_level": { "const": "L2" },
+                              "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                              "certificate": {
+                                "required": ["certificate_kind"],
+                                "properties": { "certificate_kind": { "const": "stabilizer_and_logical_cap" } }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": { "required": ["status"], "properties": { "status": { "const": "could-not-reproduce" } } },
+      "then": {
+        "properties": {
+          "highest_trust_level": { "enum": ["L1", "L2", "L3"] },
+          "disputes": { "minItems": 1 },
+          "verifications": {
+            "minItems": 1,
+            "contains": {
+              "type": "object",
+              "required": ["outcome", "scope"],
+              "properties": {
+                "outcome": { "enum": ["upper_capped", "reproduction_mismatch"] },
+                "scope": { "properties": { "assumptions": { "maxItems": 0 } } }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "required": ["highest_trust_level"], "properties": { "highest_trust_level": { "const": "L2" } } },
+            "then": {
+              "properties": {
+                "verifications": {
+                  "contains": {
+                    "type": "object",
+                    "required": ["outcome", "trust_level", "scope"],
+                    "properties": {
+                      "outcome": { "enum": ["upper_capped", "reproduction_mismatch"] },
+                      "trust_level": { "enum": ["L2", "L3"] },
+                      "scope": { "properties": { "assumptions": { "maxItems": 0 } } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": { "required": ["highest_trust_level"], "properties": { "highest_trust_level": { "const": "L3" } } },
+            "then": {
+              "properties": {
+                "verifications": {
+                  "contains": {
+                    "type": "object",
+                    "required": ["outcome", "trust_level", "scope"],
+                    "properties": {
+                      "outcome": { "enum": ["upper_capped", "reproduction_mismatch"] },
+                      "trust_level": { "const": "L3" },
+                      "scope": { "properties": { "assumptions": { "maxItems": 0 } } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

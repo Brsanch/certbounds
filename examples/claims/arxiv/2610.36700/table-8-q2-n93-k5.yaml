@@ -1,0 +1,59 @@
+schema_version: "1.2"
+record_type: "paper_claim"
+claim_id: "arxiv:2610.36700#table-8-q2-n93-k5"
+source:
+  arxiv: "2610.36700"
+  version: "v1"
+  locator: "Table VIII and Table XV, row [[93, 5]]"
+  authors: ["Lu", "Xu", "Yang", "Fu"]
+  year: 2026
+statement:
+  kind: "code_distance_exact"
+  linked_cells: ["q2-n93-k5"]
+  parameters: { q: 2, n: 93, k: 5, d_lower: 20, d_upper: 20 }
+  declared_scope:
+    code_family: "additive_stabilizer"
+    subfamily: "quasi_cyclic_1_2"
+    distance_mode: "degenerate"
+    proves: "Candidate (1,2)-quasi-cyclic qubit stabilizer code [[93, 5, d]]_2 with minimum distance 20."
+  summary: "Candidate (1,2)-quasi-cyclic qubit stabilizer code [[93, 5, 20]]_2."
+status: "reproduced"
+highest_trust_level: "L1"
+verifications:
+  - verification_id: "sha256:2c4b91e08a7d6f5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a291807f6e5d4"
+    outcome: "upper_bound_verified"
+    trust_level: "L2"
+    doi: "10.5281/zenodo.24485591"
+    scope:
+      code_family: "additive_stabilizer"
+      distance_mode: "degenerate"
+      assumptions: []
+      proves: "CI-verified rank-88 commuting stabilizer matrix and explicit weight-20 logical operator outside S, confirming d(C) <= 20."
+    certificate:
+      certificate_kind: "stabilizer_and_logical_cap"
+      artifact_id: "sha256:2c4b91e08a7d6f5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a291807f6e5d4"
+    credits:
+      construction: [{ name: "Lu, Xu, Yang, Fu", source_ref: "arxiv:2610.36700" }]
+      verification: [{ name: "Andrew Edwards", doi: "10.5281/zenodo.24485591" }]
+    verified_at: "2026-11-30T20:05:00Z"
+  - verification_id: "sha256:4a8b12f09c3e71d56a209f84c11e3b77d89012ab34cd56ef7890ab12cd34ef56"
+    outcome: "confirmed"
+    trust_level: "L1"
+    doi: "10.5281/zenodo.24485591"
+    scope:
+      code_family: "additive_stabilizer"
+      distance_mode: "degenerate"
+      assumptions: []
+      proves: "Pinned reproducible Julia/CUDA Brouwer-Zimmermann enumeration receipt covering levels t=1..13, reporting no logical operator of weight <= 19."
+    certificate:
+      certificate_kind: "reproducible_run"
+    rerun_spec:
+      container_digest: "ghcr.io/ky-quantum/julia-cuda-runner:v1.2@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      command: "julia --project=. verify_q93_5_20.jl"
+      output_sha256: "sha256:e958a84871ccf39604daf89334364b68e958a84871ccf39604daf89334364b68"
+      compute_seconds: 220874
+    credits:
+      construction: [{ name: "Lu, Xu, Yang, Fu", source_ref: "arxiv:2610.36700" }]
+      verification: [{ name: "Andrew Edwards", doi: "10.5281/zenodo.24485591" }]
+    verified_at: "2026-11-30T20:05:00Z"
+disputes: []

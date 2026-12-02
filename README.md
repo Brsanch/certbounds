@@ -1,0 +1,92 @@
+# CertBounds
+
+Machine-checked bounds for `[[n, k, d]]_q` quantum error-correcting codes, plus an identifier-keyed per-paper claims view.
+
+**Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), propagation checker, Lean 4 `QeccFarkas` axiom gate, seeded `q=3` and `q=4` cells and paper claims, and deterministic static site generator.
+
+## What it is
+
+CertBounds builds on the quantum code tables at [codetables.de](https://www.codetables.de/) (maintained by Markus Grassl), keeping them as the foundational `L0` baseline and crediting them prominently on every cell. It adds:
+
+- **Grid cells** (`cells/q=QQ/n=NNNN/k=KKKK.yaml`). Each cell keeps two separate layers. `claimed` holds literature or imported bounds. `certified` holds bounds accepted by deterministic CI checkers: `L2` is certificate-checked (stabilizer tableau + LRAT/LPR UNSAT proof, `class_nonexistence_lrat`, or verified propagation), and `L3` is reserved for Lean 4 kernel-checked theorems.
+- **Per-paper claims** (`claims/<arxiv|doi>/<id>/...yaml`). Atomic claims from preprints and papers, keyed strictly by persistent identifier (`arXiv`, `DOI`, repository commit, or `codetables.de` URL). Each carries a status of `literature-cited`, `reproduced`, `certified`, or `could-not-reproduce`, along with verification records and neutral, evidence-anchored disputes.
+- **Content-addressed certificates** (`certificates/sha256/..` plus SHA-256-pinned GitHub Release `.lrat.zst` assets for oversized proofs), checked in CI by deterministic, fail-closed verifiers.
+
+## Layout
+
+```
+schemas/      JSON Schemas (Draft 2020-12, v1.2): common, cell, claim, certificate, paper
+cells/        one YAML file per (q, n, k) cell
+claims/       per-paper claim records + paper.yaml headers
+certificates/ content-addressed *.cert.json and *.lrat
+checkers/     check_schema_and_policy.py, check_stabilizer.py, gen_distance_cnf.py, check_propagation.py
+lean/         Mathlib-free Lean 4.29 QeccFarkas subcase duals and #print axioms audit
+tests/        mutant suite, schema/semantic tests, release-asset tests, and policy-linter regression suite
+docs/design/  v1.2 design/math specification, agent protocol & policy linter spec, and milestone notes
+docs/mockups/ UI wireframes (grid, cell drawer, paper-claims scorecard)
+```
+
+## Milestones Implemented
+
+1. v1.2 schemas with Round 3 residual fixes and the fail-closed schema + semantic + policy linter.
+2. Small-`n` certificate and class-nonexistence checkers, `./certify` CLI, and GitHub Actions CI (`verify` + `lean` jobs).
+3. Seeded `q=3` and `q=4` cells and per-paper claims from `Brsanch/qutrit-stabilizer-ame` and `Brsanch/ququad-qmds-classification` (with `proofs-v1` and `proofs-v2` Release assets).
+4. Deterministic static grid site, per-paper claims scorecards, and machine-readable `/api/*.json` feeds + `llms.txt`.
+
+## Running the gate and tests
+
+Run the unit test suite, schema + policy gate, and full offline verification gate from the repository root:
+
+```bash
+.venv/bin/pytest -q
+.venv/bin/python checkers/check_schema_and_policy.py --all --require-certificates
+./certify verify-diff
+```
+
+## Static site generation
+
+Build the deterministic static views, JSON feeds, copied schemas, and `llms.txt` into the gitignored `site/_build/` directory:
+
+```bash
+./certify site
+# or:
+make site
+```
+
+Preview locally on `http://127.0.0.1:8000/` (builds first, serves `site/_build/` on localhost; stop with `Ctrl-C`):
+
+```bash
+./certify site --serve
+# or:
+make site-preview
+# custom port:
+make site-preview PORT=8080
+```
+
+Policy-lint the generated site output:
+
+```bash
+.venv/bin/python checkers/check_schema_and_policy.py site/_build
+```
+
+To certify a stabilizer generator file with `cadical` (LRAT) and `cake_lpr`:
+
+```bash
+./certify code --q 2 --generators tests/fixtures/m2/q2_n5_k1.generators.yaml --d-target 3 --solve-lrat
+```
+
+To build or verify the pinned `cake_lpr` proof checker (`https://github.com/tanyongkiam/cake_lpr.git`, commit `033aad53d1733bd4b8ca41cf6f1b5fb5d84f8de2`, checksums in `scripts/cake_lpr.sha256`):
+
+```bash
+scripts/install_cake_lpr.sh
+```
+
+To hash additional 2-to-6-token phrases for `checkers/venue_hashes.txt` without writing plaintext names to disk:
+
+```bash
+.venv/bin/python checkers/check_schema_and_policy.py --hash-venues
+```
+
+## Citation policy & License
+
+Sources are cited strictly by persistent identifiers (`arXiv`, `DOI`, repository commit, or `codetables.de` URL). Periodical, conference, and publisher names never appear in records, docs, or commit messages, and CI enforces this. Licensed under the [MIT License](LICENSE) (see also [CITATION.cff](CITATION.cff)).

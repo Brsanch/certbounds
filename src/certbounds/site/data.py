@@ -1,0 +1,814 @@
+"""Data loading, honesty-preserving cell classification, and JSON feed builders for CertBounds."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+import re
+import subprocess
+from typing import Any
+
+from certbounds.schemas import load_structured_file
+
+SCHEMA_VERSION = "1.2"
+V1_Q_VALUES: tuple[int, ...] = (2, 3, 4)
+DEFERRED_Q_VALUES: tuple[int, ...] = (5, 7, 8)
+V1_N_MIN = 1
+V1_N_MAX = 30
+
+CERTIFIED_TRUST_LEVELS = frozenset({"L2", "L3"})
+CLAIM_STATUSES: tuple[str, ...] = (
+    "certified",
+    "reproduced",
+    "literature-cited",
+    "could-not-reproduce",
+)
+CLAIM_DISPLAY_RANK: dict[str, int] = {
+    "certified": 0,
+    "reproduced": 1,
+    "could-not-reproduce": 2,
+    "literature-cited": 3,
+}
+
+CODETABLES_HOME_URL = "https://www.codetables.de/"
+CODETABLES_CITATION_URL = "https://www.codetables.de/citation.php"
+CODETABLES_CREDIT_TEXT = "Markus Grassl, CodeTables.de (L0 foundational baseline)"
+
+BASELINE_CREDIT: dict[str, str] = {
+    "author": "Markus Grassl",
+    "citation_url": CODETABLES_CITATION_URL,
+    "name": "CodeTables.de",
+    "note": (
+        "Foundational L0 baseline credited to Markus Grassl (CodeTables.de). "
+        "Official records count CERTIFIED (L2/L3) bounds only."
+    ),
+    "role": "foundational_L0_baseline",
+    "url": CODETABLES_HOME_URL,
+}
+
+_CELL_ID_RE = re.compile(r"^q([2-9]|[1-9][0-9]+)-n([1-9][0-9]*)-k(0|[1-9][0-9]*)$")
+
+
+def codetables_cell_url(q: int, n: int, k: int) -> str:
+    """Return the per-cell CodeTables.de deep link for [[n, k]]_q (parameterized by q^2)."""
+    return f"https://www.codetables.de/QECC.php?q={q * q}&n={n}&k={k}"
+
+
+def parse_cell_id(cell_id: str) -> tuple[int, int, int] | None:
+    """Parse canonical cell_id 'q<q>-n<n>-k<k>' into (q, n, k)."""
+    m = _CELL_ID_RE.fullmatch(cell_id)
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(2)), int(m.group(3))
+
+
+def cell_yaml_relpath(q: int, n: int, k: int) -> str:
+    """Return canonical zero-padded cell YAML path relative to repo root."""
+    return f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml"
+
+
+def format_bound_range(d_lower: int | None, d_upper: int | None) -> str:
+    """Format a [d_lower, d_upper] interval matching the CertBounds grid mockup."""
+    if d_lower is None and d_upper is None:
+        return ""
+    if d_lower is not None and d_upper is not None:
+        return str(d_lower) if d_lower == d_upper else f"{d_lower}-{d_upper}"
+    if d_lower is not None:
+        return f"{d_lower}--"
+    assert d_upper is not None
+    return f"--{d_upper}"
+
+
+def format_certified_display(
+    d_lower: int | None,
+    d_upper: int | None,
+    d_lower_trust: str | None,
+    d_upper_trust: str | None,
+) -> tuple[str, bool, str | None]:
+    """Return (display_text, is_exact_certified, exact_trust_level).
+
+    Strictly honors the CertBounds honesty invariant: only bounds explicitly
+    carrying L2 or L3 certificates count as certified, and exact status requires
+    both d_lower and d_upper to be certified (L2/L3) with equal values.
+    """
+    dl_ok = d_lower is not None and d_lower_trust in CERTIFIED_TRUST_LEVELS
+    du_ok = d_upper is not None and d_upper_trust in CERTIFIED_TRUST_LEVELS
+    dl_val = d_lower if dl_ok else None
+    du_val = d_upper if du_ok else None
+
+    if dl_val is not None and du_val is not None:
+        if dl_val == du_val:
+            exact_trust = "L3" if (d_lower_trust == "L3" and d_upper_trust == "L3") else "L2"
+            return f"{dl_val} {exact_trust}", True, exact_trust
+        return f"{dl_val}-{du_val}", False, None
+    if dl_val is not None:
+        return f"{dl_val}-- {d_lower_trust}", False, None
+    if du_val is not None:
+        return f"--{du_val} {d_upper_trust}", False, None
+    return "", False, None
+
+
+@dataclass(frozen=True)
+class CellSummary:
+    """Honesty-checked summary of a single (q, n, k) cell slot."""
+
+    cell_id: str
+    q: int
+    n: int
+    k: int
+    has_record: bool
+    state: str  # "empty" | "open" | "gap" | "exact"
+    claimed_d_lower: int | None
+    claimed_d_upper: int | None
+    claimed_d_lower_trust: str | None
+    claimed_d_upper_trust: str | None
+    certified_d_lower: int | None
+    certified_d_upper: int | None
+    certified_d_lower_trust: str | None
+    certified_d_upper_trust: str | None
+    display_claimed: str
+    display_certified: str
+    is_exact_certified: bool
+    exact_trust_level: str | None
+    has_any_certified: bool
+    has_gap: bool
+    gap_sides: tuple[str, ...]
+    has_codetables_import: bool
+    codetables_url: str
+    record: dict[str, Any] | None
+
+
+def summarize_cell(q: int, n: int, k: int, record: dict[str, Any] | None) -> CellSummary:
+    """Classify a (q, n, k) cell strictly from its committed YAML record (if any)."""
+    cell_id = f"q{q}-n{n}-k{k}"
+    ct_url = codetables_cell_url(q, n, k)
+    if record is None:
+        return CellSummary(
+            cell_id=cell_id,
+            q=q,
+            n=n,
+            k=k,
+            has_record=False,
+            state="empty",
+            claimed_d_lower=None,
+            claimed_d_upper=None,
+            claimed_d_lower_trust=None,
+            claimed_d_upper_trust=None,
+            certified_d_lower=None,
+            certified_d_upper=None,
+            certified_d_lower_trust=None,
+            certified_d_upper_trust=None,
+            display_claimed="",
+            display_certified="",
+            is_exact_certified=False,
+            exact_trust_level=None,
+            has_any_certified=False,
+            has_gap=False,
+            gap_sides=(),
+            has_codetables_import=False,
+            codetables_url=ct_url,
+            record=None,
+        )
+
+    claimed = record.get("claimed") if isinstance(record.get("claimed"), dict) else {}
+    certified = record.get("certified") if isinstance(record.get("certified"), dict) else {}
+
+    cl_dl_entry = claimed.get("d_lower") if isinstance(claimed.get("d_lower"), dict) else None
+    cl_du_entry = claimed.get("d_upper") if isinstance(claimed.get("d_upper"), dict) else None
+    ce_dl_entry = certified.get("d_lower") if isinstance(certified.get("d_lower"), dict) else None
+    ce_du_entry = certified.get("d_upper") if isinstance(certified.get("d_upper"), dict) else None
+
+    claimed_dl = cl_dl_entry["value"] if cl_dl_entry is not None else None
+    claimed_du = cl_du_entry["value"] if cl_du_entry is not None else None
+    claimed_dl_trust = cl_dl_entry["trust_level"] if cl_dl_entry is not None else None
+    claimed_du_trust = cl_du_entry["trust_level"] if cl_du_entry is not None else None
+
+    # Only L2 / L3 records count as certified (fail-closed)
+    cert_dl: int | None = None
+    cert_dl_trust: str | None = None
+    if ce_dl_entry is not None and ce_dl_entry.get("trust_level") in CERTIFIED_TRUST_LEVELS:
+        cert_dl = ce_dl_entry["value"]
+        cert_dl_trust = ce_dl_entry["trust_level"]
+
+    cert_du: int | None = None
+    cert_du_trust: str | None = None
+    if ce_du_entry is not None and ce_du_entry.get("trust_level") in CERTIFIED_TRUST_LEVELS:
+        cert_du = ce_du_entry["value"]
+        cert_du_trust = ce_du_entry["trust_level"]
+
+    display_claimed = format_bound_range(claimed_dl, claimed_du)
+    display_certified, is_exact_certified, exact_trust_level = format_certified_display(
+        cert_dl, cert_du, cert_dl_trust, cert_du_trust
+    )
+
+    gap_sides_list: list[str] = []
+    if claimed_dl is not None and (cert_dl is None or claimed_dl > cert_dl):
+        gap_sides_list.append("d_lower")
+    if claimed_du is not None and (cert_du is None or claimed_du < cert_du):
+        gap_sides_list.append("d_upper")
+    gap_sides = tuple(gap_sides_list)
+    has_gap = bool(gap_sides)
+
+    if is_exact_certified and not has_gap:
+        state = "exact"
+    elif has_gap:
+        state = "gap"
+    else:
+        state = "open"
+
+    has_ct_import = any(
+        entry is not None and entry.get("source_type") == "codetables_import"
+        for entry in (cl_dl_entry, cl_du_entry)
+    )
+
+    return CellSummary(
+        cell_id=cell_id,
+        q=q,
+        n=n,
+        k=k,
+        has_record=True,
+        state=state,
+        claimed_d_lower=claimed_dl,
+        claimed_d_upper=claimed_du,
+        claimed_d_lower_trust=claimed_dl_trust,
+        claimed_d_upper_trust=claimed_du_trust,
+        certified_d_lower=cert_dl,
+        certified_d_upper=cert_du,
+        certified_d_lower_trust=cert_dl_trust,
+        certified_d_upper_trust=cert_du_trust,
+        display_claimed=display_claimed,
+        display_certified=display_certified,
+        is_exact_certified=is_exact_certified,
+        exact_trust_level=exact_trust_level,
+        has_any_certified=(cert_dl is not None or cert_du is not None),
+        has_gap=has_gap,
+        gap_sides=gap_sides,
+        has_codetables_import=has_ct_import,
+        codetables_url=ct_url,
+        record=record,
+    )
+
+
+@dataclass(frozen=True)
+class PaperBundle:
+    """A paper.yaml header paired with all its sorted claim records."""
+
+    paper_key: str  # e.g. "doi/10.5281/zenodo.24603361"
+    kind: str  # e.g. "doi" | "arxiv" | "repo"
+    identifier: str  # e.g. "10.5281/zenodo.24603361"
+    display_id: str  # e.g. "doi:10.5281/zenodo.24603361" or "arXiv:2610.36700v1"
+    paper_record: dict[str, Any]
+    claims: tuple[dict[str, Any], ...]
+    counts: dict[str, int]
+    api_url: str
+    html_url: str
+
+
+@dataclass(frozen=True)
+class LinkedClaimRef:
+    """Bidirectional link from a cell back to a paper claim."""
+
+    claim_id: str
+    slug: str
+    status: str
+    highest_trust_level: str
+    locator: str
+    summary: str
+    paper_key: str
+    paper_display_id: str
+    paper_html_url: str
+    paper_api_url: str
+
+
+@dataclass(frozen=True)
+class SiteDataset:
+    """All committed records loaded deterministically from a CertBounds repo."""
+
+    repo_root: Path
+    cells_by_id: dict[str, CellSummary]
+    papers: tuple[PaperBundle, ...]
+    claims_by_id: dict[str, tuple[PaperBundle, dict[str, Any]]]
+    linked_claims_by_cell: dict[str, tuple[LinkedClaimRef, ...]]
+    recent_commits: tuple[dict[str, str], ...]
+    latest_merged_prs: tuple[dict[str, str], ...]
+
+
+def claim_anchor_slug(claim_id: str) -> str:
+    """Extract a deterministic HTML fragment ID from a claim_id."""
+    frag = claim_id.split("#", 1)[1] if "#" in claim_id else claim_id
+    return re.sub(r"[^A-Za-z0-9._-]", "-", frag)
+
+
+def _format_paper_display_id(kind: str, identifier: str, source: dict[str, Any]) -> str:
+    if isinstance(source.get("arxiv"), str):
+        ver = source.get("version") if isinstance(source.get("version"), str) else ""
+        return f"arXiv:{source['arxiv']}{ver}"
+    if isinstance(source.get("doi"), str):
+        return f"doi:{source['doi']}"
+    return f"{kind}:{identifier}"
+
+
+def _read_local_git_commits(repo_root: Path, *, merges_only: bool = False, limit: int = 10) -> tuple[dict[str, str], ...]:
+    """Read local git commits deterministically (no network, no wall-clock timestamps)."""
+    if not (repo_root / ".git").exists():
+        return ()
+    cmd = ["git", "-C", str(repo_root), "log", f"-n{limit}", "--format=%H%x1f%s"]
+    if merges_only:
+        cmd.append("--merges")
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        return ()
+    entries: list[dict[str, str]] = []
+    for line in proc.stdout.splitlines():
+        if "\x1f" not in line:
+            continue
+        sha, subject = line.split("\x1f", 1)
+        sha_s = sha.strip()
+        subj_s = subject.strip()
+        if sha_s and subj_s:
+            entries.append({"commit": sha_s, "subject": subj_s})
+    return tuple(entries)
+
+
+def load_site_dataset(repo_root: Path) -> SiteDataset:
+    """Deterministically load all committed cells and paper claims from repo_root."""
+    cells_dir = repo_root / "cells"
+    claims_dir = repo_root / "claims"
+
+    cells_by_id: dict[str, CellSummary] = {}
+    if cells_dir.is_dir():
+        yaml_paths = sorted(
+            p for p in cells_dir.rglob("*") if p.is_file() and p.name.endswith((".yaml", ".yml"))
+        )
+        for path in yaml_paths:
+            data, diags = load_structured_file(path, display_path=str(path))
+            if diags or data is None:
+                msg = "; ".join(d.format() for d in diags) or "failed to parse cell YAML"
+                raise ValueError(f"Invalid cell file {path}: {msg}")
+            if data.get("record_type") != "cell":
+                raise ValueError(f"Expected record_type='cell' in {path}, got {data.get('record_type')!r}")
+            params = data["parameters"]
+            summary = summarize_cell(int(params["q"]), int(params["n"]), int(params["k"]), data)
+            if summary.cell_id != data["cell_id"]:
+                raise ValueError(
+                    f"cell_id mismatch in {path}: expected {summary.cell_id!r}, got {data['cell_id']!r}"
+                )
+            if summary.cell_id in cells_by_id:
+                raise ValueError(f"Duplicate cell_id {summary.cell_id!r} in {path}")
+            cells_by_id[summary.cell_id] = summary
+
+    # Order cells deterministically by (q, n, k)
+    ordered_cells = dict(sorted(cells_by_id.items(), key=lambda kv: (kv[1].q, kv[1].n, kv[1].k)))
+
+    papers_list: list[PaperBundle] = []
+    claims_by_id: dict[str, tuple[PaperBundle, dict[str, Any]]] = {}
+    seen_claim_files: set[Path] = set()
+
+    if claims_dir.is_dir():
+        paper_files = sorted(claims_dir.rglob("paper.yaml"))
+        for paper_path in paper_files:
+            paper_dir = paper_path.parent
+            paper_key = paper_dir.relative_to(claims_dir).as_posix()
+            parts = paper_key.split("/", 1)
+            kind = parts[0]
+            identifier = parts[1] if len(parts) > 1 else parts[0]
+
+            paper_data, diags = load_structured_file(paper_path, display_path=str(paper_path))
+            if diags or paper_data is None:
+                msg = "; ".join(d.format() for d in diags) or "failed to parse paper.yaml"
+                raise ValueError(f"Invalid paper metadata {paper_path}: {msg}")
+            if paper_data.get("record_type") != "paper_metadata":
+                raise ValueError(f"Expected record_type='paper_metadata' in {paper_path}")
+
+            claim_records: list[dict[str, Any]] = []
+            for claim_path in sorted(paper_dir.iterdir()):
+                if not claim_path.is_file() or claim_path.name == "paper.yaml":
+                    continue
+                if not claim_path.name.endswith((".yaml", ".yml")):
+                    continue
+                seen_claim_files.add(claim_path.resolve())
+                claim_data, c_diags = load_structured_file(claim_path, display_path=str(claim_path))
+                if c_diags or claim_data is None:
+                    msg = "; ".join(d.format() for d in c_diags) or "failed to parse claim YAML"
+                    raise ValueError(f"Invalid claim file {claim_path}: {msg}")
+                if claim_data.get("record_type") != "paper_claim":
+                    raise ValueError(f"Expected record_type='paper_claim' in {claim_path}")
+                claim_records.append(claim_data)
+
+            claim_records.sort(
+                key=lambda rec: (
+                    CLAIM_DISPLAY_RANK.get(str(rec.get("status", "")), 99),
+                    str(rec.get("claim_id", "")),
+                )
+            )
+
+            counts: dict[str, int] = {"total": len(claim_records)}
+            for st in CLAIM_STATUSES:
+                counts[st] = sum(1 for rec in claim_records if rec.get("status") == st)
+
+            display_id = _format_paper_display_id(kind, identifier, paper_data.get("source", {}))
+            bundle = PaperBundle(
+                paper_key=paper_key,
+                kind=kind,
+                identifier=identifier,
+                display_id=display_id,
+                paper_record=paper_data,
+                claims=tuple(claim_records),
+                counts=counts,
+                api_url=f"/api/papers/{paper_key}.json",
+                html_url=f"/papers/{paper_key}/index.html",
+            )
+            papers_list.append(bundle)
+            for rec in claim_records:
+                cid = str(rec["claim_id"])
+                if cid in claims_by_id:
+                    raise ValueError(f"Duplicate claim_id {cid!r}")
+                claims_by_id[cid] = (bundle, rec)
+
+        # Ensure no orphan claim YAML exists outside a paper.yaml directory
+        all_claim_yamls = sorted(
+            p
+            for p in claims_dir.rglob("*")
+            if p.is_file() and p.name.endswith((".yaml", ".yml")) and p.name != "paper.yaml"
+        )
+        for p in all_claim_yamls:
+            if p.resolve() not in seen_claim_files:
+                raise ValueError(f"Claim file {p} has no sibling paper.yaml")
+
+    papers_list.sort(key=lambda pb: pb.paper_key)
+
+    # Reverse-index linked claims per cell_id
+    linked_map: dict[str, dict[str, LinkedClaimRef]] = {}
+
+    def _link_claim(cell_id: str, bundle: PaperBundle, rec: dict[str, Any]) -> None:
+        cid = str(rec["claim_id"])
+        ref = LinkedClaimRef(
+            claim_id=cid,
+            slug=claim_anchor_slug(cid),
+            status=str(rec["status"]),
+            highest_trust_level=str(rec["highest_trust_level"]),
+            locator=str(rec["source"]["locator"]),
+            summary=str(rec["statement"]["summary"]),
+            paper_key=bundle.paper_key,
+            paper_display_id=bundle.display_id,
+            paper_html_url=bundle.html_url,
+            paper_api_url=bundle.api_url,
+        )
+        linked_map.setdefault(cell_id, {})[cid] = ref
+
+    for bundle in papers_list:
+        for rec in bundle.claims:
+            for cell_id in rec["statement"].get("linked_cells", []):
+                _link_claim(str(cell_id), bundle, rec)
+
+    for cell_id, summary in ordered_cells.items():
+        if summary.record is None:
+            continue
+        for section in ("claimed", "certified"):
+            block = summary.record.get(section)
+            if not isinstance(block, dict):
+                continue
+            for side in ("d_lower", "d_upper"):
+                entry = block.get(side)
+                if isinstance(entry, dict) and isinstance(entry.get("source_claim_id"), str):
+                    src_cid = entry["source_claim_id"]
+                    if src_cid in claims_by_id:
+                        bundle, rec = claims_by_id[src_cid]
+                        _link_claim(cell_id, bundle, rec)
+        for sub in summary.record.get("subfamily_bounds", []):
+            if isinstance(sub, dict) and isinstance(sub.get("bound"), dict):
+                src_cid = sub["bound"].get("source_claim_id")
+                if isinstance(src_cid, str) and src_cid in claims_by_id:
+                    bundle, rec = claims_by_id[src_cid]
+                    _link_claim(cell_id, bundle, rec)
+
+    linked_claims_by_cell: dict[str, tuple[LinkedClaimRef, ...]] = {
+        cell_id: tuple(
+            sorted(
+                refs.values(),
+                key=lambda r: (CLAIM_DISPLAY_RANK.get(r.status, 99), r.claim_id),
+            )
+        )
+        for cell_id, refs in sorted(linked_map.items())
+    }
+
+    recent_commits = _read_local_git_commits(repo_root, merges_only=False, limit=10)
+    latest_merged_prs = _read_local_git_commits(repo_root, merges_only=True, limit=10)
+
+    return SiteDataset(
+        repo_root=repo_root,
+        cells_by_id=ordered_cells,
+        papers=tuple(papers_list),
+        claims_by_id=claims_by_id,
+        linked_claims_by_cell=linked_claims_by_cell,
+        recent_commits=recent_commits,
+        latest_merged_prs=latest_merged_prs,
+    )
+
+
+def _ratio(num: int, denom: int) -> float:
+    if denom <= 0:
+        return 0.0
+    return round(num / denom, 6)
+
+
+def _v1_grid_slots_count() -> int:
+    return sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))
+
+
+def _cell_stats_for_subset(cells: list[CellSummary]) -> dict[str, Any]:
+    total = len(cells)
+    cert_lower = sum(1 for c in cells if c.certified_d_lower is not None)
+    cert_upper = sum(1 for c in cells if c.certified_d_upper is not None)
+    cert_any = sum(1 for c in cells if c.has_any_certified)
+    exact = sum(1 for c in cells if c.is_exact_certified)
+    claimed_only = sum(1 for c in cells if not c.has_any_certified and (c.claimed_d_lower is not None or c.claimed_d_upper is not None))
+    gaps = sum(1 for c in cells if c.has_gap)
+    return {
+        "cells_total": total,
+        "cells_with_certified_lower": cert_lower,
+        "cells_with_certified_upper": cert_upper,
+        "cells_with_any_certified": cert_any,
+        "cells_exact_certified": exact,
+        "cells_claimed_only": claimed_only,
+        "cells_with_gap": gaps,
+        "certified_any_ratio": _ratio(cert_any, total),
+        "certified_exact_ratio": _ratio(exact, total),
+    }
+
+
+def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
+    """Build /api/index.json matching Agent Protocol §1.1."""
+    all_cells = list(dataset.cells_by_id.values())
+    v1_cells = [
+        c for c in all_cells if c.q in V1_Q_VALUES and V1_N_MIN <= c.n <= V1_N_MAX and 0 <= c.k <= c.n
+    ]
+    slots_per_q = _v1_grid_slots_count()
+
+    claims_by_status: dict[str, int] = {st: 0 for st in CLAIM_STATUSES}
+    for pb in dataset.papers:
+        for st in CLAIM_STATUSES:
+            claims_by_status[st] += pb.counts[st]
+    claims_total = sum(claims_by_status.values())
+
+    totals = _cell_stats_for_subset(all_cells)
+    totals["cells_in_v1_grid"] = len(v1_cells)
+    totals["v1_grid_slots_total"] = slots_per_q * len(V1_Q_VALUES)
+    totals["papers_total"] = len(dataset.papers)
+    totals["claims_total"] = claims_total
+    totals["claims_by_status"] = claims_by_status
+
+    by_q: dict[str, Any] = {}
+    for q in V1_Q_VALUES:
+        q_cells = [c for c in all_cells if c.q == q]
+        q_v1_cells = [c for c in v1_cells if c.q == q]
+        stats = _cell_stats_for_subset(q_cells)
+        stats["q"] = q
+        stats["grid_slots"] = slots_per_q
+        stats["cells_in_v1_grid"] = len(q_v1_cells)
+        stats["grid_endpoint"] = f"/api/grid-q{q}.json"
+        by_q[str(q)] = stats
+
+    papers_index = [
+        {
+            "api_url": pb.api_url,
+            "authors": list(pb.paper_record["source"]["authors"]),
+            "claim_counts": dict(pb.counts),
+            "display_id": pb.display_id,
+            "html_url": pb.html_url,
+            "identifier": pb.identifier,
+            "kind": pb.kind,
+            "paper_key": pb.paper_key,
+            "title": pb.paper_record["source"]["title"],
+            "year": pb.paper_record["source"]["year"],
+        }
+        for pb in dataset.papers
+    ]
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "site_scope": {
+            "q_values": list(V1_Q_VALUES),
+            "deferred_q_values": list(DEFERRED_Q_VALUES),
+            "n_min": V1_N_MIN,
+            "n_max": V1_N_MAX,
+            "k_range": "0 <= k <= n",
+        },
+        "baseline_credit": dict(BASELINE_CREDIT),
+        "totals": totals,
+        "by_q": by_q,
+        "papers": papers_index,
+        "endpoints": {
+            "llms_txt": "/llms.txt",
+            "index": "/api/index.json",
+            "gaps": "/api/gaps.json",
+            "literature_cited_claims": "/api/literature-cited-claims.json",
+            "grids": {str(q): f"/api/grid-q{q}.json" for q in V1_Q_VALUES},
+            "schemas": {
+                "common": "/schemas/common.schema.json",
+                "cell": "/schemas/cell.schema.json",
+                "claim": "/schemas/claim.schema.json",
+                "certificate": "/schemas/certificate.schema.json",
+                "paper": "/schemas/paper.schema.json",
+            },
+        },
+        "latest_merged_prs": list(dataset.latest_merged_prs),
+        "recent_commits": list(dataset.recent_commits),
+    }
+
+
+def build_gaps_feed(dataset: SiteDataset) -> dict[str, Any]:
+    """Build /api/gaps.json sorted by ascending (q^n, n, k)."""
+    gap_cells = [c for c in dataset.cells_by_id.values() if c.has_gap]
+    gap_cells.sort(key=lambda c: (c.q**c.n, c.n, c.k, c.q))
+
+    items: list[dict[str, Any]] = []
+    for c in gap_cells:
+        assert c.record is not None
+        items.append(
+            {
+                "cell_id": c.cell_id,
+                "parameters": {"q": c.q, "n": c.n, "k": c.k},
+                "hilbert_dim": c.q**c.n,
+                "default_family": c.record["default_family"],
+                "gap_sides": list(c.gap_sides),
+                "claimed_d_lower": c.claimed_d_lower,
+                "claimed_d_upper": c.claimed_d_upper,
+                "certified_d_lower": c.certified_d_lower,
+                "certified_d_upper": c.certified_d_upper,
+                "codetables_url": c.codetables_url,
+                "codetables_credit": CODETABLES_CREDIT_TEXT,
+                "cell_html_url": f"/cells/{c.cell_id}/index.html",
+                "record": c.record,
+            }
+        )
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "sort_order": "ascending (q^n, n, k)",
+        "baseline_credit": dict(BASELINE_CREDIT),
+        "count": len(items),
+        "gaps": items,
+    }
+
+
+def _literature_cited_sort_key(claim: dict[str, Any]) -> tuple[tuple[int, int, int, int, str], dict[str, int | None]]:
+    inf = 10**9
+    year = int(claim["source"]["year"])
+    claim_id = str(claim["claim_id"])
+    statement = claim["statement"]
+    params = statement.get("parameters")
+    if isinstance(params, dict):
+        q = int(params["q"])
+        n = int(params["n"])
+        d_raw = params.get("d_lower") if params.get("d_lower") is not None else params.get("d_upper")
+        assert d_raw is not None
+        d = int(d_raw)
+        return (q, n, d, -year, claim_id), {"q": q, "n": n, "d": d, "year": year}
+
+    parsed_links = [
+        parsed
+        for cid in statement.get("linked_cells", [])
+        if (parsed := parse_cell_id(str(cid))) is not None
+    ]
+    if parsed_links:
+        min_q, min_n, _ = min(parsed_links)
+        return (min_q, min_n, inf, -year, claim_id), {"q": min_q, "n": min_n, "d": None, "year": year}
+    return (inf, inf, inf, -year, claim_id), {"q": None, "n": None, "d": None, "year": year}
+
+
+def build_literature_cited_feed(dataset: SiteDataset) -> dict[str, Any]:
+    """Build /api/literature-cited-claims.json sorted by ascending (q, n, d), then newest year."""
+    rows: list[tuple[tuple[int, int, int, int, str], dict[str, Any]]] = []
+    for pb in dataset.papers:
+        for rec in pb.claims:
+            if rec.get("status") != "literature-cited":
+                continue
+            sort_tuple, sort_key_obj = _literature_cited_sort_key(rec)
+            rows.append(
+                (
+                    sort_tuple,
+                    {
+                        "claim_id": rec["claim_id"],
+                        "paper_key": pb.paper_key,
+                        "paper_display_id": pb.display_id,
+                        "paper_api_url": pb.api_url,
+                        "paper_html_url": f"{pb.html_url}#{claim_anchor_slug(str(rec['claim_id']))}",
+                        "sort_key": sort_key_obj,
+                        "record": rec,
+                    },
+                )
+            )
+    rows.sort(key=lambda item: item[0])
+    claims_out = [item[1] for item in rows]
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "status_filter": "literature-cited",
+        "sort_order": "ascending (q, n, d), then descending year",
+        "count": len(claims_out),
+        "claims": claims_out,
+    }
+
+
+def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
+    """Build /api/grid-q<q>.json for v1 scope (n = 1..30, 0 <= k <= n)."""
+    if q not in V1_Q_VALUES:
+        raise ValueError(f"q={q} is outside v1 grid scope {V1_Q_VALUES}")
+
+    entries: list[dict[str, Any]] = []
+    populated_summaries: list[CellSummary] = []
+
+    for n in range(V1_N_MIN, V1_N_MAX + 1):
+        for k in range(0, n + 1):
+            cell_id = f"q{q}-n{n}-k{k}"
+            summary = dataset.cells_by_id.get(cell_id) or summarize_cell(q, n, k, None)
+            if summary.has_record:
+                populated_summaries.append(summary)
+
+            linked_refs = dataset.linked_claims_by_cell.get(cell_id, ())
+            entry: dict[str, Any] = {
+                "cell_id": summary.cell_id,
+                "n": n,
+                "k": k,
+                "state": summary.state,
+                "has_record": summary.has_record,
+                "is_exact_certified": summary.is_exact_certified,
+                "has_gap": summary.has_gap,
+                "gap_sides": list(summary.gap_sides),
+                "display_claimed": summary.display_claimed,
+                "display_certified": summary.display_certified,
+                "codetables_url": summary.codetables_url,
+                "codetables_credit": CODETABLES_CREDIT_TEXT,
+                "has_codetables_import": summary.has_codetables_import,
+            }
+            if summary.has_record:
+                assert summary.record is not None
+                entry["claimed"] = (
+                    {
+                        "d_lower": summary.claimed_d_lower,
+                        "d_upper": summary.claimed_d_upper,
+                        "d_lower_trust": summary.claimed_d_lower_trust,
+                        "d_upper_trust": summary.claimed_d_upper_trust,
+                    }
+                    if (summary.claimed_d_lower is not None or summary.claimed_d_upper is not None)
+                    else None
+                )
+                entry["certified"] = (
+                    {
+                        "d_lower": summary.certified_d_lower,
+                        "d_upper": summary.certified_d_upper,
+                        "d_lower_trust": summary.certified_d_lower_trust,
+                        "d_upper_trust": summary.certified_d_upper_trust,
+                    }
+                    if summary.has_any_certified
+                    else None
+                )
+                entry["cell_html_url"] = f"/cells/{summary.cell_id}/index.html"
+                entry["linked_claims"] = [
+                    {
+                        "claim_id": ref.claim_id,
+                        "slug": ref.slug,
+                        "status": ref.status,
+                        "highest_trust_level": ref.highest_trust_level,
+                        "locator": ref.locator,
+                        "paper_key": ref.paper_key,
+                        "paper_display_id": ref.paper_display_id,
+                        "paper_html_url": f"{ref.paper_html_url}#{ref.slug}",
+                    }
+                    for ref in linked_refs
+                ]
+                entry["record"] = summary.record
+            else:
+                entry["claimed"] = None
+                entry["certified"] = None
+            entries.append(entry)
+
+    stats = _cell_stats_for_subset(populated_summaries)
+    stats["grid_slots"] = len(entries)
+    stats["cells_populated"] = len(populated_summaries)
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "q": q,
+        "n_min": V1_N_MIN,
+        "n_max": V1_N_MAX,
+        "k_range": "0 <= k <= n",
+        "baseline_credit": dict(BASELINE_CREDIT),
+        "summary": stats,
+        "cells": entries,
+    }
+
+
+def build_paper_feed(paper: PaperBundle) -> dict[str, Any]:
+    """Build /api/papers/<kind>/<id>.json with embedded schema-valid paper & claim records."""
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "paper_key": paper.paper_key,
+        "kind": paper.kind,
+        "identifier": paper.identifier,
+        "display_id": paper.display_id,
+        "html_url": paper.html_url,
+        "paper": paper.paper_record,
+        "counts": dict(paper.counts),
+        "claims": list(paper.claims),
+    }

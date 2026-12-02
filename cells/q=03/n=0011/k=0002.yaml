@@ -1,0 +1,47 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q3-n11-k2
+parameters:
+  q: 3
+  n: 11
+  k: 2
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 4
+    trust_level: L0
+    source_type: codetables_import
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=11&k=2
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de baseline lower bound d >= 4 for [[11, 2]]_3
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Baseline lower bound d >= 4 for [[11, 2]]_3 qutrit stabilizer codes.
+  d_upper:
+    value: 4
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.5281/zenodo.24603361#thm-1-nonexistence-11-2-5
+    sources:
+    - doi: 10.5281/zenodo.24603361
+      repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
+      commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
+      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME States
+      authors:
+      - Bryan Sanchez
+      year: 2026
+      accessed: '2026-12-01'
+      credit_note: Theorem 1 nonexistence of pure and impure [[11, 2, 5]]_3 stabilizer codes (archive DOI 10.5281/zenodo.24600109)
+    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=11&k=2
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de entry [[11, 2]]_3 (4-5 closed to 4 by Theorem 1)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: 'No pure or impure [[11, 2, 5]]_3 qutrit stabilizer code exists, closing d_max = 4 (not CI-rechecked: multi-case
+        cover-tautology LRAT replay is not yet pinned, subcase4b_lrat.tar.xz ~83 MB + multi-GB u=5,6 proofs are excluded from
+        git, and Lean QeccFarkas verifies the 29 Farkas LP dual subcases rather than the end-to-end theorem).'
+history: []
+disputes: []

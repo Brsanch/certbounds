@@ -1,0 +1,33 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24603361#thm-1-nonexistence-11-2-5
+source:
+  doi: 10.5281/zenodo.24603361
+  repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
+  commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
+  locator: Theorem 1 and scripts/verify_impure_11_2_5.py, scripts/prove_pure_11_2_5_orbits.py
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: nonexistence_bound
+  linked_cells:
+  - q3-n11-k2
+  parameters:
+    q: 3
+    n: 11
+    k: 2
+    d_upper: 4
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: 'No pure or impure [[11, 2, 5]]_3 qutrit stabilizer code exists, closing d_max([[11, 2]]_3) = 4 (not CI-rechecked:
+      multi-case cover-tautology LRAT replay is not yet pinned, large LRAT archives are excluded from git, and Lean QeccFarkas
+      verifies the 29 Farkas LP dual subcases rather than the end-to-end theorem).'
+  summary: Nonexistence of pure and impure [[11, 2, 5]]_3 qutrit stabilizer codes (d_max = 4).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

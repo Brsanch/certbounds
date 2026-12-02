@@ -1,0 +1,923 @@
+"""Deterministic HTML rendering for CertBounds static views (Grid, Cell Drawer, Paper Scorecard)."""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+from typing import Any
+from urllib.parse import quote
+
+from certbounds.site.data import (
+    CERTIFIED_TRUST_LEVELS,
+    CLAIM_STATUSES,
+    CODETABLES_CITATION_URL,
+    CODETABLES_CREDIT_TEXT,
+    CODETABLES_HOME_URL,
+    DEFERRED_Q_VALUES,
+    V1_N_MAX,
+    V1_N_MIN,
+    V1_Q_VALUES,
+    CellSummary,
+    LinkedClaimRef,
+    PaperBundle,
+    SiteDataset,
+    cell_yaml_relpath,
+    claim_anchor_slug,
+    parse_cell_id,
+    summarize_cell,
+)
+
+_EXTERNAL_HTTP_RE = re.compile(r"^https?://[^\s\"'<>]+$")
+
+
+def _e(value: Any) -> str:
+    return html.escape("" if value is None else str(value), quote=True)
+
+
+def _safe_external_href(url: Any) -> str | None:
+    if isinstance(url, str) and _EXTERNAL_HTTP_RE.fullmatch(url):
+        return url
+    return None
+
+
+def _short_hash(value: str) -> str:
+    if value.startswith("sha256:") and len(value) > 20:
+        return f"{value[:15]}...{value[-4:]}"
+    return value
+
+
+def _cert_kind_short(cert: dict[str, Any] | None) -> str:
+    if not isinstance(cert, dict):
+        return "certificate"
+    kind = str(cert.get("certificate_kind", ""))
+    if kind == "stabilizer_and_lrat":
+        return "stab+LRAT"
+    if kind == "stabilizer_and_logical_cap":
+        return "logical cap"
+    if kind == "class_nonexistence_lrat":
+        return "class UNSAT"
+    if kind == "propagation_step":
+        prop = cert.get("propagation") if isinstance(cert.get("propagation"), dict) else {}
+        return f"prop:{prop.get('rule', 'step')}"
+    if kind == "closed_form_bound":
+        formula = str(cert.get("bound_formula", ""))
+        return "Singleton" if formula == "quantum_singleton" else formula
+    if kind == "lean_theorem":
+        return "Lean 4"
+    return kind or "certificate"
+
+
+def _render_contributor(contrib: dict[str, Any]) -> str:
+    parts = [_e(contrib.get("name", ""))]
+    orcid = contrib.get("orcid")
+    if isinstance(orcid, str) and orcid:
+        orcid_href = f"https://orcid.org/{quote(orcid, safe='')}"
+        parts.append(f'<a href="{_e(orcid_href)}" target="_blank" rel="noopener">ORCID {_e(orcid)}</a>')
+    github = contrib.get("github")
+    if isinstance(github, str) and github:
+        gh_href = f"https://github.com/{quote(github, safe='')}"
+        parts.append(f'<a href="{_e(gh_href)}" target="_blank" rel="noopener">@{_e(github)}</a>')
+    doi = contrib.get("doi")
+    if isinstance(doi, str) and doi:
+        doi_href = f"https://doi.org/{quote(doi, safe='/.-_;()<>:')}"
+        parts.append(f'<a href="{_e(doi_href)}" target="_blank" rel="noopener">doi:{_e(doi)}</a>')
+    role = contrib.get("role")
+    if isinstance(role, str) and role and role != "human":
+        parts.append(f"[{_e(role)}]")
+    return " ".join(parts)
+
+
+def _render_sources_html(sources: list[dict[str, Any]]) -> str:
+    rows: list[str] = []
+    for src in sources:
+        bits: list[str] = []
+        doi = src.get("doi")
+        if isinstance(doi, str) and doi:
+            doi_href = f"https://doi.org/{quote(doi, safe='/.-_;()<>:')}"
+            bits.append(f'<a href="{_e(doi_href)}" target="_blank" rel="noopener">doi:{_e(doi)}</a>')
+        arxiv = src.get("arxiv")
+        if isinstance(arxiv, str) and arxiv:
+            ver = str(src.get("version", ""))
+            arxiv_href = f"https://arxiv.org/abs/{quote(arxiv + ver, safe='/.')}"
+            bits.append(f'<a href="{_e(arxiv_href)}" target="_blank" rel="noopener">arXiv:{_e(arxiv + ver)}</a>')
+        repo_url = _safe_external_href(src.get("repo_url"))
+        if repo_url is not None:
+            commit = src.get("commit")
+            if isinstance(commit, str) and commit:
+                href = f"{repo_url}/tree/{quote(commit, safe='')}"
+                label = f"{repo_url.removeprefix('https://').removeprefix('http://')}@{commit[:8]}"
+            else:
+                href = repo_url
+                label = repo_url.removeprefix("https://").removeprefix("http://")
+            if _safe_external_href(href) is not None:
+                bits.append(f'<a href="{_e(href)}" target="_blank" rel="noopener">{_e(label)}</a>')
+        ct_url = _safe_external_href(src.get("codetables_url"))
+        if ct_url is not None:
+            bits.append(f'<a href="{_e(ct_url)}" target="_blank" rel="noopener">CodeTables.de entry</a>')
+        accessed = src.get("accessed")
+        if isinstance(accessed, str) and accessed:
+            bits.append(f"accessed {_e(accessed)}")
+        note = src.get("credit_note")
+        suffix = f" &mdash; {_e(note)}" if isinstance(note, str) and note else ""
+        rows.append(f'<div class="meta-line">{" &middot; ".join(bits)}{suffix}</div>')
+    return "\n".join(rows)
+
+
+def _render_nav_chrome(
+    *,
+    base: str,
+    active_nav: str,  # "grid" | "papers"
+    active_q: int | None,
+) -> str:
+    q_pills: list[str] = []
+    for q in V1_Q_VALUES:
+        cls = "seg-item seg-active" if (active_nav == "grid" and active_q == q) else "seg-item"
+        href = f"{base}q{q}/index.html"
+        q_pills.append(f'<a class="{cls}" href="{_e(href)}">q={_e(q)}</a>')
+    for q in DEFERRED_Q_VALUES:
+        q_pills.append(
+            f'<span class="seg-item seg-disabled" aria-disabled="true" '
+            f'title="Deferred beyond v1 scope (q in {{2,3,4}}, n <= 30)">q={_e(q)}</span>'
+        )
+
+    grid_cls = "seg-item seg-active" if active_nav == "grid" else "seg-item"
+    papers_cls = "seg-item seg-active" if active_nav == "papers" else "seg-item"
+    grid_href = f"{base}q{active_q}/index.html" if active_q in V1_Q_VALUES else f"{base}index.html"
+    papers_href = f"{base}papers/index.html"
+
+    return f"""  <header class="site-header">
+    <div class="brand-block">
+      <h1 class="brand-title"><a href="{_e(base)}index.html">CertBounds</a></h1>
+      <span class="brand-sub">Machine-checked [[n, k, d]]<sub>q</sub> bounds &amp; identifier-indexed paper claims</span>
+    </div>
+  </header>
+  <nav class="toolbar" aria-label="Primary navigation">
+    <div class="seg-bar" role="group" aria-label="Qudit dimension selector">
+      {"".join(q_pills)}
+    </div>
+    <div class="scope-pill">Scope: <code>additive_stabilizer</code></div>
+    <div class="seg-bar nav-bar" role="group" aria-label="View switcher">
+      <a class="{grid_cls}" href="{_e(grid_href)}">Grid</a>
+      <a class="{papers_cls}" href="{_e(papers_href)}">Papers</a>
+    </div>
+  </nav>"""
+
+
+def _render_footer(*, base: str, active_q: int | None) -> str:
+    grid_feed_link = (
+        f'<a href="{_e(base)}api/grid-q{_e(active_q)}.json">api/grid-q{_e(active_q)}.json</a>'
+        if active_q in V1_Q_VALUES
+        else f'<a href="{_e(base)}api/grid-q4.json">api/grid-q4.json</a>'
+    )
+    return f"""  <footer class="site-footer">
+    <div>
+      L0 baseline credited to <a href="{_e(CODETABLES_HOME_URL)}" target="_blank" rel="noopener">Markus Grassl (CodeTables.de)</a>
+      (<a href="{_e(CODETABLES_CITATION_URL)}" target="_blank" rel="noopener">citation guide</a>)
+      &middot; Official records count CERTIFIED (L2/L3) only
+    </div>
+    <div class="footer-links">
+      <a href="{_e(base)}llms.txt">llms.txt</a>
+      <a href="{_e(base)}api/index.json">api/index.json</a>
+      <a href="{_e(base)}api/gaps.json">api/gaps.json</a>
+      <a href="{_e(base)}api/literature-cited-claims.json">api/literature-cited-claims.json</a>
+      {grid_feed_link}
+      <a href="{_e(base)}schemas/cell.schema.json">schemas/</a>
+    </div>
+  </footer>"""
+
+
+def _wrap_page(
+    *,
+    title: str,
+    base: str,
+    body_html: str,
+    data_q: int | None = None,
+) -> str:
+    q_attr = f' data-q="{_e(data_q)}"' if data_q is not None else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{_e(title)} — CertBounds</title>
+  <link rel="stylesheet" href="{_e(base)}assets/style.css">
+</head>
+<body data-base="{_e(base)}"{q_attr}>
+  <div class="page-shell">
+{body_html}
+  </div>
+  <script src="{_e(base)}assets/app.js" defer></script>
+</body>
+</html>
+"""
+
+
+def render_cell_drawer_section(
+    summary: CellSummary,
+    *,
+    linked_claims: tuple[LinkedClaimRef, ...],
+    base: str,
+    include_standalone_link: bool = False,
+) -> str:
+    """Render the Cell Drawer card layout (docs/mockups/cell-drawer.svg) strictly honestly."""
+    q, n, k = summary.q, summary.n, summary.k
+    rec = summary.record
+    yaml_rel = cell_yaml_relpath(q, n, k)
+
+    if summary.is_exact_certified and not summary.has_gap and summary.certified_d_lower is not None:
+        status_pill = f'<span class="pill pill-pos">EXACT d = {_e(summary.certified_d_lower)}</span>'
+    elif summary.certified_d_lower is not None and summary.certified_d_upper is None:
+        status_pill = (
+            f'<span class="pill pill-pri">CERTIFIED d &ge; {_e(summary.certified_d_lower)} '
+            f"({_e(summary.certified_d_lower_trust)}) &middot; UPPER UNCERTIFIED</span>"
+        )
+    elif summary.certified_d_upper is not None and summary.certified_d_lower is None:
+        status_pill = (
+            f'<span class="pill pill-pri">CERTIFIED d &le; {_e(summary.certified_d_upper)} '
+            f"({_e(summary.certified_d_upper_trust)}) &middot; LOWER UNCERTIFIED</span>"
+        )
+    elif summary.certified_d_lower is not None and summary.certified_d_upper is not None:
+        status_pill = (
+            f'<span class="pill pill-pri">CERTIFIED {_e(summary.certified_d_lower)} &le; d &le; '
+            f"{_e(summary.certified_d_upper)}</span>"
+        )
+    elif summary.has_record:
+        status_pill = '<span class="pill pill-warn">UNCERTIFIED (CLAIMED L0 ONLY)</span>'
+    else:
+        status_pill = '<span class="pill pill-muted">EMPTY CELL</span>'
+
+    verify_cmd = (
+        f"./certify verify {yaml_rel}"
+        if summary.has_record
+        else f"./certify code --q {q} --generators <path> --d-target <d> --solve-lrat --propagate"
+    )
+    standalone_btn = (
+        f'<a class="pill pill-outline" href="{_e(base)}cells/{_e(summary.cell_id)}/index.html">Standalone page &rarr;</a>'
+        if (include_standalone_link and summary.has_record)
+        else ""
+    )
+
+    # Claimed baseline card
+    if rec and isinstance(rec.get("claimed"), dict):
+        claimed = rec["claimed"]
+        dl_entry = claimed.get("d_lower") if isinstance(claimed.get("d_lower"), dict) else None
+        du_entry = claimed.get("d_upper") if isinstance(claimed.get("d_upper"), dict) else None
+        if dl_entry is not None and du_entry is not None:
+            claimed_heading = f"{_e(dl_entry['value'])} &le; d &le; {_e(du_entry['value'])}"
+        elif dl_entry is not None:
+            claimed_heading = f"d &ge; {_e(dl_entry['value'])}"
+        elif du_entry is not None:
+            claimed_heading = f"d &le; {_e(du_entry['value'])}"
+        else:
+            claimed_heading = "None recorded"
+        claimed_parts: list[str] = []
+        if dl_entry is not None:
+            claimed_parts.append(
+                f'<div class="meta-line"><strong>d &ge; {_e(dl_entry["value"])}</strong> '
+                f'({_e(dl_entry["trust_level"])} &middot; <code>{_e(dl_entry["source_type"])}</code>)</div>'
+                + _render_sources_html(dl_entry.get("sources", []))
+            )
+        if du_entry is not None:
+            claimed_parts.append(
+                f'<div class="meta-line"><strong>d &le; {_e(du_entry["value"])}</strong> '
+                f'({_e(du_entry["trust_level"])} &middot; <code>{_e(du_entry["source_type"])}</code>)</div>'
+                + _render_sources_html(du_entry.get("sources", []))
+            )
+        claimed_body = "\n".join(claimed_parts) or '<div class="meta-line">No claimed baseline entries recorded.</div>'
+    else:
+        claimed_heading = "None recorded"
+        claimed_body = '<div class="meta-line">No claimed baseline entries recorded in YAML.</div>'
+
+    # Certified record card (strictly L2 / L3 only)
+    certified = rec.get("certified") if (rec and isinstance(rec.get("certified"), dict)) else {}
+
+    def _cert_row(symbol: str, side_key: str) -> str:
+        entry = certified.get(side_key) if isinstance(certified.get(side_key), dict) else None
+        if entry is None or entry.get("trust_level") not in CERTIFIED_TRUST_LEVELS:
+            return (
+                f'<div class="bound-row">'
+                f'<span class="bound-expr mono">{symbol} &mdash;</span>'
+                f'<span class="pill pill-muted">Uncertified</span>'
+                f'<span class="meta-line">No CI-checked certificate recorded yet.</span>'
+                f"</div>"
+            )
+        cert_ptr = entry.get("certificate", {})
+        pill_label = f"{entry['trust_level']} {_cert_kind_short(cert_ptr)}"
+        vid = str(entry["verification_id"])
+        details = [f'<code title="{_e(vid)}">{_e(_short_hash(vid))}</code>']
+        if isinstance(cert_ptr.get("artifact_id"), str) and cert_ptr["artifact_id"] != vid:
+            art_sha = cert_ptr["artifact_id"]
+            details.append(f'artifact <code title="{_e(art_sha)}">{_e(_short_hash(art_sha))}</code>')
+        if isinstance(cert_ptr.get("lrat_sha256"), str):
+            lrat_sha = cert_ptr["lrat_sha256"]
+            details.append(f'LRAT <code title="{_e(lrat_sha)}">{_e(_short_hash(lrat_sha))}</code>')
+        if isinstance(cert_ptr.get("propagation"), dict):
+            prop = cert_ptr["propagation"]
+            parent_id = str(prop["parent_cell_id"])
+            parent_href = f"{base}cells/{quote(parent_id, safe='')}/index.html"
+            details.append(
+                f'{_e(prop["rule"])} ({_e(prop["direction"])}) from '
+                f'<a href="{_e(parent_href)}">{_e(parent_id)}</a>'
+            )
+        if isinstance(cert_ptr.get("lean_decl"), str):
+            details.append(f'<code>{_e(cert_ptr["lean_decl"])}</code>')
+        return (
+            f'<div class="bound-row">'
+            f'<span class="bound-expr mono">{symbol} {_e(entry["value"])}</span>'
+            f'<span class="pill pill-pos">{_e(pill_label)}</span>'
+            f'<span class="meta-line">{" &middot; ".join(details)}</span>'
+            f"</div>"
+        )
+
+    linked_html = ""
+    if linked_claims:
+        lc_rows = []
+        for lc in linked_claims:
+            href = f"{base}{lc.paper_html_url.lstrip('/')}#{quote(lc.slug, safe='.-_')}"
+            lc_rows.append(
+                f'<div class="meta-line">Linked claim: '
+                f'<a class="mono" href="{_e(href)}">{_e(lc.claim_id)} &rarr;</a> '
+                f"({_e(lc.status)} &middot; {_e(lc.highest_trust_level)})</div>"
+            )
+        linked_html = '<div class="linked-claims-list">\n' + "\n".join(lc_rows) + "\n</div>"
+
+    # CodeTables.de credit bar (ALWAYS rendered, honestly separating credit from import provenance)
+    ct_note = (
+        "Cell YAML includes codetables_import provenance."
+        if summary.has_codetables_import
+        else "Baseline credit and navigation link (cell bounds above reflect committed YAML provenance)."
+    )
+
+    # Scope & subfamily bounds
+    scope_lines: list[str] = []
+    if rec:
+        scope_lines.append(
+            f'<div class="meta-line"><strong>Default family:</strong> <code>{_e(rec["default_family"])}</code></div>'
+        )
+        for side_key in ("d_lower", "d_upper"):
+            c_entry = certified.get(side_key)
+            if isinstance(c_entry, dict) and c_entry.get("trust_level") in CERTIFIED_TRUST_LEVELS:
+                sc = c_entry["scope"]
+                sub_part = f" (<code>{_e(sc['subfamily'])}</code>)" if sc.get("subfamily") else ""
+                assump = json.dumps(sc.get("assumptions", []))
+                scope_lines.append(
+                    f'<div class="meta-line"><strong>Certified {_e(side_key)} scope:</strong> '
+                    f'<code>{_e(sc["code_family"])}</code>{sub_part} &middot; '
+                    f'distance_mode: <code>{_e(sc["distance_mode"])}</code> &middot; '
+                    f"assumptions: <code>{_e(assump)}</code></div>"
+                )
+                scope_lines.append(f'<div class="meta-line"><strong>Proves:</strong> {_e(sc["proves"])}</div>')
+
+        if isinstance(rec.get("claimed"), dict):
+            side_cert_map = {
+                "d_lower": summary.certified_d_lower,
+                "d_upper": summary.certified_d_upper,
+            }
+            for side_key in ("d_lower", "d_upper"):
+                if side_cert_map[side_key] is not None:
+                    continue
+                cl_entry = rec["claimed"].get(side_key)
+                if isinstance(cl_entry, dict) and isinstance(cl_entry.get("scope"), dict):
+                    sc = cl_entry["scope"]
+                    sub_part = f" (<code>{_e(sc['subfamily'])}</code>)" if sc.get("subfamily") else ""
+                    scope_lines.append(
+                        f'<div class="meta-line"><strong>Claimed {_e(side_key)} scope (uncertified):</strong> '
+                        f'<code>{_e(sc["code_family"])}</code>{sub_part} &middot; '
+                        f'distance_mode: <code>{_e(sc["distance_mode"])}</code> &mdash; {_e(sc["proves"])}</div>'
+                    )
+
+        sub_bounds = rec.get("subfamily_bounds") or []
+        if sub_bounds:
+            pills = []
+            for sb in sub_bounds:
+                b = sb["bound"]
+                op = "&le;" if sb["direction"] == "upper" else "&ge;"
+                sc = b["scope"]
+                fam = f"{sc['code_family']} {sc['subfamily']}" if sc.get("subfamily") else sc["code_family"]
+                pills.append(
+                    f'<span class="pill pill-muted">{_e(fam)}: d {op} {_e(b["value"])} ({_e(b["trust_level"])})</span>'
+                )
+            scope_lines.append('<div class="subfamily-list">' + "".join(pills) + "</div>")
+        disputes = rec.get("disputes") or []
+        if disputes:
+            for disp in disputes:
+                scope_lines.append(
+                    f'<div class="dispute-box"><strong>Diagnostic ({_e(disp["category"])} &middot; '
+                    f'status: {_e(disp["status"])}):</strong> {_e(disp["diagnostic_note"])}</div>'
+                )
+    else:
+        scope_lines.append(
+            f'<div class="meta-line">No YAML record exists in <code>cells/</code> for <code>{_e(summary.cell_id)}</code>.</div>'
+        )
+
+    # Credits bar
+    credit_spans: list[str] = []
+    for side_key in ("d_lower", "d_upper"):
+        c_entry = certified.get(side_key)
+        if not isinstance(c_entry, dict) or c_entry.get("trust_level") not in CERTIFIED_TRUST_LEVELS:
+            continue
+        credits = c_entry.get("credits", {})
+        for role_key in ("construction", "verification", "curation"):
+            people = credits.get(role_key)
+            if isinstance(people, list) and people:
+                rendered = ", ".join(_render_contributor(p) for p in people)
+                credit_spans.append(
+                    f"<span><strong>{_e(role_key.capitalize())} ({_e(side_key)}):</strong> {rendered}</span>"
+                )
+        if c_entry.get("verified_at"):
+            credit_spans.append(
+                f'<span><strong>Verified at:</strong> <code>{_e(c_entry["verified_at"])}</code></span>'
+            )
+    if not credit_spans:
+        credit_spans.append("<span>No certified verification credits recorded yet.</span>")
+
+    ct_cell_href = _safe_external_href(summary.codetables_url) or CODETABLES_HOME_URL
+    return f"""    <div class="drawer-card-wrap" data-drawer-cell="{_e(summary.cell_id)}">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <h2 class="drawer-title">Cell [[{_e(n)}, {_e(k)}, d]]<sub>{_e(q)}</sub> &middot; <code>{_e(summary.cell_id)}</code></h2>
+          {status_pill}
+        </div>
+        <div class="drawer-actions">
+          <span class="pill pill-outline mono">{_e(verify_cmd)}</span>
+          {standalone_btn}
+        </div>
+      </div>
+
+      <div class="drawer-two-col">
+        <section class="card-dim">
+          <div class="card-label">Claimed baseline (L0 / L1)</div>
+          <div class="bound-big">{claimed_heading}</div>
+          {claimed_body}
+        </section>
+        <section class="card-cert">
+          <div class="card-label">Certified record (official L2 / L3 only)</div>
+          {_cert_row("d &ge;", "d_lower")}
+          {_cert_row("d &le;", "d_upper")}
+          {linked_html}
+        </section>
+      </div>
+
+      <div class="codetables-bar">
+        <div>
+          <strong>Foundational L0 baseline credit:</strong> {_e(CODETABLES_CREDIT_TEXT)}
+          &middot; <span class="meta-line">{_e(ct_note)}</span>
+        </div>
+        <div class="codetables-links">
+          <a href="{_e(ct_cell_href)}" target="_blank" rel="noopener">View [[{_e(n)}, {_e(k)}]]<sub>{_e(q)}</sub> on CodeTables.de &nearr;</a>
+          <a href="{_e(CODETABLES_CITATION_URL)}" target="_blank" rel="noopener">CodeTables citation guide</a>
+        </div>
+      </div>
+
+      <section class="card-dim">
+        <div class="card-label">Scope &amp; Subfamily Bounds</div>
+        {"".join(scope_lines)}
+      </section>
+
+      <div class="credits-bar">
+        {"".join(credit_spans)}
+      </div>
+    </div>"""
+
+
+def render_grid_page(dataset: SiteDataset, q: int, *, base: str) -> str:
+    """Render the v1 Grid View page for q in {2, 3, 4}, n = 1..30, 0 <= k <= n."""
+    if q not in V1_Q_VALUES:
+        raise ValueError(f"q={q} is outside v1 scope {V1_Q_VALUES}")
+
+    populated: list[CellSummary] = []
+    for n in range(V1_N_MIN, V1_N_MAX + 1):
+        for k in range(0, n + 1):
+            cid = f"q{q}-n{n}-k{k}"
+            if cid in dataset.cells_by_id:
+                populated.append(dataset.cells_by_id[cid])
+
+    slots_total = sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))
+    n_cert_lower = sum(1 for c in populated if c.certified_d_lower is not None)
+    n_exact = sum(1 for c in populated if c.is_exact_certified and not c.has_gap)
+    n_gaps = sum(1 for c in populated if c.has_gap)
+
+    # Header columns k = 0..30
+    k_headers = "".join(
+        f'<th scope="col" data-k="{_e(k)}"><div class="hdr-pill">k = {_e(k)}</div></th>'
+        for k in range(0, V1_N_MAX + 1)
+    )
+
+    body_rows: list[str] = []
+    for n in range(V1_N_MIN, V1_N_MAX + 1):
+        tds: list[str] = []
+        for k in range(0, V1_N_MAX + 1):
+            if k > n:
+                tds.append(f'<td data-k="{_e(k)}"><span class="cell-na" aria-hidden="true"></span></td>')
+                continue
+            cid = f"q{q}-n{n}-k{k}"
+            summary = dataset.cells_by_id.get(cid) or summarize_cell(q, n, k, None)
+            href = f"{base}cells/{cid}/index.html" if summary.has_record else f"#cell={cid}"
+            claimed_txt = _e(summary.display_claimed) if summary.display_claimed else "&mdash;"
+            cert_txt = _e(summary.display_certified) if summary.display_certified else "&mdash;"
+            title_parts = [f"Cell [[{n}, {k}, d]]_{q} ({cid})"]
+            if summary.has_record:
+                title_parts.append(f"claimed: {summary.display_claimed or 'none'}")
+                title_parts.append(f"certified: {summary.display_certified or 'uncertified'}")
+            else:
+                title_parts.append("empty (no YAML record)")
+            title_parts.append("L0 baseline credit: Markus Grassl (CodeTables.de)")
+            cell_cls = f"grid-cell cell-{_e(summary.state)}"
+            tds.append(
+                f'<td data-k="{_e(k)}">'
+                f'<a class="{cell_cls}" href="{_e(href)}" '
+                f'data-cell-id="{_e(cid)}" data-q="{_e(q)}" data-n="{_e(n)}" data-k="{_e(k)}" '
+                f'data-state="{_e(summary.state)}" '
+                f'data-has-certified="{"true" if summary.has_any_certified else "false"}" '
+                f'data-codetables-url="{_e(summary.codetables_url)}" '
+                f'title="{_e(" | ".join(title_parts))}">'
+                f'<span class="cell-claimed">{claimed_txt}</span>'
+                f'<span class="cell-div" aria-hidden="true"></span>'
+                f'<span class="cell-certified">{cert_txt}</span>'
+                f"</a></td>"
+            )
+        body_rows.append(
+            f'<tr data-n="{_e(n)}">'
+            f'<th scope="row"><div class="hdr-pill">{_e(n)}</div></th>'
+            + "".join(tds)
+            + "</tr>"
+        )
+
+    quick_jump_html = ""
+    if populated:
+        chips = "".join(
+            f'<a class="quick-chip state-{_e(c.state)}" href="{_e(base)}cells/{_e(c.cell_id)}/index.html" '
+            f'data-cell-id="{_e(c.cell_id)}">{_e(c.cell_id)} '
+            f'({_e(c.display_claimed or "—")} | {_e(c.display_certified or "—")})</a>'
+            for c in populated
+        )
+        quick_jump_html = f'<div class="quick-jump"><span>Populated q={_e(q)} cells:</span> {chips}</div>'
+    else:
+        quick_jump_html = (
+            f'<div class="empty-q-banner">'
+            f"No YAML cell records are seeded yet for <strong>q={_e(q)}</strong> (n = {_e(V1_N_MIN)}..{_e(V1_N_MAX)}). "
+            f"CertBounds keeps unseeded cells empty rather than inventing numerical bounds or bulk-importing CodeTables.de tuples. "
+            f'Browse <a href="{_e(CODETABLES_HOME_URL)}" target="_blank" rel="noopener">CodeTables.de (Markus Grassl)</a> '
+            f"as the foundational L0 baseline reference, or click any grid cell below for its CodeTables deep link."
+            f"</div>"
+        )
+
+    body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=q)}
+
+  <div class="legend-row" aria-label="Grid legend">
+    <span class="legend-format">Cell format: claimed | CERTIFIED</span>
+    <span class="pill pill-pos">Exact L2/L3</span>
+    <span class="pill pill-warn">Uncertified gap</span>
+    <span class="pill pill-dim">Open / partial</span>
+    <span class="pill pill-selected">Selected cell</span>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stats-counts">
+      <span>v1 grid (q={_e(q)}, n={_e(V1_N_MIN)}..{_e(V1_N_MAX)}): <strong>{_e(len(populated))} / {_e(slots_total)}</strong> populated</span>
+      <span>L2/L3 lower: <strong>{_e(n_cert_lower)}</strong></span>
+      <span>Exact L2/L3: <strong>{_e(n_exact)}</strong></span>
+      <span>Uncertified gaps: <strong>{_e(n_gaps)}</strong></span>
+    </div>
+    <div class="filter-controls" role="group" aria-label="Grid row and column filter">
+      <button type="button" class="filter-btn is-active" data-grid-filter="all">All v1 (n &le; {_e(V1_N_MAX)})</button>
+      <button type="button" class="filter-btn" data-grid-filter="populated">Populated only</button>
+      <button type="button" class="filter-btn" data-grid-filter="gaps">Uncertified gaps</button>
+      <button type="button" class="filter-btn" data-grid-filter="certified">Any L2/L3</button>
+    </div>
+  </div>
+
+  {quick_jump_html}
+
+  <main>
+    <div class="grid-scroll">
+      <table id="qec-grid" class="qec-grid" aria-label="Quantum error-correcting code bounds for q={_e(q)}, n={_e(V1_N_MIN)} to {_e(V1_N_MAX)}">
+        <thead>
+          <tr>
+            <th scope="col" class="corner-cell"><div class="hdr-pill hdr-pill-muted">n \\ k</div></th>
+            {k_headers}
+          </tr>
+        </thead>
+        <tbody>
+          {"".join(body_rows)}
+        </tbody>
+      </table>
+    </div>
+
+    <section id="cell-drawer-region" class="drawer-region" aria-live="polite">
+      <div class="drawer-placeholder">
+        Click any cell in the grid above (or any populated cell chip) to open the Cell Drawer with claimed baseline,
+        official L2/L3 certified bounds, scope, linked claims, and its CodeTables.de L0 deep link.
+      </div>
+    </section>
+  </main>
+
+{_render_footer(base=base, active_q=q)}"""
+
+    return _wrap_page(title=f"q={q} Grid (n <= {V1_N_MAX})", base=base, body_html=body, data_q=q)
+
+
+def render_cell_page(dataset: SiteDataset, summary: CellSummary, *, base: str) -> str:
+    """Render standalone static Cell Drawer page at /cells/<cell_id>/index.html."""
+    linked = dataset.linked_claims_by_cell.get(summary.cell_id, ())
+    active_q = summary.q if summary.q in V1_Q_VALUES else None
+    back_href = f"{base}q{summary.q}/index.html#cell={quote(summary.cell_id, safe='')}" if active_q else f"{base}index.html"
+    back_label = f"&larr; Back to q={_e(summary.q)} grid" if active_q else "&larr; Back to grid"
+
+    body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=active_q)}
+
+  <div class="meta-line" style="margin-bottom: 12px;">
+    <a href="{_e(back_href)}">{back_label}</a>
+  </div>
+
+  <main>
+{render_cell_drawer_section(summary, linked_claims=linked, base=base, include_standalone_link=False)}
+  </main>
+
+{_render_footer(base=base, active_q=active_q)}"""
+
+    return _wrap_page(
+        title=f"Cell [[{summary.n}, {summary.k}, d]]_{summary.q} ({summary.cell_id})",
+        base=base,
+        body_html=body,
+        data_q=active_q,
+    )
+
+
+def _status_pill_html(status: str, trust_level: str) -> str:
+    if status == "certified":
+        return f'<span class="pill pill-pos">CERTIFIED &middot; {_e(trust_level)}</span>'
+    if status == "reproduced":
+        return f'<span class="pill pill-pri">REPRODUCED &middot; {_e(trust_level)}</span>'
+    if status == "could-not-reproduce":
+        return f'<span class="pill pill-warn">COULD-NOT-REPRODUCE &middot; {_e(trust_level)}</span>'
+    return f'<span class="pill pill-muted">LITERATURE-CITED &middot; {_e(trust_level)}</span>'
+
+
+def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str) -> str:
+    cid = str(claim["claim_id"])
+    slug = claim_anchor_slug(cid)
+    status = str(claim["status"])
+    trust = str(claim["highest_trust_level"])
+    source = claim["source"]
+    stmt = claim["statement"]
+
+    params = stmt.get("parameters")
+    param_badge = ""
+    if isinstance(params, dict):
+        dl = params.get("d_lower")
+        du = params.get("d_upper")
+        if dl is not None and du is not None and dl == du:
+            d_str = _e(dl)
+        elif dl is not None and du is not None:
+            d_str = f"{_e(dl)}-{_e(du)}"
+        elif dl is not None:
+            d_str = f"&ge;{_e(dl)}"
+        elif du is not None:
+            d_str = f"&le;{_e(du)}"
+        else:
+            d_str = "d"
+        param_badge = f"[[{_e(params['n'])}, {_e(params['k'])}, {d_str}]]<sub>{_e(params['q'])}</sub> &middot; "
+
+    # Linked cell badges jumping straight to the grid/drawer
+    cell_badges: list[str] = []
+    for linked_id in stmt.get("linked_cells", []):
+        parsed = parse_cell_id(str(linked_id))
+        if parsed and parsed[0] in V1_Q_VALUES and V1_N_MIN <= parsed[1] <= V1_N_MAX:
+            href = f"{base}q{parsed[0]}/index.html#cell={quote(str(linked_id), safe='')}"
+        elif str(linked_id) in dataset.cells_by_id:
+            href = f"{base}cells/{quote(str(linked_id), safe='')}/index.html"
+        else:
+            href = f"{base}index.html"
+        cell_badges.append(f'<a class="cell-badge" href="{_e(href)}">{_e(linked_id)} &rarr;</a>')
+
+    # Verifications
+    ver_html = ""
+    verifications = claim.get("verifications") or []
+    if verifications:
+        v_items: list[str] = []
+        for ver in verifications:
+            cert_ptr = ver.get("certificate", {})
+            vid = str(ver["verification_id"])
+            bits = [
+                f"<strong>{_e(ver['outcome'])}</strong> ({_e(ver['trust_level'])} &middot; {_e(_cert_kind_short(cert_ptr))})",
+                f'<code title="{_e(vid)}">{_e(_short_hash(vid))}</code>',
+            ]
+            if isinstance(cert_ptr.get("lrat_sha256"), str):
+                lsha = cert_ptr["lrat_sha256"]
+                bits.append(f'LRAT <code title="{_e(lsha)}">{_e(_short_hash(lsha))}</code>')
+            if isinstance(cert_ptr.get("propagation"), dict):
+                prop = cert_ptr["propagation"]
+                bits.append(f'{_e(prop["rule"])} ({_e(prop["direction"])}) from {_e(prop["parent_cell_id"])}')
+            if isinstance(ver.get("rerun_spec"), dict):
+                rs = ver["rerun_spec"]
+                bits.append(f"rerun {_e(rs['compute_seconds'])} s &middot; <code>{_e(_short_hash(rs['output_sha256']))}</code>")
+            credits = ver.get("credits", {})
+            credit_bits = []
+            if credits.get("construction"):
+                credit_bits.append("Constructed: " + ", ".join(_render_contributor(p) for p in credits["construction"]))
+            if credits.get("verification"):
+                credit_bits.append("Verified by: " + ", ".join(_render_contributor(p) for p in credits["verification"]))
+            if credits.get("curation"):
+                credit_bits.append("Curated by: " + ", ".join(_render_contributor(p) for p in credits["curation"]))
+            v_items.append(
+                '<div class="verification-item">'
+                + f"<div>{' &middot; '.join(bits)}</div>"
+                + f'<div class="meta-line">{_e(ver["scope"]["proves"])}</div>'
+                + (f'<div class="meta-line">{" &middot; ".join(credit_bits)}</div>' if credit_bits else "")
+                + "</div>"
+            )
+        ver_html = '<div class="verification-list">' + "".join(v_items) + "</div>"
+
+    # Disputes & Author responses (neutral factual diagnostics)
+    disputes_html = ""
+    disputes = claim.get("disputes") or []
+    if disputes:
+        d_blocks: list[str] = []
+        for disp in disputes:
+            reply_html = ""
+            if isinstance(disp.get("author_response"), dict):
+                ar = disp["author_response"]
+                v_label = (
+                    f"verified via {ar.get('verification_method', 'maintainer_verified')}"
+                    if ar.get("verified_author")
+                    else "unverified author response"
+                )
+                extra = []
+                if ar.get("updated_claim_id"):
+                    extra.append(f'updated claim: <code>{_e(ar["updated_claim_id"])}</code>')
+                extra_s = f" &middot; {' &middot; '.join(extra)}" if extra else ""
+                reply_html = (
+                    f'<div class="author-reply-box">'
+                    f'<div class="author-reply-head">Author response ({_e(v_label)} &middot; status: {_e(disp["status"])})</div>'
+                    f'<div>{_e(ar["note"])}{extra_s}</div>'
+                    f"</div>"
+                )
+            d_blocks.append(
+                f'<div class="dispute-box">'
+                f'<div><strong>Diagnostic ({_e(disp["category"])} &middot; status: {_e(disp["status"])}):</strong> '
+                f'{_e(disp["diagnostic_note"])}</div>'
+                f"{reply_html}"
+                f"</div>"
+            )
+        disputes_html = "".join(d_blocks)
+
+    declared = stmt["declared_scope"]
+    sub_str = f" / <code>{_e(declared['subfamily'])}</code>" if declared.get("subfamily") else ""
+    return f"""    <article id="{_e(slug)}" class="claim-card status-{_e(status)}" data-claim-status="{_e(status)}">
+      <div class="claim-top">
+        <div class="claim-headline">
+          <strong>{_e(source["locator"])}</strong> &middot; {param_badge}{_e(stmt["summary"])}
+        </div>
+        <div class="claim-badges">
+          {"".join(cell_badges)}
+          {_status_pill_html(status, trust)}
+        </div>
+      </div>
+      <div class="meta-line">
+        <code>{_e(cid)}</code> &middot; kind: <code>{_e(stmt["kind"])}</code> &middot;
+        scope: <code>{_e(declared["code_family"])}</code>{sub_str} (<code>{_e(declared["distance_mode"])}</code>)
+      </div>
+      <div class="meta-line">{_e(declared["proves"])}</div>
+      {ver_html}
+      {disputes_html}
+    </article>"""
+
+
+def _render_paper_count_pills(counts: dict[str, int]) -> str:
+    return (
+        f'<span class="pill pill-pos">{_e(counts["certified"])} certified</span>'
+        f'<span class="pill pill-pri">{_e(counts["reproduced"])} reproduced</span>'
+        f'<span class="pill pill-muted">{_e(counts["literature-cited"])} literature-cited</span>'
+        f'<span class="pill pill-warn">{_e(counts["could-not-reproduce"])} could-not-reproduce</span>'
+    )
+
+
+def render_paper_scorecard_page(dataset: SiteDataset, paper: PaperBundle, *, base: str) -> str:
+    """Render /papers/<kind>/<id>/index.html matching docs/mockups/paper-claims-scorecard.svg."""
+    src = paper.paper_record["source"]
+    authors_str = ", ".join(src.get("authors", []))
+    year = src.get("year", "")
+
+    id_links: list[str] = []
+    if isinstance(src.get("doi"), str):
+        doi = src["doi"]
+        doi_href = f"https://doi.org/{quote(doi, safe='/.-_;()<>:')}"
+        id_links.append(f'<a href="{_e(doi_href)}" target="_blank" rel="noopener">doi:{_e(doi)}</a>')
+    if isinstance(src.get("arxiv"), str):
+        ver = str(src.get("version", ""))
+        arxiv_href = f"https://arxiv.org/abs/{quote(src['arxiv'] + ver, safe='/.')}"
+        id_links.append(f'<a href="{_e(arxiv_href)}" target="_blank" rel="noopener">arXiv:{_e(src["arxiv"] + ver)}</a>')
+    repo_url = _safe_external_href(src.get("repo_url"))
+    if repo_url is not None:
+        commit = src.get("commit")
+        href = f"{repo_url}/tree/{quote(commit, safe='')}" if isinstance(commit, str) else repo_url
+        label = (
+            f"{repo_url.removeprefix('https://').removeprefix('http://')}@{commit[:8]}"
+            if isinstance(commit, str)
+            else repo_url.removeprefix("https://").removeprefix("http://")
+        )
+        if _safe_external_href(href) is not None:
+            id_links.append(f'<a href="{_e(href)}" target="_blank" rel="noopener">{_e(label)}</a>')
+    id_links.append(f'<a class="mono" href="{_e(base)}{_e(paper.api_url.lstrip("/"))}">JSON scorecard</a>')
+
+    credit_note = src.get("credit_note")
+    note_html = f'<div class="meta-line">{_e(credit_note)}</div>' if isinstance(credit_note, str) and credit_note else ""
+
+    claims_html = "\n".join(_render_claim_card(c, dataset=dataset, base=base) for c in paper.claims)
+
+    body = f"""{_render_nav_chrome(base=base, active_nav="papers", active_q=None)}
+
+  <div class="meta-line" style="margin-bottom: 12px;">
+    <a href="{_e(base)}papers/index.html">&larr; All indexed papers</a>
+  </div>
+
+  <main>
+    <section class="paper-header-card">
+      <div>
+        <h2 class="paper-id-line">{_e(paper.display_id)} &middot; {_e(authors_str)} ({_e(year)})</h2>
+        <div class="paper-title">{_e(src["title"])}</div>
+        <p class="paper-sub">Identifier-indexed claims view (venue-neutral) &middot; Click any cell badge to jump to grid</p>
+        <div class="meta-line">{" &middot; ".join(id_links)}</div>
+        {note_html}
+      </div>
+      <div class="paper-counts">
+        {_render_paper_count_pills(paper.counts)}
+      </div>
+    </section>
+
+    <div class="filter-controls" style="margin-bottom: 14px;" role="group" aria-label="Filter claims by status">
+      <button type="button" class="filter-btn is-active" data-status-filter="all">All ({_e(paper.counts["total"])})</button>
+      <button type="button" class="filter-btn" data-status-filter="certified">certified ({_e(paper.counts["certified"])})</button>
+      <button type="button" class="filter-btn" data-status-filter="reproduced">reproduced ({_e(paper.counts["reproduced"])})</button>
+      <button type="button" class="filter-btn" data-status-filter="literature-cited">literature-cited ({_e(paper.counts["literature-cited"])})</button>
+      <button type="button" class="filter-btn" data-status-filter="could-not-reproduce">could-not-reproduce ({_e(paper.counts["could-not-reproduce"])})</button>
+    </div>
+
+    <section aria-label="Paper claim rows">
+{claims_html}
+    </section>
+  </main>
+
+{_render_footer(base=base, active_q=None)}"""
+
+    return _wrap_page(title=f"{paper.display_id} Claims Scorecard", base=base, body_html=body)
+
+
+def render_papers_index_page(dataset: SiteDataset, *, base: str) -> str:
+    """Render /papers/index.html listing all identifier-indexed papers and status totals."""
+    totals: dict[str, int] = {st: 0 for st in CLAIM_STATUSES}
+    for pb in dataset.papers:
+        for st in CLAIM_STATUSES:
+            totals[st] += pb.counts[st]
+    total_claims = sum(totals.values())
+
+    paper_cards: list[str] = []
+    for pb in dataset.papers:
+        src = pb.paper_record["source"]
+        authors_str = ", ".join(src.get("authors", []))
+        href = f"{base}{pb.html_url.lstrip('/')}"
+        api_href = f"{base}{pb.api_url.lstrip('/')}"
+        paper_cards.append(
+            f"""    <article class="paper-summary-card">
+      <div>
+        <h2 class="paper-id-line"><a href="{_e(href)}">{_e(pb.display_id)}</a> &middot; {_e(authors_str)} ({_e(src["year"])})</h2>
+        <div class="paper-title">{_e(src["title"])}</div>
+        <div class="meta-line">
+          <a href="{_e(href)}">Open scorecard ({_e(pb.counts["total"])} claims) &rarr;</a>
+          &middot; <a class="mono" href="{_e(api_href)}">{_e(pb.api_url)}</a>
+        </div>
+      </div>
+      <div class="paper-counts">
+        {_render_paper_count_pills(pb.counts)}
+      </div>
+    </article>"""
+        )
+
+    cards_html = (
+        "\n".join(paper_cards)
+        if paper_cards
+        else '<div class="empty-q-banner">No paper claim bundles are currently committed under <code>claims/</code>.</div>'
+    )
+
+    body = f"""{_render_nav_chrome(base=base, active_nav="papers", active_q=None)}
+
+  <div class="stats-strip">
+    <div class="stats-counts">
+      <span>Indexed papers: <strong>{_e(len(dataset.papers))}</strong></span>
+      <span>Total claims: <strong>{_e(total_claims)}</strong></span>
+      <span>Identifier-indexed, venue-neutral</span>
+    </div>
+    <div class="paper-counts">
+      {_render_paper_count_pills(totals)}
+    </div>
+  </div>
+
+  <main class="paper-list">
+{cards_html}
+  </main>
+
+{_render_footer(base=base, active_q=None)}"""
+
+    return _wrap_page(title="Per-Paper Claims", base=base, body_html=body)

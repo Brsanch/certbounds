@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets: never commit
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_ed25519*
+id_rsa*
+secrets/
+credentials*.json
+token*.json
+.netrc
+
+# Solver scratch and large local outputs (certificates are content-addressed and committed deliberately)
+scratch/
+third_party/
+*.cnf.tmp
+*.drat
+solver-logs/
+
+# Site build output (rebuildable)
+site/_build/
+_site/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Lean 4 build cache (toolchain is pinned in lean/lean-toolchain)
+lean/.lake/
+**/.lake/

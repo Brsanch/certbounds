@@ -1,0 +1,56 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24613225#thm-3-grs-17-9-5
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  locator: Theorem 3 unique GRS [17, 4, 14]_16 Hermitian code
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: code_construction
+  linked_cells:
+  - q4-n17-k9
+  parameters:
+    q: 4
+    n: 17
+    k: 9
+    d_lower: 5
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: CI certifies F_16-linear Hermitian self-orthogonality and pure distance d >= 5 for [[17, 9, 5]]_4;
+      GRS structure and uniqueness of [17, 4, 14]_16 up to equivalence are proved in the paper.
+  summary: F_16-linear Hermitian [[17, 9, 5]]_4 pure quantum code (d >= 5 CI-certified; unique GRS structure in paper).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: sha256:819d819a2e99cbdefa6fee80f79f6de3e80e34fdd5626ebedba454e509fea9a2
+  outcome: confirmed
+  trust_level: L2
+  doi: 10.5281/zenodo.24613225
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked F_16-linear Hermitian generators of the unique GRS [17, 4, 14]_16 code
+      with pinned qecc-dist-cnf-v1.2 CNF regenerated in CI and cake_lpr-verified binary LRAT
+      UNSAT proof for d_target=5, fetched from a sha256-pinned Release asset.
+  certificate:
+    certificate_kind: stabilizer_and_lrat
+    artifact_id: sha256:819d819a2e99cbdefa6fee80f79f6de3e80e34fdd5626ebedba454e509fea9a2
+    lrat_sha256: sha256:ebe60641573ae37f082183d49bd1927a7b39f1999a3ecb6e83751f92e868c49b
+  credits:
+    curation:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+disputes: []

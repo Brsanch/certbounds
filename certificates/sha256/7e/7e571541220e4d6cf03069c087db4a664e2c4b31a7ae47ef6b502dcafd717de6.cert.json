@@ -1,0 +1,38 @@
+{
+  "cert_schema_version": "1.2",
+  "certificate_kind": "class_nonexistence_lrat",
+  "field_spec": {
+    "p": 3,
+    "m": 1,
+    "modulus_poly": [
+      0,
+      1
+    ],
+    "element_encoding": "base_p_le"
+  },
+  "parameters": {
+    "q": 3,
+    "n": 7,
+    "k": 0,
+    "distance_mode": "pure",
+    "d_target": 5
+  },
+  "nonexistence_unsat": {
+    "encoding_profile": "graph_state_selfdual_v1",
+    "code_family": "additive_stabilizer",
+    "proof_format": "lrat_binary",
+    "cases": [
+      {
+        "case_id": "full",
+        "fixed_entries": [],
+        "expected_cnf_sha256": "sha256:22342247473b981677a0e19a6d9f2486414604c4a52ea2e19f99db31ee92aed0",
+        "lrat_sha256": "sha256:94eb6a19217012bdf6aaf85b04e0ec29f14910e003631fad4279506484c543c1",
+        "lrat_asset": {
+          "url": "https://github.com/Brsanch/certbounds/releases/download/proofs-v2/q3-n7-d5.lrat.zst",
+          "sha256": "sha256:98d6a4a093e955a10b9897d95028046ed77b18519036fc1b476d179863c5c371",
+          "compression": "zstd"
+        }
+      }
+    ]
+  }
+}

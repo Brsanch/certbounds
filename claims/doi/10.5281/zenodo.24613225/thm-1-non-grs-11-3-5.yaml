@@ -1,0 +1,87 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24613225#thm-1-non-grs-11-3-5
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  locator: Theorem 1 and verifiers/verify_q4_constructions.py::build_g11
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: code_distance_exact
+  linked_cells:
+  - q4-n11-k3
+  parameters:
+    q: 4
+    n: 11
+    k: 3
+    d_lower: 5
+    d_upper: 5
+  declared_scope:
+    code_family: fq2_hermitian
+    subfamily: non_grs_ququart_qmds
+    distance_mode: pure
+    assumptions: []
+    proves: CI certifies F_16-linear Hermitian self-orthogonality and exact pure quantum distance d = 5 on G_11 ([11, 4, 8]_16);
+      Sym_3 symmetry and non-GRS inequivalence are proved in the paper and companion repository.
+  summary: F_16-linear Hermitian [[11, 3, 5]]_4 pure quantum MDS code G_11 (exact d = 5 CI-certified; non-GRS property in paper).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: sha256:a3f119a7cc222f6d0cfc56bbd2d0077c80965e94658df03ecaac8642ae19d047
+  outcome: confirmed
+  trust_level: L2
+  doi: 10.5281/zenodo.24613225
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked F_16-linear Hermitian tableau G_11 (F_2-rank 16, k=3) with pinned qecc-dist-cnf-v1.2 pure-mode CNF
+      and cake_lpr-verified binary LRAT UNSAT proof confirming d_pure(C_11) >= 5.
+    subfamily: non_grs_ququart_qmds
+  certificate:
+    certificate_kind: stabilizer_and_lrat
+    artifact_id: sha256:a3f119a7cc222f6d0cfc56bbd2d0077c80965e94658df03ecaac8642ae19d047
+    lrat_sha256: sha256:980f21b124ad0b6253441af78c5c0057f5bd56a119d4075ce86b2e0daa72afa7
+  credits:
+    construction:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+- verification_id: sha256:caf029d95c316a993db394273343ac22ca7ee689fa22a7e1d8d114f4a2bc9a7e
+  outcome: upper_bound_verified
+  trust_level: L2
+  doi: 10.5281/zenodo.24613225
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked weight-5 nonzero operator in N(S) on the byte-identical G_11 stabilizer tableau confirming d_pure(C_11)
+      <= 5.
+    subfamily: non_grs_ququart_qmds
+  certificate:
+    certificate_kind: stabilizer_and_logical_cap
+    artifact_id: sha256:caf029d95c316a993db394273343ac22ca7ee689fa22a7e1d8d114f4a2bc9a7e
+  credits:
+    construction:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+disputes: []

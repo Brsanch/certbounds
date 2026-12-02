@@ -1,0 +1,32 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24613225#thm-3-nonexistence-ame-14-4
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  locator: Theorem 3, Proposition 2, and results/s8_f4_non_extendable.json
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: nonexistence_bound
+  linked_cells:
+  - q4-n14-k0
+  parameters:
+    q: 4
+    n: 14
+    k: 0
+    d_upper: 7
+  declared_scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: No F_16-linear or F_4-linear AME(14, 4) = [[14, 0, 8]]_4 state exists (m=7 tower closure via PG(5, 4) lifting
+      and S_8 coset non-extendability; not CI-rechecked in this repo).
+  summary: Nonexistence of F_16-linear and F_4-linear AME(14, 4) = [[14, 0, 8]]_4 states (d <= 7).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

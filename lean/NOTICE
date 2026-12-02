@@ -1,0 +1,37 @@
+This directory vendors the Mathlib-free Lean 4.29 QeccFarkas development
+from https://github.com/Brsanch/qutrit-stabilizer-ame (commit
+a780e7c8c15fddf3abe7a888b2174dc6af1314f5), copied read-only for the
+CertBounds Lean CI job.
+
+The 29 kernel-checked Farkas duals concern linear-programming subcases
+used in the analysis of [[11, 2, 5]]_3. They do not by themselves prove
+nonexistence of an entire cell, and CertBounds does not promote any
+cell's d_upper to L3 on the strength of these duals alone.
+
+QuantumBounds.singleton_bound is not present in this development and is
+not formalized here.
+
+------------------------------------------------------------------------
+License (see also ../LICENSE):
+
+MIT License
+
+Copyright (c) 2026 Bryan Sanchez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

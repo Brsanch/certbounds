@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use CertBounds, please cite it using the metadata from this file."
+type: software
+title: "CertBounds: Machine-Checked Bounds for Quantum Error-Correcting Codes and Per-Paper Claims"
+authors:
+  - family-names: "Sanchez"
+    given-names: "Bryan"
+    orcid: "https://orcid.org/0009-0000-6080-5407"
+license: MIT
+repository-code: "https://github.com/Brsanch/certbounds"

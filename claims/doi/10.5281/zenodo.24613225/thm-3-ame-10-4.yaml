@@ -1,0 +1,76 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24613225#thm-3-ame-10-4
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  locator: Theorem 3 existence cell [[10, 0, 6]]_4 and results/certify_f16_direct_sanity.json
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: code_distance_exact
+  linked_cells:
+  - q4-n10-k0
+  parameters:
+    q: 4
+    n: 10
+    k: 0
+    d_lower: 6
+    d_upper: 6
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: F_16-linear Hermitian self-dual [10, 5, 6]_16 MDS code yielding pure [[10, 0, 6]]_4 = AME(10, 4).
+  summary: F_16-linear Hermitian [[10, 0, 6]]_4 = AME(10, 4) pure quantum MDS state.
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: sha256:7ce5e88707ce61c8f2d0de13025f60355aee5fa4e3b377e775d7e61a3247388e
+  outcome: confirmed
+  trust_level: L2
+  doi: 10.5281/zenodo.24613225
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked F_16-linear Hermitian self-dual [10, 5]_16 tableau (F_2-rank 20, k=0, pure) with pinned qecc-dist-cnf-v1.2
+      CNF and cake_lpr-verified binary LRAT UNSAT proof confirming d >= 6.
+  certificate:
+    certificate_kind: stabilizer_and_lrat
+    artifact_id: sha256:7ce5e88707ce61c8f2d0de13025f60355aee5fa4e3b377e775d7e61a3247388e
+    lrat_sha256: sha256:176ecb84cd69a8f1b67d7d9f86b9631d069f9d2bb9fe774d6c8c863497416ecf
+  credits:
+    curation:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+- verification_id: sha256:ae2b1a7c990dcc6d6560e9488c1f9e35ae44f6f1aa99f6615068d8856b05406d
+  outcome: upper_bound_verified
+  trust_level: L2
+  doi: 10.5281/zenodo.24613225
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked weight-6 nonzero stabilizer word on the byte-identical [10, 5]_16 tableau confirming d <= 6.
+  certificate:
+    certificate_kind: stabilizer_and_logical_cap
+    artifact_id: sha256:ae2b1a7c990dcc6d6560e9488c1f9e35ae44f6f1aa99f6615068d8856b05406d
+  credits:
+    curation:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+disputes: []

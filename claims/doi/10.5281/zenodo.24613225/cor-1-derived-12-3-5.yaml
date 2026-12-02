@@ -1,0 +1,56 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24613225#cor-1-derived-12-3-5
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  locator: Corollary 1 and verifiers/verify_q4_constructions.py (S_12 lengthening)
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: code_construction
+  linked_cells:
+  - q4-n12-k3
+  parameters:
+    q: 4
+    n: 12
+    k: 3
+    d_lower: 5
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: One-ququart ancilla Z-lengthening of [[11, 3, 5]]_4 yields degenerate [[12, 3, >=5]]_4 stabilizer code.
+  summary: Derived degenerate [[12, 3, 5]]_4 stabilizer code obtained by lengthening [[11, 3, 5]]_4.
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: prop:lengthen-q4-n11-k3-to-q4-n12-k3
+  outcome: confirmed
+  trust_level: L2
+  doi: 10.5281/zenodo.24613225
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: CI-checked v1 lengthening propagation step from certified [[11, 3, 5]]_4 premise cell q4-n11-k3 confirming degenerate
+      [[12, 3, >=5]]_4.
+  certificate:
+    certificate_kind: propagation_step
+    propagation:
+      rule: lengthening
+      direction: lower
+      parent_cell_id: q4-n11-k3
+  credits:
+    construction:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+disputes: []

@@ -1,0 +1,718 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.certbounds.local/v1/certificate.schema.json",
+  "title": "Deterministic QECC Certificate Artifact",
+  "type": "object",
+  "required": [
+    "cert_schema_version",
+    "certificate_kind",
+    "field_spec",
+    "parameters"
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "cert_schema_version": {
+          "const": "1.2"
+        },
+        "certificate_kind": {
+          "const": "stabilizer_and_lrat"
+        },
+        "field_spec": {
+          "$ref": "#/$defs/FieldSpec"
+        },
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CertParametersBase"
+            },
+            {
+              "required": [
+                "d_target"
+              ]
+            },
+            {
+              "not": {
+                "required": [
+                  "d_upper_witness"
+                ]
+              }
+            }
+          ]
+        },
+        "stabilizer": {
+          "$ref": "#/$defs/StabilizerTableau"
+        },
+        "distance_unsat": {
+          "$ref": "#/$defs/DistanceUnsatProof"
+        }
+      },
+      "required": [
+        "stabilizer",
+        "distance_unsat"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "cert_schema_version": {
+          "const": "1.2"
+        },
+        "certificate_kind": {
+          "const": "stabilizer_and_logical_cap"
+        },
+        "field_spec": {
+          "$ref": "#/$defs/FieldSpec"
+        },
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CertParametersBase"
+            },
+            {
+              "required": [
+                "d_upper_witness"
+              ]
+            },
+            {
+              "not": {
+                "required": [
+                  "d_target"
+                ]
+              }
+            }
+          ]
+        },
+        "stabilizer": {
+          "$ref": "#/$defs/StabilizerTableau"
+        },
+        "logical_witness": {
+          "$ref": "#/$defs/PauliVector"
+        }
+      },
+      "required": [
+        "stabilizer",
+        "logical_witness"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "cert_schema_version": {
+          "const": "1.2"
+        },
+        "certificate_kind": {
+          "const": "class_nonexistence_lrat"
+        },
+        "field_spec": {
+          "$ref": "#/$defs/FieldSpec"
+        },
+        "parameters": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CertParametersBase"
+            },
+            {
+              "required": [
+                "d_target"
+              ],
+              "properties": {
+                "d_target": {
+                  "type": "integer",
+                  "minimum": 2
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "d_upper_witness"
+                ]
+              }
+            }
+          ]
+        },
+        "nonexistence_unsat": {
+          "$ref": "#/$defs/NonexistenceUnsatProof"
+        }
+      },
+      "required": [
+        "nonexistence_unsat"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "stabilizer"
+        ],
+        "properties": {
+          "stabilizer": {
+            "required": [
+              "linearity"
+            ],
+            "properties": {
+              "linearity": {
+                "const": "graph_state_fq"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parameters": {
+            "properties": {
+              "k": {
+                "const": 0
+              },
+              "distance_mode": {
+                "const": "pure"
+              }
+            }
+          },
+          "stabilizer": {
+            "properties": {
+              "generators": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "nonexistence_unsat"
+        ],
+        "properties": {
+          "nonexistence_unsat": {
+            "required": [
+              "code_family"
+            ],
+            "properties": {
+              "code_family": {
+                "const": "graph_state"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parameters": {
+            "properties": {
+              "k": {
+                "const": 0
+              },
+              "distance_mode": {
+                "const": "pure"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "CertParametersBase": {
+      "type": "object",
+      "required": [
+        "q",
+        "n",
+        "k",
+        "distance_mode"
+      ],
+      "properties": {
+        "q": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 64
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "k": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "distance_mode": {
+          "$ref": "common.schema.json#/$defs/DistanceMode"
+        },
+        "d_target": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "d_upper_witness": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "k"
+            ],
+            "properties": {
+              "k": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "distance_mode": {
+                "const": "pure"
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "FieldSpec": {
+      "type": "object",
+      "required": [
+        "p",
+        "m",
+        "modulus_poly",
+        "element_encoding"
+      ],
+      "properties": {
+        "p": {
+          "type": "integer",
+          "enum": [
+            2,
+            3,
+            5,
+            7,
+            11,
+            13,
+            17,
+            19,
+            23,
+            29,
+            31,
+            37,
+            41,
+            43,
+            47,
+            53,
+            59,
+            61
+          ]
+        },
+        "m": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "modulus_poly": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "minItems": 2,
+          "maxItems": 7
+        },
+        "element_encoding": {
+          "type": "string",
+          "const": "base_p_le"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "m"
+            ],
+            "properties": {
+              "m": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "modulus_poly": {
+                "const": [
+                  0,
+                  1
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "PauliRow": {
+      "type": "object",
+      "required": [
+        "x",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          },
+          "minItems": 1
+        },
+        "z": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "PauliVector": {
+      "type": "object",
+      "required": [
+        "vector",
+        "expected_weight"
+      ],
+      "properties": {
+        "vector": {
+          "$ref": "#/$defs/PauliRow"
+        },
+        "expected_weight": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "StabilizerTableau": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "linearity",
+            "generators"
+          ],
+          "properties": {
+            "linearity": {
+              "type": "string",
+              "enum": [
+                "fp_additive",
+                "fq_linear",
+                "css_fq_linear",
+                "graph_state_fq"
+              ]
+            },
+            "generators": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PauliRow"
+              },
+              "minItems": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "linearity",
+            "hermitian_fq2_generators"
+          ],
+          "properties": {
+            "linearity": {
+              "const": "fq2_hermitian"
+            },
+            "hermitian_fq2_generators": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4095
+                },
+                "minItems": 1
+              },
+              "minItems": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DistanceUnsatProof": {
+      "type": "object",
+      "required": [
+        "encoder_version",
+        "proof_format",
+        "expected_cnf_sha256",
+        "expected_num_vars",
+        "expected_num_clauses",
+        "lrat_sha256"
+      ],
+      "properties": {
+        "encoder_version": {
+          "type": "string",
+          "const": "qecc-dist-cnf-v1.2"
+        },
+        "proof_format": {
+          "type": "string",
+          "enum": [
+            "lrat_binary",
+            "lrat_text",
+            "lpr_binary",
+            "lpr_text"
+          ]
+        },
+        "expected_cnf_sha256": {
+          "$ref": "common.schema.json#/$defs/Sha256Prefixed"
+        },
+        "expected_num_vars": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_num_clauses": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lrat_sha256": {
+          "$ref": "common.schema.json#/$defs/Sha256Prefixed"
+        },
+        "lrat_asset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "url",
+            "sha256",
+            "compression"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^https://github\\.com/Brsanch/certbounds/releases/download/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$",
+              "description": "GitHub Release download URL on Brsanch/certbounds. The downloaded bytes are pinned by sha256."
+            },
+            "sha256": {
+              "$ref": "common.schema.json#/$defs/Sha256Prefixed"
+            },
+            "compression": {
+              "type": "string",
+              "enum": [
+                "zstd",
+                "xz",
+                "none"
+              ]
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "NonexistenceUnsatProof": {
+      "type": "object",
+      "required": [
+        "encoding_profile",
+        "code_family",
+        "proof_format",
+        "cases"
+      ],
+      "properties": {
+        "encoding_profile": {
+          "type": "string",
+          "enum": [
+            "graph_state_selfdual_v1",
+            "systematic_rref_pivots_v1",
+            "canonical_seed_cubes_v1"
+          ]
+        },
+        "code_family": {
+          "$ref": "common.schema.json#/$defs/CodeFamily"
+        },
+        "proof_format": {
+          "type": "string",
+          "enum": [
+            "lrat_binary",
+            "lrat_text",
+            "lpr_binary",
+            "lpr_text"
+          ]
+        },
+        "cover_tautology_lrat_sha256": {
+          "$ref": "common.schema.json#/$defs/Sha256Prefixed"
+        },
+        "orbit_completeness_sha256": {
+          "$ref": "common.schema.json#/$defs/Sha256Prefixed"
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "case_id",
+              "fixed_entries",
+              "expected_cnf_sha256",
+              "lrat_sha256"
+            ],
+            "properties": {
+              "case_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_-]+$"
+              },
+              "fixed_entries": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "row",
+                    "col",
+                    "part",
+                    "val"
+                  ],
+                  "properties": {
+                    "row": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "col": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "part": {
+                      "type": "string",
+                      "enum": [
+                        "x",
+                        "z",
+                        "h"
+                      ]
+                    },
+                    "val": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4095
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "expected_cnf_sha256": {
+                "$ref": "common.schema.json#/$defs/Sha256Prefixed"
+              },
+              "lrat_sha256": {
+                "$ref": "common.schema.json#/$defs/Sha256Prefixed"
+              },
+              "lrat_asset": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "url",
+                  "sha256",
+                  "compression"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "pattern": "^https://github\\.com/Brsanch/certbounds/releases/download/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$",
+                    "description": "GitHub Release download URL on Brsanch/certbounds. The downloaded bytes are pinned by sha256."
+                  },
+                  "sha256": {
+                    "$ref": "common.schema.json#/$defs/Sha256Prefixed"
+                  },
+                  "compression": {
+                    "type": "string",
+                    "enum": [
+                      "zstd",
+                      "xz",
+                      "none"
+                    ]
+                  }
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "encoding_profile"
+            ],
+            "properties": {
+              "encoding_profile": {
+                "const": "canonical_seed_cubes_v1"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "orbit_completeness_sha256"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "cases"
+            ],
+            "properties": {
+              "cases": {
+                "maxItems": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "cases": {
+                "items": {
+                  "properties": {
+                    "fixed_entries": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "cases"
+            ],
+            "properties": {
+              "cases": {
+                "minItems": 2
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cover_tautology_lrat_sha256"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

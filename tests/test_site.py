@@ -1,0 +1,785 @@
+"""Milestone 4 static site generator tests: views, feeds, schemas, policy, determinism, and honesty."""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import threading
+from urllib.request import urlopen
+
+import pytest
+import yaml
+
+from certbounds.certify_cli import main as certify_main
+from certbounds.cli import main as gate_main
+from certbounds.policy import hash_venue_phrase, lint_html_text
+from certbounds.schemas import SCHEMA_FILES, SchemaBundle, validate_record_schema
+from certbounds.site import (
+    CLAIM_STATUSES,
+    V1_N_MAX,
+    V1_N_MIN,
+    V1_Q_VALUES,
+    build_site,
+    codetables_cell_url,
+    create_preview_server,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+EXPECTED_GRID_SLOTS_PER_Q = sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))  # 495
+MAX_GRID_GZIP_BYTES = 40 * 1024  # Protocol §1.1: < 40 KB gzipped
+
+
+def _tree_hashes(root: Path) -> dict[str, str]:
+    digests: dict[str, str] = {}
+    for p in sorted(root.rglob("*")):
+        if p.is_file():
+            rel = p.relative_to(root).as_posix()
+            digests[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return digests
+
+
+def _load_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path) -> None:
+    out_dir = tmp_path / "site_build"
+    result = build_site(REPO_ROOT, out_dir=out_dir)
+
+    expected_cells = len(list((REPO_ROOT / "cells").rglob("*.yaml")))
+    expected_papers = len(list((REPO_ROOT / "claims").rglob("paper.yaml")))
+    expected_claims = len(list((REPO_ROOT / "claims").rglob("*.yaml"))) - expected_papers
+    assert result.cells_total == expected_cells >= 29
+    assert result.papers_total == expected_papers >= 2
+    assert result.claims_total == expected_claims >= 16
+    assert result.literature_cited_total >= 7
+
+    required_paths = [
+        "index.html",
+        "llms.txt",
+        "q2/index.html",
+        "q3/index.html",
+        "q4/index.html",
+        "papers/index.html",
+        "papers/doi/10.5281/zenodo.24603361/index.html",
+        "papers/doi/10.5281/zenodo.24613225/index.html",
+        "api/index.json",
+        "api/gaps.json",
+        "api/literature-cited-claims.json",
+        "api/grid-q2.json",
+        "api/grid-q3.json",
+        "api/grid-q4.json",
+        "api/papers/doi/10.5281/zenodo.24603361.json",
+        "api/papers/doi/10.5281/zenodo.24613225.json",
+        "cells/q4-n11-k3/index.html",
+        "cells/q3-n11-k2/index.html",
+        "cells/q3-n15-k0/index.html",
+        "assets/style.css",
+        "assets/app.js",
+    ] + [f"schemas/{fname}" for fname in SCHEMA_FILES.values()]
+
+    for rel in required_paths:
+        assert (out_dir / rel).is_file(), f"Missing expected site artifact: {rel}"
+
+    # Deferred q values (5, 7, 8) must not have emitted grids
+    for deferred_q in (5, 7, 8):
+        assert not (out_dir / f"q{deferred_q}").exists()
+        assert not (out_dir / "api" / f"grid-q{deferred_q}.json").exists()
+
+    # llms.txt matches repo root verbatim, stays under 1,500 tokens, and never uses legacy status name
+    root_llms = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
+    built_llms = (out_dir / "llms.txt").read_text(encoding="utf-8")
+    assert built_llms == root_llms
+    assert "/api/literature-cited-claims.json" in built_llms
+    assert "unchecked" not in built_llms.lower()
+    # Rough upper-bound token check (words + punctuation tokens well below 1,500)
+    approx_tokens = len(re.findall(r"\S+", built_llms))
+    assert approx_tokens < 1000
+
+    # Grid JSON payloads stay strictly under 40 KB gzipped
+    for q in V1_Q_VALUES:
+        raw = (out_dir / "api" / f"grid-q{q}.json").read_bytes()
+        gz_len = len(gzip.compress(raw, mtime=0))
+        assert gz_len == result.grid_gzip_bytes[q]
+        assert gz_len < MAX_GRID_GZIP_BYTES, f"grid-q{q}.json gzipped size {gz_len} >= 40 KB"
+
+
+def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
+    tmp_path: Path, schema_bundle: SchemaBundle
+) -> None:
+    out_dir = tmp_path / "site_build"
+    build_site(REPO_ROOT, out_dir=out_dir)
+
+    # 1. /api/index.json structural invariants
+    idx = _load_json(out_dir / "api" / "index.json")
+    assert idx["schema_version"] == "1.2"
+    assert idx["site_scope"]["q_values"] == [2, 3, 4]
+    assert idx["site_scope"]["n_min"] == 1
+    assert idx["site_scope"]["n_max"] == 30
+    assert idx["baseline_credit"]["author"] == "Markus Grassl"
+    assert idx["baseline_credit"]["name"] == "CodeTables.de"
+    assert set(idx["totals"]["claims_by_status"].keys()) == set(CLAIM_STATUSES)
+    expected_cells = len(list((REPO_ROOT / "cells").rglob("*.yaml")))
+    expected_papers = len(list((REPO_ROOT / "claims").rglob("paper.yaml")))
+    expected_claims = len(list((REPO_ROOT / "claims").rglob("*.yaml"))) - expected_papers
+    assert idx["totals"]["cells_total"] == expected_cells >= 29
+    assert idx["totals"]["cells_with_certified_lower"] >= 20
+    assert idx["totals"]["cells_with_certified_upper"] >= 6
+    assert idx["totals"]["cells_exact_certified"] >= 6
+    assert idx["totals"]["cells_claimed_only"] >= 9
+    assert idx["totals"]["papers_total"] == expected_papers >= 2
+    assert idx["totals"]["claims_total"] == expected_claims >= 16
+    assert set(idx["by_q"].keys()) == {"2", "3", "4"}
+    assert idx["by_q"]["2"]["cells_total"] >= 0
+    assert idx["by_q"]["3"]["cells_total"] >= 15
+    assert idx["by_q"]["4"]["cells_total"] >= 14
+    assert (
+        idx["by_q"]["2"]["cells_total"]
+        + idx["by_q"]["3"]["cells_total"]
+        + idx["by_q"]["4"]["cells_total"]
+        == expected_cells
+    )
+    assert isinstance(idx["latest_merged_prs"], list)
+    assert isinstance(idx["recent_commits"], list)
+
+    # 2. /api/gaps.json schema validation + ascending (q^n, n, k) sort order
+    gaps = _load_json(out_dir / "api" / "gaps.json")
+    assert gaps["schema_version"] == "1.2"
+    assert gaps["count"] == len(gaps["gaps"])
+    assert gaps["count"] == idx["totals"]["cells_with_gap"] >= 21
+    sort_keys = []
+    for entry in gaps["gaps"]:
+        p = entry["parameters"]
+        sort_keys.append((p["q"] ** p["n"], p["n"], p["k"]))
+        assert entry["hilbert_dim"] == p["q"] ** p["n"]
+        assert entry["gap_sides"], f"Gap entry {entry['cell_id']} must specify at least one gap side"
+        assert entry["codetables_url"] == codetables_cell_url(p["q"], p["n"], p["k"])
+        diags = validate_record_schema(entry["record"], "cell", entry["cell_id"], schema_bundle)
+        assert diags == [], [d.format() for d in diags]
+    assert sort_keys == sorted(sort_keys)
+
+    # 3. /api/literature-cited-claims.json schema validation + ascending (q, n, d), desc year order
+    lit = _load_json(out_dir / "api" / "literature-cited-claims.json")
+    assert lit["schema_version"] == "1.2"
+    assert lit["status_filter"] == "literature-cited"
+    assert lit["count"] == len(lit["claims"]) == idx["totals"]["claims_by_status"]["literature-cited"] >= 7
+    full_sort_keys = []
+    for item in lit["claims"]:
+        rec = item["record"]
+        assert rec["status"] == "literature-cited"
+        diags = validate_record_schema(rec, "claim", rec["claim_id"], schema_bundle)
+        assert diags == [], [d.format() for d in diags]
+        sk = item["sort_key"]
+        full_sort_keys.append(
+            (
+                sk["q"] if sk["q"] is not None else 10**9,
+                sk["n"] if sk["n"] is not None else 10**9,
+                sk["d"] if sk["d"] is not None else 10**9,
+                -sk["year"],
+                rec["claim_id"],
+            )
+        )
+    assert full_sort_keys == sorted(full_sort_keys)
+
+    # 4. /api/grid-q{2,3,4}.json coverage, embedded cell schema validation, CodeTables links & credit
+    for q in V1_Q_VALUES:
+        grid = _load_json(out_dir / "api" / f"grid-q{q}.json")
+        assert grid["schema_version"] == "1.2"
+        assert grid["q"] == q
+        assert grid["n_min"] == V1_N_MIN
+        assert grid["n_max"] == V1_N_MAX
+        assert len(grid["cells"]) == EXPECTED_GRID_SLOTS_PER_Q
+        coords = [(c["n"], c["k"]) for c in grid["cells"]]
+        expected_coords = [(n, k) for n in range(V1_N_MIN, V1_N_MAX + 1) for k in range(0, n + 1)]
+        assert coords == expected_coords
+        for c in grid["cells"]:
+            assert c["codetables_url"] == codetables_cell_url(q, c["n"], c["k"])
+            assert "Markus Grassl" in c["codetables_credit"]
+            assert "CodeTables.de" in c["codetables_credit"]
+            if c["has_record"]:
+                diags = validate_record_schema(c["record"], "cell", c["cell_id"], schema_bundle)
+                assert diags == [], [d.format() for d in diags]
+            else:
+                assert c["state"] == "empty"
+                assert c["claimed"] is None
+                assert c["certified"] is None
+                assert c["is_exact_certified"] is False
+        if q == 2:
+            assert grid["summary"]["cells_populated"] == 0
+            assert all(c["state"] == "empty" for c in grid["cells"])
+
+    # 5. /api/papers/<kind>/<id>.json schema validation for paper + claims
+    for paper_rel in (
+        "api/papers/doi/10.5281/zenodo.24603361.json",
+        "api/papers/doi/10.5281/zenodo.24613225.json",
+    ):
+        pdoc = _load_json(out_dir / paper_rel)
+        assert pdoc["schema_version"] == "1.2"
+        assert set(pdoc["counts"].keys()) == {"total", *CLAIM_STATUSES}
+        assert pdoc["counts"]["total"] == len(pdoc["claims"])
+        p_diags = validate_record_schema(pdoc["paper"], "paper", paper_rel, schema_bundle)
+        assert p_diags == [], [d.format() for d in p_diags]
+        for claim in pdoc["claims"]:
+            c_diags = validate_record_schema(claim, "claim", claim["claim_id"], schema_bundle)
+            assert c_diags == [], [d.format() for d in c_diags]
+
+
+def test_site_generation_is_byte_deterministic_and_free_of_local_paths(tmp_path: Path) -> None:
+    out_a = tmp_path / "build_a"
+    out_b = tmp_path / "build_b"
+    build_site(REPO_ROOT, out_dir=out_a)
+    build_site(REPO_ROOT, out_dir=out_b)
+
+    hashes_a = _tree_hashes(out_a)
+    hashes_b = _tree_hashes(out_b)
+    assert hashes_a == hashes_b
+    assert len(hashes_a) >= 50
+
+    # Stale file inside a managed subdirectory must be cleaned on rebuild
+    stale = out_a / "api" / "stale-old-feed.json"
+    stale.write_text('{"stale": true}\n', encoding="utf-8")
+    build_site(REPO_ROOT, out_dir=out_a)
+    assert not stale.exists()
+    assert _tree_hashes(out_a) == hashes_b
+
+    # Zero absolute host paths in any generated artifact
+    vol_prefix = "/Vol" + "umes/"
+    usr_prefix = "/Us" + "ers/"
+    for rel in hashes_a:
+        text = (out_a / rel).read_text(encoding="utf-8")
+        assert vol_prefix not in text, f"Local volume path leaked into {rel}"
+        assert usr_prefix not in text, f"Local user path leaked into {rel}"
+        assert str(tmp_path) not in text, f"Temp path leaked into {rel}"
+
+
+def test_site_policy_linter_passes_on_generated_tree_and_catches_html_violations(tmp_path: Path) -> None:
+    out_dir = tmp_path / "site_build"
+    build_site(REPO_ROOT, out_dir=out_dir)
+
+    # Whole generated output (HTML, JSON, llms.txt, schemas, CSS, JS) must pass policy linter
+    rc = gate_main(["--root", str(REPO_ROOT), str(out_dir)])
+    assert rc == 0
+
+    # Negative tests: HTML policy scanner must NOT weaken venue or tone rules
+    synthetic_hashes = frozenset({hash_venue_phrase("example periodical of widgets")})
+
+    bad_html_cases = [
+        ("<html><body><p>Appeared in Example Venue in 2026.</p></body></html>", "policy_venue_leadin"),
+        ("<html><body><p>Example Periodical of <em>Widgets</em></p></body></html>", "policy_venue_hash"),
+        ('<html><body><span title="Published in Quarterly Widgets">cell</span></body></html>', "policy_venue_leadin"),
+        ("<html><body><!-- Submitted to Example Conference --></body></html>", "policy_venue_leadin"),
+        ("<html><body><p>The authors made a careless algebra mistake.</p></body></html>", "policy_accusatory_vocab"),
+        ("<html><body><script>const note = 'Journal of Widgets';</script></body></html>", "policy_journal_leadin"),
+    ]
+    for snippet, expected_code in bad_html_cases:
+        diags = lint_html_text(snippet, display_path="bad.html", venue_hashes=synthetic_hashes)
+        codes = {d.code for d in diags}
+        assert expected_code in codes, f"Expected {expected_code} for {snippet!r}, got {codes!r}"
+
+    # Verify CLI fails non-zero on a bad HTML file inside a build directory
+    bad_html_file = out_dir / "bad_venue_test.html"
+    bad_html_file.write_text(
+        "<!DOCTYPE html><html><body><p>Published in Quarterly Widgets, Vol. 10, pp. 1-9.</p></body></html>\n",
+        encoding="utf-8",
+    )
+    assert gate_main(["--root", str(REPO_ROOT), str(bad_html_file)]) != 0
+
+
+def test_seeded_honesty_and_codetables_credit_in_html_drawers(tmp_path: Path) -> None:
+    out_dir = tmp_path / "site_build"
+    build_site(REPO_ROOT, out_dir=out_dir)
+
+    # q4-n11-k3: L2 d_lower=5 ONLY, NO certified L3 Singleton upper bound; claimed d_upper scope rendered!
+    drawer_11_3 = (out_dir / "cells" / "q4-n11-k3" / "index.html").read_text(encoding="utf-8")
+    assert "Cell [[11, 3, d]]<sub>4</sub>" in drawer_11_3
+    assert "q4-n11-k3" in drawer_11_3
+    assert "EXACT d = 5" not in drawer_11_3
+    assert "L3 Singleton" not in drawer_11_3
+    assert "UPPER UNCERTIFIED" in drawer_11_3
+    assert "L2 stab+LRAT" in drawer_11_3
+    assert "Uncertified" in drawer_11_3
+    assert "Claimed d_upper scope (uncertified):" in drawer_11_3
+    assert "Claimed d_lower scope (uncertified):" not in drawer_11_3
+    assert "https://www.codetables.de/QECC.php?q=16&amp;n=11&amp;k=3" in drawer_11_3
+    assert "Markus Grassl" in drawer_11_3
+    assert "Baseline credit and navigation link" in drawer_11_3
+
+    # q4-n12-k4: claimed-only ([4, 5] from CodeTables ?q=16 / Singleton, no certified record)
+    drawer_12_4 = (out_dir / "cells" / "q4-n12-k4" / "index.html").read_text(encoding="utf-8")
+    assert "UNCERTIFIED (CLAIMED L0 ONLY)" in drawer_12_4
+    assert "EXACT d =" not in drawer_12_4
+    assert "https://www.codetables.de/QECC.php?q=16&amp;n=12&amp;k=4" in drawer_12_4
+    assert "Markus Grassl" in drawer_12_4
+    assert "codetables_import" in drawer_12_4
+
+    # q3-n8-k0: claimed-only with paper_claim provenance (no codetables_import source_type)
+    drawer_8_0 = (out_dir / "cells" / "q3-n8-k0" / "index.html").read_text(encoding="utf-8")
+    assert "UNCERTIFIED (CLAIMED L0 ONLY)" in drawer_8_0
+    assert "Baseline credit and navigation link" in drawer_8_0
+    assert "codetables_import" not in drawer_8_0
+
+    # q4-n10-k2: has genuine codetables_import provenance on d_lower and claimed d_upper scope rendered
+    drawer_10_2 = (out_dir / "cells" / "q4-n10-k2" / "index.html").read_text(encoding="utf-8")
+    assert "codetables_import" in drawer_10_2
+    assert "Claimed d_upper scope (uncertified):" in drawer_10_2
+    assert "https://www.codetables.de/QECC.php?q=16&amp;n=10&amp;k=2" in drawer_10_2
+
+    # Grid HTML: q=3 has Exact L2 cells (AME n=2..7); q=2 and q=4 have none without certified d_upper.
+    for q in V1_Q_VALUES:
+        grid_html = (out_dir / f"q{q}" / "index.html").read_text(encoding="utf-8")
+        if q == 3:
+            assert 'class="grid-cell cell-exact"' in grid_html
+        else:
+            assert 'class="grid-cell cell-exact"' not in grid_html
+        assert f'data-q="{q}"' in grid_html
+        # All 495 valid (n, k) links present in grid HTML
+        cell_links = re.findall(r'class="grid-cell cell-(?:empty|open|gap|exact)"', grid_html)
+        assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
+
+    # Every seeded cell drawer must include CodeTables.de deep link (?q=q^2) + Markus Grassl credit
+    cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
+    assert len(cell_pages) == len(list((REPO_ROOT / "cells").rglob("*.yaml"))) >= 29
+    for cell_page in cell_pages:
+        cell_id = cell_page.parent.name
+        m = re.fullmatch(r"q(\d+)-n(\d+)-k(\d+)", cell_id)
+        assert m is not None
+        q_i, n_i, k_i = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        html_text = cell_page.read_text(encoding="utf-8")
+        expected_href = f"https://www.codetables.de/QECC.php?q={q_i * q_i}&amp;n={n_i}&amp;k={k_i}"
+        assert expected_href in html_text, f"Missing CodeTables deep link in {cell_id}"
+        assert "Markus Grassl" in html_text, f"Missing Grassl credit in {cell_id}"
+        assert "CodeTables.de" in html_text
+        exact_uppers = {
+            "q3-n2-k0": 2,
+            "q3-n3-k0": 2,
+            "q3-n4-k0": 3,
+            "q3-n5-k0": 3,
+            "q3-n6-k0": 4,
+            "q3-n7-k0": 4,
+        }
+        if cell_id in exact_uppers:
+            assert f"EXACT d = {exact_uppers[cell_id]}" in html_text, f"{cell_id} should be Exact L2"
+        else:
+            assert "EXACT d =" not in html_text, f"Seeded cell {cell_id} must not be marked EXACT without certified d_upper"
+
+    # Paper scorecards: exact four statuses, never "unchecked"
+    for rel in (
+        "papers/index.html",
+        "papers/doi/10.5281/zenodo.24603361/index.html",
+        "papers/doi/10.5281/zenodo.24613225/index.html",
+    ):
+        text = (out_dir / rel).read_text(encoding="utf-8")
+        assert "unchecked" not in text.lower()
+        for st in CLAIM_STATUSES:
+            assert st in text
+
+
+def test_synthetic_fixture_exact_cell_and_all_four_claim_statuses(
+    tmp_path: Path, schema_bundle: SchemaBundle
+) -> None:
+    """Verify honest rendering of exact L2+L3 cells, claimed-only cells, reproduced, and could-not-reproduce claims."""
+    repo = tmp_path / "fixture_repo"
+    shutil.copytree(REPO_ROOT / "schemas", repo / "schemas")
+    shutil.copytree(REPO_ROOT / "site" / "assets", repo / "site" / "assets")
+    shutil.copy2(REPO_ROOT / "llms.txt", repo / "llms.txt")
+
+    # 1. Exact L2+L3 cell q2-n5-k1
+    exact_cell = {
+        "schema_version": "1.2",
+        "record_type": "cell",
+        "cell_id": "q2-n5-k1",
+        "parameters": {"q": 2, "n": 5, "k": 1},
+        "default_family": "additive_stabilizer",
+        "claimed": {
+            "d_lower": {
+                "value": 3,
+                "trust_level": "L0",
+                "source_type": "codetables_import",
+                "sources": [
+                    {
+                        "codetables_url": "https://www.codetables.de/QECC.php?q=4&n=5&k=1",
+                        "accessed": "2026-12-01",
+                    }
+                ],
+            },
+            "d_upper": {
+                "value": 3,
+                "trust_level": "L0",
+                "source_type": "codetables_import",
+                "sources": [
+                    {
+                        "codetables_url": "https://www.codetables.de/QECC.php?q=4&n=5&k=1",
+                        "accessed": "2026-12-01",
+                    }
+                ],
+            },
+        },
+        "certified": {
+            "d_lower": {
+                "value": 3,
+                "trust_level": "L2",
+                "verification_id": "sha256:" + "1" * 64,
+                "scope": {
+                    "code_family": "additive_stabilizer",
+                    "distance_mode": "degenerate",
+                    "assumptions": [],
+                    "proves": "Five-qubit stabilizer tableau with cake_lpr UNSAT proof that no logical operator has weight <= 2.",
+                },
+                "certificate": {
+                    "certificate_kind": "stabilizer_and_lrat",
+                    "artifact_id": "sha256:" + "1" * 64,
+                    "lrat_sha256": "sha256:" + "2" * 64,
+                },
+                "credits": {"verification": [{"name": "Fixture Verifier", "role": "system"}]},
+                "verified_at": "2026-12-01T12:00:00Z",
+            },
+            "d_upper": {
+                "value": 3,
+                "trust_level": "L3",
+                "verification_id": "lean:QuantumBounds.singleton_bound",
+                "scope": {
+                    "code_family": "general_quantum",
+                    "distance_mode": "degenerate",
+                    "assumptions": [],
+                    "proves": "Quantum Singleton bound k <= n - 2d + 2 implies d <= 3 for (n=5, k=1).",
+                },
+                "certificate": {
+                    "certificate_kind": "closed_form_bound",
+                    "bound_formula": "quantum_singleton",
+                    "lean_decl": "QuantumBounds.singleton_bound",
+                },
+                "credits": {"verification": [{"name": "Fixture Lean Checker", "role": "system"}]},
+                "verified_at": "2026-12-01T12:00:00Z",
+            },
+        },
+        "history": [],
+        "disputes": [],
+    }
+    assert validate_record_schema(exact_cell, "cell", "exact", schema_bundle) == []
+
+    # 2. Claimed-only cell q2-n7-k1 (must NOT appear as exact)
+    claimed_only_cell = {
+        "schema_version": "1.2",
+        "record_type": "cell",
+        "cell_id": "q2-n7-k1",
+        "parameters": {"q": 2, "n": 7, "k": 1},
+        "default_family": "additive_stabilizer",
+        "claimed": {
+            "d_lower": {
+                "value": 3,
+                "trust_level": "L0",
+                "source_type": "paper_claim",
+                "sources": [{"arxiv": "2610.36700", "version": "v1"}],
+            },
+            "d_upper": {
+                "value": 3,
+                "trust_level": "L0",
+                "source_type": "paper_claim",
+                "sources": [{"arxiv": "2610.36700", "version": "v1"}],
+            },
+        },
+        "history": [],
+        "disputes": [],
+    }
+    assert validate_record_schema(claimed_only_cell, "cell", "claimed", schema_bundle) == []
+
+    (repo / "cells" / "q=02" / "n=0005").mkdir(parents=True)
+    (repo / "cells" / "q=02" / "n=0005" / "k=0001.yaml").write_text(yaml.safe_dump(exact_cell), encoding="utf-8")
+    (repo / "cells" / "q=02" / "n=0007").mkdir(parents=True)
+    (repo / "cells" / "q=02" / "n=0007" / "k=0001.yaml").write_text(yaml.safe_dump(claimed_only_cell), encoding="utf-8")
+
+    # 3. Synthetic paper with reproduced, could-not-reproduce (with dispute + author_response), and 2 literature-cited claims of different years
+    paper_dir = repo / "claims" / "arxiv" / "2610.36700"
+    paper_dir.mkdir(parents=True)
+    paper_meta = {
+        "schema_version": "1.2",
+        "record_type": "paper_metadata",
+        "source": {
+            "arxiv": "2610.36700",
+            "version": "v1",
+            "title": "Fixture Qubit Stabilizer Code Constructions",
+            "authors": ["A. Researcher", "B. Researcher"],
+            "year": 2026,
+        },
+    }
+    assert validate_record_schema(paper_meta, "paper", "paper", schema_bundle) == []
+    (paper_dir / "paper.yaml").write_text(yaml.safe_dump(paper_meta), encoding="utf-8")
+
+    claim_repro = {
+        "schema_version": "1.2",
+        "record_type": "paper_claim",
+        "claim_id": "arxiv:2610.36700v1#table-1-repro",
+        "source": {
+            "arxiv": "2610.36700",
+            "version": "v1",
+            "locator": "Table 1, row [[7, 1, 3]]_2",
+            "authors": ["A. Researcher"],
+            "year": 2026,
+        },
+        "statement": {
+            "kind": "code_construction",
+            "linked_cells": ["q2-n7-k1"],
+            "parameters": {"q": 2, "n": 7, "k": 1, "d_lower": 3},
+            "declared_scope": {
+                "code_family": "additive_stabilizer",
+                "distance_mode": "degenerate",
+                "assumptions": [],
+                "proves": "Candidate [[7, 1, 3]]_2 stabilizer code reproduced in a pinned container run.",
+            },
+            "summary": "Reproduced [[7, 1, 3]]_2 candidate stabilizer construction.",
+        },
+        "status": "reproduced",
+        "highest_trust_level": "L1",
+        "verifications": [
+            {
+                "verification_id": "sha256:" + "3" * 64,
+                "outcome": "confirmed",
+                "trust_level": "L1",
+                "scope": {
+                    "code_family": "additive_stabilizer",
+                    "distance_mode": "degenerate",
+                    "assumptions": [],
+                    "proves": "Pinned container enumeration confirmed no logical operator of weight <= 2.",
+                },
+                "certificate": {"certificate_kind": "reproducible_run"},
+                "rerun_spec": {
+                    "container_digest": "ghcr.io/example/qec-runner:v1@sha256:" + "4" * 64,
+                    "command": "python check_q7.py",
+                    "output_sha256": "sha256:" + "5" * 64,
+                    "compute_seconds": 12.5,
+                },
+                "credits": {"verification": [{"name": "Independent Runner", "role": "human"}]},
+                "verified_at": "2026-12-01T12:00:00Z",
+            }
+        ],
+        "disputes": [],
+    }
+    claim_cnr = {
+        "schema_version": "1.2",
+        "record_type": "paper_claim",
+        "claim_id": "arxiv:2610.36700v1#table-2-cnr",
+        "source": {
+            "arxiv": "2610.36700",
+            "version": "v1",
+            "locator": "Table 2, row [[7, 1, 4]]_2",
+            "authors": ["A. Researcher"],
+            "year": 2026,
+        },
+        "statement": {
+            "kind": "code_construction",
+            "linked_cells": ["q2-n7-k1"],
+            "parameters": {"q": 2, "n": 7, "k": 1, "d_lower": 4},
+            "declared_scope": {
+                "code_family": "additive_stabilizer",
+                "distance_mode": "degenerate",
+                "assumptions": [],
+                "proves": "Literal v1 generator polynomial transcription for [[7, 1]]_2.",
+            },
+            "summary": "Literal v1 transcription claiming [[7, 1, 4]]_2.",
+        },
+        "status": "could-not-reproduce",
+        "highest_trust_level": "L2",
+        "verifications": [
+            {
+                "verification_id": "sha256:" + "6" * 64,
+                "outcome": "upper_capped",
+                "trust_level": "L2",
+                "scope": {
+                    "code_family": "additive_stabilizer",
+                    "distance_mode": "degenerate",
+                    "assumptions": [],
+                    "proves": "CI-checked explicit logical operator outside S of weight 3 on literal v1 matrix.",
+                },
+                "certificate": {
+                    "certificate_kind": "stabilizer_and_logical_cap",
+                    "artifact_id": "sha256:" + "6" * 64,
+                },
+                "credits": {"verification": [{"name": "CertBounds Checker", "role": "system"}]},
+                "verified_at": "2026-12-01T12:00:00Z",
+            }
+        ],
+        "disputes": [
+            {
+                "opened_at": "2026-12-01T12:00:00Z",
+                "opened_by": {"name": "CertBounds Checker", "role": "system"},
+                "linked_verification_id": "sha256:" + "6" * 64,
+                "category": "parameter_mismatch",
+                "diagnostic_note": "Literal v1 generator matrix admits weight 3 logical operator outside S (sha256:66666666).",
+                "status": "superseded_by_new_version",
+                "author_response": {
+                    "responded_at": "2026-12-01T13:00:00Z",
+                    "responder": {"name": "A. Researcher", "orcid": "0009-0000-0000-0001"},
+                    "verified_author": True,
+                    "verification_method": "orcid_oauth",
+                    "note": "Entry in v1 had a typographical shift; corrected in v2.",
+                    "updated_claim_id": "arxiv:2610.36700v2#table-2-cnr",
+                },
+            }
+        ],
+    }
+    claim_lit_old = {
+        "schema_version": "1.2",
+        "record_type": "paper_claim",
+        "claim_id": "arxiv:2610.36700v1#lit-2024",
+        "source": {
+            "arxiv": "2610.36700",
+            "version": "v1",
+            "locator": "Section 3 (2024 entry)",
+            "authors": ["A. Researcher"],
+            "year": 2024,
+        },
+        "statement": {
+            "kind": "code_construction",
+            "linked_cells": ["q2-n7-k1"],
+            "parameters": {"q": 2, "n": 7, "k": 1, "d_lower": 3},
+            "declared_scope": {
+                "code_family": "additive_stabilizer",
+                "distance_mode": "degenerate",
+                "assumptions": [],
+                "proves": "Literature-cited 2024 construction for [[7, 1, 3]]_2 awaiting certification.",
+            },
+            "summary": "Literature-cited 2024 [[7, 1, 3]]_2 entry.",
+        },
+        "status": "literature-cited",
+        "highest_trust_level": "L0",
+        "verifications": [],
+        "disputes": [],
+    }
+    claim_lit_new = {
+        "schema_version": "1.2",
+        "record_type": "paper_claim",
+        "claim_id": "arxiv:2610.36700v1#lit-2026",
+        "source": {
+            "arxiv": "2610.36700",
+            "version": "v1",
+            "locator": "Section 4 (2026 entry)",
+            "authors": ["A. Researcher"],
+            "year": 2026,
+        },
+        "statement": {
+            "kind": "code_construction",
+            "linked_cells": ["q2-n7-k1"],
+            "parameters": {"q": 2, "n": 7, "k": 1, "d_lower": 3},
+            "declared_scope": {
+                "code_family": "additive_stabilizer",
+                "distance_mode": "degenerate",
+                "assumptions": [],
+                "proves": "Literature-cited 2026 construction for [[7, 1, 3]]_2 awaiting certification.",
+            },
+            "summary": "Literature-cited 2026 [[7, 1, 3]]_2 entry.",
+        },
+        "status": "literature-cited",
+        "highest_trust_level": "L0",
+        "verifications": [],
+        "disputes": [],
+    }
+
+    for fname, obj in (
+        ("table-1-repro.yaml", claim_repro),
+        ("table-2-cnr.yaml", claim_cnr),
+        ("lit-2024.yaml", claim_lit_old),
+        ("lit-2026.yaml", claim_lit_new),
+    ):
+        assert validate_record_schema(obj, "claim", fname, schema_bundle) == []
+        (paper_dir / fname).write_text(yaml.safe_dump(obj), encoding="utf-8")
+
+    out_dir = tmp_path / "fixture_out"
+    build_site(repo, out_dir=out_dir)
+
+    # Policy linter must pass on fixture output too
+    assert gate_main(["--root", str(REPO_ROOT), str(out_dir)]) == 0
+
+    grid_q2 = _load_json(out_dir / "api" / "grid-q2.json")
+    by_id = {c["cell_id"]: c for c in grid_q2["cells"]}
+    assert by_id["q2-n5-k1"]["state"] == "exact"
+    assert by_id["q2-n5-k1"]["is_exact_certified"] is True
+    assert by_id["q2-n5-k1"]["display_certified"] == "3 L2"
+    assert by_id["q2-n7-k1"]["state"] == "gap"
+    assert by_id["q2-n7-k1"]["is_exact_certified"] is False
+    assert by_id["q2-n7-k1"]["display_certified"] == ""
+
+    exact_html = (out_dir / "cells" / "q2-n5-k1" / "index.html").read_text(encoding="utf-8")
+    assert "EXACT d = 3" in exact_html
+    assert "L3 Singleton" in exact_html
+
+    claimed_html = (out_dir / "cells" / "q2-n7-k1" / "index.html").read_text(encoding="utf-8")
+    assert "UNCERTIFIED (CLAIMED L0 ONLY)" in claimed_html
+    assert "EXACT d =" not in claimed_html
+
+    # Literature-cited feed sorts identical (q, n, d) by newest year first (2026 before 2024)
+    lit = _load_json(out_dir / "api" / "literature-cited-claims.json")
+    assert [c["claim_id"] for c in lit["claims"]] == [
+        "arxiv:2610.36700v1#lit-2026",
+        "arxiv:2610.36700v1#lit-2024",
+    ]
+
+    # Scorecard renders reproduced, could-not-reproduce, factual diagnostic, and author response
+    scorecard_html = (out_dir / "papers" / "arxiv" / "2610.36700" / "index.html").read_text(encoding="utf-8")
+    assert "REPRODUCED &middot; L1" in scorecard_html
+    assert "COULD-NOT-REPRODUCE &middot; L2" in scorecard_html
+    assert "Diagnostic (parameter_mismatch" in scorecard_html
+    assert "sha256:66666666" in scorecard_html
+    assert "Author response (verified via orcid_oauth" in scorecard_html
+    assert "arxiv:2610.36700v2#table-2-cnr" in scorecard_html
+
+
+def test_certify_site_cli_makefile_and_localhost_preview_server(tmp_path: Path) -> None:
+    cli_out = tmp_path / "cli_out"
+    rc = certify_main(["--root", str(REPO_ROOT), "site", "--out", str(cli_out)])
+    assert rc == 0
+    assert (cli_out / "index.html").is_file()
+    assert (cli_out / "api" / "index.json").is_file()
+
+    # Verify Makefile thin wrapper builds cleanly into an alternate output dir
+    make_out = tmp_path / "make_out"
+    proc = subprocess.run(
+        ["make", "site", f"OUT={make_out}"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert _tree_hashes(cli_out) == _tree_hashes(make_out)
+
+    # Smoke-test localhost preview server (ephemeral port, shut down before test ends)
+    server = create_preview_server(cli_out, host="127.0.0.1", port=0)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base_url = f"http://127.0.0.1:{port}"
+        endpoints = [
+            ("/", "text/html"),
+            ("/q2/index.html", "text/html"),
+            ("/q3/index.html", "text/html"),
+            ("/q4/index.html", "text/html"),
+            ("/cells/q4-n11-k3/index.html", "text/html"),
+            ("/papers/index.html", "text/html"),
+            ("/papers/doi/10.5281/zenodo.24603361/index.html", "text/html"),
+            ("/llms.txt", "text/plain"),
+            ("/api/index.json", "application/json"),
+            ("/api/gaps.json", "application/json"),
+            ("/api/literature-cited-claims.json", "application/json"),
+            ("/api/grid-q4.json", "application/json"),
+            ("/api/papers/doi/10.5281/zenodo.24603361.json", "application/json"),
+            ("/schemas/cell.schema.json", "application/json"),
+            ("/assets/style.css", "text/css"),
+            ("/assets/app.js", "application/javascript"),
+        ]
+        for path, expected_ct in endpoints:
+            with urlopen(base_url + path, timeout=5) as resp:
+                assert resp.status == 200, f"GET {path} returned {resp.status}"
+                ct = resp.headers.get("Content-Type", "")
+                assert expected_ct in ct, f"GET {path} Content-Type={ct!r}, expected {expected_ct!r}"
+                body = resp.read()
+                assert len(body) > 0
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)

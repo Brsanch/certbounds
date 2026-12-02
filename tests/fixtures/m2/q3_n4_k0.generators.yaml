@@ -1,0 +1,18 @@
+# Four-qutrit CSS stabilizer state AME(4, 3) [[4, 0, 3]]_3 (k=0 requires distance_mode=pure)
+q: 3
+n: 4
+k: 0
+d_target: 3
+distance_mode: pure
+field_spec:
+  p: 3
+  m: 1
+  modulus_poly: [0, 1]
+  element_encoding: base_p_le
+stabilizer:
+  linearity: css_fq_linear
+  generators:
+    - { x: [1, 0, 1, 1], z: [0, 0, 0, 0] }
+    - { x: [0, 1, 1, 2], z: [0, 0, 0, 0] }
+    - { x: [0, 0, 0, 0], z: [1, 0, 1, 1] }
+    - { x: [0, 0, 0, 0], z: [0, 1, 1, 2] }

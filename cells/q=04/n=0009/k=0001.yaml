@@ -1,0 +1,73 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n9-k1
+parameters:
+  q: 4
+  n: 9
+  k: 1
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 5
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.5281/zenodo.24613225#thm-2-non-f16-witness-9-1-5
+    sources:
+    - doi: 10.5281/zenodo.24613225
+      repo_url: https://github.com/Brsanch/ququad-qmds-classification
+      commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+      title: Existence and Sporadic Non-GRS Construction of F16- and F4-Linear Ququart Quantum MDS Codes
+      authors:
+      - Bryan Sanchez
+      year: 2026
+      accessed: '2026-12-01'
+      credit_note: Theorem 2 and Theorem 3 strictly non-F_16-linear F_4-linear [[9, 1, 5]]_4 witness
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=9&k=1
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de baseline entry [[9, 1, 5]]_4
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      proves: Explicit strictly non-F_16-linear F_4-linear [[9, 1, 5]]_4 pure stabilizer code.
+  d_upper:
+    value: 5
+    trust_level: L0
+    source_type: analytic_bound
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=9&k=1
+      accessed: '2026-12-01'
+      credit_note: Quantum Singleton bound 2d <= n - k + 2 = 10 gives d <= 5
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      proves: Quantum Singleton upper bound d <= 5 for [[9, 1]]_4 (not Lean-checked in CI).
+certified:
+  d_lower:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit 8x18 F_4-linear symplectic self-orthogonal stabilizer (strictly non-F_16-linear witness from results/f4_rigidity_theorem.json,
+        F_2-rank 16, k=1) with pinned qecc-dist-cnf-v1.2 pure-mode CNF and cake_lpr-verified binary LRAT proof for d_target=5.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
+      lrat_sha256: sha256:23d350cf46963801c50874bcdd663f8793e6debb7ec93aa73e00cfcd82ed185a
+    credits:
+      construction:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      verification:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+    source_claim_id: doi:10.5281/zenodo.24613225#thm-2-non-f16-witness-9-1-5
+history: []
+disputes: []

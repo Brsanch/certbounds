@@ -1,0 +1,70 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n10-k0
+parameters:
+  q: 4
+  n: 10
+  k: 0
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 6
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.5281/zenodo.24613225#thm-3-ame-10-4
+    sources:
+    - doi: 10.5281/zenodo.24613225
+      repo_url: https://github.com/Brsanch/ququad-qmds-classification
+      commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+      title: Existence and Sporadic Non-GRS Construction of F16- and F4-Linear Ququart Quantum MDS Codes
+      authors:
+      - Bryan Sanchez
+      year: 2026
+      accessed: '2026-12-01'
+      credit_note: Theorem 3 existence cell [[10, 0, 6]]_4 = AME(10, 4) over F_16
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=10&k=0
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de baseline entry [[10, 0, 6]]_4
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      proves: F_16-linear Hermitian self-dual [10, 5, 6]_16 MDS code yielding pure [[10, 0, 6]]_4 = AME(10, 4).
+  d_upper:
+    value: 6
+    trust_level: L0
+    source_type: analytic_bound
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=10&k=0
+      accessed: '2026-12-01'
+      credit_note: Quantum Singleton bound 2d <= n - k + 2 = 12 gives d <= 6
+    scope:
+      code_family: general_quantum
+      distance_mode: pure
+      proves: Quantum Singleton upper bound d <= 6 for [[10, 0]]_4 (not Lean-checked in CI).
+certified:
+  d_lower:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:7ce5e88707ce61c8f2d0de13025f60355aee5fa4e3b377e775d7e61a3247388e
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit F_16-linear Hermitian self-dual [10, 5]_16 generator matrix from results/certify_f16_direct_sanity.json
+        (F_2-rank 20, k=0, pure) with pinned qecc-dist-cnf-v1.2 CNF and cake_lpr-verified binary LRAT proof for d_target=6.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:7ce5e88707ce61c8f2d0de13025f60355aee5fa4e3b377e775d7e61a3247388e
+      lrat_sha256: sha256:176ecb84cd69a8f1b67d7d9f86b9631d069f9d2bb9fe774d6c8c863497416ecf
+    credits:
+      curation:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+    source_claim_id: doi:10.5281/zenodo.24613225#thm-3-ame-10-4
+history: []
+disputes: []

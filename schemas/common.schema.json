@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.certbounds.local/v1/common.schema.json",
+  "title": "Common Definitions for Certified QECC Bounds and Paper Claims",
+  "description": "Shared definitions library; not valid as a standalone root document.",
+  "not": {},
+  "$defs": {
+    "SchemaVersion": { "type": "string", "const": "1.2" },
+    "IsoDate": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "IsoDateTime": { "type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$" },
+    "Sha256Prefixed": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "VerificationId": { "type": "string", "pattern": "^(sha256:[0-9a-f]{64}|lean:[A-Za-z_][A-Za-z0-9_']*(\\.[A-Za-z_][A-Za-z0-9_']*)+|prop:[a-z0-9][a-z0-9_-]*)$" },
+    "ArxivIdUnversioned": {
+      "type": "string",
+      "pattern": "^([0-9]{4}\\.[0-9]{4,5}|[a-z-]+(\\.[A-Z]{2})?/[0-9]{7})$",
+      "description": "Normalized post-2007 or legacy arXiv identifier without version suffix (store version in the separate 'version' field)."
+    },
+    "Doi": { "type": "string", "pattern": "^10\\.[0-9]{4,9}/[-._;()/:<>A-Za-z0-9]+$" },
+    "Orcid": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$" },
+    "Ed25519PubKey": { "type": "string", "pattern": "^ed25519:[0-9a-f]{64}$" },
+    "PalomarId": { "type": "string", "pattern": "^PALOMAR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}$" },
+    "CellId": { "type": "string", "pattern": "^q([2-9]|[1-9][0-9]+)-n[1-9][0-9]*-k(0|[1-9][0-9]*)$" },
+    "ClaimRef": { "type": "string", "pattern": "^(arxiv:([0-9]{4}\\.[0-9]{4,5}|[a-z-]+(\\.[A-Z]{2})?/[0-9]{7})(v[1-9][0-9]*)?|doi:10\\.[0-9]{4,9}/[-._;()/:<>A-Za-z0-9]+|repo:[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+)#[a-z0-9][a-z0-9._-]*$" },
+    "TrustLevel": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+    "CertifiedTrustLevel": { "type": "string", "enum": ["L2", "L3"] },
+    "CodeFamily": { "type": "string", "enum": ["general_quantum", "additive_stabilizer", "fq_linear_stabilizer", "fq2_hermitian", "css", "graph_state"] },
+    "StabilizerFamily": { "type": "string", "enum": ["additive_stabilizer", "fq_linear_stabilizer", "fq2_hermitian", "css", "graph_state"] },
+    "DistanceMode": { "type": "string", "enum": ["degenerate", "pure"] },
+    "Scope": {
+      "type": "object",
+      "required": ["code_family", "distance_mode", "proves"],
+      "properties": {
+        "code_family": { "$ref": "#/$defs/CodeFamily" },
+        "subfamily": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "distance_mode": { "$ref": "#/$defs/DistanceMode" },
+        "assumptions": { "type": "array", "items": { "type": "string", "minLength": 3, "maxLength": 300 }, "default": [] },
+        "proves": { "type": "string", "minLength": 20, "maxLength": 1200 }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["code_family"], "properties": { "code_family": { "const": "graph_state" } } },
+          "then": { "properties": { "distance_mode": { "const": "pure" } } }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "Contributor": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "github": { "type": "string", "maxLength": 39, "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$" },
+        "orcid": { "$ref": "#/$defs/Orcid" },
+        "pubkey": { "$ref": "#/$defs/Ed25519PubKey" },
+        "doi": { "$ref": "#/$defs/Doi" },
+        "source_ref": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["human", "agent", "human_and_agent", "anonymous", "system"], "default": "human" }
+      },
+      "additionalProperties": false
+    },
+    "Credits": {
+      "type": "object",
+      "required": ["verification"],
+      "properties": {
+        "construction": { "type": "array", "items": { "$ref": "#/$defs/Contributor" }, "minItems": 1 },
+        "verification": { "type": "array", "items": { "$ref": "#/$defs/Contributor" }, "minItems": 1 },
+        "curation": { "type": "array", "items": { "$ref": "#/$defs/Contributor" }, "minItems": 1 }
+      },
+      "additionalProperties": false
+    },
+    "BibliographicFields": {
+      "type": "object",
+      "description": "Composable venue-free bibliographic fields; arxiv is strictly unversioned (use 'version' for vN).",
+      "properties": {
+        "arxiv": { "$ref": "#/$defs/ArxivIdUnversioned" },
+        "version": { "type": "string", "pattern": "^v[1-9][0-9]*$" },
+        "doi": { "$ref": "#/$defs/Doi" },
+        "codetables_url": { "type": "string", "format": "uri", "pattern": "^https://www\\.codetables\\.de/[A-Za-z0-9_./?=&%-]+$" },
+        "repo_url": { "type": "string", "format": "uri", "pattern": "^https://[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 350 },
+        "authors": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 120 }, "minItems": 1 },
+        "year": { "type": "integer", "minimum": 1950, "maximum": 2100 },
+        "accessed": { "$ref": "#/$defs/IsoDate" },
+        "credit_note": { "type": "string", "maxLength": 300 }
+      },
+      "anyOf": [
+        { "required": ["arxiv"] },
+        { "required": ["doi"] },
+        { "required": ["codetables_url"] },
+        { "required": ["repo_url", "commit"] }
+      ]
+    },
+    "BibliographicSource": {
+      "allOf": [{ "$ref": "#/$defs/BibliographicFields" }],
+      "unevaluatedProperties": false
+    },
+    "RerunSpec": {
+      "type": "object",
+      "required": ["container_digest", "command", "output_sha256", "compute_seconds"],
+      "properties": {
+        "container_digest": {
+          "type": "string",
+          "pattern": "^[a-z0-9._-]+(:[0-9]{1,5})?(/[a-z0-9._-]+)*(:[A-Za-z0-9._-]+)?@sha256:[0-9a-f]{64}$",
+          "description": "Immutable OCI image digest (including bare Docker Library images, optional port, and optional tag)."
+        },
+        "source_archive_sha256": { "$ref": "#/$defs/Sha256Prefixed" },
+        "command": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "output_sha256": { "$ref": "#/$defs/Sha256Prefixed" },
+        "compute_seconds": { "type": "number", "minimum": 0 },
+        "hardware_note": { "type": "string", "maxLength": 200 }
+      },
+      "additionalProperties": false
+    },
+    "PropagationSpec": {
+      "type": "object",
+      "required": ["rule", "direction", "parent_cell_id"],
+      "properties": {
+        "rule": { "type": "string", "enum": ["lengthening", "puncturing", "subcode"] },
+        "direction": {
+          "type": "string",
+          "enum": ["lower", "upper"],
+          "description": "Whether this step derives a lower bound (constructive) or upper bound (contrapositive) from parent_cell_id."
+        },
+        "parent_cell_id": {
+          "$ref": "#/$defs/CellId",
+          "description": "The already-certified premise cell whose bound implies the derived cell's bound."
+        }
+      },
+      "additionalProperties": false
+    },
+    "CertificatePointer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["certificate_kind", "artifact_id", "lrat_sha256"],
+          "properties": {
+            "certificate_kind": { "const": "stabilizer_and_lrat" },
+            "artifact_id": { "$ref": "#/$defs/Sha256Prefixed" },
+            "lrat_sha256": { "$ref": "#/$defs/Sha256Prefixed" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["certificate_kind", "artifact_id"],
+          "properties": {
+            "certificate_kind": { "const": "stabilizer_and_logical_cap" },
+            "artifact_id": { "$ref": "#/$defs/Sha256Prefixed" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["certificate_kind", "artifact_id"],
+          "properties": {
+            "certificate_kind": { "const": "class_nonexistence_lrat" },
+            "artifact_id": { "$ref": "#/$defs/Sha256Prefixed" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["certificate_kind", "propagation"],
+          "properties": {
+            "certificate_kind": { "const": "propagation_step" },
+            "propagation": { "$ref": "#/$defs/PropagationSpec" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["certificate_kind"],
+          "properties": {
+            "certificate_kind": { "const": "reproducible_run" },
+            "artifact_id": { "$ref": "#/$defs/Sha256Prefixed" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["certificate_kind", "lean_decl", "lean_commit"],
+          "properties": {
+            "certificate_kind": { "const": "lean_theorem" },
+            "lean_decl": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_']*(\\.[A-Za-z_][A-Za-z0-9_']*)+$" },
+            "lean_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "palomar_id": { "$ref": "#/$defs/PalomarId" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["certificate_kind", "bound_formula", "lean_decl"],
+          "properties": {
+            "certificate_kind": { "const": "closed_form_bound" },
+            "bound_formula": { "type": "string", "enum": ["quantum_singleton", "quantum_hamming"] },
+            "lean_decl": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_']*(\\.[A-Za-z_][A-Za-z0-9_']*)+$" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "TrustAndFormulaGuards": {
+      "type": "object",
+      "allOf": [
+        {
+          "if": { "required": ["trust_level"], "properties": { "trust_level": { "const": "L2" } } },
+          "then": {
+            "properties": {
+              "certificate": {
+                "required": ["certificate_kind"],
+                "properties": {
+                  "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "propagation_step"] }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "required": ["trust_level"], "properties": { "trust_level": { "const": "L3" } } },
+          "then": {
+            "properties": {
+              "certificate": {
+                "required": ["certificate_kind"],
+                "properties": {
+                  "certificate_kind": { "enum": ["lean_theorem", "closed_form_bound", "propagation_step"] }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["certificate"],
+            "properties": {
+              "certificate": {
+                "required": ["certificate_kind"],
+                "properties": { "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "reproducible_run"] } }
+              }
+            }
+          },
+          "then": { "properties": { "verification_id": { "pattern": "^sha256:[0-9a-f]{64}$" } } }
+        },
+        {
+          "if": {
+            "required": ["certificate"],
+            "properties": {
+              "certificate": {
+                "required": ["certificate_kind"],
+                "properties": { "certificate_kind": { "enum": ["lean_theorem", "closed_form_bound"] } }
+              }
+            }
+          },
+          "then": { "properties": { "verification_id": { "pattern": "^lean:[A-Za-z_][A-Za-z0-9_']*(\\.[A-Za-z_][A-Za-z0-9_']*)+$" } } }
+        },
+        {
+          "if": {
+            "required": ["certificate"],
+            "properties": {
+              "certificate": {
+                "required": ["certificate_kind"],
+                "properties": { "certificate_kind": { "const": "propagation_step" } }
+              }
+            }
+          },
+          "then": { "properties": { "verification_id": { "pattern": "^prop:[a-z0-9][a-z0-9_-]*$" } } }
+        },
+        {
+          "if": {
+            "required": ["certificate"],
+            "properties": {
+              "certificate": {
+                "required": ["bound_formula"],
+                "properties": { "bound_formula": { "const": "quantum_hamming" } }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scope": { "required": ["distance_mode"], "properties": { "distance_mode": { "const": "pure" } } }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["certificate"],
+            "properties": {
+              "certificate": {
+                "required": ["certificate_kind", "propagation"],
+                "properties": {
+                  "certificate_kind": { "const": "propagation_step" },
+                  "propagation": {
+                    "required": ["direction"],
+                    "properties": { "direction": { "const": "upper" } }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scope": { "required": ["distance_mode"], "properties": { "distance_mode": { "const": "degenerate" } } }
+            }
+          }
+        }
+      ]
+    },
+    "VerificationEntry": {
+      "allOf": [
+        { "$ref": "#/$defs/TrustAndFormulaGuards" },
+        {
+          "type": "object",
+          "required": ["verification_id", "outcome", "trust_level", "scope", "certificate", "credits", "verified_at"],
+          "properties": {
+            "verification_id": { "$ref": "#/$defs/VerificationId" },
+            "outcome": { "type": "string", "enum": ["confirmed", "upper_bound_verified", "upper_capped", "reproduction_mismatch"] },
+            "trust_level": { "type": "string", "enum": ["L1", "L2", "L3"] },
+            "scope": { "$ref": "#/$defs/Scope" },
+            "certificate": { "$ref": "#/$defs/CertificatePointer" },
+            "rerun_spec": { "$ref": "#/$defs/RerunSpec" },
+            "doi": { "$ref": "#/$defs/Doi" },
+            "palomar_id": { "$ref": "#/$defs/PalomarId" },
+            "credits": { "$ref": "#/$defs/Credits" },
+            "verified_at": { "$ref": "#/$defs/IsoDateTime" }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["trust_level"], "properties": { "trust_level": { "const": "L1" } } },
+              "then": {
+                "required": ["rerun_spec"],
+                "properties": {
+                  "certificate": { "required": ["certificate_kind"], "properties": { "certificate_kind": { "const": "reproducible_run" } } }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": ["certificate"],
+                "properties": {
+                  "certificate": { "required": ["certificate_kind"], "properties": { "certificate_kind": { "const": "stabilizer_and_logical_cap" } } }
+                }
+              },
+              "then": { "properties": { "outcome": { "enum": ["upper_bound_verified", "upper_capped"] } } }
+            }
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "AuthorResponse": {
+      "type": "object",
+      "required": ["responded_at", "responder", "verified_author", "note"],
+      "properties": {
+        "responded_at": { "$ref": "#/$defs/IsoDateTime" },
+        "responder": { "$ref": "#/$defs/Contributor" },
+        "verified_author": { "type": "boolean" },
+        "verification_method": { "type": "string", "enum": ["orcid_oauth", "arxiv_ownership", "repo_signature", "maintainer_verified"] },
+        "note": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "amended_scope": { "$ref": "#/$defs/Scope" },
+        "updated_claim_id": { "$ref": "#/$defs/ClaimRef" },
+        "erratum_source": { "$ref": "#/$defs/BibliographicSource" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["verified_author"], "properties": { "verified_author": { "const": true } } },
+          "then": { "required": ["verification_method"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "DisputeEntry": {
+      "type": "object",
+      "required": ["opened_at", "opened_by", "category", "diagnostic_note", "status"],
+      "properties": {
+        "opened_at": { "$ref": "#/$defs/IsoDateTime" },
+        "opened_by": { "$ref": "#/$defs/Contributor" },
+        "linked_verification_id": { "$ref": "#/$defs/VerificationId" },
+        "category": { "type": "string", "enum": ["transcription_ambiguity", "parameter_mismatch", "convention_difference", "missing_artifact", "environment_failure", "erratum_noted"] },
+        "diagnostic_note": { "type": "string", "minLength": 20, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "author_responded", "superseded_by_new_version", "resolved"] },
+        "author_response": { "$ref": "#/$defs/AuthorResponse" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["status"], "properties": { "status": { "const": "author_responded" } } },
+          "then": { "required": ["author_response"] }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

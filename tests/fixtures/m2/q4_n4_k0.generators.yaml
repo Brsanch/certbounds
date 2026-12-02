@@ -1,0 +1,17 @@
+# Four-ququart Hermitian self-dual state AME(4, 4) [[4, 0, 3]]_4 (fq2_hermitian over GF(16))
+# Conway(2, 2) = [1, 1, 1], Conway(2, 4) = [1, 1, 0, 0, 1], gamma = 2, gamma^2 = 4, gamma^5 = 6.
+q: 4
+n: 4
+k: 0
+d_target: 3
+distance_mode: pure
+field_spec:
+  p: 2
+  m: 2
+  modulus_poly: [1, 1, 1]
+  element_encoding: base_p_le
+stabilizer:
+  linearity: fq2_hermitian
+  hermitian_fq2_generators:
+    - [1, 0, 2, 4]
+    - [0, 1, 6, 2]

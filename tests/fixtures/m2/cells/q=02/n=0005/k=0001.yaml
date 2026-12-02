@@ -1,0 +1,24 @@
+schema_version: "1.2"
+record_type: "cell"
+cell_id: "q2-n5-k1"
+parameters: { q: 2, n: 5, k: 1 }
+default_family: "additive_stabilizer"
+certified:
+  d_lower:
+    value: 3
+    trust_level: "L2"
+    verification_id: "sha256:c40fbb905fd39a5a0c69d4435b63a10430852db6e60411e2251d8fe1bc2a7d17"
+    scope:
+      code_family: "additive_stabilizer"
+      distance_mode: "degenerate"
+      assumptions: []
+      proves: "Explicit commuting five-qubit stabilizer generators of F_2-rank 4 on n=5 qubits (k=1) with cake_lpr UNSAT proof for d_target=3."
+    certificate:
+      certificate_kind: "stabilizer_and_lrat"
+      artifact_id: "sha256:c40fbb905fd39a5a0c69d4435b63a10430852db6e60411e2251d8fe1bc2a7d17"
+      lrat_sha256: "sha256:92eaa050a3fa515fda152f7db1a016da9ea7c220114352f64ebb3dcfb2a3759b"
+    credits:
+      verification: [{ name: "CertBounds M2 Checker", role: "system" }]
+    verified_at: "2026-12-01T14:00:00Z"
+history: []
+disputes: []

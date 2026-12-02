@@ -1,0 +1,32 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n11-k1
+parameters:
+  q: 4
+  n: 11
+  k: 1
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 5
+    trust_level: L2
+    verification_id: prop:subcode-q4-n11-k2-to-q4-n11-k1
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Subcode propagation (k=2 to k=1) from CI-certified F_4-linear [[11, 2, 5]]_4 premise cell q4-n11-k2 yields degenerate
+        F_4-linear [[11, 1, >=5]]_4.
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q4-n11-k2
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+history: []
+disputes: []

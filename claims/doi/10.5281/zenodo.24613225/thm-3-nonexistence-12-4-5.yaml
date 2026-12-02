@@ -1,0 +1,32 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24613225#thm-3-nonexistence-12-4-5
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  locator: Theorem 3 and results/certify_f16_m8_all6_direct_lrat.json
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: nonexistence_bound
+  linked_cells:
+  - q4-n12-k4
+  parameters:
+    q: 4
+    n: 12
+    k: 4
+    d_upper: 4
+  declared_scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: No F_16-linear or F_4-linear [[12, 4, 5]]_4 QMDS code exists (6/6 two-level direct algebraic CnC SAT LRAT refutation
+      + PG(5, 4) classification; not CI-rechecked in this repo).
+  summary: Nonexistence of F_16-linear and F_4-linear [[12, 4, 5]]_4 ququart QMDS codes (d <= 4).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

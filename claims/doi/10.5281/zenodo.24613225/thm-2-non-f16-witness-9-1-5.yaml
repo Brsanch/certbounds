@@ -1,0 +1,84 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24613225#thm-2-non-f16-witness-9-1-5
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  locator: Theorem 2 (symplectic rigidity m=5 witness) and results/f4_rigidity_theorem.json
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: code_distance_exact
+  linked_cells:
+  - q4-n9-k1
+  parameters:
+    q: 4
+    n: 9
+    k: 1
+    d_lower: 5
+    d_upper: 5
+  declared_scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: CI certifies F_4-linear symplectic self-orthogonality and exact pure quantum distance d = 5 on [[9, 1, 5]]_4;
+      non-F_16-linearity under local monomial equivalence is proved in the paper and companion repository.
+  summary: F_4-linear [[9, 1, 5]]_4 pure stabilizer code witness (exact d = 5 CI-certified; non-F_16-linearity in paper).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
+  outcome: confirmed
+  trust_level: L2
+  doi: 10.5281/zenodo.24613225
+  scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked 8x18 F_4-linear stabilizer (F_2-rank 16, k=1) with pinned qecc-dist-cnf-v1.2 pure-mode CNF and cake_lpr-verified
+      binary LRAT UNSAT proof confirming d_pure >= 5.
+  certificate:
+    certificate_kind: stabilizer_and_lrat
+    artifact_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
+    lrat_sha256: sha256:23d350cf46963801c50874bcdd663f8793e6debb7ec93aa73e00cfcd82ed185a
+  credits:
+    construction:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+- verification_id: sha256:f694e6b5fc24311d2b668fbf5a1b6e6d0a4ab70a241aae280bfb72828c2067ac
+  outcome: upper_bound_verified
+  trust_level: L2
+  doi: 10.5281/zenodo.24613225
+  scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked weight-5 nonzero operator in N(S) on the byte-identical [[9, 1, 5]]_4 stabilizer tableau confirming
+      d_pure <= 5.
+  certificate:
+    certificate_kind: stabilizer_and_logical_cap
+    artifact_id: sha256:f694e6b5fc24311d2b668fbf5a1b6e6d0a4ab70a241aae280bfb72828c2067ac
+  credits:
+    construction:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+disputes: []

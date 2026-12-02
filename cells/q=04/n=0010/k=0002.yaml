@@ -1,0 +1,57 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n10-k2
+parameters:
+  q: 4
+  n: 10
+  k: 2
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 4
+    trust_level: L0
+    source_type: codetables_import
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=10&k=2
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de ?q=16 entry [[10, 2]]_4 ([4, 5])
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      proves: Lower bound d >= 4 for [[10, 2]]_4 stabilizer codes (also certified by puncturing q4-n11-k2).
+  d_upper:
+    value: 5
+    trust_level: L0
+    source_type: analytic_bound
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=10&k=2
+      accessed: '2026-12-01'
+      credit_note: Quantum Singleton / CodeTables.de ?q=16 bound d <= 5 (F_4-linear d <= 4 in linked claim doi:10.5281/zenodo.24613225#thm-2-nonexistence-10-2-5; F_2-additive d = 5 remains open)
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      proves: Quantum Singleton / CodeTables.de ?q=16 upper bound d <= 5 for [[10, 2]]_4; F_16- and F_4-linear codes satisfy d <= 4 in linked claim doi:10.5281/zenodo.24613225#thm-2-nonexistence-10-2-5 while F_2-additive d = 5 remains open.
+certified:
+  d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: prop:puncture-q4-n11-k2-to-q4-n10-k2
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Single-ququart puncturing from CI-certified F_4-linear [[11, 2, 5]]_4 premise cell q4-n11-k2 yields degenerate
+        F_4-linear [[10, 2, >=4]]_4.
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: puncturing
+        direction: lower
+        parent_cell_id: q4-n11-k2
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+history: []
+disputes: []

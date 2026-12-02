@@ -1,0 +1,32 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24613225#thm-2-nonexistence-10-2-5
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  locator: Theorem 2 and results/cake_lpr_m6.json
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: nonexistence_bound
+  linked_cells:
+  - q4-n10-k2
+  parameters:
+    q: 4
+    n: 10
+    k: 2
+    d_upper: 4
+  declared_scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: No [[10, 2, 5]]_4 code exists over F_16, over F_4, or over GammaL(2, F_4)-block systematic codes (1,972-cube direct
+      algebraic CnC SAT proof + exhaustive F_4 search; not CI-rechecked in this repo).
+  summary: Nonexistence of F_16-linear and F_4-linear [[10, 2, 5]]_4 ququart QMDS codes (d <= 4).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

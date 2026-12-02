@@ -1,0 +1,54 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24603361#thm-2-ame-9-3-existence
+source:
+  doi: 10.5281/zenodo.24603361
+  repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
+  commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
+  locator: Theorem 2 existence set and scripts/prove_ame_15_3.py (Known-SAT AME(9, 3))
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: code_construction
+  linked_cells:
+  - q3-n9-k0
+  parameters:
+    q: 3
+    n: 9
+    k: 0
+    d_lower: 5
+  declared_scope:
+    code_family: graph_state
+    distance_mode: pure
+    assumptions: []
+    proves: Existence of a pure stabilizer AME(9, 3) = [[9, 0, 5]]_3 qutrit graph state.
+  summary: Existence of pure qutrit stabilizer AME(9, 3) = [[9, 0, 5]]_3 graph state.
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: sha256:4c906f2c9259e94e2b30b0fb2fb8556d5c4bfb8b19ce39c0872716f55dad9100
+  outcome: confirmed
+  trust_level: L2
+  doi: 10.5281/zenodo.24603361
+  scope:
+    code_family: graph_state
+    distance_mode: pure
+    assumptions: []
+    proves: CI-checked loopless 3x3 block-circulant F_3 graph-state stabilizer (F_3-rank 9, k=0, pure) with pinned qecc-dist-cnf-v1.2
+      CNF and cake_lpr-verified binary LRAT UNSAT proof for d_target=5.
+  certificate:
+    certificate_kind: stabilizer_and_lrat
+    artifact_id: sha256:4c906f2c9259e94e2b30b0fb2fb8556d5c4bfb8b19ce39c0872716f55dad9100
+    lrat_sha256: sha256:b50410cf8ec8d88fee3528fcddd0b34d243253d78e08b03065599d4b713955b0
+  credits:
+    curation:
+    - name: Bryan Sanchez
+      github: Brsanch
+      orcid: 0009-0000-6080-5407
+    verification:
+    - name: CertBounds M3 Checker
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
+disputes: []

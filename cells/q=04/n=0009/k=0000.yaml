@@ -1,0 +1,57 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n9-k0
+parameters:
+  q: 4
+  n: 9
+  k: 0
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 5
+    trust_level: L0
+    source_type: codetables_import
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=9&k=0
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de entry [[9, 0, 5]]_4
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      proves: Pure [[9, 0, 5]]_4 stabilizer state (AME(9, 4)) derived via subcode from pure [[9, 1, 5]]_4.
+  d_upper:
+    value: 5
+    trust_level: L0
+    source_type: analytic_bound
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=9&k=0
+      accessed: '2026-12-01'
+      credit_note: Quantum Singleton bound 2d <= n + 2 = 11 gives d <= 5
+    scope:
+      code_family: general_quantum
+      distance_mode: pure
+      proves: Quantum Singleton upper bound d <= 5 for [[9, 0]]_4 (not Lean-checked in CI).
+certified:
+  d_lower:
+    value: 5
+    trust_level: L2
+    verification_id: prop:subcode-q4-n9-k1-to-q4-n9-k0
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Pure k=1 to k=0 subcode propagation from CI-certified pure F_4-linear [[9, 1, 5]]_4 premise cell q4-n9-k1 yields
+        pure F_4-linear [[9, 0, >=5]]_4 (AME(9, 4)).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q4-n9-k1
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+history: []
+disputes: []

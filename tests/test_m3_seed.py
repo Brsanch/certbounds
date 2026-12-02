@@ -1,0 +1,357 @@
+"""Milestone 3 seed verification tests: cells, claims, certificates, cake_lpr, propagation, and venue policy."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+from certbounds.certify_cli import main as certify_main
+from certbounds.cli import check_file, collect_repo_files, main as gate_main
+from certbounds.lrat import find_cake_lpr, verify_certificate_math
+from certbounds.policy import default_venue_hashes_path, load_venue_hashes
+from certbounds.propagation import load_cells_from_directories, validate_propagation_graph
+from certbounds.schemas import load_schema_bundle, load_structured_file
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+CELLS_DIR = REPO_ROOT / "cells"
+CLAIMS_DIR = REPO_ROOT / "claims"
+CERTS_DIR = REPO_ROOT / "certificates"
+INVENTORY_DOC = REPO_ROOT / "docs" / "design" / "M3-seed-inventory.md"
+
+MAX_DIRECT_GIT_LRAT_BYTES = 5 * 1024 * 1024  # Spec §2: LFS/Release-backed above 5 MB
+
+
+def _load_all_cells() -> dict[str, dict]:
+    cells: dict[str, dict] = {}
+    for p in sorted(CELLS_DIR.rglob("*.yaml")):
+        data, diags = load_structured_file(p)
+        assert not diags and data is not None, f"Failed to load {p}: {diags}"
+        cells[data["cell_id"]] = data
+    return cells
+
+
+def _load_all_claims() -> dict[str, dict]:
+    claims: dict[str, dict] = {}
+    for p in sorted(CLAIMS_DIR.rglob("*.yaml")):
+        data, diags = load_structured_file(p)
+        assert not diags and data is not None, f"Failed to load {p}: {diags}"
+        if data.get("record_type") == "paper_claim":
+            claims[data["claim_id"]] = data
+    return claims
+
+
+def test_m3_seed_directories_and_inventory_exist() -> None:
+    assert CELLS_DIR.is_dir()
+    assert CLAIMS_DIR.is_dir()
+    assert CERTS_DIR.is_dir()
+    assert INVENTORY_DOC.is_file()
+
+    cells = _load_all_cells()
+    claims = _load_all_claims()
+    assert len(cells) >= 29
+    assert len(cells) == len(list(CELLS_DIR.rglob("*.yaml")))
+    assert len(claims) >= 16
+
+    papers = sorted(CLAIMS_DIR.rglob("paper.yaml"))
+    assert len(papers) >= 2
+    assert len(claims) + len(papers) == len(list(CLAIMS_DIR.rglob("*.yaml")))
+
+
+def test_m3_policy_and_schema_all_and_strict_certs() -> None:
+    # --all must cover cells/, claims/, certificates/, and M3-seed-inventory.md
+    collected = {p.resolve() for p in collect_repo_files(REPO_ROOT)}
+    assert INVENTORY_DOC.resolve() in collected
+    assert (CELLS_DIR / "q=04" / "n=0011" / "k=0003.yaml").resolve() in collected
+    assert (CELLS_DIR / "q=03" / "n=0011" / "k=0002.yaml").resolve() in collected
+    assert (CELLS_DIR / "q=03" / "n=0015" / "k=0000.yaml").resolve() in collected
+    assert (CLAIMS_DIR / "doi" / "10.5281" / "zenodo.24613225" / "paper.yaml").resolve() in collected
+    assert (CLAIMS_DIR / "doi" / "10.5281" / "zenodo.24603361" / "paper.yaml").resolve() in collected
+
+    assert gate_main(["--root", str(REPO_ROOT), "--all"]) == 0
+    assert gate_main(["--root", str(REPO_ROOT), "--all", "--require-certificates"]) == 0
+    assert (
+        gate_main(
+            [
+                "--root",
+                str(REPO_ROOT),
+                "--require-certificates",
+                str(CELLS_DIR),
+                str(CLAIMS_DIR),
+                str(CERTS_DIR),
+            ]
+        )
+        == 0
+    )
+
+
+def test_m3_all_committed_certificates_verify_with_cake_lpr_and_stay_under_5mb() -> None:
+    cake_lpr = find_cake_lpr(repo_root=REPO_ROOT)
+    assert cake_lpr is not None, "cake_lpr binary must be available for M3 L2 verification"
+
+    cert_files = sorted(CERTS_DIR.rglob("*.cert.json"))
+    lrat_files = sorted(CERTS_DIR.rglob("*.lrat"))
+    assert len(cert_files) >= 24
+    assert len(lrat_files) >= 17
+
+    # Ensure no .cnf files are committed under certificates/ (only .cert.json and .lrat)
+    unexpected = [p for p in CERTS_DIR.rglob("*") if p.is_file() and not p.name.endswith((".cert.json", ".lrat"))]
+    assert unexpected == [], f"Unexpected non-certificate files under certificates/: {unexpected}"
+
+    # Every committed LRAT proof must stay strictly below the 5 MB direct-git threshold (spec §2)
+    for lrat in lrat_files:
+        size = lrat.stat().st_size
+        assert 0 < size < MAX_DIRECT_GIT_LRAT_BYTES, f"{lrat} size {size} exceeds 5 MB direct-git cap"
+
+    bundle = load_schema_bundle(REPO_ROOT / "schemas")
+    venue_hashes = load_venue_hashes(default_venue_hashes_path())
+    for cert_path in cert_files:
+        diags = check_file(
+            cert_path,
+            repo_root=REPO_ROOT,
+            bundle=bundle,
+            venue_hashes=venue_hashes,
+            require_certificates=True,
+        )
+        assert not diags, f"Schema/policy failure on {cert_path}: {[d.format() for d in diags]}"
+        cert_data, load_diags = load_structured_file(cert_path)
+        assert not load_diags and cert_data is not None
+        math_diags = verify_certificate_math(
+            cert_data,
+            cert_roots=[CERTS_DIR],
+            cake_lpr_bin=cake_lpr,
+            repo_root=REPO_ROOT,
+            display_path=str(cert_path),
+        )
+        assert not math_diags, f"Math/cake_lpr failure on {cert_path}: {[d.format() for d in math_diags]}"
+
+
+def test_m3_cross_references_and_no_orphan_certificates() -> None:
+    cells = _load_all_cells()
+    claims = _load_all_claims()
+
+    referenced_artifacts: set[str] = set()
+
+    for cid, cell in cells.items():
+        for section in ("claimed", "certified"):
+            block = cell.get(section) or {}
+            for side in ("d_lower", "d_upper"):
+                entry = block.get(side)
+                if not isinstance(entry, dict):
+                    continue
+                src_claim = entry.get("source_claim_id")
+                if src_claim is not None:
+                    assert src_claim in claims, f"{cid}.{section}.{side} references missing claim {src_claim}"
+                cert = entry.get("certificate") or {}
+                if "artifact_id" in cert:
+                    referenced_artifacts.add(cert["artifact_id"])
+                if "lrat_sha256" in cert:
+                    referenced_artifacts.add(cert["lrat_sha256"])
+
+    for claim_id, claim in claims.items():
+        for linked in claim["statement"]["linked_cells"]:
+            assert linked in cells, f"Claim {claim_id} links to missing cell {linked}"
+        for ver in claim.get("verifications", []):
+            cert = ver.get("certificate") or {}
+            if "artifact_id" in cert:
+                referenced_artifacts.add(cert["artifact_id"])
+            if "lrat_sha256" in cert:
+                referenced_artifacts.add(cert["lrat_sha256"])
+
+    # Class-nonexistence (and asset-backed) LRAT pins live on the certificate, not always on the cell pointer.
+    for cert_path in CERTS_DIR.rglob("*.cert.json"):
+        data = json.loads(cert_path.read_text(encoding="utf-8"))
+        dist = data.get("distance_unsat") or {}
+        if isinstance(dist, dict) and isinstance(dist.get("lrat_sha256"), str):
+            referenced_artifacts.add(dist["lrat_sha256"])
+        nonex = data.get("nonexistence_unsat") or {}
+        if isinstance(nonex, dict):
+            if isinstance(nonex.get("cover_tautology_lrat_sha256"), str):
+                referenced_artifacts.add(nonex["cover_tautology_lrat_sha256"])
+            for case in nonex.get("cases") or []:
+                if isinstance(case, dict) and isinstance(case.get("lrat_sha256"), str):
+                    referenced_artifacts.add(case["lrat_sha256"])
+
+    # Every committed .cert.json and .lrat must be referenced by at least one seeded record
+    for p in sorted(CERTS_DIR.rglob("*")):
+        if not p.is_file():
+            continue
+        if p.name.endswith(".cert.json"):
+            digest = "sha256:" + p.name[: -len(".cert.json")]
+        elif p.name.endswith(".lrat"):
+            digest = "sha256:" + p.name[: -len(".lrat")]
+        else:
+            pytest.fail(f"Unexpected file under certificates/: {p}")
+        assert digest in referenced_artifacts, f"Orphan certificate artifact not referenced by cells/claims: {p}"
+
+
+def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
+    cells = _load_all_cells()
+    claims = _load_all_claims()
+
+    # Lean comparator is not wired into CI, so NO seeded cell or claim may declare L3
+    for cid, cell in cells.items():
+        cert = cell.get("certified") or {}
+        for side in ("d_lower", "d_upper"):
+            if side in cert:
+                assert cert[side]["trust_level"] == "L2", f"{cid}.certified.{side} must not exceed L2 without Lean CI"
+    for claim_id, claim in claims.items():
+        assert claim["highest_trust_level"] in {"L0", "L1", "L2"}, f"{claim_id} unexpected trust level"
+        if claim["status"] == "literature-cited":
+            assert claim["highest_trust_level"] == "L0"
+            assert claim["verifications"] == []
+        elif claim["status"] == "reproduced":
+            assert claim["highest_trust_level"] == "L1"
+            assert len(claim["verifications"]) >= 1
+        elif claim["status"] == "certified":
+            assert claim["highest_trust_level"] == "L2"
+            assert len(claim["verifications"]) >= 1
+
+    # Required ququad cells
+    c_11_3_5 = cells["q4-n11-k3"]
+    assert c_11_3_5["certified"]["d_lower"]["value"] == 5
+    assert c_11_3_5["certified"]["d_lower"]["trust_level"] == "L2"
+    assert c_11_3_5["certified"]["d_lower"]["scope"]["code_family"] == "fq2_hermitian"
+    assert c_11_3_5["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
+    assert "d_upper" not in c_11_3_5["certified"]
+
+    assert cells["q4-n11-k2"]["certified"]["d_lower"]["value"] == 5
+    assert cells["q4-n11-k2"]["certified"]["d_lower"]["scope"]["code_family"] == "fq_linear_stabilizer"
+    assert cells["q4-n11-k2"]["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
+
+    # S1-06: q=4 cells with default_family == additive_stabilizer carry contravariant claimed.d_upper
+    for cid, expected_lo, expected_hi in (
+        ("q4-n10-k2", 4, 5),
+        ("q4-n12-k2", 5, 6),
+        ("q4-n12-k4", 4, 5),
+        ("q4-n13-k1", 6, 7),
+        ("q4-n14-k0", 7, 8),
+    ):
+        assert cells[cid]["claimed"]["d_lower"]["value"] == expected_lo
+        assert cells[cid]["claimed"]["d_upper"]["value"] == expected_hi
+        assert cells[cid]["claimed"]["d_upper"]["scope"]["code_family"] in {
+            "general_quantum",
+            "additive_stabilizer",
+        }
+
+    c_12_3_5 = cells["q4-n12-k3"]
+    assert c_12_3_5["certified"]["d_lower"]["value"] == 5
+    assert c_12_3_5["certified"]["d_lower"]["certificate"]["certificate_kind"] == "propagation_step"
+    assert c_12_3_5["certified"]["d_lower"]["certificate"]["propagation"] == {
+        "rule": "lengthening",
+        "direction": "lower",
+        "parent_cell_id": "q4-n11-k3",
+    }
+
+    # Required qutrit nonexistence [[11, 2, 5]]_3 must NOT be certified (case-split cover not pinned)
+    c_11_2_5 = cells["q3-n11-k2"]
+    assert "certified" not in c_11_2_5
+    assert c_11_2_5["claimed"]["d_lower"]["value"] == 4
+    assert c_11_2_5["claimed"]["d_upper"]["value"] == 4
+
+    # [[15, 0, 7]]_3: L2 d_lower only (Release-backed witness_2 graph-state proof). d_upper stays claimed.
+    c_15_0_7 = cells["q3-n15-k0"]
+    assert c_15_0_7["certified"]["d_lower"]["value"] == 7
+    assert c_15_0_7["certified"]["d_lower"]["trust_level"] == "L2"
+    assert c_15_0_7["certified"]["d_lower"]["scope"]["code_family"] == "graph_state"
+    assert c_15_0_7["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
+    assert c_15_0_7["certified"]["d_lower"]["credits"]["construction"][0]["name"] == "Bryan Sanchez"
+    assert "d_upper" not in c_15_0_7["certified"]
+    assert c_15_0_7["claimed"]["d_upper"]["value"] == 7
+    assert "lrat_asset" in json.loads(
+        (
+            CERTS_DIR
+            / "sha256"
+            / c_15_0_7["certified"]["d_lower"]["verification_id"].split(":")[1][:2]
+            / (c_15_0_7["certified"]["d_lower"]["verification_id"].split(":")[1] + ".cert.json")
+        ).read_text(encoding="utf-8")
+    )["distance_unsat"]
+
+    # [[17, 9, 5]]_4: L2 d_lower only (Release-backed unique GRS proof). Singleton d_upper stays claimed.
+    c_17_9_5 = cells["q4-n17-k9"]
+    assert c_17_9_5["certified"]["d_lower"]["value"] == 5
+    assert c_17_9_5["certified"]["d_lower"]["trust_level"] == "L2"
+    assert c_17_9_5["certified"]["d_lower"]["scope"]["code_family"] == "fq2_hermitian"
+    assert c_17_9_5["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
+    assert "d_upper" not in c_17_9_5["certified"]
+    assert c_17_9_5["claimed"]["d_upper"]["value"] == 5
+
+    # Qutrit stabilizer AME(n, 3) existence vs nonexistence cells
+    for n_ex in (2, 3, 4, 5, 6, 7, 9, 10):
+        cell = cells[f"q3-n{n_ex}-k0"]
+        assert cell["claimed"]["d_lower"]["source_type"] == "codetables_import"
+        assert cell["certified"]["d_lower"]["value"] == n_ex // 2 + 1
+        assert cell["certified"]["d_lower"]["trust_level"] == "L2"
+        assert cell["certified"]["d_lower"]["scope"]["code_family"] == "graph_state"
+        assert cell["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
+        if n_ex in (2, 3, 4, 5, 6, 7):
+            # L2 class_nonexistence_lrat for d >= floor(n/2)+2, so d_upper is tight.
+            assert cell["certified"]["d_upper"]["value"] == n_ex // 2 + 1
+            assert cell["certified"]["d_upper"]["trust_level"] == "L2"
+            assert cell["certified"]["d_upper"]["scope"]["code_family"] == "additive_stabilizer"
+            assert cell["certified"]["d_upper"]["scope"]["distance_mode"] == "pure"
+            assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "class_nonexistence_lrat"
+        else:
+            assert "d_upper" not in cell["certified"]
+
+    for n_no, d_up in ((8, 4), (11, 5), (12, 6), (13, 6), (14, 7)):
+        cell = cells[f"q3-n{n_no}-k0"]
+        assert "certified" not in cell
+        assert cell["claimed"]["d_upper"]["value"] == d_up
+        assert cell["claimed"]["d_upper"]["scope"]["distance_mode"] == "pure"
+    # n=15 has certified d_lower but the AME(15, 3) upper bound remains uncertified
+    assert cells["q3-n15-k0"]["claimed"]["d_upper"]["value"] == 7
+    assert "d_upper" not in cells["q3-n15-k0"]["certified"]
+
+
+def test_m3_propagation_graph_sound_and_exercises_all_v1_rules() -> None:
+    cells_map, load_diags = load_cells_from_directories([CELLS_DIR], repo_root=REPO_ROOT)
+    assert not load_diags
+    prop_diags = validate_propagation_graph(cells_map)
+    assert not prop_diags, [d.format() for d in prop_diags]
+
+    rules_seen: set[str] = set()
+    for _, (_, cell) in cells_map.items():
+        dl = (cell.get("certified") or {}).get("d_lower")
+        if isinstance(dl, dict) and dl["certificate"]["certificate_kind"] == "propagation_step":
+            rules_seen.add(dl["certificate"]["propagation"]["rule"])
+    assert {"lengthening", "puncturing", "subcode"}.issubset(rules_seen)
+
+    # Both explicit directory and default no-arg invocation must succeed
+    assert certify_main(["--root", str(REPO_ROOT), "propagate", str(CELLS_DIR)]) == 0
+    assert certify_main(["--root", str(REPO_ROOT), "propagate"]) == 0
+
+
+def test_m3_venue_free_policy_over_cells_claims_and_inventory() -> None:
+    bundle = load_schema_bundle(REPO_ROOT / "schemas")
+    venue_hashes = load_venue_hashes(default_venue_hashes_path())
+
+    cell_files = sorted(CELLS_DIR.rglob("*.yaml"))
+    claim_files = sorted(CLAIMS_DIR.rglob("*.yaml"))
+    targets = cell_files + claim_files + [INVENTORY_DOC]
+    assert len(cell_files) >= 29
+    assert len(claim_files) >= 18
+    for path in targets:
+        diags = check_file(
+            path,
+            repo_root=REPO_ROOT,
+            bundle=bundle,
+            venue_hashes=venue_hashes,
+            require_certificates=True,
+            allow_meta_exempt=False,
+        )
+        assert not diags, f"Policy/schema violation in {path}: {[d.format() for d in diags]}"
+
+
+def test_m3_cli_script_smoke() -> None:
+    proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "checkers" / "check_schema_and_policy.py"), "--all"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr

@@ -1,0 +1,115 @@
+{
+  "cert_schema_version": "1.2",
+  "certificate_kind": "stabilizer_and_lrat",
+  "field_spec": {
+    "p": 2,
+    "m": 2,
+    "modulus_poly": [
+      1,
+      1,
+      1
+    ],
+    "element_encoding": "base_p_le"
+  },
+  "parameters": {
+    "q": 4,
+    "n": 17,
+    "k": 9,
+    "distance_mode": "pure",
+    "d_target": 5
+  },
+  "stabilizer": {
+    "linearity": "fq2_hermitian",
+    "hermitian_fq2_generators": [
+      [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        0
+      ],
+      [
+        0,
+        15,
+        13,
+        2,
+        9,
+        6,
+        4,
+        11,
+        1,
+        14,
+        12,
+        3,
+        8,
+        7,
+        5,
+        10,
+        0
+      ],
+      [
+        0,
+        15,
+        9,
+        6,
+        2,
+        13,
+        11,
+        4,
+        8,
+        7,
+        1,
+        14,
+        10,
+        5,
+        3,
+        12,
+        0
+      ],
+      [
+        0,
+        15,
+        1,
+        10,
+        8,
+        12,
+        15,
+        15,
+        12,
+        10,
+        10,
+        8,
+        1,
+        12,
+        1,
+        8,
+        15
+      ]
+    ]
+  },
+  "distance_unsat": {
+    "encoder_version": "qecc-dist-cnf-v1.2",
+    "proof_format": "lrat_binary",
+    "expected_cnf_sha256": "sha256:dc28938e698cacacdb7cb25f91e052e3693307364c4e1cb19fffa499a22ccf11",
+    "expected_num_vars": 553,
+    "expected_num_clauses": 1915,
+    "lrat_sha256": "sha256:ebe60641573ae37f082183d49bd1927a7b39f1999a3ecb6e83751f92e868c49b",
+    "lrat_asset": {
+      "url": "https://github.com/Brsanch/certbounds/releases/download/proofs-v1/q4-n17-k9-grs.lrat.zst",
+      "sha256": "sha256:8e8f29d5c06f03d4117c3296cb0b30abf641d04fda4a7712959d5b389be48d9a",
+      "compression": "zstd"
+    }
+  }
+}

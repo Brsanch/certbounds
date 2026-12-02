@@ -1,0 +1,74 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n11-k2
+parameters:
+  q: 4
+  n: 11
+  k: 2
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 5
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.5281/zenodo.24613225#cor-1-derived-11-2-5
+    sources:
+    - doi: 10.5281/zenodo.24613225
+      repo_url: https://github.com/Brsanch/ququad-qmds-classification
+      commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+      title: Existence and Sporadic Non-GRS Construction of F16- and F4-Linear Ququart Quantum MDS Codes
+      authors:
+      - Bryan Sanchez
+      year: 2026
+      accessed: '2026-12-01'
+      credit_note: Corollary 1 pure F_4-linear subcode S_9 = S_8 + <v_9> derived from G_11
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=11&k=2
+      accessed: '2026-12-01'
+      credit_note: CodeTables.de baseline entry (4-5 raised to 5 by Corollary 1)
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      proves: Explicit 9x22 F_4-linear symplectic self-orthogonal stabilizer S_9 yielding pure [[11, 2, 5]]_4.
+  d_upper:
+    value: 5
+    trust_level: L0
+    source_type: analytic_bound
+    sources:
+    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=11&k=2
+      accessed: '2026-12-01'
+      credit_note: Quantum Singleton bound 2d <= n - k + 2 = 11 gives d <= 5
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      proves: Quantum Singleton upper bound d <= 5 for [[11, 2]]_4 (not Lean-checked in CI).
+certified:
+  d_lower:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:79371aaaeeed96495c393f6503b9113671976309e7d31a6d6b0b2e2df2729558
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit 9x22 F_4-linear symplectic self-orthogonal stabilizer S_9 (F_2-rank 18, k=2) derived from G_11 with
+        pinned qecc-dist-cnf-v1.2 pure-mode CNF and cake_lpr-verified binary LRAT proof that no nonzero operator in N(S) has
+        weight <= 4.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:79371aaaeeed96495c393f6503b9113671976309e7d31a6d6b0b2e2df2729558
+      lrat_sha256: sha256:c9311f1bcc95432f2c82a20003d78ff093e7064522e3c38623414e4d142f0a63
+    credits:
+      construction:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      verification:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+    source_claim_id: doi:10.5281/zenodo.24613225#cor-1-derived-11-2-5
+history: []
+disputes: []

@@ -1,0 +1,169 @@
+<svg viewBox="0 0 680 356" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    :root {
+      --lumi-ink: light-dark(#000000, #e0e0e0);
+      --lumi-muted: light-dark(#5f6368, #9aa0a6);
+      --lumi-dim: light-dark(#f2f0f0, #242528);
+      --lumi-bright: light-dark(#ffffff, #1c1c1c);
+      --lumi-container: light-dark(#e8e6e6, #2d2f33);
+      --lumi-outline: light-dark(#727676, #9a9b9c);
+      --lumi-hairline: light-dark(#d8dadc, #36383e);
+      --lumi-accent-bg: light-dark(#dcf1ff, #192967);
+      --lumi-primary: light-dark(#3186ff, #9dd2ff);
+      --lumi-pos-bg: light-dark(#daf9d4, #0d2b1d);
+      --lumi-pos: light-dark(#008052, #50e389);
+      --lumi-warn-bg: light-dark(#fef3d6, #332607);
+      --lumi-warn: light-dark(#997112, #f5d77f);
+      --lumi-sans: 'Google Sans Flex', var(--font-family, 'Google Sans', sans-serif);
+      --lumi-mono: 'Google Sans Code', ui-monospace, monospace;
+    }
+    text { font-weight: 400; stroke: none; }
+    .t-title { font-family: var(--lumi-sans); font-size: 14px; fill: var(--lumi-ink); }
+    .t-sub { font-family: var(--lumi-sans); font-size: 12px; fill: var(--lumi-muted); }
+    .t-mono { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-ink); }
+    .t-mono-muted { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-muted); }
+    .t-mono-pos { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-pos); }
+    .t-mono-warn { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-warn); }
+    .t-mono-pri { font-family: var(--lumi-mono); font-size: 12px; fill: var(--lumi-primary); }
+    .bar-bg { fill: var(--lumi-dim); stroke: none; }
+    .seg-active { fill: var(--lumi-accent-bg); stroke: var(--lumi-primary); stroke-width: 1.25; }
+    .cell-open { fill: var(--lumi-dim); stroke: none; }
+    .cell-exact { fill: var(--lumi-pos-bg); stroke: none; }
+    .cell-gap { fill: var(--lumi-warn-bg); stroke: none; }
+    .cell-selected { fill: var(--lumi-accent-bg); stroke: var(--lumi-primary); stroke-width: 1.5; }
+    .hdr-pill { fill: var(--lumi-container); stroke: none; }
+    .div-line { fill: none; stroke: var(--lumi-hairline); stroke-width: 1; }
+  </style>
+
+  <rect class="bar-bg" x="20" y="16" width="248" height="32" rx="16"/>
+  <text class="t-mono-muted" x="44" y="32" text-anchor="middle" dominant-baseline="central">q=2</text>
+  <text class="t-mono-muted" x="84" y="32" text-anchor="middle" dominant-baseline="central">q=3</text>
+  <rect data-role="edge-pill" class="seg-active" x="106" y="21" width="44" height="22" rx="10"/>
+  <text class="t-mono-pri" x="128" y="32" text-anchor="middle" dominant-baseline="central">q=4</text>
+  <text class="t-mono-muted" x="172" y="32" text-anchor="middle" dominant-baseline="central">q=5</text>
+  <text class="t-mono-muted" x="210" y="32" text-anchor="middle" dominant-baseline="central">q=7</text>
+  <text class="t-mono-muted" x="246" y="32" text-anchor="middle" dominant-baseline="central">q=8</text>
+
+  <rect class="bar-bg" x="278" y="16" width="206" height="32" rx="16"/>
+  <text class="t-sub" x="381" y="32" text-anchor="middle" dominant-baseline="central">Scope: additive_stabilizer</text>
+
+  <rect class="bar-bg" x="494" y="16" width="168" height="32" rx="16"/>
+  <rect data-role="edge-pill" class="seg-active" x="499" y="21" width="66" height="22" rx="10"/>
+  <text class="t-mono-pri" x="532" y="32" text-anchor="middle" dominant-baseline="central">Grid</text>
+  <text class="t-sub" x="612" y="32" text-anchor="middle" dominant-baseline="central">Papers</text>
+
+  <text class="t-sub" x="20" y="68" dominant-baseline="central">Cell format:  claimed | CERTIFIED</text>
+  <rect data-role="edge-pill" class="cell-exact" x="232" y="58" width="96" height="20" rx="10"/>
+  <text class="t-mono-pos" x="280" y="68" text-anchor="middle" dominant-baseline="central">Exact L2/L3</text>
+  <rect data-role="edge-pill" class="cell-gap" x="338" y="58" width="132" height="20" rx="10"/>
+  <text class="t-mono-warn" x="404" y="68" text-anchor="middle" dominant-baseline="central">Uncertified gap</text>
+  <rect data-role="edge-pill" class="cell-selected" x="480" y="58" width="112" height="20" rx="10"/>
+  <text class="t-mono-pri" x="536" y="68" text-anchor="middle" dominant-baseline="central">Selected cell</text>
+
+  <rect class="hdr-pill" x="20" y="92" width="52" height="32" rx="16"/>
+  <text class="t-mono-muted" x="46" y="108" text-anchor="middle" dominant-baseline="central">n \ k</text>
+  <rect class="hdr-pill" x="80" y="92" width="110" height="32" rx="16"/>
+  <text class="t-mono" x="135" y="108" text-anchor="middle" dominant-baseline="central">k = 0</text>
+  <rect class="hdr-pill" x="198" y="92" width="110" height="32" rx="16"/>
+  <text class="t-mono" x="253" y="108" text-anchor="middle" dominant-baseline="central">k = 1</text>
+  <rect class="hdr-pill" x="316" y="92" width="110" height="32" rx="16"/>
+  <text class="t-mono" x="371" y="108" text-anchor="middle" dominant-baseline="central">k = 2</text>
+  <rect class="hdr-pill" x="434" y="92" width="110" height="32" rx="16"/>
+  <text class="t-mono" x="489" y="108" text-anchor="middle" dominant-baseline="central">k = 3</text>
+  <rect class="hdr-pill" x="552" y="92" width="110" height="32" rx="16"/>
+  <text class="t-mono" x="607" y="108" text-anchor="middle" dominant-baseline="central">k = 4</text>
+
+  <rect class="hdr-pill" x="20" y="134" width="52" height="38" rx="16"/>
+  <text class="t-mono" x="46" y="153" text-anchor="middle" dominant-baseline="central">9</text>
+  <rect class="cell-open" x="80" y="134" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="104" y="153" text-anchor="middle" dominant-baseline="central">4-5</text>
+  <line class="div-line" x1="128" y1="141" x2="128" y2="165"/>
+  <text class="t-mono" x="159" y="153" text-anchor="middle" dominant-baseline="central">4-5</text>
+  <rect class="cell-exact" x="198" y="134" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="222" y="153" text-anchor="middle" dominant-baseline="central">5</text>
+  <line class="div-line" x1="246" y1="141" x2="246" y2="165"/>
+  <text class="t-mono-pos" x="277" y="153" text-anchor="middle" dominant-baseline="central">5 L2</text>
+  <rect class="cell-exact" x="316" y="134" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="340" y="153" text-anchor="middle" dominant-baseline="central">4</text>
+  <line class="div-line" x1="364" y1="141" x2="364" y2="165"/>
+  <text class="t-mono-pos" x="395" y="153" text-anchor="middle" dominant-baseline="central">4 L2</text>
+  <rect class="cell-exact" x="434" y="134" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="458" y="153" text-anchor="middle" dominant-baseline="central">4</text>
+  <line class="div-line" x1="482" y1="141" x2="482" y2="165"/>
+  <text class="t-mono-pos" x="513" y="153" text-anchor="middle" dominant-baseline="central">4 L2</text>
+  <rect class="cell-exact" x="552" y="134" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="576" y="153" text-anchor="middle" dominant-baseline="central">3</text>
+  <line class="div-line" x1="600" y1="141" x2="600" y2="165"/>
+  <text class="t-mono-pos" x="631" y="153" text-anchor="middle" dominant-baseline="central">3 L2</text>
+
+  <rect class="hdr-pill" x="20" y="180" width="52" height="38" rx="16"/>
+  <text class="t-mono" x="46" y="199" text-anchor="middle" dominant-baseline="central">10</text>
+  <rect class="cell-exact" x="80" y="180" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="104" y="199" text-anchor="middle" dominant-baseline="central">6</text>
+  <line class="div-line" x1="128" y1="187" x2="128" y2="211"/>
+  <text class="t-mono-pos" x="159" y="199" text-anchor="middle" dominant-baseline="central">6 L2</text>
+  <rect class="cell-gap" x="198" y="180" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="222" y="199" text-anchor="middle" dominant-baseline="central">5</text>
+  <line class="div-line" x1="246" y1="187" x2="246" y2="211"/>
+  <text class="t-mono-warn" x="277" y="199" text-anchor="middle" dominant-baseline="central">4-5</text>
+  <rect class="cell-exact" x="316" y="180" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="340" y="199" text-anchor="middle" dominant-baseline="central">5</text>
+  <line class="div-line" x1="364" y1="187" x2="364" y2="211"/>
+  <text class="t-mono-pos" x="395" y="199" text-anchor="middle" dominant-baseline="central">5 L2</text>
+  <rect class="cell-exact" x="434" y="180" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="458" y="199" text-anchor="middle" dominant-baseline="central">4</text>
+  <line class="div-line" x1="482" y1="187" x2="482" y2="211"/>
+  <text class="t-mono-pos" x="513" y="199" text-anchor="middle" dominant-baseline="central">4 L2</text>
+  <rect class="cell-exact" x="552" y="180" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="576" y="199" text-anchor="middle" dominant-baseline="central">4</text>
+  <line class="div-line" x1="600" y1="187" x2="600" y2="211"/>
+  <text class="t-mono-pos" x="631" y="199" text-anchor="middle" dominant-baseline="central">4 L2</text>
+
+  <rect class="hdr-pill" x="20" y="226" width="52" height="38" rx="16"/>
+  <text class="t-mono" x="46" y="245" text-anchor="middle" dominant-baseline="central">11</text>
+  <rect class="cell-open" x="80" y="226" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="104" y="245" text-anchor="middle" dominant-baseline="central">5-6</text>
+  <line class="div-line" x1="128" y1="233" x2="128" y2="257"/>
+  <text class="t-mono" x="159" y="245" text-anchor="middle" dominant-baseline="central">5-6</text>
+  <rect class="cell-gap" x="198" y="226" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="222" y="245" text-anchor="middle" dominant-baseline="central">5-6</text>
+  <line class="div-line" x1="246" y1="233" x2="246" y2="257"/>
+  <text class="t-mono-warn" x="277" y="245" text-anchor="middle" dominant-baseline="central">--6</text>
+  <rect class="cell-open" x="316" y="226" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="340" y="245" text-anchor="middle" dominant-baseline="central">4-5</text>
+  <line class="div-line" x1="364" y1="233" x2="364" y2="257"/>
+  <text class="t-mono" x="395" y="245" text-anchor="middle" dominant-baseline="central">4-5</text>
+  <rect class="cell-selected" x="434" y="226" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="458" y="245" text-anchor="middle" dominant-baseline="central">5</text>
+  <line class="div-line" x1="482" y1="233" x2="482" y2="257"/>
+  <text class="t-mono-pri" x="513" y="245" text-anchor="middle" dominant-baseline="central">5 L2</text>
+  <rect class="cell-gap" x="552" y="226" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="576" y="245" text-anchor="middle" dominant-baseline="central">4</text>
+  <line class="div-line" x1="600" y1="233" x2="600" y2="257"/>
+  <text class="t-mono-warn" x="631" y="245" text-anchor="middle" dominant-baseline="central">3-4</text>
+
+  <rect class="hdr-pill" x="20" y="272" width="52" height="38" rx="16"/>
+  <text class="t-mono" x="46" y="291" text-anchor="middle" dominant-baseline="central">12</text>
+  <rect class="cell-gap" x="80" y="272" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="104" y="291" text-anchor="middle" dominant-baseline="central">6</text>
+  <line class="div-line" x1="128" y1="279" x2="128" y2="303"/>
+  <text class="t-mono-warn" x="159" y="291" text-anchor="middle" dominant-baseline="central">5-7</text>
+  <rect class="cell-gap" x="198" y="272" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="222" y="291" text-anchor="middle" dominant-baseline="central">5-6</text>
+  <line class="div-line" x1="246" y1="279" x2="246" y2="303"/>
+  <text class="t-mono-warn" x="277" y="291" text-anchor="middle" dominant-baseline="central">--6</text>
+  <rect class="cell-open" x="316" y="272" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="340" y="291" text-anchor="middle" dominant-baseline="central">5-6</text>
+  <line class="div-line" x1="364" y1="279" x2="364" y2="303"/>
+  <text class="t-mono" x="395" y="291" text-anchor="middle" dominant-baseline="central">5-6</text>
+  <rect class="cell-gap" x="434" y="272" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="458" y="291" text-anchor="middle" dominant-baseline="central">4-5</text>
+  <line class="div-line" x1="482" y1="279" x2="482" y2="303"/>
+  <text class="t-mono-warn" x="513" y="291" text-anchor="middle" dominant-baseline="central">--5</text>
+  <rect class="cell-open" x="552" y="272" width="110" height="38" rx="16"/>
+  <text class="t-mono-muted" x="576" y="291" text-anchor="middle" dominant-baseline="central">4-5</text>
+  <line class="div-line" x1="600" y1="279" x2="600" y2="303"/>
+  <text class="t-mono" x="631" y="291" text-anchor="middle" dominant-baseline="central">4-5</text>
+
+  <text class="t-sub" x="20" y="334" dominant-baseline="central">L0 baseline credited to Markus Grassl (CodeTables.de) · Records count CERTIFIED (L2/L3) only</text>
+</svg>

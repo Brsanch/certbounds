@@ -1,0 +1,576 @@
+/* CertBounds static interactivity (no external dependencies) */
+(function () {
+  "use strict";
+
+  const CODETABLES_HOME_URL = "https://www.codetables.de/";
+  const CODETABLES_CITATION_URL = "https://www.codetables.de/citation.php";
+  const CODETABLES_CREDIT = "Markus Grassl, CodeTables.de (L0 foundational baseline)";
+  const EXTERNAL_HTTP_RE = /^https?:\/\/[^\s"'<>]+$/;
+
+  function esc(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeExternalHref(url) {
+    if (typeof url === "string" && EXTERNAL_HTTP_RE.test(url)) {
+      return url;
+    }
+    return null;
+  }
+
+  function isCertifiedSide(sideData) {
+    return Boolean(sideData && (sideData.trust_level === "L2" || sideData.trust_level === "L3"));
+  }
+
+  function shortHash(value) {
+    const str = String(value ?? "");
+    if (str.startsWith("sha256:") && str.length > 20) {
+      return str.slice(0, 15) + "..." + str.slice(-4);
+    }
+    return str;
+  }
+
+  function pad(num, width) {
+    return String(num).padStart(width, "0");
+  }
+
+  function certKindShort(cert) {
+    if (!cert || !cert.certificate_kind) return "certificate";
+    const kind = cert.certificate_kind;
+    if (kind === "stabilizer_and_lrat") return "stab+LRAT";
+    if (kind === "stabilizer_and_logical_cap") return "logical cap";
+    if (kind === "class_nonexistence_lrat") return "class UNSAT";
+    if (kind === "propagation_step") {
+      const rule = cert.propagation && cert.propagation.rule ? cert.propagation.rule : "step";
+      return "prop:" + rule;
+    }
+    if (kind === "closed_form_bound") {
+      return cert.bound_formula === "quantum_singleton" ? "Singleton" : (cert.bound_formula || "closed form");
+    }
+    if (kind === "lean_theorem") return "Lean 4";
+    return kind;
+  }
+
+  function renderContributor(c) {
+    const parts = [esc(c.name)];
+    if (c.orcid) {
+      const orcidHref = "https://orcid.org/" + encodeURIComponent(String(c.orcid));
+      parts.push(
+        '<a href="' + esc(orcidHref) + '" target="_blank" rel="noopener">ORCID ' + esc(c.orcid) + "</a>"
+      );
+    }
+    if (c.github) {
+      const ghHref = "https://github.com/" + encodeURIComponent(String(c.github));
+      parts.push(
+        '<a href="' + esc(ghHref) + '" target="_blank" rel="noopener">@' + esc(c.github) + "</a>"
+      );
+    }
+    if (c.doi) {
+      const doiHref = "https://doi.org/" + encodeURI(String(c.doi));
+      if (safeExternalHref(doiHref)) {
+        parts.push(
+          '<a href="' + esc(doiHref) + '" target="_blank" rel="noopener">doi:' + esc(c.doi) + "</a>"
+        );
+      }
+    }
+    if (c.role && c.role !== "human") {
+      parts.push("[" + esc(c.role) + "]");
+    }
+    return parts.join(" ");
+  }
+
+  function renderSourceList(sources) {
+    if (!Array.isArray(sources) || !sources.length) return "";
+    return sources
+      .map(function (src) {
+        const bits = [];
+        if (src.doi) {
+          const doiHref = "https://doi.org/" + encodeURI(String(src.doi));
+          if (safeExternalHref(doiHref)) {
+            bits.push(
+              '<a href="' + esc(doiHref) + '" target="_blank" rel="noopener">doi:' + esc(src.doi) + "</a>"
+            );
+          }
+        }
+        if (src.arxiv) {
+          const ver = src.version || "";
+          const arxivHref = "https://arxiv.org/abs/" + encodeURIComponent(String(src.arxiv) + String(ver));
+          bits.push(
+            '<a href="' + esc(arxivHref) + '" target="_blank" rel="noopener">arXiv:' +
+              esc(String(src.arxiv) + String(ver)) + "</a>"
+          );
+        }
+        const safeRepo = safeExternalHref(src.repo_url);
+        if (safeRepo) {
+          const href = src.commit
+            ? safeRepo + "/tree/" + encodeURIComponent(String(src.commit))
+            : safeRepo;
+          const label = src.commit
+            ? safeRepo.replace(/^https?:\/\//, "") + "@" + String(src.commit).slice(0, 8)
+            : safeRepo.replace(/^https?:\/\//, "");
+          if (safeExternalHref(href)) {
+            bits.push('<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + "</a>");
+          }
+        }
+        const safeCt = safeExternalHref(src.codetables_url);
+        if (safeCt) {
+          bits.push(
+            '<a href="' + esc(safeCt) + '" target="_blank" rel="noopener">CodeTables.de entry</a>'
+          );
+        }
+        if (src.accessed) {
+          bits.push("accessed " + esc(src.accessed));
+        }
+        let html = '<div class="meta-line">' + bits.join(" &middot; ");
+        if (src.credit_note) {
+          html += " &mdash; " + esc(src.credit_note);
+        }
+        html += "</div>";
+        return html;
+      })
+      .join("");
+  }
+
+  function renderCertifiedSideRow(symbol, sideData, base) {
+    if (!isCertifiedSide(sideData)) {
+      return (
+        '<div class="bound-row">' +
+        '<span class="bound-expr mono">' + symbol + " &mdash;</span>" +
+        '<span class="pill pill-muted">Uncertified</span>' +
+        '<span class="meta-line">No CI-checked certificate recorded yet.</span>' +
+        "</div>"
+      );
+    }
+    const kindLabel = esc(sideData.trust_level) + " " + esc(certKindShort(sideData.certificate));
+    let detail = '<code title="' + esc(sideData.verification_id) + '">' + esc(shortHash(sideData.verification_id)) + "</code>";
+    if (
+      sideData.certificate &&
+      sideData.certificate.artifact_id &&
+      sideData.certificate.artifact_id !== sideData.verification_id
+    ) {
+      detail += ' &middot; artifact <code title="' + esc(sideData.certificate.artifact_id) + '">' +
+        esc(shortHash(sideData.certificate.artifact_id)) + "</code>";
+    }
+    if (sideData.certificate && sideData.certificate.lrat_sha256) {
+      detail += ' &middot; LRAT <code title="' + esc(sideData.certificate.lrat_sha256) + '">' +
+        esc(shortHash(sideData.certificate.lrat_sha256)) + "</code>";
+    }
+    if (sideData.certificate && sideData.certificate.propagation) {
+      const p = sideData.certificate.propagation;
+      const parentUrl = base + "cells/" + encodeURIComponent(String(p.parent_cell_id)) + "/index.html";
+      detail += ' &middot; ' + esc(p.rule) + " (" + esc(p.direction) + ') from <a href="' + esc(parentUrl) + '">' +
+        esc(p.parent_cell_id) + "</a>";
+    }
+    if (sideData.certificate && sideData.certificate.lean_decl) {
+      detail += " &middot; <code>" + esc(sideData.certificate.lean_decl) + "</code>";
+    }
+    return (
+      '<div class="bound-row">' +
+      '<span class="bound-expr mono">' + symbol + " " + esc(sideData.value) + "</span>" +
+      '<span class="pill pill-pos">' + kindLabel + "</span>" +
+      '<span class="meta-line">' + detail + "</span>" +
+      "</div>"
+    );
+  }
+
+  function renderDrawerHtml(entry, q, base) {
+    const rec = entry.record || null;
+    const n = entry.n;
+    const k = entry.k;
+    const cellId = entry.cell_id;
+    const ctUrl = safeExternalHref(entry.codetables_url) || CODETABLES_HOME_URL;
+    const yamlRel = "cells/q=" + pad(q, 2) + "/n=" + pad(n, 4) + "/k=" + pad(k, 4) + ".yaml";
+
+    let statusPill = '<span class="pill pill-muted">EMPTY CELL</span>';
+    if (entry.is_exact_certified && !entry.has_gap && entry.certified && entry.certified.d_lower !== null) {
+      statusPill = '<span class="pill pill-pos">EXACT d = ' + esc(entry.certified.d_lower) + "</span>";
+    } else if (entry.certified && entry.certified.d_lower !== null && entry.certified.d_upper === null) {
+      statusPill =
+        '<span class="pill pill-pri">CERTIFIED d &ge; ' + esc(entry.certified.d_lower) +
+        " (" + esc(entry.certified.d_lower_trust) + ") &middot; UPPER UNCERTIFIED</span>";
+    } else if (entry.certified && entry.certified.d_upper !== null && entry.certified.d_lower === null) {
+      statusPill =
+        '<span class="pill pill-pri">CERTIFIED d &le; ' + esc(entry.certified.d_upper) +
+        " (" + esc(entry.certified.d_upper_trust) + ") &middot; LOWER UNCERTIFIED</span>";
+    } else if (entry.certified && entry.certified.d_lower !== null && entry.certified.d_upper !== null) {
+      statusPill =
+        '<span class="pill pill-pri">CERTIFIED ' + esc(entry.certified.d_lower) +
+        " &le; d &le; " + esc(entry.certified.d_upper) + "</span>";
+    } else if (entry.has_record) {
+      statusPill = '<span class="pill pill-warn">UNCERTIFIED (CLAIMED L0 ONLY)</span>';
+    }
+
+    const verifyCmd = entry.has_record
+      ? "./certify verify " + yamlRel
+      : "./certify code --q " + q + " --generators <path> --d-target <d> --solve-lrat --propagate";
+
+    let standaloneLink = "";
+    if (entry.has_record) {
+      standaloneLink =
+        '<a class="pill pill-outline" href="' + esc(base + "cells/" + encodeURIComponent(String(cellId)) + "/index.html") +
+        '">Standalone page &rarr;</a>';
+    }
+
+    // Claimed card
+    let claimedHeading = "None recorded";
+    let claimedBody = '<div class="meta-line">No claimed YAML entry is recorded for this cell yet.</div>';
+    if (rec && rec.claimed) {
+      const dl = rec.claimed.d_lower ? rec.claimed.d_lower.value : null;
+      const du = rec.claimed.d_upper ? rec.claimed.d_upper.value : null;
+      if (dl !== null && du !== null) {
+        claimedHeading = esc(dl) + " &le; d &le; " + esc(du);
+      } else if (dl !== null) {
+        claimedHeading = "d &ge; " + esc(dl);
+      } else if (du !== null) {
+        claimedHeading = "d &le; " + esc(du);
+      }
+      const chunks = [];
+      if (rec.claimed.d_lower) {
+        chunks.push(
+          '<div class="meta-line"><strong>d &ge; ' + esc(rec.claimed.d_lower.value) + "</strong> (" +
+            esc(rec.claimed.d_lower.trust_level) + " &middot; <code>" + esc(rec.claimed.d_lower.source_type) +
+            "</code>)</div>" + renderSourceList(rec.claimed.d_lower.sources)
+        );
+      }
+      if (rec.claimed.d_upper) {
+        chunks.push(
+          '<div class="meta-line"><strong>d &le; ' + esc(rec.claimed.d_upper.value) + "</strong> (" +
+            esc(rec.claimed.d_upper.trust_level) + " &middot; <code>" + esc(rec.claimed.d_upper.source_type) +
+            "</code>)</div>" + renderSourceList(rec.claimed.d_upper.sources)
+        );
+      }
+      claimedBody = chunks.join("") || '<div class="meta-line">No claimed baseline entries recorded.</div>';
+    }
+
+    // Certified card
+    const certLower = rec && rec.certified ? rec.certified.d_lower : null;
+    const certUpper = rec && rec.certified ? rec.certified.d_upper : null;
+    const hasCertLower = isCertifiedSide(certLower);
+    const hasCertUpper = isCertifiedSide(certUpper);
+    let linkedClaimsHtml = "";
+    if (Array.isArray(entry.linked_claims) && entry.linked_claims.length) {
+      const items = entry.linked_claims
+        .map(function (lc) {
+          const href = base + String(lc.paper_html_url ?? "").replace(/^\//, "");
+          return (
+            '<div class="meta-line">Linked claim: <a class="mono" href="' + esc(href) + '">' +
+            esc(lc.claim_id) + " &rarr;</a> (" + esc(lc.status) + " &middot; " +
+            esc(lc.highest_trust_level) + ")</div>"
+          );
+        })
+        .join("");
+      linkedClaimsHtml = '<div class="linked-claims-list">' + items + "</div>";
+    }
+
+    // CodeTables.de credit bar (always shown on every cell)
+    const ctNote = entry.has_codetables_import
+      ? "Cell YAML includes codetables_import provenance."
+      : "Baseline credit and navigation link (cell bounds above reflect committed YAML provenance).";
+
+    // Scope & subfamily card
+    const scopeLines = [];
+    if (rec) {
+      scopeLines.push('<div class="meta-line"><strong>Default family:</strong> <code>' + esc(rec.default_family) + "</code></div>");
+      if (hasCertLower && certLower.scope) {
+        const s = certLower.scope;
+        scopeLines.push(
+          '<div class="meta-line"><strong>Certified d_lower scope:</strong> <code>' + esc(s.code_family) +
+            "</code>" + (s.subfamily ? " (<code>" + esc(s.subfamily) + "</code>)" : "") +
+            " &middot; distance_mode: <code>" + esc(s.distance_mode) +
+            "</code> &middot; assumptions: <code>" + esc(JSON.stringify(s.assumptions || [])) + "</code></div>" +
+            '<div class="meta-line"><strong>Proves:</strong> ' + esc(s.proves) + "</div>"
+        );
+      }
+      if (hasCertUpper && certUpper.scope) {
+        const s = certUpper.scope;
+        scopeLines.push(
+          '<div class="meta-line"><strong>Certified d_upper scope:</strong> <code>' + esc(s.code_family) +
+            "</code>" + (s.subfamily ? " (<code>" + esc(s.subfamily) + "</code>)" : "") +
+            " &middot; distance_mode: <code>" + esc(s.distance_mode) +
+            "</code> &middot; assumptions: <code>" + esc(JSON.stringify(s.assumptions || [])) + "</code></div>" +
+            '<div class="meta-line"><strong>Proves:</strong> ' + esc(s.proves) + "</div>"
+        );
+      }
+      if (rec.claimed) {
+        const certFlags = { d_lower: hasCertLower, d_upper: hasCertUpper };
+        ["d_lower", "d_upper"].forEach(function (side) {
+          if (certFlags[side]) return;
+          if (rec.claimed[side] && rec.claimed[side].scope) {
+            const s = rec.claimed[side].scope;
+            const subPart = s.subfamily ? " (<code>" + esc(s.subfamily) + "</code>)" : "";
+            scopeLines.push(
+              '<div class="meta-line"><strong>Claimed ' + esc(side) + ' scope (uncertified):</strong> <code>' +
+                esc(s.code_family) + "</code>" + subPart + " &middot; distance_mode: <code>" + esc(s.distance_mode) +
+                "</code> &mdash; " + esc(s.proves) + "</div>"
+            );
+          }
+        });
+      }
+      if (Array.isArray(rec.subfamily_bounds) && rec.subfamily_bounds.length) {
+        const pills = rec.subfamily_bounds
+          .map(function (sb) {
+            const b = sb.bound;
+            const op = sb.direction === "upper" ? "&le;" : "&ge;";
+            const fam = b.scope.subfamily ? b.scope.code_family + " " + b.scope.subfamily : b.scope.code_family;
+            return (
+              '<span class="pill pill-muted">' + esc(fam) + ": d " + op + " " +
+              esc(b.value) + " (" + esc(b.trust_level) + ")</span>"
+            );
+          })
+          .join("");
+        scopeLines.push('<div class="subfamily-list">' + pills + "</div>");
+      }
+      if (Array.isArray(rec.disputes) && rec.disputes.length) {
+        rec.disputes.forEach(function (disp) {
+          scopeLines.push(
+            '<div class="dispute-box"><strong>Diagnostic (' + esc(disp.category) + " &middot; status: " +
+              esc(disp.status) + "):</strong> " + esc(disp.diagnostic_note) + "</div>"
+          );
+        });
+      }
+    } else {
+      scopeLines.push(
+        '<div class="meta-line">No YAML record exists in <code>cells/</code> for <code>' + esc(cellId) +
+          "</code>. CertBounds leaves unseeded cells empty rather than inventing numerical bounds.</div>"
+      );
+    }
+
+    // Credits footer (strictly L2 / L3 certified entries only)
+    const creditItems = [];
+    if (rec && rec.certified) {
+      ["d_lower", "d_upper"].forEach(function (side) {
+        const entrySide = rec.certified[side];
+        if (!isCertifiedSide(entrySide) || !entrySide.credits) return;
+        ["construction", "verification", "curation"].forEach(function (roleKey) {
+          if (Array.isArray(entrySide.credits[roleKey]) && entrySide.credits[roleKey].length) {
+            creditItems.push(
+              "<span><strong>" + esc(roleKey.charAt(0).toUpperCase() + roleKey.slice(1)) + " (" + esc(side) + "):</strong> " +
+                entrySide.credits[roleKey].map(renderContributor).join(", ") + "</span>"
+            );
+          }
+        });
+        if (entrySide.verified_at) {
+          creditItems.push("<span><strong>Verified at:</strong> <code>" + esc(entrySide.verified_at) + "</code></span>");
+        }
+      });
+    }
+    if (!creditItems.length) {
+      creditItems.push("<span>No certified verification credits recorded yet.</span>");
+    }
+
+    return (
+      '<div class="drawer-card-wrap" data-drawer-cell="' + esc(cellId) + '">' +
+      '<div class="drawer-header">' +
+      '<div class="drawer-title-group">' +
+      '<h2 class="drawer-title">Cell [[' + esc(n) + ", " + esc(k) + ", d]]<sub>" + esc(q) + "</sub> &middot; <code>" + esc(cellId) + "</code></h2>" +
+      statusPill +
+      "</div>" +
+      '<div class="drawer-actions">' +
+      '<span class="pill pill-outline mono">' + esc(verifyCmd) + "</span>" +
+      standaloneLink +
+      "</div>" +
+      "</div>" +
+      '<div class="drawer-two-col">' +
+      '<section class="card-dim">' +
+      '<div class="card-label">Claimed baseline (L0 / L1)</div>' +
+      '<div class="bound-big">' + claimedHeading + "</div>" +
+      claimedBody +
+      "</section>" +
+      '<section class="card-cert">' +
+      '<div class="card-label">Certified record (official L2 / L3 only)</div>' +
+      renderCertifiedSideRow("d &ge;", certLower, base) +
+      renderCertifiedSideRow("d &le;", certUpper, base) +
+      linkedClaimsHtml +
+      "</section>" +
+      "</div>" +
+      '<div class="codetables-bar">' +
+      '<div><strong>Foundational L0 baseline credit:</strong> ' + esc(CODETABLES_CREDIT) +
+      ' &middot; <span class="meta-line">' + esc(ctNote) + "</span></div>" +
+      '<div class="codetables-links">' +
+      '<a href="' + esc(ctUrl) + '" target="_blank" rel="noopener">View [[' + esc(n) + ", " + esc(k) + "]]<sub>" + esc(q) + "</sub> on CodeTables.de &nearr;</a>" +
+      '<a href="' + esc(CODETABLES_CITATION_URL) + '" target="_blank" rel="noopener">CodeTables citation guide</a>' +
+      "</div>" +
+      "</div>" +
+      '<section class="card-dim">' +
+      '<div class="card-label">Scope &amp; Subfamily Bounds</div>' +
+      scopeLines.join("") +
+      "</section>" +
+      '<div class="credits-bar">' +
+      creditItems.join("") +
+      "</div>" +
+      "</div>"
+    );
+  }
+
+  function initGridPage() {
+    const gridTable = document.getElementById("qec-grid");
+    const drawerRegion = document.getElementById("cell-drawer-region");
+    if (!gridTable || !drawerRegion) return;
+
+    const q = Number(document.body.getAttribute("data-q"));
+    const base = document.body.getAttribute("data-base") || "";
+    let cellMap = null;
+    let activeCellId = null;
+
+    function loadGridData() {
+      if (cellMap !== null) return Promise.resolve(cellMap);
+      return fetch(base + "api/grid-q" + q + ".json")
+        .then(function (resp) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          return resp.json();
+        })
+        .then(function (payload) {
+          const map = new Map();
+          (payload.cells || []).forEach(function (entry) {
+            map.set(entry.cell_id, entry);
+          });
+          cellMap = map;
+          return map;
+        });
+    }
+
+    function selectCell(cellId, scrollToCell) {
+      if (!cellId || !/^q[0-9]+-n[0-9]+-k[0-9]+$/.test(cellId)) return;
+      if (activeCellId) {
+        const prev = gridTable.querySelector('[data-cell-id="' + activeCellId + '"]');
+        if (prev) prev.classList.remove("cell-selected");
+      }
+      const next = gridTable.querySelector('[data-cell-id="' + cellId + '"]');
+      if (next) {
+        next.classList.add("cell-selected");
+        if (scrollToCell) {
+          next.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      }
+      activeCellId = cellId;
+
+      loadGridData()
+        .then(function (map) {
+          const entry = map.get(cellId);
+          if (!entry) return;
+          drawerRegion.innerHTML = renderDrawerHtml(entry, q, base);
+        })
+        .catch(function (err) {
+          drawerRegion.innerHTML =
+            '<div class="drawer-placeholder">Unable to load cell data for <code>' +
+            esc(cellId) + "</code> (" + esc(err.message) + "). Open the standalone cell page directly.</div>";
+        });
+    }
+
+    gridTable.addEventListener("click", function (ev) {
+      const link = ev.target.closest("a.grid-cell");
+      if (!link) return;
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      const cellId = link.getAttribute("data-cell-id");
+      if (cellId) {
+        window.history.replaceState(null, "", "#cell=" + encodeURIComponent(cellId));
+        selectCell(cellId, false);
+        drawerRegion.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+
+    document.querySelectorAll("a.quick-chip[data-cell-id]").forEach(function (chip) {
+      chip.addEventListener("click", function (ev) {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        const cellId = chip.getAttribute("data-cell-id");
+        if (cellId) {
+          window.history.replaceState(null, "", "#cell=" + encodeURIComponent(cellId));
+          selectCell(cellId, true);
+        }
+      });
+    });
+
+    // Grid display filter buttons
+    const filterButtons = document.querySelectorAll("[data-grid-filter]");
+    function applyFilter(mode) {
+      filterButtons.forEach(function (btn) {
+        btn.classList.toggle("is-active", btn.getAttribute("data-grid-filter") === mode);
+      });
+      const rows = Array.from(gridTable.querySelectorAll("tbody tr[data-n]"));
+      const visibleCols = new Set();
+
+      rows.forEach(function (tr) {
+        const links = Array.from(tr.querySelectorAll("a.grid-cell"));
+        let rowMatches = mode === "all";
+        links.forEach(function (a) {
+          const state = a.getAttribute("data-state");
+          const hasCert = a.getAttribute("data-has-certified") === "true";
+          const kVal = a.getAttribute("data-k");
+          let cellMatch = false;
+          if (mode === "all") cellMatch = true;
+          else if (mode === "populated") cellMatch = state !== "empty";
+          else if (mode === "gaps") cellMatch = state === "gap";
+          else if (mode === "certified") cellMatch = hasCert;
+          if (cellMatch) {
+            rowMatches = true;
+            visibleCols.add(kVal);
+          }
+        });
+        tr.classList.toggle("is-hidden", !rowMatches);
+      });
+
+      const headerCols = Array.from(gridTable.querySelectorAll("thead th[data-k]"));
+      headerCols.forEach(function (th) {
+        const kVal = th.getAttribute("data-k");
+        const showCol = mode === "all" || visibleCols.has(kVal);
+        th.classList.toggle("is-hidden", !showCol);
+      });
+
+      rows.forEach(function (tr) {
+        Array.from(tr.querySelectorAll("td[data-k]")).forEach(function (td) {
+          const kVal = td.getAttribute("data-k");
+          const showCol = mode === "all" || visibleCols.has(kVal);
+          td.classList.toggle("is-hidden", !showCol);
+        });
+      });
+    }
+
+    filterButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyFilter(btn.getAttribute("data-grid-filter") || "all");
+      });
+    });
+
+    function openFromHash() {
+      const hash = window.location.hash || "";
+      const match = hash.match(/cell=([^&]+)/);
+      if (match) {
+        selectCell(decodeURIComponent(match[1]), true);
+      }
+    }
+
+    window.addEventListener("hashchange", openFromHash);
+    openFromHash();
+  }
+
+  function initPaperFilters() {
+    const buttons = document.querySelectorAll("[data-status-filter]");
+    const cards = document.querySelectorAll("[data-claim-status]");
+    if (!buttons.length || !cards.length) return;
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const target = btn.getAttribute("data-status-filter") || "all";
+        buttons.forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        cards.forEach(function (card) {
+          const st = card.getAttribute("data-claim-status");
+          card.classList.toggle("is-hidden", target !== "all" && st !== target);
+        });
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    initGridPage();
+    initPaperFilters();
+  });
+})();

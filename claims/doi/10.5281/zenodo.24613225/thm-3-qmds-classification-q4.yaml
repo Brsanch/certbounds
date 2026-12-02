@@ -1,0 +1,36 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24613225#thm-3-qmds-classification-q4
+source:
+  doi: 10.5281/zenodo.24613225
+  repo_url: https://github.com/Brsanch/ququad-qmds-classification
+  commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
+  locator: Theorem 3, Proposition 1, and Proposition 2
+  authors:
+  - Bryan Sanchez
+  year: 2026
+  accessed: '2026-12-01'
+statement:
+  kind: family_classification
+  linked_cells:
+  - q4-n9-k1
+  - q4-n10-k0
+  - q4-n10-k2
+  - q4-n11-k3
+  - q4-n12-k2
+  - q4-n12-k4
+  - q4-n13-k1
+  - q4-n14-k0
+  - q4-n17-k9
+  declared_scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Among all 29 Singleton-admissible ququart QMDS parameters with 5 <= d <= 9 and 9 <= n <= 17, F_16-linear or F_4-linear
+      codes exist iff (n, k, d) in {(9, 1, 5), (10, 0, 6), (11, 3, 5), (17, 9, 5)} (not CI-rechecked as a full classification
+      in this repo).
+  summary: Complete classification of F_16- and F_4-linear q=4 QMDS codes for d >= 5 and 9 <= n <= 17.
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []
