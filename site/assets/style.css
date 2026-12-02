@@ -50,11 +50,14 @@ body {
   font-family: var(--lumi-sans);
   font-size: 14px;
   line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 a {
   color: var(--lumi-primary);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 a:hover {
@@ -65,12 +68,15 @@ code,
 .mono {
   font-family: var(--lumi-mono);
   font-size: 12px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .page-shell {
   max-width: 1320px;
   margin: 0 auto;
   padding: 20px 24px 48px;
+  min-width: 0;
 }
 
 /* Header & top control bars (grid-view.svg) */
@@ -248,6 +254,15 @@ code,
   background: var(--lumi-bright);
   border: 1px solid var(--lumi-outline);
   color: var(--lumi-ink);
+}
+
+/* Long CLI commands and identifiers must wrap instead of stretching the page. */
+.pill.mono,
+.drawer-actions .pill {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .stats-strip {
@@ -535,6 +550,8 @@ code,
   padding: 12px 20px;
   border-radius: 20px;
   background: var(--lumi-dim);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .drawer-title-group {
@@ -542,12 +559,15 @@ code,
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .drawer-title {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .drawer-actions {
@@ -555,6 +575,8 @@ code,
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .drawer-two-col {
@@ -566,6 +588,32 @@ code,
 @media (max-width: 780px) {
   .drawer-two-col {
     grid-template-columns: 1fr;
+  }
+
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .page-shell {
+    padding: 16px 14px 40px;
+  }
+
+  .nav-bar {
+    margin-left: 0;
+  }
+
+  .pill {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+
+  .paper-id-line,
+  .paper-title,
+  .claim-headline {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 }
 
