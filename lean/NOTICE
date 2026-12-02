@@ -8,8 +8,10 @@ used in the analysis of [[11, 2, 5]]_3. They do not by themselves prove
 nonexistence of an entire cell, and CertBounds does not promote any
 cell's d_upper to L3 on the strength of these duals alone.
 
-QuantumBounds.singleton_bound is not present in this development and is
-not formalized here.
+The vendored QeccFarkas development does not contain a Singleton bound.
+The quantum Singleton bound used for L3 cells lives in the separate,
+original CertBounds/ library in this directory (see
+docs/design/lean-l3-ci.md); it is not part of the vendored copy.
 
 ------------------------------------------------------------------------
 License (see also ../LICENSE):

@@ -192,12 +192,42 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     cells = _load_all_cells()
     claims = _load_all_claims()
 
-    # Lean comparator is not wired into CI, so NO seeded cell or claim may declare L3
+    # L3 is allowed only for Lean-comparator-checked quantum Singleton upper bounds on k >= 1
+    # cells (additive_stabilizer, degenerate). Everything else stays at L2.
+    l3_singleton_cells = {
+        "q4-n9-k1",
+        "q4-n10-k2",
+        "q4-n11-k2",
+        "q4-n11-k3",
+        "q4-n12-k2",
+        "q4-n12-k3",
+        "q4-n12-k4",
+        "q4-n13-k1",
+        "q4-n17-k9",
+    }
+    seen_l3: set[str] = set()
     for cid, cell in cells.items():
         cert = cell.get("certified") or {}
         for side in ("d_lower", "d_upper"):
-            if side in cert:
-                assert cert[side]["trust_level"] == "L2", f"{cid}.certified.{side} must not exceed L2 without Lean CI"
+            if side not in cert:
+                continue
+            if cert[side]["trust_level"] == "L3":
+                assert side == "d_upper", f"{cid}.certified.{side}: L3 only for Singleton d_upper"
+                params = cell["parameters"]
+                n_i, k_i = params["n"], params["k"]
+                assert k_i >= 1
+                assert cert[side]["value"] == (n_i - k_i) // 2 + 1
+                assert cert[side]["certificate"] == {
+                    "certificate_kind": "closed_form_bound",
+                    "bound_formula": "quantum_singleton",
+                    "lean_decl": f"CertBounds.Cells.q{params['q']}_n{n_i}_k{k_i}_d_upper",
+                }
+                assert cert[side]["scope"]["code_family"] == "additive_stabilizer"
+                assert cert[side]["scope"]["distance_mode"] == "degenerate"
+                seen_l3.add(cid)
+            else:
+                assert cert[side]["trust_level"] == "L2", f"{cid}.certified.{side} unexpected trust level"
+    assert seen_l3 == l3_singleton_cells
     for claim_id, claim in claims.items():
         assert claim["highest_trust_level"] in {"L0", "L1", "L2"}, f"{claim_id} unexpected trust level"
         if claim["status"] == "literature-cited":
@@ -216,7 +246,8 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert c_11_3_5["certified"]["d_lower"]["trust_level"] == "L2"
     assert c_11_3_5["certified"]["d_lower"]["scope"]["code_family"] == "fq2_hermitian"
     assert c_11_3_5["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
-    assert "d_upper" not in c_11_3_5["certified"]
+    assert c_11_3_5["certified"]["d_upper"]["value"] == 5
+    assert c_11_3_5["certified"]["d_upper"]["trust_level"] == "L3"
 
     assert cells["q4-n11-k2"]["certified"]["d_lower"]["value"] == 5
     assert cells["q4-n11-k2"]["certified"]["d_lower"]["scope"]["code_family"] == "fq_linear_stabilizer"
@@ -270,13 +301,14 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         ).read_text(encoding="utf-8")
     )["distance_unsat"]
 
-    # [[17, 9, 5]]_4: L2 d_lower only (Release-backed unique GRS proof). Singleton d_upper stays claimed.
+    # [[17, 9, 5]]_4: L2 d_lower (Release-backed unique GRS proof) and L3 Lean Singleton d_upper.
     c_17_9_5 = cells["q4-n17-k9"]
     assert c_17_9_5["certified"]["d_lower"]["value"] == 5
     assert c_17_9_5["certified"]["d_lower"]["trust_level"] == "L2"
     assert c_17_9_5["certified"]["d_lower"]["scope"]["code_family"] == "fq2_hermitian"
     assert c_17_9_5["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
-    assert "d_upper" not in c_17_9_5["certified"]
+    assert c_17_9_5["certified"]["d_upper"]["value"] == 5
+    assert c_17_9_5["certified"]["d_upper"]["trust_level"] == "L3"
     assert c_17_9_5["claimed"]["d_upper"]["value"] == 5
 
     # Qutrit stabilizer AME(n, 3) existence vs nonexistence cells

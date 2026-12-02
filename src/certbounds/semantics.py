@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import rfc8785
 
+from certbounds import lean_l3
 from certbounds.diagnostics import Diagnostic, json_pointer
 from certbounds.schemas import SchemaBundle, validate_structured_file
 
@@ -782,14 +783,47 @@ def _check_closed_form_and_l3_gate(
                 )
 
     if require_certificates and cert_kind in {"lean_theorem", "closed_form_bound"}:
-        diagnostics.append(
-            Diagnostic(
-                display_path,
-                entry_ptr + "/certificate/certificate_kind",
-                "l3_lean_verifier_unimplemented",
-                f"L3 certificate_kind={cert_kind!r} fails closed under --require-certificates until a Lean declaration/type/commit comparator is wired",
+        # L3 passes only through the Lean declaration comparator (lean_l3); anything it
+        # does not cover, or any obligation missing from a valid comparator report, fails closed.
+        try:
+            obligation = lean_l3.l3_obligation(
+                cert_ptr=cert_ptr,
+                scope=scope,
+                bound_value=bound_value,
+                direction=direction,
+                q=q,
+                n=n,
+                k=k,
             )
-        )
+        except lean_l3.L3Unsupported as exc:
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    entry_ptr + "/certificate/certificate_kind",
+                    "l3_lean_verifier_unimplemented",
+                    f"L3 certificate_kind={cert_kind!r} fails closed under --require-certificates: {exc}",
+                )
+            )
+        else:
+            report, problems = lean_l3.load_report_from_env()
+            if report is None:
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        entry_ptr + "/certificate/lean_decl",
+                        "l3_comparator_report_missing",
+                        "L3 bound fails closed without a valid Lean comparator report: " + "; ".join(problems),
+                    )
+                )
+            elif not lean_l3.report_accepts(report, obligation):
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        entry_ptr + "/certificate/lean_decl",
+                        "l3_comparator_not_passed",
+                        f"Lean comparator report has no passing entry for {obligation['lean_decl']} : {obligation['statement']}",
+                    )
+                )
 
     return diagnostics
 

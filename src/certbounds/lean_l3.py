@@ -1,0 +1,515 @@
+# SPDX-License-Identifier: MIT
+"""L3 Lean declaration comparator driver.
+
+For every L3 bound whose certificate is wired to Lean, this module generates
+the canonical Lean statement from the record's own parameters (q, n, k, bound
+direction, value) and asks Lean, through the pinned `#certbounds_l3_check`
+command in `lean/CertBounds/Comparator.lean`, to confirm that
+
+* the named declaration exists and is a theorem,
+* its type is syntactically the generated statement, and
+* its axioms are a subset of {propext, Classical.choice, Quot.sound}.
+
+Only `closed_form_bound` / `quantum_singleton` upper bounds on `k >= 1` cells,
+scoped to `additive_stabilizer` with degenerate distance, are wired. Every
+other L3 pointer fails closed (`L3Unsupported`).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from typing import Any, Iterable, Mapping
+
+import yaml
+
+SPEC_REL = Path("lean/CertBounds/Spec.lean")
+COMPARATOR_REL = Path("lean/CertBounds/Comparator.lean")
+CELLS_MODULE_REL = Path("lean/CertBounds/Cells.lean")
+LEAN_DIR_REL = Path("lean")
+CHECK_FILE_REL = Path("lean/.lake/certbounds-l3/L3Check.lean")
+MUTANT_FILE_REL = Path("lean/.lake/certbounds-l3/L3Mutants.lean")
+
+# Pins: any edit to the trusted definitions or the comparator must update these.
+SPEC_SHA256 = "sha256:0b9d4104ac50eebf661ffe99823f4deaf652f6bdff51258a72dbc9cf5236d7ce"
+COMPARATOR_SHA256 = "sha256:2c0bc4a909192f032cd0dd137f6ef3e633c7a2d140b2673db5748a18243c23a7"
+
+REPORT_ENV = "CERTBOUNDS_L3_REPORT"
+REPORT_SCHEMA = "certbounds-l3-report-v1"
+ALLOWED_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
+
+SUPPORTED_SCOPE_FAMILY = "additive_stabilizer"
+SUPPORTED_DISTANCE_MODE = "degenerate"
+LEAN_DECL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_']*(\.[A-Za-z_][A-Za-z0-9_']*)+$")
+_LINE_RE = re.compile(r"^(?P<file>[^:\n]*L3(?:Check|Mutants)\.lean):(?P<line>\d+):(?P<col>\d+): (?P<sev>error|info|warning): (?P<msg>.*)$")
+
+
+class L3Unsupported(ValueError):
+    """Raised when an L3 pointer is not covered by the comparator (fails closed)."""
+
+
+def _is_int(x: Any) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def prime_power(q: int) -> tuple[int, int] | None:
+    """Return (p, m) with q == p**m and p prime, or None."""
+    if not _is_int(q) or q < 2:
+        return None
+    p = 2
+    while p * p <= q and q % p != 0:
+        p += 1
+    if q % p != 0:
+        p = q
+    m, rest = 0, q
+    while rest % p == 0:
+        rest //= p
+        m += 1
+    return (p, m) if rest == 1 else None
+
+
+def singleton_ceiling(n: int, k: int) -> int:
+    return (n - k) // 2 + 1
+
+
+def canonical_statement(q: int, n: int, k: int, direction: str, value: int) -> str:
+    """Canonical Lean statement for a bound on cell (q, n, k), generated from parameters only."""
+    pm = prime_power(q)
+    if pm is None:
+        raise L3Unsupported(f"q={q!r} is not a prime power")
+    if not all(_is_int(x) and x >= 0 for x in (n, k, value)):
+        raise L3Unsupported("n, k, and the bound value must be non-negative integers")
+    p, m = pm
+    if direction == "upper":
+        return f"CertBounds.Spec.UpperBound {p} {m} {n} {k} {value}"
+    if direction == "lower":
+        return f"CertBounds.Spec.LowerBound {p} {m} {n} {k} {value}"
+    raise L3Unsupported(f"unknown bound direction {direction!r}")
+
+
+def l3_obligation(
+    *,
+    cert_ptr: Mapping[str, Any],
+    scope: Mapping[str, Any],
+    bound_value: Any,
+    direction: str | None,
+    q: Any,
+    n: Any,
+    k: Any,
+) -> dict[str, Any]:
+    """Return the comparator obligation for an L3 pointer or raise L3Unsupported."""
+    kind = cert_ptr.get("certificate_kind")
+    if kind != "closed_form_bound":
+        raise L3Unsupported(
+            f"certificate_kind={kind!r} is not wired to the comparator (only closed_form_bound/quantum_singleton)"
+        )
+    formula = cert_ptr.get("bound_formula")
+    if formula != "quantum_singleton":
+        raise L3Unsupported(f"bound_formula={formula!r} has no Lean formalization (only quantum_singleton)")
+    if direction != "upper":
+        raise L3Unsupported("quantum_singleton certifies only d_upper")
+    if not (_is_int(q) and _is_int(n) and _is_int(k)):
+        raise L3Unsupported("cell parameters must be integers")
+    if k < 1 or k > n:
+        raise L3Unsupported(
+            "quantum_singleton L3 requires 1 <= k <= n (k = 0 uses pure distance, which the Lean spec does not model)"
+        )
+    if scope.get("code_family") != SUPPORTED_SCOPE_FAMILY:
+        raise L3Unsupported(
+            f"scope.code_family={scope.get('code_family')!r}: the Lean theorem covers additive_stabilizer codes only"
+        )
+    if scope.get("distance_mode") != SUPPORTED_DISTANCE_MODE:
+        raise L3Unsupported("scope.distance_mode must be 'degenerate' for the Lean Singleton theorem")
+    if scope.get("assumptions"):
+        raise L3Unsupported("scope.assumptions must be empty")
+    if not _is_int(bound_value) or bound_value != singleton_ceiling(n, k):
+        raise L3Unsupported(
+            f"value={bound_value!r} is not the Singleton ceiling {singleton_ceiling(n, k)} for (n={n}, k={k})"
+        )
+    decl = cert_ptr.get("lean_decl")
+    if not isinstance(decl, str) or not LEAN_DECL_RE.fullmatch(decl):
+        raise L3Unsupported(f"lean_decl={decl!r} is not a qualified Lean name")
+    statement = canonical_statement(q, n, k, "upper", bound_value)
+    return {
+        "lean_decl": decl,
+        "statement": statement,
+        "direction": "upper",
+        "q": q,
+        "n": n,
+        "k": k,
+        "value": bound_value,
+    }
+
+
+def _bound_entries(cell: Mapping[str, Any]) -> Iterable[tuple[str, str, Mapping[str, Any]]]:
+    certified = cell.get("certified") or {}
+    for direction, key in (("lower", "d_lower"), ("upper", "d_upper")):
+        b = certified.get(key)
+        if isinstance(b, Mapping):
+            yield direction, f"/certified/{key}", b
+    for idx, entry in enumerate(cell.get("subfamily_bounds") or []):
+        if isinstance(entry, Mapping) and isinstance(entry.get("bound"), Mapping):
+            yield str(entry.get("direction", "")), f"/subfamily_bounds/{idx}/bound", entry["bound"]
+    for idx, entry in enumerate(cell.get("history") or []):
+        if isinstance(entry, Mapping) and isinstance(entry.get("bound"), Mapping):
+            yield str(entry.get("direction", "")), f"/history/{idx}/bound", entry["bound"]
+
+
+def collect_cell_obligations(repo_root: Path) -> tuple[list[dict[str, Any]], list[str]]:
+    """Collect comparator obligations for every Lean-backed bound in cells/ (errors fail closed)."""
+    obligations: list[dict[str, Any]] = []
+    errors: list[str] = []
+    cells_dir = repo_root / "cells"
+    for path in sorted(cells_dir.rglob("*.yaml")) if cells_dir.is_dir() else []:
+        try:
+            cell = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except (OSError, yaml.YAMLError) as exc:
+            errors.append(f"{path}: unreadable cell ({exc})")
+            continue
+        if not isinstance(cell, Mapping):
+            continue
+        params = cell.get("parameters") or {}
+        label = path.relative_to(repo_root).as_posix()
+        for direction, pointer, bound in _bound_entries(cell):
+            cert = bound.get("certificate")
+            if not isinstance(cert, Mapping) or cert.get("certificate_kind") not in {"closed_form_bound", "lean_theorem"}:
+                continue
+            try:
+                ob = l3_obligation(
+                    cert_ptr=cert,
+                    scope=bound.get("scope") or {},
+                    bound_value=bound.get("value"),
+                    direction=direction,
+                    q=params.get("q"),
+                    n=params.get("n"),
+                    k=params.get("k"),
+                )
+            except L3Unsupported as exc:
+                errors.append(f"{label}{pointer}: {exc}")
+                continue
+            ob["cell"] = label
+            ob["cell_id"] = cell.get("cell_id")
+            ob["pointer"] = pointer
+            obligations.append(ob)
+    return obligations, errors
+
+
+def file_sha256(path: Path) -> str:
+    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_pins(repo_root: Path) -> list[str]:
+    errors = []
+    for rel, pin in ((SPEC_REL, SPEC_SHA256), (COMPARATOR_REL, COMPARATOR_SHA256)):
+        path = repo_root / rel
+        if not path.is_file():
+            errors.append(f"{rel}: missing")
+            continue
+        got = file_sha256(path)
+        if got != pin:
+            errors.append(f"{rel}: sha256 {got} does not match pinned {pin}")
+    return errors
+
+
+def render_check_file(checks: Iterable[tuple[str, str]], *, preamble: str = "") -> tuple[str, list[int]]:
+    """Render a Lean file running `#certbounds_l3_check` for each (decl, statement); return (text, line numbers)."""
+    lines = ["import CertBounds.Comparator", "import CertBounds", ""]
+    if preamble:
+        lines.extend(preamble.rstrip("\n").split("\n"))
+        lines.append("")
+    check_lines: list[int] = []
+    for decl, statement in checks:
+        if not LEAN_DECL_RE.fullmatch(decl):
+            raise L3Unsupported(f"refusing to render non-identifier lean_decl {decl!r}")
+        lines.append(f"#certbounds_l3_check {decl} : {statement}")
+        check_lines.append(len(lines))
+    return "\n".join(lines) + "\n", check_lines
+
+
+def _find_lake(lake: str | None) -> str | None:
+    if lake:
+        return lake
+    env = os.environ.get("CERTBOUNDS_LAKE")
+    if env:
+        return env
+    found = shutil.which("lake")
+    if found:
+        return found
+    home = Path.home() / ".elan" / "bin" / "lake"
+    return str(home) if home.is_file() else None
+
+
+def _run_lean_file(repo_root: Path, rel: Path, text: str, lake: str, timeout: int) -> tuple[int, str]:
+    path = repo_root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    proc = subprocess.run(
+        [lake, "env", "lean", str(path.relative_to(repo_root / LEAN_DIR_REL))],
+        cwd=str(repo_root / LEAN_DIR_REL),
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+    )
+    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+
+
+def _messages_by_line(output: str) -> dict[int, list[tuple[str, str]]]:
+    by_line: dict[int, list[tuple[str, str]]] = {}
+    current: tuple[int, str, list[str]] | None = None
+    for raw in output.splitlines():
+        m = _LINE_RE.match(raw)
+        if m:
+            if current is not None:
+                by_line.setdefault(current[0], []).append((current[1], "\n".join(current[2])))
+            current = (int(m.group("line")), m.group("sev"), [m.group("msg")])
+        elif current is not None:
+            current[2].append(raw)
+    if current is not None:
+        by_line.setdefault(current[0], []).append((current[1], "\n".join(current[2])))
+    return by_line
+
+
+_OK_RE = re.compile(r"CERTBOUNDS_L3_OK (?P<decl>[^\s]+) axioms=")
+
+
+def _ok_counts(output: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for raw in output.splitlines():
+        m = _OK_RE.search(raw)
+        if m:
+            counts[m.group("decl")] = counts.get(m.group("decl"), 0) + 1
+    return counts
+
+
+def _statuses(
+    checks: list[tuple[str, int]], by_line: dict[int, list[tuple[str, str]]], output: str
+) -> list[tuple[bool, str]]:
+    """A check passes iff Lean reported no error on its line and logged CERTBOUNDS_L3_OK for its decl.
+
+    Lean prints the OK info without a position, so OK lines are matched by declaration and
+    count: every error-free check of a declaration needs its own OK line.
+    """
+    ok_counts = _ok_counts(output)
+    error_free: dict[str, int] = {}
+    prelim: list[tuple[bool, str]] = []
+    for decl, line in checks:
+        errors = [m for sev, m in by_line.get(line, []) if sev == "error"]
+        if errors:
+            prelim.append((False, errors[0].splitlines()[0]))
+        else:
+            error_free[decl] = error_free.get(decl, 0) + 1
+            prelim.append((True, "CERTBOUNDS_L3_OK"))
+    out: list[tuple[bool, str]] = []
+    for (decl, _line), (passed, detail) in zip(checks, prelim):
+        if passed and ok_counts.get(decl, 0) < error_free.get(decl, 0):
+            out.append((False, "missing CERTBOUNDS_L3_OK message"))
+        else:
+            out.append((passed, detail))
+    return out
+
+
+def run_comparator(
+    repo_root: Path,
+    *,
+    lake: str | None = None,
+    obligations: list[dict[str, Any]] | None = None,
+    timeout: int = 1800,
+) -> dict[str, Any]:
+    """Run the Lean comparator over all cell obligations and return a report dict."""
+    errors = verify_pins(repo_root)
+    if obligations is None:
+        obligations, collect_errors = collect_cell_obligations(repo_root)
+        errors.extend(collect_errors)
+    report: dict[str, Any] = {
+        "schema": REPORT_SCHEMA,
+        "spec_sha256": SPEC_SHA256,
+        "comparator_sha256": COMPARATOR_SHA256,
+        "allowed_axioms": list(ALLOWED_AXIOMS),
+        "lean_toolchain": (repo_root / LEAN_DIR_REL / "lean-toolchain").read_text(encoding="utf-8").strip()
+        if (repo_root / LEAN_DIR_REL / "lean-toolchain").is_file()
+        else None,
+        "entries": [],
+        "errors": errors,
+        "ok": False,
+    }
+    if errors:
+        return report
+    lake_bin = _find_lake(lake)
+    if lake_bin is None:
+        report["errors"].append("lake not found")
+        return report
+    text, lines = render_check_file((ob["lean_decl"], ob["statement"]) for ob in obligations)
+    rc, output = _run_lean_file(repo_root, CHECK_FILE_REL, text, lake_bin, timeout)
+    by_line = _messages_by_line(output)
+    statuses = _statuses([(ob["lean_decl"], ln) for ob, ln in zip(obligations, lines)], by_line, output)
+    all_ok = True
+    for ob, (ok, detail) in zip(obligations, statuses):
+        all_ok = all_ok and ok
+        entry = {key: ob.get(key) for key in ("cell", "cell_id", "pointer", "lean_decl", "statement", "direction", "q", "n", "k", "value")}
+        entry["status"] = "ok" if ok else "fail"
+        entry["detail"] = detail
+        report["entries"].append(entry)
+    stray = [f"line {ln}: {m.splitlines()[0]}" for ln, ms in by_line.items() if ln not in lines for sev, m in ms if sev == "error"]
+    if stray:
+        report["errors"].extend(stray)
+    if rc != 0 and all_ok and not stray:
+        report["errors"].append(f"lean exited with code {rc}")
+    report["ok"] = all_ok and rc == 0 and not report["errors"]
+    return report
+
+
+def validate_report(report: Any) -> list[str]:
+    """Structural validation of a comparator report (pins must match this checkout's pins)."""
+    if not isinstance(report, Mapping):
+        return ["report is not a JSON object"]
+    problems = []
+    if report.get("schema") != REPORT_SCHEMA:
+        problems.append(f"schema {report.get('schema')!r} != {REPORT_SCHEMA!r}")
+    if report.get("spec_sha256") != SPEC_SHA256:
+        problems.append("spec_sha256 does not match the pinned Lean spec")
+    if report.get("comparator_sha256") != COMPARATOR_SHA256:
+        problems.append("comparator_sha256 does not match the pinned comparator")
+    if report.get("ok") is not True:
+        problems.append("report is not ok")
+    if not isinstance(report.get("entries"), list):
+        problems.append("entries missing")
+    return problems
+
+
+_REPORT_CACHE: dict[tuple[str, float], tuple[dict[str, Any] | None, list[str]]] = {}
+
+
+def load_report_from_env() -> tuple[dict[str, Any] | None, list[str]]:
+    """Load the report named by $CERTBOUNDS_L3_REPORT; return (report or None, problems)."""
+    path_str = os.environ.get(REPORT_ENV)
+    if not path_str:
+        return None, [f"{REPORT_ENV} is not set; run scripts/lean_l3_comparator.py --report <path> first"]
+    path = Path(path_str)
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        return None, [f"{REPORT_ENV}={path_str} does not exist"]
+    key = (str(path.resolve()), mtime)
+    if key not in _REPORT_CACHE:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            _REPORT_CACHE[key] = (None, [f"unreadable comparator report: {exc}"])
+        else:
+            problems = validate_report(data)
+            _REPORT_CACHE[key] = (None if problems else data, problems)
+    return _REPORT_CACHE[key]
+
+
+def report_accepts(report: Mapping[str, Any], obligation: Mapping[str, Any]) -> bool:
+    for entry in report.get("entries", []):
+        if (
+            isinstance(entry, Mapping)
+            and entry.get("status") == "ok"
+            and entry.get("lean_decl") == obligation["lean_decl"]
+            and entry.get("statement") == obligation["statement"]
+        ):
+            return True
+    return False
+
+
+# ---------------------------------------------------------------------------
+# Generated per-cell theorem module
+# ---------------------------------------------------------------------------
+
+
+def cell_decl_name(q: int, n: int, k: int) -> str:
+    return f"CertBounds.Cells.q{q}_n{n}_k{k}_d_upper"
+
+
+def render_cells_module(obligations: Iterable[Mapping[str, Any]]) -> str:
+    """Render lean/CertBounds/Cells.lean: one Singleton corollary per wired cell obligation."""
+    out = [
+        "/-",
+        "SPDX-License-Identifier: MIT",
+        "",
+        "Generated by `scripts/lean_l3_comparator.py --write-cells`; do not edit by hand.",
+        "Each theorem instantiates `CertBounds.singleton_upperBound` at one cell's",
+        "parameters. The comparator checks each statement against the one it",
+        "generates from the cell record, independently of this file.",
+        "-/",
+        "import CertBounds.Singleton",
+        "",
+    ]
+    seen = set()
+    for ob in sorted(obligations, key=lambda o: o["lean_decl"]):
+        if ob["lean_decl"] in seen:
+            continue
+        seen.add(ob["lean_decl"])
+        p, m = prime_power(ob["q"])  # type: ignore[misc]
+        out += [
+            f"/-- Quantum Singleton bound for `[[{ob['n']}, {ob['k']}]]_{ob['q']}`: `d ≤ {ob['value']}`. -/",
+            f"theorem {ob['lean_decl']} : {ob['statement']} := by",
+            f"  haveI : Fact (Nat.Prime {p}) := ⟨by norm_num⟩",
+            f"  exact CertBounds.singleton_upperBound (p := {p}) (m := {m}) (n := {ob['n']}) (k := {ob['k']})",
+            "    (by norm_num) (by norm_num) (by norm_num)",
+            "",
+        ]
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Lean-level mutants (run in the Lean CI job)
+# ---------------------------------------------------------------------------
+
+
+def lean_mutant_cases(base: Mapping[str, Any]) -> tuple[str, list[tuple[str, str, str]]]:
+    """Return (preamble, [(mutant_id, decl, statement)]) built around a passing obligation."""
+    q, n, k, v, decl = base["q"], base["n"], base["k"], base["value"], base["lean_decl"]
+    good = canonical_statement(q, n, k, "upper", v)
+    preamble = "\n".join(
+        [
+            "axiom certboundsMutantAxiom : False",
+            f"theorem CertBounds.Mutants.extraAxiom : {good} := certboundsMutantAxiom.elim",
+            f"theorem CertBounds.Mutants.usesSorry : {good} := by sorry",
+            f"theorem CertBounds.Mutants.usesNativeDecide : {good} := by",
+            "  have : (10 : Nat) < 11 := by native_decide",
+            f"  exact {decl}",
+            f"def CertBounds.Mutants.notATheorem : {good} := {decl}",
+        ]
+    )
+    cases = [
+        ("M-L3-00-control", decl, good),
+        ("M-L3-01-wrong-n", decl, canonical_statement(q, n + 1, k, "upper", v)),
+        ("M-L3-02-wrong-k", decl, canonical_statement(q, n, k + 1, "upper", v)),
+        ("M-L3-03-wrong-d", decl, canonical_statement(q, n, k, "upper", v - 1)),
+        ("M-L3-04-flipped-direction", decl, canonical_statement(q, n, k, "lower", v)),
+        ("M-L3-05-extra-axiom", "CertBounds.Mutants.extraAxiom", good),
+        ("M-L3-06-sorry", "CertBounds.Mutants.usesSorry", good),
+        ("M-L3-07-renamed-theorem", decl + "_renamed", good),
+        ("M-L3-08-native-decide", "CertBounds.Mutants.usesNativeDecide", good),
+        ("M-L3-09-not-a-theorem", "CertBounds.Mutants.notATheorem", good),
+        ("M-L3-10-wrong-q", decl, canonical_statement(q + 1 if prime_power(q + 1) else q + 2, n, k, "upper", v)),
+    ]
+    return preamble, cases
+
+
+def run_lean_mutants(repo_root: Path, base: Mapping[str, Any], *, lake: str | None = None, timeout: int = 1800) -> dict[str, Any]:
+    """Every mutant must fail closed and the control must pass."""
+    lake_bin = _find_lake(lake)
+    if lake_bin is None:
+        return {"ok": False, "errors": ["lake not found"], "results": []}
+    preamble, cases = lean_mutant_cases(base)
+    text, lines = render_check_file(((d, s) for _, d, s in cases), preamble=preamble)
+    rc, output = _run_lean_file(repo_root, MUTANT_FILE_REL, text, lake_bin, timeout)
+    by_line = _messages_by_line(output)
+    statuses = _statuses([(d, ln) for (_, d, _s), ln in zip(cases, lines)], by_line, output)
+    results = []
+    ok_all = rc != 0  # mutants must make lean exit nonzero
+    for (mid, decl, _stmt), (passed, detail) in zip(cases, statuses):
+        expected = mid.endswith("control")
+        good = passed == expected
+        ok_all = ok_all and good
+        results.append({"mutant": mid, "comparator_passed": passed, "as_expected": good, "detail": detail})
+    return {"ok": ok_all, "errors": [], "results": results, "lean_exit": rc}

@@ -160,9 +160,9 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     expected_claims = len(list((REPO_ROOT / "claims").rglob("*.yaml"))) - expected_papers
     assert idx["totals"]["cells_total"] == expected_cells >= 29
     assert idx["totals"]["cells_with_certified_lower"] >= 20
-    assert idx["totals"]["cells_with_certified_upper"] >= 6
-    assert idx["totals"]["cells_exact_certified"] >= 6
-    assert idx["totals"]["cells_claimed_only"] >= 9
+    assert idx["totals"]["cells_with_certified_upper"] >= 15
+    assert idx["totals"]["cells_exact_certified"] >= 11
+    assert idx["totals"]["cells_claimed_only"] >= 7
     assert idx["totals"]["papers_total"] == expected_papers >= 2
     assert idx["totals"]["claims_total"] == expected_claims >= 16
     assert set(idx["by_q"].keys()) == {"2", "3", "4"}
@@ -182,7 +182,7 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     gaps = _load_json(out_dir / "api" / "gaps.json")
     assert gaps["schema_version"] == "1.2"
     assert gaps["count"] == len(gaps["gaps"])
-    assert gaps["count"] == idx["totals"]["cells_with_gap"] >= 21
+    assert gaps["count"] == idx["totals"]["cells_with_gap"] >= 14
     sort_keys = []
     for entry in gaps["gaps"]:
         p = entry["parameters"]
@@ -325,24 +325,23 @@ def test_seeded_honesty_and_codetables_credit_in_html_drawers(tmp_path: Path) ->
     out_dir = tmp_path / "site_build"
     build_site(REPO_ROOT, out_dir=out_dir)
 
-    # q4-n11-k3: L2 d_lower=5 ONLY, NO certified L3 Singleton upper bound; claimed d_upper scope rendered!
+    # q4-n11-k3: L2 d_lower=5 and Lean-comparator-checked L3 Singleton d_upper=5 -> Exact
     drawer_11_3 = (out_dir / "cells" / "q4-n11-k3" / "index.html").read_text(encoding="utf-8")
     assert "Cell [[11, 3, d]]<sub>4</sub>" in drawer_11_3
     assert "q4-n11-k3" in drawer_11_3
-    assert "EXACT d = 5" not in drawer_11_3
-    assert "L3 Singleton" not in drawer_11_3
-    assert "UPPER UNCERTIFIED" in drawer_11_3
+    assert "EXACT d = 5" in drawer_11_3
+    assert "L3 Singleton" in drawer_11_3
+    assert "lean:CertBounds.Cells.q4_n11_k3_d_upper" in drawer_11_3
+    assert "UPPER UNCERTIFIED" not in drawer_11_3
     assert "L2 stab+LRAT" in drawer_11_3
-    assert "Uncertified" in drawer_11_3
-    assert "Claimed d_upper scope (uncertified):" in drawer_11_3
     assert "Claimed d_lower scope (uncertified):" not in drawer_11_3
     assert "https://www.codetables.de/QECC.php?q=16&amp;n=11&amp;k=3" in drawer_11_3
     assert "Markus Grassl" in drawer_11_3
     assert "Baseline credit and navigation link" in drawer_11_3
 
-    # q4-n12-k4: claimed-only ([4, 5] from CodeTables ?q=16 / Singleton, no certified record)
+    # q4-n12-k4: L3 Singleton d_upper=5 only; lower bound stays claimed ([4, 5] from CodeTables ?q=16)
     drawer_12_4 = (out_dir / "cells" / "q4-n12-k4" / "index.html").read_text(encoding="utf-8")
-    assert "UNCERTIFIED (CLAIMED L0 ONLY)" in drawer_12_4
+    assert "CERTIFIED d &le; 5 (L3) &middot; LOWER UNCERTIFIED" in drawer_12_4
     assert "EXACT d =" not in drawer_12_4
     assert "https://www.codetables.de/QECC.php?q=16&amp;n=12&amp;k=4" in drawer_12_4
     assert "Markus Grassl" in drawer_12_4
@@ -354,16 +353,20 @@ def test_seeded_honesty_and_codetables_credit_in_html_drawers(tmp_path: Path) ->
     assert "Baseline credit and navigation link" in drawer_8_0
     assert "codetables_import" not in drawer_8_0
 
-    # q4-n10-k2: has genuine codetables_import provenance on d_lower and claimed d_upper scope rendered
+    # q4-n10-k2: genuine codetables_import provenance on d_lower; d_upper=5 now L3 Singleton (not Exact: d_lower=4)
     drawer_10_2 = (out_dir / "cells" / "q4-n10-k2" / "index.html").read_text(encoding="utf-8")
     assert "codetables_import" in drawer_10_2
-    assert "Claimed d_upper scope (uncertified):" in drawer_10_2
+    assert "L3 Singleton" in drawer_10_2
+    assert "Claimed d_upper scope (uncertified):" not in drawer_10_2
+    # A cell with no certified upper still renders its claimed d_upper scope
+    drawer_15_0 = (out_dir / "cells" / "q3-n15-k0" / "index.html").read_text(encoding="utf-8")
+    assert "Claimed d_upper scope (uncertified):" in drawer_15_0
     assert "https://www.codetables.de/QECC.php?q=16&amp;n=10&amp;k=2" in drawer_10_2
 
-    # Grid HTML: q=3 has Exact L2 cells (AME n=2..7); q=2 and q=4 have none without certified d_upper.
+    # Grid HTML: q=3 has Exact L2 cells (AME n=2..7), q=4 has Exact L2/L3 cells (Singleton); q=2 none.
     for q in V1_Q_VALUES:
         grid_html = (out_dir / f"q{q}" / "index.html").read_text(encoding="utf-8")
-        if q == 3:
+        if q in (3, 4):
             assert 'class="grid-cell cell-exact"' in grid_html
         else:
             assert 'class="grid-cell cell-exact"' not in grid_html
@@ -392,9 +395,14 @@ def test_seeded_honesty_and_codetables_credit_in_html_drawers(tmp_path: Path) ->
             "q3-n5-k0": 3,
             "q3-n6-k0": 4,
             "q3-n7-k0": 4,
+            "q4-n9-k1": 5,
+            "q4-n11-k2": 5,
+            "q4-n11-k3": 5,
+            "q4-n12-k3": 5,
+            "q4-n17-k9": 5,
         }
         if cell_id in exact_uppers:
-            assert f"EXACT d = {exact_uppers[cell_id]}" in html_text, f"{cell_id} should be Exact L2"
+            assert f"EXACT d = {exact_uppers[cell_id]}" in html_text, f"{cell_id} should be Exact"
         else:
             assert "EXACT d =" not in html_text, f"Seeded cell {cell_id} must not be marked EXACT without certified d_upper"
 

@@ -1553,3 +1553,122 @@ def test_m19_opposite_direction_smuggling_and_claim_codetables_url_rejected(
     diags_fc = validate_record_semantics("claim", smuggled_fc, "fc.yaml", schema_bundle)
     assert any(d.code == "missing_lower_verification" for d in diags_fc)
 
+
+
+# ---------------------------------------------------------------------------
+# M-18: L3 Lean comparator gate (report binding) fails closed
+# ---------------------------------------------------------------------------
+
+
+def _singleton_l3_upper(q: int, n: int, k: int, *, value: int | None = None, **scope_overrides: Any) -> dict[str, Any]:
+    from certbounds import lean_l3
+
+    v = (n - k) // 2 + 1 if value is None else value
+    decl = lean_l3.cell_decl_name(q, n, k)
+    scope = {
+        "code_family": "additive_stabilizer",
+        "distance_mode": "degenerate",
+        "assumptions": [],
+        "proves": "Lean Singleton fixture.",
+    }
+    scope.update(scope_overrides)
+    return {
+        "value": v,
+        "trust_level": "L3",
+        "verification_id": f"lean:{decl}",
+        "scope": scope,
+        "certificate": {
+            "certificate_kind": "closed_form_bound",
+            "bound_formula": "quantum_singleton",
+            "lean_decl": decl,
+        },
+        "credits": {"verification": [{"name": "fixture", "role": "system"}]},
+        "verified_at": "2026-12-02T00:00:00Z",
+    }
+
+
+def _write_l3_report(tmp_path: Path, entries: list[tuple[str, str]], **overrides: Any) -> Path:
+    from certbounds import lean_l3
+
+    report: dict[str, Any] = {
+        "schema": lean_l3.REPORT_SCHEMA,
+        "spec_sha256": lean_l3.SPEC_SHA256,
+        "comparator_sha256": lean_l3.COMPARATOR_SHA256,
+        "ok": True,
+        "errors": [],
+        "entries": [{"lean_decl": d, "statement": s, "status": "ok"} for d, s in entries],
+    }
+    report.update(overrides)
+    path = tmp_path / f"l3-report-{len(list(tmp_path.glob('l3-report-*')))}.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    return path
+
+
+def _l3_codes(cell: dict[str, Any], bundle: SchemaBundle) -> set[str]:
+    return {
+        d.code
+        for d in validate_record_semantics("cell", cell, "l3.yaml", bundle, require_certificates=True)
+    }
+
+
+def test_m18_l3_comparator_report_binding_fails_closed(
+    schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from certbounds import lean_l3
+
+    good_cell = _make_cell(q=4, n=11, k=3, certified={"d_upper": _singleton_l3_upper(4, 11, 3)})
+    decl = lean_l3.cell_decl_name(4, 11, 3)
+    stmt = lean_l3.canonical_statement(4, 11, 3, "upper", 5)
+    assert stmt == "CertBounds.Spec.UpperBound 2 2 11 3 5"
+
+    # 0. Passing report -> no L3 diagnostics (the only path through the gate)
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_write_l3_report(tmp_path, [(decl, stmt)])))
+    assert _l3_codes(good_cell, schema_bundle) == set()
+
+    # 1. No report -> fail closed
+    monkeypatch.delenv(lean_l3.REPORT_ENV, raising=False)
+    assert "l3_comparator_report_missing" in _l3_codes(good_cell, schema_bundle)
+
+    # 2. Report entry for wrong n / wrong k / wrong d / flipped direction -> not passed
+    for bad_stmt in (
+        lean_l3.canonical_statement(4, 12, 3, "upper", 5),
+        lean_l3.canonical_statement(4, 11, 2, "upper", 5),
+        lean_l3.canonical_statement(4, 11, 3, "upper", 4),
+        lean_l3.canonical_statement(4, 11, 3, "lower", 5),
+    ):
+        monkeypatch.setenv(lean_l3.REPORT_ENV, str(_write_l3_report(tmp_path, [(decl, bad_stmt)])))
+        assert "l3_comparator_not_passed" in _l3_codes(good_cell, schema_bundle)
+
+    # 3. Renamed theorem in report -> not passed
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_write_l3_report(tmp_path, [(decl + "_renamed", stmt)])))
+    assert "l3_comparator_not_passed" in _l3_codes(good_cell, schema_bundle)
+
+    # 4. Report produced against a different spec / comparator, or not ok -> rejected
+    for override in (
+        {"spec_sha256": "sha256:" + "0" * 64},
+        {"comparator_sha256": "sha256:" + "0" * 64},
+        {"ok": False},
+        {"schema": "other"},
+    ):
+        monkeypatch.setenv(lean_l3.REPORT_ENV, str(_write_l3_report(tmp_path, [(decl, stmt)], **override)))
+        assert "l3_comparator_report_missing" in _l3_codes(good_cell, schema_bundle)
+
+    # 5. Pointers the comparator does not cover fail closed even with a passing report
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_write_l3_report(tmp_path, [(decl, stmt)])))
+    unsupported = [
+        _singleton_l3_upper(4, 11, 3, code_family="general_quantum"),
+        _singleton_l3_upper(4, 11, 3, distance_mode="pure"),
+    ]
+    for bound in unsupported:
+        cell = _make_cell(q=4, n=11, k=3, certified={"d_upper": bound})
+        assert "l3_lean_verifier_unimplemented" in _l3_codes(cell, schema_bundle)
+    k0 = _make_cell(q=4, n=10, k=0, certified={"d_upper": _singleton_l3_upper(4, 10, 0, distance_mode="pure")})
+    assert "l3_lean_verifier_unimplemented" in _l3_codes(k0, schema_bundle)
+    lean_thm = _singleton_l3_upper(4, 11, 3)
+    lean_thm["certificate"] = {
+        "certificate_kind": "lean_theorem",
+        "lean_decl": decl,
+        "lean_commit": "0" * 40,
+    }
+    cell_thm = _make_cell(q=4, n=11, k=3, certified={"d_upper": lean_thm})
+    assert "l3_lean_verifier_unimplemented" in _l3_codes(cell_thm, schema_bundle)

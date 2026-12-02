@@ -2,13 +2,13 @@
 
 Machine-checked bounds for `[[n, k, d]]_q` quantum error-correcting codes, plus an identifier-keyed per-paper claims view.
 
-**Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), propagation checker, Lean 4 `QeccFarkas` axiom gate, seeded `q=3` and `q=4` cells and paper claims, and deterministic static site generator.
+**Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), propagation checker, Lean 4 `QeccFarkas` axiom gate, Lean 4 quantum Singleton bound with an L3 declaration comparator, seeded `q=3` and `q=4` cells and paper claims, and deterministic static site generator.
 
 ## What it is
 
 CertBounds builds on the quantum code tables at [codetables.de](https://www.codetables.de/) (maintained by Markus Grassl), keeping them as the foundational `L0` baseline and crediting them prominently on every cell. It adds:
 
-- **Grid cells** (`cells/q=QQ/n=NNNN/k=KKKK.yaml`). Each cell keeps two separate layers. `claimed` holds literature or imported bounds. `certified` holds bounds accepted by deterministic CI checkers: `L2` is certificate-checked (stabilizer tableau + LRAT/LPR UNSAT proof, `class_nonexistence_lrat`, or verified propagation), and `L3` is reserved for Lean 4 kernel-checked theorems.
+- **Grid cells** (`cells/q=QQ/n=NNNN/k=KKKK.yaml`). Each cell keeps two separate layers. `claimed` holds literature or imported bounds. `certified` holds bounds accepted by deterministic CI checkers: `L2` is certificate-checked (stabilizer tableau + LRAT/LPR UNSAT proof, `class_nonexistence_lrat`, or verified propagation), and `L3` is a Lean 4 kernel-checked theorem whose statement CI regenerates from the cell's parameters and compares against the named declaration (currently the quantum Singleton bound for `k ≥ 1` additive stabilizer codes).
 - **Per-paper claims** (`claims/<arxiv|doi>/<id>/...yaml`). Atomic claims from preprints and papers, keyed strictly by persistent identifier (`arXiv`, `DOI`, repository commit, or `codetables.de` URL). Each carries a status of `literature-cited`, `reproduced`, `certified`, or `could-not-reproduce`, along with verification records and neutral, evidence-anchored disputes.
 - **Content-addressed certificates** (`certificates/sha256/..` plus SHA-256-pinned GitHub Release `.lrat.zst` assets for oversized proofs), checked in CI by deterministic, fail-closed verifiers.
 
@@ -20,7 +20,7 @@ cells/        one YAML file per (q, n, k) cell
 claims/       per-paper claim records + paper.yaml headers
 certificates/ content-addressed *.cert.json and *.lrat
 checkers/     check_schema_and_policy.py, check_stabilizer.py, gen_distance_cnf.py, check_propagation.py
-lean/         Mathlib-free Lean 4.29 QeccFarkas subcase duals and #print axioms audit
+lean/         Lean 4.29: CertBounds L3 library (Singleton bound, comparator) and vendored QeccFarkas duals
 tests/        mutant suite, schema/semantic tests, release-asset tests, and policy-linter regression suite
 docs/design/  v1.2 design/math specification, agent protocol & policy linter spec, and milestone notes
 docs/mockups/ UI wireframes (grid, cell drawer, paper-claims scorecard)

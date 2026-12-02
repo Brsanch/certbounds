@@ -1,6 +1,23 @@
-# Lean 4 Kernel-Decide Certification of the 29 Exact Integer Farkas Duals
+# Lean 4 sources for CertBounds
 
-Pure Lean 4 core (`leanprover/lean4:v4.29.0`) with **zero Mathlib dependency**, **zero `native_decide`**, and **zero `sorry`**. Vendored read-only from `https://github.com/Brsanch/qutrit-stabilizer-ame` (commit `a780e7c8c15fddf3abe7a888b2174dc6af1314f5`; see `NOTICE`).
+Two libraries share this Lake project (`leanprover/lean4:v4.29.0`):
+
+- `CertBounds/` — original CertBounds L3 library on Mathlib `v4.29.0`: the
+  trusted spec (`Spec.lean`), the quantum Singleton bound for additive
+  stabilizer codes (`Singleton.lean`), generated per-cell corollaries
+  (`Cells.lean`), and the L3 declaration comparator (`Comparator.lean`). See
+  `../docs/design/lean-l3-ci.md`.
+- `QeccFarkas/` — the vendored Farkas-dual development described below.
+
+```bash
+lake exe cache get
+lake build
+python3 ../scripts/lean_l3_comparator.py --check-cells --report ../scratch/l3-report.json --mutants
+```
+
+## QeccFarkas: Lean 4 kernel-decide certification of the 29 exact integer Farkas duals
+
+QeccFarkas itself imports no Mathlib modules (pure Lean 4 core), **zero `native_decide`**, and **zero `sorry`**. Vendored read-only from `https://github.com/Brsanch/qutrit-stabilizer-ame` (commit `a780e7c8c15fddf3abe7a888b2174dc6af1314f5`; see `NOTICE`).
 
 ## What is proved
 

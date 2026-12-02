@@ -31,5 +31,25 @@ claimed:
       code_family: general_quantum
       distance_mode: degenerate
       proves: Quantum Singleton / CodeTables.de ?q=16 upper bound d <= 7 for [[13, 1]]_4; F_16- and F_4-linear codes satisfy d <= 6 in linked claim doi:10.5281/zenodo.24613225#thm-3-qmds-classification-q4 while F_2-additive d = 7 remains open.
+certified:
+  d_upper:
+    value: 7
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n13_k1_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton,
+        standard axioms only) instantiated at [[13, 1]]_4 gives d <= 7.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n13_k1_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-02T04:13:00Z'
 history: []
 disputes: []

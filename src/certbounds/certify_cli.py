@@ -21,6 +21,7 @@ from certbounds.cli import (
     default_repo_root,
 )
 from certbounds.cnf import ENCODER_VERSION, generate_distance_cnf
+from certbounds import lean_l3
 from certbounds.diagnostics import Diagnostic
 from certbounds.lrat import (
     solve_cnf_with_cadical,
@@ -46,6 +47,27 @@ from certbounds.semantics import (
 from certbounds.site import build_site, serve_site
 from certbounds.stabilizer import load_tableau_document, validate_stabilizer_tableau
 
+
+
+def _ensure_l3_report(repo_root: Path) -> None:
+    """Populate $CERTBOUNDS_L3_REPORT by running the Lean comparator if possible (never weakens the gate)."""
+    if os.environ.get(lean_l3.REPORT_ENV):
+        return
+    obligations, _errors = lean_l3.collect_cell_obligations(repo_root)
+    if not obligations:
+        return
+    if lean_l3._find_lake(None) is None or not (repo_root / "lean" / ".lake" / "packages").is_dir():
+        print(
+            "note: lake or lean/.lake not available; L3 bounds will fail closed "
+            f"(set {lean_l3.REPORT_ENV} or run scripts/lean_l3_comparator.py --report)",
+            file=sys.stderr,
+        )
+        return
+    report = lean_l3.run_comparator(repo_root, obligations=obligations)
+    out = repo_root / "scratch" / "l3-report.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.environ[lean_l3.REPORT_ENV] = str(out)
 
 def _compute_legal_lower_propagation_targets(
     *, q: int, n: int, k: int, d_lower: int, distance_mode: str, linearity: str
@@ -445,6 +467,9 @@ def _verify_cert_file_math(
 
 
 def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
+    # L3 Lean comparator: reuse $CERTBOUNDS_L3_REPORT (CI) or run it locally when lake is
+    # available. Without a valid report every L3 bound fails closed.
+    _ensure_l3_report(repo_root)
     schemas_dir = repo_root / "schemas" if (repo_root / "schemas").is_dir() else default_schemas_dir()
     venue_hashes_path = (
         repo_root / "checkers" / "venue_hashes.txt"
