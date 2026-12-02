@@ -108,3 +108,23 @@ an L2 `d_lower` equal to the ceiling and are now Exact.
 
 Not promoted: `q3-n11-k2` (claimed `d ≤ 4` is below the Singleton ceiling 5),
 all `k = 0` cells, and `q4-n10-k1` / `q4-n11-k1` (no claimed upper bound).
+
+## CI time and weekly maintenance
+
+`Singleton.lean` and `Sanity.lean` import only the Mathlib modules they use
+(about 1,700 build jobs instead of 8,300), which keeps the Lean job well
+inside its 45-minute limit on standard runners.
+
+`.github/workflows/lean-maintenance.yml` runs weekly (Monday 09:17 UTC) and
+on manual dispatch, with read-only permissions:
+
+- `warm-cache` restores, or rebuilds and saves, the Actions cache for the
+  pinned toolchain and manifest so it never ages out of GitHub's 7-day
+  eviction window.
+- `toolchain-bump` tries the newest Mathlib release tag and the Lean
+  toolchain it pins: `lake update`, cache fetch, build, the QeccFarkas axiom
+  audit, and the comparator with its mutants. It reports in the job summary
+  and uploads the candidate `lean-toolchain`, `lakefile.toml`,
+  `lake-manifest.json`, and comparator report as an artifact. A failure
+  fails the job. It never pushes or opens a PR; adopting a bump is a manual,
+  reviewed change.
