@@ -691,6 +691,10 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
             cells, load_diags = load_cells_from_directories([cell_dir], repo_root=repo_root)
             diagnostics.extend(load_diags)
             diagnostics.extend(validate_propagation_graph(cells))
+            if cell_dir == repo_root / "cells":
+                from certbounds.lean_replay import replay_diagnostics
+
+                diagnostics.extend(replay_diagnostics(repo_root, cells))
 
     # Optional commit range / PR metadata policy checks
     if args.commit_range:
@@ -749,6 +753,10 @@ def _cmd_propagate(args: argparse.Namespace, repo_root: Path) -> int:
     cells, load_diags = load_cells_from_directories(target_paths, repo_root=repo_root)
     diags = list(load_diags)
     diags.extend(validate_propagation_graph(cells))
+    if not args.paths:
+        from certbounds.lean_replay import replay_diagnostics
+
+        diags.extend(replay_diagnostics(repo_root, cells))
     if diags and not getattr(args, "write_derived", False):
         for d in diags:
             print(d.format(), file=sys.stderr)

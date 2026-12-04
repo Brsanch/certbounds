@@ -1,0 +1,232 @@
+# SPDX-License-Identifier: MIT
+"""Lean propagation-DAG replay binding: the Lean replay graph must match the recorded chains."""
+
+from __future__ import annotations
+
+import copy
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from certbounds import lean_l3, lean_replay
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SOURCE = REPO_ROOT / lean_replay.REPLAY_SOURCE
+
+K0_TARGETS = {"q4-n6-k0", "q4-n7-k0", "q4-n8-k0", "q4-n11-k0"}
+
+
+def _cells() -> dict[str, dict[str, Any]]:
+    cells: dict[str, dict[str, Any]] = {}
+    for path in sorted((REPO_ROOT / "cells").rglob("*.yaml")):
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and "cell_id" in data:
+            cells[data["cell_id"]] = data
+    return cells
+
+
+def _graph(text: str | None = None) -> lean_replay.ReplayGraph:
+    return lean_replay.parse_replay_source(text if text is not None else SOURCE.read_text(encoding="utf-8"))
+
+
+def _check(graph: lean_replay.ReplayGraph, cells: dict[str, Any]) -> list[str]:
+    return lean_replay.check_replay_against_registry(
+        graph, cells, canonical_statement=lean_l3.canonical_statement
+    )
+
+
+def test_replay_graph_matches_recorded_propagation_chains() -> None:
+    graph = _graph()
+    assert graph.problems == []
+    assert len(graph.nodes) == 36
+    derived = [n for n in graph.nodes.values() if n.rule is not None]
+    seeds = [n for n in graph.nodes.values() if n.seed_decl is not None]
+    assert len(derived) == 33
+    assert {n.cell_id for n in seeds} == {"q4-n11-k3", "q4-n9-k1", "q4-n11-k2"}
+    assert _check(graph, _cells()) == []
+
+
+def test_k0_targets_are_replayed_with_pure_statement() -> None:
+    graph = _graph()
+    by_cell = {n.cell_id: n for n in graph.nodes.values()}
+    for cid in K0_TARGETS:
+        node = by_cell[cid]
+        assert node.rule == "subcode"
+        assert node.export_statement == f"CertBounds.Pure.PureLowerBound 2 2 {node.n} 0 {node.d}"
+        roots = lean_replay.replay_ancestors(graph, node.node)
+        assert roots[-1] in {"q4_n9_k1", "q4_n11_k2"}
+
+
+def test_replay_rejects_wrong_recorded_distance() -> None:
+    cells = _cells()
+    cells["q4-n6-k0"]["certified"]["d_lower"]["value"] = 3
+    problems = _check(_graph(), cells)
+    assert any("q4-n6-k0" in p and "distance" in p for p in problems)
+
+
+def test_replay_rejects_recorded_parent_mismatch() -> None:
+    cells = _cells()
+    cells["q4-n7-k0"]["certified"]["d_lower"]["certificate"]["propagation"]["parent_cell_id"] = "q4-n8-k1"
+    problems = _check(_graph(), cells)
+    assert any("q4-n7-k0" in p and "recorded step" in p for p in problems)
+
+
+def test_replay_rejects_recorded_rule_mismatch() -> None:
+    cells = _cells()
+    cells["q4-n10-k3"]["certified"]["d_lower"]["certificate"]["propagation"]["rule"] = "lengthening"
+    problems = _check(_graph(), cells)
+    assert any("q4-n10-k3" in p and "recorded step" in p for p in problems)
+
+
+def test_replay_rejects_lean_step_with_wrong_parent() -> None:
+    text = SOURCE.read_text(encoding="utf-8")
+    mutated = text.replace(
+        "theorem q4_n6_k0_step : checkStep .subcode (some q4_n6_k1_meta)",
+        "theorem q4_n6_k0_step : checkStep .subcode (some q4_n7_k1_meta)",
+    )
+    assert mutated != text
+    problems = _check(_graph(mutated), _cells())
+    assert any("q4_n6_k0" in p for p in problems)
+
+
+def test_replay_rejects_lean_distance_overclaim() -> None:
+    text = SOURCE.read_text(encoding="utf-8")
+    mutated = text.replace(
+        "theorem q4_n6_k0_d_lower : CertBounds.Pure.PureLowerBound 2 2 6 0 2",
+        "theorem q4_n6_k0_d_lower : CertBounds.Pure.PureLowerBound 2 2 6 0 3",
+    )
+    assert mutated != text
+    problems = _check(_graph(mutated), _cells())
+    assert any("q4-n6-k0" in p and "canonical" in p for p in problems)
+
+
+def test_replay_rejects_degenerate_statement_for_pure_k0() -> None:
+    text = SOURCE.read_text(encoding="utf-8")
+    mutated = text.replace(
+        "theorem q4_n11_k0_d_lower : CertBounds.Pure.PureLowerBound 2 2 11 0 5",
+        "theorem q4_n11_k0_d_lower : CertBounds.Spec.LowerBound 2 2 11 0 5",
+    )
+    assert mutated != text
+    problems = _check(_graph(mutated), _cells())
+    assert any("q4-n11-k0" in p and "canonical" in p for p in problems)
+
+
+def test_replay_rejects_missing_step_theorem() -> None:
+    text = SOURCE.read_text(encoding="utf-8")
+    mutated = text.replace(
+        "theorem q4_n11_k0_step : checkStep .subcode (some q4_n11_k1_meta) q4_n11_k0_meta = true",
+        "",
+    )
+    assert mutated != text
+    graph = _graph(mutated)
+    assert any("q4_n11_k0" in p and "no checked step" in p for p in graph.problems)
+
+
+def test_replay_rejects_cycle_in_lean_graph() -> None:
+    text = SOURCE.read_text(encoding="utf-8")
+    mutated = text.replace(
+        "theorem q4_n7_k1_step : checkStep .puncturing (some q4_n8_k1_meta)",
+        "theorem q4_n7_k1_step : checkStep .puncturing (some q4_n6_k1_meta)",
+    )
+    assert mutated != text
+    problems = _check(_graph(mutated), _cells())
+    assert any("cycle" in p for p in problems)
+
+
+def _promote(cells: dict[str, Any], cid: str) -> None:
+    n = cells[cid]["parameters"]["n"]
+    k = cells[cid]["parameters"]["k"]
+    lower = cells[cid]["certified"]["d_lower"]
+    decl = lean_replay.REPLAY_DECL_PREFIX + f"q4_n{n}_k{k}_d_lower"
+    lower["trust_level"] = "L3"
+    lower["verification_id"] = f"lean:{decl}"
+    lower["certificate"] = {"certificate_kind": "lean_theorem", "lean_decl": decl, "lean_commit": "0" * 40}
+
+
+def test_derived_l3_requires_every_ancestor_l3() -> None:
+    graph = _graph()
+    cells = _cells()
+    _promote(cells, "q4-n6-k0")
+    problems = lean_replay.derived_l3_replay_problems(graph, cells)
+    joined = "\n".join(problems)
+    for anc in ("q4-n6-k1", "q4-n7-k1", "q4-n8-k1", "q4-n9-k1"):
+        assert anc in joined
+
+
+def test_derived_l3_accepts_fully_l3_chain() -> None:
+    graph = _graph()
+    cells = _cells()
+    for cid in ("q4-n10-k3", "q4-n12-k3"):
+        _promote(cells, cid)
+    assert lean_replay.derived_l3_replay_problems(graph, cells) == []
+
+
+def test_derived_l3_replay_decl_must_name_its_own_cell() -> None:
+    graph = _graph()
+    cells = _cells()
+    _promote(cells, "q4-n10-k3")
+    cells["q4-n10-k3"]["certified"]["d_lower"]["certificate"]["lean_decl"] = (
+        "CertBounds.Replay.q4_n12_k3_d_lower"
+    )
+    problems = lean_replay.derived_l3_replay_problems(graph, cells)
+    assert any("does not name" in p for p in problems)
+
+
+def test_history_propagation_step_is_used_after_promotion() -> None:
+    cells = _cells()
+    cell = copy.deepcopy(cells["q4-n6-k0"])
+    old = copy.deepcopy(cell["certified"]["d_lower"])
+    cell["history"] = [{"direction": "lower", "superseded_at": "2026-12-04T00:00:00Z", "bound": old}]
+    cell["certified"]["d_lower"]["certificate"] = {
+        "certificate_kind": "lean_theorem",
+        "lean_decl": "CertBounds.Replay.q4_n6_k0_d_lower",
+        "lean_commit": "0" * 40,
+    }
+    assert lean_replay.recorded_lower_chain_step(cell) == ("subcode", "q4-n6-k1")
+
+
+def _loaded_cells() -> dict[str, tuple[str, dict[str, Any]]]:
+    from certbounds.propagation import load_cells_from_directories
+
+    cells, diags = load_cells_from_directories([REPO_ROOT / "cells"], repo_root=REPO_ROOT)
+    assert diags == []
+    return cells
+
+
+def test_replay_gate_hook_is_clean_on_repository() -> None:
+    assert lean_replay.replay_diagnostics(REPO_ROOT, _loaded_cells()) == []
+
+
+def test_replay_gate_hook_reports_recorded_chain_mismatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cells = _loaded_cells()
+    path, record = cells["q4-n6-k0"]
+    record = copy.deepcopy(record)
+    record["certified"]["d_lower"]["certificate"]["propagation"]["parent_cell_id"] = "q4-n7-k1"
+    cells["q4-n6-k0"] = (path, record)
+    diags = lean_replay.replay_diagnostics(REPO_ROOT, cells)
+    assert [d.code for d in diags] == ["lean_replay_mismatch"]
+    assert "q4-n6-k0" in diags[0].message
+
+
+def test_replay_gate_hook_reports_derived_l3_with_l2_ancestors() -> None:
+    cells = _loaded_cells()
+    path, record = cells["q4-n11-k0"]
+    record = copy.deepcopy(record)
+    decl = "CertBounds.Replay.q4_n11_k0_d_lower"
+    old = copy.deepcopy(record["certified"]["d_lower"])
+    record["history"] = [{"direction": "lower", "superseded_at": "2026-12-04T00:00:00Z", "bound": old}]
+    record["certified"]["d_lower"]["trust_level"] = "L3"
+    record["certified"]["d_lower"]["verification_id"] = f"lean:{decl}"
+    record["certified"]["d_lower"]["certificate"] = {
+        "certificate_kind": "lean_theorem",
+        "lean_decl": decl,
+        "lean_commit": "0" * 40,
+    }
+    cells["q4-n11-k0"] = (path, record)
+    messages = [d.message for d in lean_replay.replay_diagnostics(REPO_ROOT, cells)]
+    assert any("q4-n11-k1" in m and "not an L3" in m for m in messages)
+    assert any("q4-n11-k2" in m and "not an L3" in m for m in messages)

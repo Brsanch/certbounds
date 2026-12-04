@@ -139,22 +139,79 @@ def test_lower_witness_nonstandard_axiom_rejected(
     assert "l3_comparator_not_passed" in _codes(_cell(), schema_bundle)
 
 
-def test_lower_witness_k0_rejected(
+def _k0_cell(mode: str, decl: str) -> dict[str, Any]:
+    """Real pure k = 0 cell q4-n6-k0 (L2 subcode) rewritten as an L3 lean_theorem record."""
+    cell = yaml.safe_load((REPO_ROOT / "cells/q=04/n=0006/k=0000.yaml").read_text(encoding="utf-8"))
+    old = copy.deepcopy(cell["certified"]["d_lower"])
+    lower = cell["certified"]["d_lower"]
+    lower["trust_level"] = "L3"
+    lower["verification_id"] = f"lean:{decl}"
+    lower["certificate"] = {
+        "certificate_kind": "lean_theorem",
+        "lean_decl": decl,
+        "lean_commit": "0" * 40,
+    }
+    lower["scope"]["distance_mode"] = mode
+    lower["credits"] = {"verification": [{"name": "CertBounds L3 Lean comparator", "role": "system"}]}
+    cell["history"] = [
+        {"direction": "lower", "superseded_at": "2026-12-04T00:00:00Z", "bound": old}
+    ]
+    return cell
+
+
+def test_lower_replay_k0_pure_accepted(
     schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    decl = "CertBounds.Witnesses.q4_n10_k0_d_lower"
-    stmt = "CertBounds.Spec.LowerBound 2 2 10 0 6"
-    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_report(tmp_path, [UPPER, (decl, stmt, "ok")])))
-    cell = _cell()
-    cell["cell_id"] = "q4-n10-k0"
-    cell["parameters"] = {"q": 4, "n": 10, "k": 0}
-    lower = cell["certified"]["d_lower"]
-    lower["value"] = 6
-    lower["certificate"]["lean_decl"] = decl
-    lower["verification_id"] = f"lean:{decl}"
-    lower["scope"]["distance_mode"] = "pure"
-    cell["history"] = []
-    assert "l3_lean_verifier_unimplemented" in _codes(cell, schema_bundle)
+    decl = "CertBounds.Replay.q4_n6_k0_d_lower"
+    stmt = "CertBounds.Pure.PureLowerBound 2 2 6 0 2"
+    assert lean_l3.canonical_statement(4, 6, 0, "lower", 2, "pure") == stmt
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_report(tmp_path, [(decl, stmt, "ok")])))
+    assert _codes(_k0_cell("pure", decl), schema_bundle) == set()
+
+
+def test_lower_replay_k0_vacuous_degenerate_statement_rejected(
+    schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A k = 0 pure cell cannot pass on the vacuous Spec.LowerBound statement."""
+    decl = "CertBounds.Replay.q4_n6_k0_d_lower"
+    monkeypatch.setenv(
+        lean_l3.REPORT_ENV,
+        str(_report(tmp_path, [(decl, "CertBounds.Spec.LowerBound 2 2 6 0 2", "ok")])),
+    )
+    assert "l3_comparator_not_passed" in _codes(_k0_cell("pure", decl), schema_bundle)
+
+
+def test_lower_witness_k0_degenerate_scope_rejected(
+    schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    decl = "CertBounds.Witnesses.q4_n6_k0_d_lower"
+    monkeypatch.setenv(
+        lean_l3.REPORT_ENV,
+        str(_report(tmp_path, [(decl, "CertBounds.Spec.LowerBound 2 2 6 0 2", "ok")])),
+    )
+    assert "l3_lean_verifier_unimplemented" in _codes(_k0_cell("degenerate", decl), schema_bundle)
+
+
+def test_lower_replay_declaration_must_match_cell(
+    schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    decl = "CertBounds.Replay.q4_n7_k0_d_lower"
+    monkeypatch.setenv(
+        lean_l3.REPORT_ENV,
+        str(_report(tmp_path, [(decl, "CertBounds.Pure.PureLowerBound 2 2 6 0 2", "ok")])),
+    )
+    assert "l3_lean_verifier_unimplemented" in _codes(_k0_cell("pure", decl), schema_bundle)
+
+
+def test_lower_declaration_other_namespace_rejected(
+    schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    decl = "CertBounds.Cells.q4_n6_k0_d_lower"
+    monkeypatch.setenv(
+        lean_l3.REPORT_ENV,
+        str(_report(tmp_path, [(decl, "CertBounds.Pure.PureLowerBound 2 2 6 0 2", "ok")])),
+    )
+    assert "l3_lean_verifier_unimplemented" in _codes(_k0_cell("pure", decl), schema_bundle)
 
 
 def test_lean_theorem_upper_still_unimplemented(

@@ -40,11 +40,13 @@
      - `distance_mode: degenerate`: `CertBounds.Spec.LowerBound p m n k d`;
      - `distance_mode: pure`: `CertBounds.Pure.PureLowerBound p m n k d` (every nonzero element of N(S), stabilizer elements included, has weight >= d).
      A pure-scoped bound is not accepted on the weaker degenerate statement.
-   - The declaration must be `CertBounds.Witnesses.q<q>_n<n>_k<k>_d_lower`.
+     At k = 0 only `distance_mode: pure` is accepted, with the same `CertBounds.Pure.PureLowerBound p m n 0 d` statement. It is not vacuous there: at k = 0 the normalizer equals the stabilizer (`Pure.normalizer_eq_self_of_k_eq_zero`), so it says every nonzero stabilizer vector has weight >= d (`Pure.pureLowerBound_k0_iff`).
+   - The declaration must be `CertBounds.Witnesses.q<q>_n<n>_k<k>_d_lower` (constructive witness) or `CertBounds.Replay.q<q>_n<n>_k<k>_d_lower` (propagation replay from Lean seeds).
    - The scope family must be an additive stabilizer family (`additive_stabilizer`, `fq_linear_stabilizer`, `fq2_hermitian`, `css`) with no assumptions.
    - Only the axioms `propext`, `Classical.choice`, `Quot.sound` are allowed; `sorry`, `native_decide`, and custom axioms are rejected.
    - It passes only if the Lean declaration comparator report accepts it; otherwise it fails closed.
-   - Not valid at k = 0 yet (`Spec.LowerBound` is vacuous there).
+   - Derived L3 (propagation replay): a derived lower bound may be L3 through `lean_theorem` naming `CertBounds.Replay.q<q>_n<n>_k<k>_d_lower`. In `lean/CertBounds/ReplayQ4.lean` that theorem is built from Lean seed theorems by applying kernel-checked rule lemmas for lengthening, puncturing and subcode (`lean/CertBounds/PropagationReplay.lean`, `lean/CertBounds/ReplayStep.lean`). Each lemma carries distance and stabilizer purity (`pure_to`) on the same witness, and the k = 1 -> 0 subcode needs parent purity >= derived d. The Python gate (`./certify verify`, `./certify propagate`) parses the replay source and fails closed unless the Lean steps agree with the recorded propagation chains (rule, parent, parameters, distance, distance mode), and unless every ancestor in the chain, down to the seed, is itself an L3 `lean_theorem` lower bound. The superseded L2 `propagation_step` record stays in `history`.
+   - Family caveat: the Lean lower-bound statements and the replay lemmas prove existence of an additive stabilizer code. They do not formalize an F_4-linear structure or show that the propagation constructions preserve F_4 linearity. A replay theorem alone is therefore not evidence for a narrower `fq_linear_stabilizer` (or `fq2_hermitian`) scope, and such records are not promoted to L3 on it.
 6. Large proofs: LRAT files over 5 MB are stored as xz-compressed GitHub Release assets, referenced by `lrat_asset` (release `url`, compressed `sha256`, `compression`) plus the decompressed `lrat_sha256`. Never commit them to git, and never move existing `proofs-v*` tags.
 7. Citations and badges:
    - Cite the original paper only (unversioned `arxiv`, `doi`, or `repo_url` + `commit`); never cite an aggregator or table site as the source.

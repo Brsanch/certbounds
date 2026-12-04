@@ -12,15 +12,18 @@ command in `lean/CertBounds/Comparator.lean`, to confirm that
 
 Wired: `closed_form_bound` / `quantum_singleton` upper bounds (k = 0 uses the
 pure-distance Singleton statement in `CertBounds.Pure`), and `lean_theorem`
-d_lower bounds on `k >= 1` cells whose `lean_decl` is exactly
-`CertBounds.Witnesses.q<q>_n<n>_k<k>_d_lower`. Upper bounds are scoped to
+d_lower bounds whose `lean_decl` is exactly
+`CertBounds.Witnesses.q<q>_n<n>_k<k>_d_lower` (constructive witness) or
+`CertBounds.Replay.q<q>_n<n>_k<k>_d_lower` (propagation replay from Lean seeds).
+Upper bounds are scoped to
 `additive_stabilizer` with degenerate distance. A `lean_theorem` d_lower bound
 may be scoped to any additive stabilizer family (`additive_stabilizer`,
 `fq_linear_stabilizer`, `fq2_hermitian`, `css`); a degenerate scope maps to
 `CertBounds.Spec.LowerBound p m n k d` and a pure scope maps to
 `CertBounds.Pure.PureLowerBound p m n k d` (every nonzero normalizer element has
-weight >= d). Every other L3 pointer fails closed (`L3Unsupported`), including
-`lean_theorem` at k = 0.
+weight >= d); at k = 0 only a pure scope is accepted, with the same
+`Pure.PureLowerBound` statement (non-vacuous there because N(S) = S). Every
+other L3 pointer fails closed (`L3Unsupported`).
 """
 
 from __future__ import annotations
@@ -106,7 +109,9 @@ def canonical_statement(
             return f"CertBounds.Pure.PureUpperBound {p} {m} {n} {value}"
         return f"CertBounds.Spec.UpperBound {p} {m} {n} {k} {value}"
     if direction == "lower":
-        if distance_mode == "pure" and k >= 1:
+        # Pure scope (including pure k = 0, where N(S) = S): every nonzero normalizer
+        # vector has weight >= d.  `Spec.LowerBound` is vacuous at k = 0.
+        if distance_mode == "pure":
             return f"CertBounds.Pure.PureLowerBound {p} {m} {n} {k} {value}"
         return f"CertBounds.Spec.LowerBound {p} {m} {n} {k} {value}"
     raise L3Unsupported(f"unknown bound direction {direction!r}")
@@ -179,6 +184,15 @@ def witness_decl_name(q: int, n: int, k: int) -> str:
     return f"CertBounds.Witnesses.q{q}_n{n}_k{k}_d_lower"
 
 
+def replay_decl_name(q: int, n: int, k: int) -> str:
+    """Pinned declaration name for a lower bound obtained by Lean propagation replay."""
+    return f"CertBounds.Replay.q{q}_n{n}_k{k}_d_lower"
+
+
+def allowed_lower_decl_names(q: int, n: int, k: int) -> tuple[str, ...]:
+    return (witness_decl_name(q, n, k), replay_decl_name(q, n, k))
+
+
 def _lean_theorem_lower_obligation(
     *,
     cert_ptr: Mapping[str, Any],
@@ -191,16 +205,19 @@ def _lean_theorem_lower_obligation(
 ) -> dict[str, Any]:
     """Obligation for an L3 `lean_theorem` d_lower bound (fails closed otherwise).
 
-    Wired only for `direction == "lower"` on `k >= 1` cells whose `lean_decl` is
-    exactly `CertBounds.Witnesses.q<q>_n<n>_k<k>_d_lower`. The scope family must be
+    Wired only for `direction == "lower"` on cells whose `lean_decl` is exactly
+    `CertBounds.Witnesses.q<q>_n<n>_k<k>_d_lower` or
+    `CertBounds.Replay.q<q>_n<n>_k<k>_d_lower`. The scope family must be
     an additive stabilizer family (the Lean statements quantify over additive
     stabilizer codes, which contain every such family). A degenerate scope maps to
     `CertBounds.Spec.LowerBound p m n k d`; a pure scope maps to
     `CertBounds.Pure.PureLowerBound p m n k d`, which also requires nonzero
     stabilizer elements to have weight >= d. Statements are generated from the
     cell's own parameters and scope.
-    `k = 0` is rejected: `Spec.LowerBound` is vacuous there (the stabilizer is
-    Lagrangian, so `N(S) minus S` is empty) and pure k = 0 distance is not modelled in Spec.
+    At `k = 0` only `distance_mode == "pure"` is accepted: `Spec.LowerBound` is
+    vacuous there (the stabilizer is Lagrangian, so `N(S) minus S` is empty), while
+    `Pure.PureLowerBound` requires every nonzero normalizer vector to have weight
+    >= d, and N(S) = S at k = 0.
     """
     if direction != "lower":
         raise L3Unsupported("lean_theorem is wired to the comparator only for d_lower")
@@ -210,9 +227,11 @@ def _lean_theorem_lower_obligation(
         raise L3Unsupported(f"q={q!r} is not a prime power")
     if n < 1 or k < 0 or k > n:
         raise L3Unsupported("lean_theorem d_lower requires n >= 1 and 0 <= k <= n")
-    if k == 0:
+    mode = scope.get("distance_mode")
+    if k == 0 and mode != "pure":
         raise L3Unsupported(
-            "lean_theorem d_lower is not wired for k = 0 (Spec.LowerBound is vacuous there)"
+            "lean_theorem d_lower at k = 0 requires scope.distance_mode 'pure' "
+            "(Spec.LowerBound is vacuous there)"
         )
     if not _is_int(bound_value) or bound_value < 1:
         raise L3Unsupported("bound value must be a positive integer")
@@ -220,15 +239,17 @@ def _lean_theorem_lower_obligation(
         raise L3Unsupported(
             f"scope.code_family={scope.get('code_family')!r}: the Lean lower-bound witness statements cover additive stabilizer families only"
         )
-    mode = scope.get("distance_mode")
     if mode not in {"degenerate", "pure"}:
         raise L3Unsupported(f"scope.distance_mode={mode!r} must be 'degenerate' or 'pure'")
     if scope.get("assumptions"):
         raise L3Unsupported("scope.assumptions must be empty")
     decl = cert_ptr.get("lean_decl")
-    expected = witness_decl_name(q, n, k)
-    if decl != expected:
-        raise L3Unsupported(f"lean_decl={decl!r} does not match the pinned witness declaration {expected!r} for this cell")
+    expected = allowed_lower_decl_names(q, n, k)
+    if decl not in expected:
+        raise L3Unsupported(
+            f"lean_decl={decl!r} does not match a pinned lower-bound declaration for this cell "
+            f"({', '.join(expected)})"
+        )
     return {
         "lean_decl": decl,
         "statement": canonical_statement(q, n, k, "lower", bound_value, mode),
