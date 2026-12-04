@@ -1,0 +1,247 @@
+"""Integer stabilizer-purity guarantees survive lower propagation chains."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+
+import pytest
+
+from certbounds.propagation import (
+    PURE_TO_INF,
+    propagated_pure_to,
+    seed_pure_to,
+    validate_propagation_graph,
+    validate_single_propagation_step,
+)
+from certbounds.propagation_backfill import compute_derived_lower_bounds
+from certbounds.site.left_to_solve import compute_left_to_solve
+
+
+def params(n=7, k=1):
+    return {"q": 2, "n": n, "k": k}
+
+
+def bound(value=3, mode="degenerate", *, parent=None, rule="subcode"):
+    result = {"value": value, "trust_level": "L2",
+              "scope": {"code_family": "additive_stabilizer", "distance_mode": mode,
+                        "assumptions": []}}
+    if parent is not None:
+        result["certificate"] = {
+            "certificate_kind": "propagation_step",
+            "propagation": {"rule": rule, "direction": "lower", "parent_cell_id": parent},
+        }
+    return result
+
+
+def cell(n, k, lower):
+    cid = f"q2-n{n}-k{k}"
+    return {cid: (cid + ".yaml", {"cell_id": cid, "parameters": params(n, k),
+                                "certified": {"d_lower": lower}})}
+
+
+@pytest.mark.parametrize("n,k,mode,value,expected", [
+    (7, 1, "pure", 3, 3),
+    (7, 1, "degenerate", 3, 1),
+    (7, 7, "degenerate", 1, PURE_TO_INF),
+    (7, 7, "pure", 1, PURE_TO_INF),
+    (7, 0, "pure", 3, 3),
+    (7, 0, "degenerate", 3, 3),
+])
+def test_seed_purity(n, k, mode, value, expected):
+    assert seed_pure_to(params(n, k), bound(value, mode)) == expected
+
+
+@pytest.mark.parametrize("rule,parent,derived,purity,value,expected", [
+    ("lengthening", params(), params(8), 3, 3, 1),
+    ("lengthening", params(7, 7), params(8, 7), PURE_TO_INF, 1, 1),
+    ("puncturing", params(), params(6), 4, 3, 3),
+    ("puncturing", params(), params(6), 1, 3, 1),
+    ("puncturing", params(), params(6), PURE_TO_INF, 3, PURE_TO_INF),
+    ("puncturing", params(7, 6), params(6, 6), 1, 2, PURE_TO_INF),
+    ("subcode", params(7, 2), params(7, 1), 4, 3, 3),
+    ("subcode", params(7, 2), params(7, 1), 2, 3, 2),
+    ("subcode", params(7, 2), params(7, 1), 1, 3, 1),
+    ("subcode", params(7, 7), params(7, 6), PURE_TO_INF, 1, 1),
+])
+def test_rule_purity(rule, parent, derived, purity, value, expected):
+    assert propagated_pure_to(rule, parent, derived, purity, value) == expected
+
+
+@pytest.mark.parametrize("purity,expected", [(1, False), (2, False), (3, True),
+                                           (4, True), (PURE_TO_INF, True)])
+def test_subcode_into_state_needs_sufficient_chain_purity(purity, expected):
+    check = validate_single_propagation_step(
+        rule="subcode", direction="lower", parent_params=params(), premise_bound=bound(4),
+        derived_params=params(7, 0), derived_bound=bound(3, "pure"), premise_pure_to=purity,
+    )
+    assert check.ok is expected, check.reasons
+    if expected:
+        assert check.pure_to == min(purity, 4)
+    else:
+        assert check.pure_to is None
+        assert any("pure_to" in reason and "needed weight 3" in reason for reason in check.reasons)
+
+
+@pytest.mark.parametrize("mode,expected", [("pure", True), ("degenerate", False)])
+def test_standalone_step_infers_purity_from_mode(mode, expected):
+    check = validate_single_propagation_step(
+        rule="subcode", direction="lower", parent_params=params(), premise_bound=bound(3, mode),
+        derived_params=params(7, 0), derived_bound=bound(3, "pure"),
+    )
+    assert check.ok is expected
+
+
+def test_purity_does_not_relax_derived_state_mode():
+    check = validate_single_propagation_step(
+        rule="subcode", direction="lower", parent_params=params(), premise_bound=bound(),
+        derived_params=params(7, 0), derived_bound=bound(), premise_pure_to=3,
+    )
+    assert not check.ok
+    assert any("derived distance_mode=='pure'" in reason for reason in check.reasons)
+
+
+def test_lengthening_step_discards_pure_seed_guarantee():
+    check = validate_single_propagation_step(
+        rule="lengthening", direction="lower", parent_params=params(),
+        premise_bound=bound(3, "pure"), derived_params=params(8), derived_bound=bound(),
+    )
+    assert check.ok, check.reasons
+    assert check.pure_to == 1
+
+
+def test_pure_seed_survives_two_subcodes_with_degenerate_intermediate():
+    cells = {**cell(7, 2, bound(3, "pure")),
+             **cell(7, 1, bound(parent="q2-n7-k2")),
+             **cell(7, 0, bound(3, "pure", parent="q2-n7-k1"))}
+    assert validate_propagation_graph(cells) == []
+
+
+def test_lengthening_poisons_chain_into_state():
+    cells = {**cell(7, 2, bound(3, "pure")),
+             **cell(8, 2, bound(parent="q2-n7-k2", rule="lengthening")),
+             **cell(8, 1, bound(parent="q2-n8-k2")),
+             **cell(8, 0, bound(3, "pure", parent="q2-n8-k1"))}
+    diagnostics = validate_propagation_graph(cells)
+    assert len(diagnostics) == 1
+    assert diagnostics[0].code == "invalid_propagation_step"
+    assert "pure_to=1" in diagnostics[0].message
+
+
+@pytest.mark.parametrize("needed,expected", [(2, True), (3, False)])
+def test_puncturing_chain_loses_one_unit_of_purity(needed, expected):
+    cells = {**cell(7, 1, bound(3, "pure")),
+             **cell(6, 1, bound(2, parent="q2-n7-k1", rule="puncturing")),
+             **cell(6, 0, bound(needed, "pure", parent="q2-n6-k1"))}
+    diagnostics = validate_propagation_graph(cells)
+    assert (not diagnostics) is expected
+    if not expected:
+        assert "pure_to=2" in diagnostics[0].message
+
+
+@pytest.mark.parametrize("valid_pure_candidate", [True, False])
+def test_graph_chooses_highest_purity_among_valid_premises(valid_pure_candidate):
+    cells = {**cell(7, 2, bound()),
+             **cell(7, 1, bound(parent="q2-n7-k2")),
+             **cell(7, 0, bound(3, "pure", parent="q2-n7-k1"))}
+    pure = bound(3, "pure")
+    if not valid_pure_candidate:
+        pure["scope"]["assumptions"] = ["unproved"]
+    cells["q2-n7-k2"][1]["subfamily_bounds"] = [{"direction": "lower", "bound": pure}]
+    diagnostics = validate_propagation_graph(cells)
+    assert (not diagnostics) is valid_pure_candidate
+
+
+@pytest.mark.parametrize("history_target", [True, False])
+def test_history_purity_is_available_only_through_history_bounds(history_target):
+    cells = {**cell(7, 2, bound()),
+             **cell(7, 1, bound(parent="q2-n7-k2")),
+             **cell(7, 0, bound(3, "pure", parent="q2-n7-k1"))}
+    cells["q2-n7-k2"][1]["history"] = [{"direction": "lower", "bound": bound(3, "pure")}]
+    cells["q2-n7-k1"][1]["history"] = [
+        {"direction": "lower", "bound": bound(parent="q2-n7-k2")},
+    ]
+    if history_target:
+        target = cells["q2-n7-k0"][1]
+        target["history"] = [{"direction": "lower", "bound": target["certified"].pop("d_lower")}]
+    diagnostics = validate_propagation_graph(cells)
+    assert (not diagnostics) is history_target
+
+
+def test_active_premise_of_history_bound_cannot_borrow_its_own_history():
+    cells = {**cell(7, 2, bound()),
+             **cell(7, 1, bound(parent="q2-n7-k2")),
+             **cell(7, 0, bound(3, "pure", parent="q2-n7-k1"))}
+    cells["q2-n7-k2"][1]["history"] = [{"direction": "lower", "bound": bound(3, "pure")}]
+    target = cells["q2-n7-k0"][1]
+    target["history"] = [{"direction": "lower", "bound": target["certified"].pop("d_lower")}]
+    assert any(d.code == "invalid_propagation_step" for d in validate_propagation_graph(cells))
+
+
+def test_recursive_purity_is_cycle_safe():
+    cells = {**cell(7, 1, bound(parent="q2-n6-k1", rule="lengthening")),
+             **cell(6, 1, bound(parent="q2-n7-k1", rule="puncturing")),
+             **cell(6, 0, bound(3, "pure", parent="q2-n6-k1"))}
+    assert any(d.code == "propagation_cycle" for d in validate_propagation_graph(cells))
+
+
+@pytest.mark.parametrize("rule,parent,derived,pvalue,dvalue", [
+    ("lengthening", params(8), params(7), 3, 3),
+    ("puncturing", params(6), params(7), 2, 3),
+    ("subcode", params(7, 1), params(7, 2), 3, 3),
+])
+@pytest.mark.parametrize("mode,expected", [("degenerate", True), ("pure", False)])
+def test_upper_direction_still_requires_degenerate_premise(rule, parent, derived, pvalue,
+                                                         dvalue, mode, expected):
+    check = validate_single_propagation_step(
+        rule=rule, direction="upper", parent_params=parent, premise_bound=bound(pvalue, mode),
+        derived_params=derived, derived_bound=bound(dvalue), premise_pure_to=PURE_TO_INF,
+    )
+    assert check.ok is expected, check.reasons
+    assert check.pure_to is None
+
+
+def test_backfill_drops_k0_proposal_when_recorded_premise_is_degenerate(monkeypatch, tmp_path):
+    # q2-n7-k1 is recorded as a degenerate seed.  The BFS also derives a purer q2-n7-k1 fact
+    # by subcode from the pure q2-n7-k2 seed, but the written certificate would name the
+    # recorded (degenerate) q2-n7-k1 bound, so the k=0 proposal must not be emitted.
+    cells = {**cell(7, 1, bound()), **cell(7, 2, bound(3, "pure"))}
+    original = deepcopy(cells)
+    monkeypatch.setattr("certbounds.propagation_backfill.load_cells_from_directories",
+                        lambda *args, **kwargs: (cells, []))
+    derived = {d.cell_id: d for d in compute_derived_lower_bounds(tmp_path, n_max=8)}
+    assert "q2-n7-k0" not in derived
+    assert "q2-n6-k0" not in derived
+    assert cells == original
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_backfill_keeps_k0_proposal_when_recorded_premise_chain_is_pure(monkeypatch, tmp_path):
+    # q2-n7-k1 is itself a recorded subcode step from the pure q2-n7-k2 seed, so the chain
+    # purity survives and the k=1 -> k=0 subcode is accepted by the graph validator.
+    cells = {**cell(7, 1, bound(3, parent="q2-n7-k2")), **cell(7, 2, bound(3, "pure"))}
+    original = deepcopy(cells)
+    monkeypatch.setattr("certbounds.propagation_backfill.load_cells_from_directories",
+                        lambda *args, **kwargs: (cells, []))
+    derived = {d.cell_id: d for d in compute_derived_lower_bounds(tmp_path, n_max=8)}
+    assert derived["q2-n7-k0"].value == 3
+    assert derived["q2-n7-k0"].parent_cell_id == "q2-n7-k1"
+    assert cells == original
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("kind", ["certified", "literature"])
+def test_display_bfs_preserves_purity_and_provenance(kind):
+    cells = {**cell(7, 1, bound()), **cell(7, 2, bound(3, "pure"))}
+    records = {cid: deepcopy(record) for cid, (_, record) in cells.items()}
+    if kind == "literature":
+        for record in records.values():
+            record["claimed"] = record.pop("certified")
+            record["claimed"]["d_lower"]["sources"] = [{"arxiv": "quant-ph/9703048"}]
+    original = deepcopy(records)
+    slots = compute_left_to_solve(records, [], q_values=(2,), n_max=8)
+    assert slots["q2-n7-k0"].d_lower.value == 3
+    assert slots["q2-n6-k0"].d_lower.value == 2
+    assert slots["q2-n8-k0"].d_lower.value == 1
+    expected_kind = "computed" if kind == "certified" else "literature"
+    assert slots["q2-n7-k0"].d_lower.kind == expected_kind
+    assert records == original

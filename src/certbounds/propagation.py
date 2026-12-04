@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -28,6 +29,39 @@ STABILIZER_CONTRAPOSITIVE_FAMILIES: frozenset[str] = frozenset(
 
 ALLOWED_RULES: frozenset[str] = frozenset({"lengthening", "puncturing", "subcode"})
 
+PURE_TO_INF = math.inf
+
+
+def seed_pure_to(params: Mapping[str, Any], bound: Mapping[str, Any]) -> float | int:
+    """Infer a lower bound on nonzero stabilizer weight for a certified seed."""
+    k, n = params.get("k"), params.get("n")
+    if _is_int(k) and k == n:
+        return PURE_TO_INF
+    scope = bound.get("scope", {})
+    if k == 0 or (isinstance(scope, Mapping) and scope.get("distance_mode") == "pure"):
+        value = bound.get("value")
+        return value if _is_int(value) and value >= 1 else 1
+    return 1
+
+
+def propagated_pure_to(
+    rule: str,
+    parent_params: Mapping[str, Any],
+    derived_params: Mapping[str, Any],
+    premise_pure_to: float | int,
+    premise_value: int,
+) -> float | int:
+    """Carry stabilizer purity through a valid lower-direction v1 step."""
+    if rule == "lengthening":
+        return 1
+    if rule not in {"puncturing", "subcode"}:
+        raise ValueError(f"Unsupported propagation rule {rule!r}")
+    if derived_params["k"] == derived_params["n"]:
+        return PURE_TO_INF
+    if rule == "puncturing":
+        return max(1, premise_pure_to - 1)
+    return min(premise_pure_to, premise_value)
+
 
 @dataclass(frozen=True)
 class PropagationStepCheck:
@@ -35,6 +69,7 @@ class PropagationStepCheck:
 
     ok: bool
     reasons: tuple[str, ...] = ()
+    pure_to: float | int | None = None
 
 
 def validate_single_propagation_step(
@@ -45,6 +80,7 @@ def validate_single_propagation_step(
     premise_bound: Mapping[str, Any],
     derived_params: Mapping[str, Any],
     derived_bound: Mapping[str, Any],
+    premise_pure_to: float | int | None = None,
 ) -> PropagationStepCheck:
     """Validate one single-parent v1 propagation step against all §4.1.2 soundness rules."""
     reasons: list[str] = []
@@ -139,6 +175,9 @@ def validate_single_propagation_step(
             )
 
     prime_q = is_prime(q_p)
+    parent_pure_to = (
+        seed_pure_to(parent_params, premise_bound) if premise_pure_to is None else premise_pure_to
+    ) if direction == "lower" else None
 
     # ------------------------------------------------------------------
     # Rule 1: lengthening
@@ -272,9 +311,12 @@ def validate_single_propagation_step(
                     f"subcode (lower) at k >= 2 requires derived distance_mode=='degenerate', got {mode_d!r}"
                 )
         elif k_p == 1:
-            if mode_p != "pure":
+            assert parent_pure_to is not None
+            if not parent_pure_to >= val_d:
                 reasons.append(
-                    f"subcode (lower) at k == 1 -> k == 0 requires premise distance_mode=='pure', got {mode_p!r}"
+                    f"subcode (lower) at k == 1 -> k == 0 requires premise pure_to >= needed weight "
+                    f"{val_d}, got pure_to={parent_pure_to} (premise distance_mode=='pure' "
+                    f"would certify purity through the premise value; got {mode_p!r})"
                 )
             if mode_d != "pure":
                 reasons.append(
@@ -322,7 +364,11 @@ def validate_single_propagation_step(
                 f"subcode (upper) derived d_upper={val_d} cannot be tighter than premise d_upper={val_p}"
             )
 
-    return PropagationStepCheck(ok=not reasons, reasons=tuple(reasons))
+    pure_to = None
+    if not reasons and direction == "lower":
+        assert parent_pure_to is not None
+        pure_to = propagated_pure_to(rule, parent_params, derived_params, parent_pure_to, val_p)
+    return PropagationStepCheck(ok=not reasons, reasons=tuple(reasons), pure_to=pure_to)
 
 
 def _iter_active_certified_bounds(
@@ -413,6 +459,59 @@ def validate_propagation_graph(
     diagnostics: list[Diagnostic] = []
     edges: dict[tuple[str, str], list[tuple[tuple[str, str], str, str]]] = {}
 
+    def premise_candidates(
+        parent_cell: Mapping[str, Any], direction: str, is_history: bool,
+    ) -> list[tuple[str, Mapping[str, Any], bool]]:
+        pool = [(d, p, b, False) for d, p, b in _iter_active_certified_bounds(parent_cell)]
+        if is_history:
+            pool += [(d, p, b, True) for d, p, b in _iter_history_certified_bounds(parent_cell)]
+        return [(p, b, h) for d, p, b, h in pool if d == direction]
+
+    purity_cache: dict[tuple[str, str, bool], float | int | None] = {}
+    purity_visiting: set[tuple[str, str, bool]] = set()
+
+    def chain_pure_to(
+        cell_id: str, ptr: str, bound: Mapping[str, Any], is_history: bool,
+    ) -> float | int | None:
+        """Maximum purity from a valid lower chain, respecting each bound's history status."""
+        # The history flag is part of the key: a historical bound may draw on historical
+        # premises, an active bound may not, so the two can carry different guarantees.
+        key = (cell_id, ptr, is_history)
+        if key in purity_cache:
+            return purity_cache[key]
+        if key in purity_visiting:
+            return None  # Cycles receive their own diagnostics below.
+        params = cells[cell_id][1].get("parameters", {})
+        cert = bound.get("certificate", {})
+        if not isinstance(cert, Mapping) or cert.get("certificate_kind") != "propagation_step":
+            result = seed_pure_to(params, bound)
+            purity_cache[key] = result
+            return result
+
+        prop = cert.get("propagation", {})
+        if not isinstance(prop, Mapping) or prop.get("direction") != "lower":
+            return None
+        parent_id = prop.get("parent_cell_id")
+        if not isinstance(parent_id, str) or parent_id not in cells or parent_id == cell_id:
+            return None
+        parent_cell = cells[parent_id][1]
+        purity_visiting.add(key)
+        result = None
+        for p_ptr, p_bound, p_history in premise_candidates(parent_cell, "lower", is_history):
+            parent_purity = chain_pure_to(parent_id, p_ptr, p_bound, p_history)
+            if parent_purity is None:
+                continue
+            check = validate_single_propagation_step(
+                rule=str(prop.get("rule")), direction="lower",
+                parent_params=parent_cell.get("parameters", {}), premise_bound=p_bound,
+                derived_params=params, derived_bound=bound, premise_pure_to=parent_purity,
+            )
+            if check.ok and check.pure_to is not None:
+                result = check.pure_to if result is None else max(result, check.pure_to)
+        purity_visiting.remove(key)
+        purity_cache[key] = result
+        return result
+
     for cell_id in sorted(cells.keys()):
         display_path, cell = cells[cell_id]
         derived_params = cell.get("parameters", {})
@@ -496,14 +595,7 @@ def validate_propagation_graph(
 
             _, parent_cell = parent_entry
             parent_params = parent_cell.get("parameters", {})
-            parent_pool = _iter_active_certified_bounds(parent_cell)
-            if is_history:
-                parent_pool = parent_pool + _iter_history_certified_bounds(parent_cell)
-            candidates = [
-                (p_ptr, p_bound)
-                for p_dir, p_ptr, p_bound in parent_pool
-                if p_dir == direction
-            ]
+            candidates = premise_candidates(parent_cell, direction, is_history)
             if not candidates:
                 diagnostics.append(
                     Diagnostic(
@@ -517,7 +609,13 @@ def validate_propagation_graph(
 
             matched = False
             failure_details: list[str] = []
-            for p_ptr, p_bound in candidates:
+            for p_ptr, p_bound, p_history in candidates:
+                parent_purity = None
+                if direction == "lower":
+                    parent_purity = chain_pure_to(parent_id, p_ptr, p_bound, p_history)
+                    if parent_purity is None:
+                        failure_details.append(f"{parent_id}{p_ptr}: no valid lower propagation chain for pure_to")
+                        continue
                 res = validate_single_propagation_step(
                     rule=str(rule),
                     direction=direction,
@@ -525,6 +623,7 @@ def validate_propagation_graph(
                     premise_bound=p_bound,
                     derived_params=derived_params,
                     derived_bound=bound,
+                    premise_pure_to=parent_purity,
                 )
                 if res.ok:
                     matched = True

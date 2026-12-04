@@ -18,12 +18,13 @@ import copy
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 import yaml
 
 from certbounds.propagation import (
     load_cells_from_directories,
+    seed_pure_to,
     validate_propagation_graph,
     validate_single_propagation_step,
 )
@@ -42,6 +43,7 @@ class _Fact:
     trust: str
     cell: str
     is_propagation: bool
+    pure_to: float | int
     chain: list[tuple[str, str]] = field(default_factory=list)  # (rule, premise cell)
 
 
@@ -79,7 +81,8 @@ def compute_derived_lower_bounds(repo_root: Path, n_max: int = 30) -> list[Deriv
         lst = facts.setdefault(key, [])
         for g in lst:
             if (g.scope.get("code_family") == fact.scope.get("code_family")
-                    and g.scope.get("distance_mode") == fact.scope.get("distance_mode")):
+                    and g.scope.get("distance_mode") == fact.scope.get("distance_mode")
+                    and g.pure_to == fact.pure_to):
                 if fact.value <= g.value:
                     return False
                 lst.remove(g)
@@ -93,7 +96,7 @@ def compute_derived_lower_bounds(repo_root: Path, n_max: int = 30) -> list[Deriv
         if entry and entry.get("trust_level") in {"L2", "L3"}:
             kind = (entry.get("certificate") or {}).get("certificate_kind")
             add((q, n, k), _Fact(entry["value"], copy.deepcopy(entry["scope"]), entry["trust_level"],
-                                 cid, kind == "propagation_step"))
+                                 cid, kind == "propagation_step", seed_pure_to(cell["parameters"], entry)))
 
     derived: dict[str, DerivedBound] = {}
     pending = deque(key for key in facts)
@@ -104,7 +107,8 @@ def compute_derived_lower_bounds(repo_root: Path, n_max: int = 30) -> list[Deriv
             for rule, dn, dk, value in (
                 ("lengthening", n + 1, k, premise.value),
                 ("puncturing", n - 1, k, premise.value - 1),
-                ("subcode", n, k - 1, premise.value),
+                ("subcode", n, k - 1,
+                 int(min(premise.pure_to, premise.value)) if k == 1 else premise.value),
             ):
                 if not (1 <= dn <= n_max and 0 <= dk <= dn) or value < 1:
                     continue
@@ -120,12 +124,14 @@ def compute_derived_lower_bounds(repo_root: Path, n_max: int = 30) -> list[Deriv
                                        "scope": premise.scope},
                         derived_params={"q": q, "n": dn, "k": dk},
                         derived_bound=derived_bound,
+                        premise_pure_to=premise.pure_to,
                     )
                     if not check.ok:
                         continue
+                    assert check.pure_to is not None
                     premise_cid = _cid(q, n, k)
                     child_cid = _cid(q, dn, dk)
-                    new = _Fact(value, scope_d, "L2", child_cid, True,
+                    new = _Fact(value, scope_d, "L2", child_cid, True, check.pure_to,
                                 premise.chain + [(rule, premise_cid)])
                     if not add((q, dn, dk), new):
                         continue
@@ -137,13 +143,14 @@ def compute_derived_lower_bounds(repo_root: Path, n_max: int = 30) -> list[Deriv
                     if value <= 1:
                         # trivial d >= 1 is already a computed seed for every slot
                         continue
+                    # A candidate that does not beat the recorded certified.d_lower is simply
+                    # skipped.  It must not discard a stronger candidate already recorded in
+                    # ``derived`` (reachable once purity-distinct facts are kept separately).
                     if existing_lower is not None and existing_lower["value"] > value:
-                        derived.pop(child_cid, None)
                         continue
                     if (existing_lower is not None and existing_lower["value"] == value
                             and _FAMILY_RANK.get((existing_lower.get("scope") or {}).get("code_family"), 0)
                             >= _FAMILY_RANK.get(fam_d, 0)):
-                        derived.pop(child_cid, None)
                         continue
                     previous = derived.get(child_cid)
                     if previous is not None and (
@@ -155,8 +162,69 @@ def compute_derived_lower_bounds(repo_root: Path, n_max: int = 30) -> list[Deriv
                     derived[child_cid] = DerivedBound(
                         child_cid, q, dn, dk, value, fam_d, mode_d, "L2", rule, premise_cid,
                         new.chain, existing is not None)
+    # The BFS may reach a child through an alternative chain whose purity is higher than
+    # the purity of the bound actually recorded in the premise cell (e.g. the recorded
+    # premise is a lengthening, which poisons purity).  The written certificate names only
+    # the immediate premise cell, so keep a proposal only if the propagation graph
+    # validator accepts it against the recorded (and co-proposed) bounds.
+    derived = _drop_proposals_rejected_by_graph(cells, derived)
     return [derived[c] for c in sorted(derived, key=lambda c: tuple(
         int(x[1:]) for x in c.split("-")))]
+
+
+
+def _drop_proposals_rejected_by_graph(
+    cells: Mapping[str, tuple[str, dict[str, Any]]],
+    derived: dict[str, DerivedBound],
+) -> dict[str, DerivedBound]:
+    """Drop proposals that the propagation graph validator rejects once they are written.
+
+    The BFS can reach a child through an alternative in-memory chain that is purer than
+    the bound actually recorded in the immediate premise cell (for example the recorded
+    premise is a lengthening, which poisons purity).  The written certificate names only
+    that immediate premise cell, so a proposal is kept only when the graph validator
+    accepts it against the recorded bounds plus the other kept proposals (fixpoint).
+    """
+    kept = dict(derived)
+    while kept:
+        merged: dict[str, tuple[str, dict[str, Any]]] = {
+            cid: (path, copy.deepcopy(cell)) for cid, (path, cell) in cells.items()
+        }
+        label_to_cid: dict[str, str] = {path: cid for cid, (path, _c) in cells.items()}
+        for d in kept.values():
+            entry = merged.get(d.cell_id)
+            if entry is not None:
+                label, record = entry[0], entry[1]
+            else:
+                label = cell_path(Path("."), d.q, d.n, d.k).as_posix()
+                record = {
+                    "schema_version": "1.2",
+                    "record_type": "cell",
+                    "cell_id": d.cell_id,
+                    "parameters": {"q": d.q, "n": d.n, "k": d.k},
+                }
+            certified = record.setdefault("certified", {})
+            old = certified.get("d_lower")
+            if isinstance(old, Mapping):
+                history = record.get("history")
+                if not isinstance(history, list):
+                    history = []
+                    record["history"] = history
+                history.append({"direction": "lower", "superseded_at": VERIFIED_AT, "bound": old})
+            certified["d_lower"] = _bound_entry(d)
+            merged[d.cell_id] = (label, record)
+            label_to_cid[label] = d.cell_id
+        rejected = {
+            label_to_cid[diag.path]
+            for diag in validate_propagation_graph(merged)
+            if diag.code in {"invalid_propagation_step", "propagation_cycle"}
+            and label_to_cid.get(diag.path) in kept
+        }
+        if not rejected:
+            break
+        for cid in rejected:
+            kept.pop(cid, None)
+    return kept
 
 
 _SHORT = {"lengthening": "lengthen", "puncturing": "puncture", "subcode": "subcode"}

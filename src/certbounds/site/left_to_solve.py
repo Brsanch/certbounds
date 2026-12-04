@@ -8,10 +8,10 @@ the strongest additive/degenerate premise cannot.
 from __future__ import annotations
 
 from collections import Counter, deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Mapping, Sequence
 
-from certbounds.propagation import validate_single_propagation_step
+from certbounds.propagation import seed_pure_to, validate_single_propagation_step
 from certbounds.semantics import is_subfamily_of
 
 FAMILY = "additive_stabilizer"
@@ -61,6 +61,7 @@ class BestBound:
     mode: str = "degenerate"
     subfamily: str | None = None
     citations: tuple[dict[str, Any], ...] = ()
+    pure_to: float | int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {"value": self.value, "kind": self.kind, "basis": self.basis}
@@ -222,7 +223,7 @@ def compute_left_to_solve(
     Literature is identified by original doi/arxiv records, never a table-only
     reference. Only explicitly parameterized, explicitly linked claims apply.
     """
-    # One strongest fact per scope, kind and citation set, preserving premises
+    # One strongest fact per scope, purity, kind and citation set, preserving premises
     # needed by subsequent propagation even when they lose the displayed tie.
     facts: dict[tuple[Any, ...], BestBound] = {}
     pending: deque[tuple[Any, ...]] = deque()
@@ -231,8 +232,12 @@ def compute_left_to_solve(
     def add(q: int, n: int, k: int, side: str, bound: BestBound) -> None:
         if q not in q_values or not (1 <= n <= n_max and 0 <= k <= n) or bound.value < 1:
             return
+        if side == "d_lower" and bound.pure_to is None:
+            bound = replace(bound, pure_to=seed_pure_to({"q": q, "n": n, "k": k},
+                                                      bound.validator_bound()))
         citation_key = tuple((c.get("doi", ""), c.get("arxiv", "")) for c in bound.citations)
-        key = (q, n, k, side, bound.family, bound.mode, bound.subfamily, bound.kind, citation_key)
+        key = (q, n, k, side, bound.family, bound.mode, bound.subfamily, bound.kind,
+               citation_key, bound.pure_to)
         current = facts.get(key)
         if current is not None and (bound.value <= current.value if side == "d_lower"
                                     else bound.value >= current.value):
@@ -313,6 +318,9 @@ def compute_left_to_solve(
                    ("puncturing", n - step, k, premise.value - step),
                    ("subcode", n, k - step, premise.value))
         for rule, dn, dk, value in targets:
+            if direction == "lower" and rule == "subcode" and dk == 0:
+                assert premise.pure_to is not None
+                value = int(min(premise.pure_to, value))
             if not (1 <= dn <= n_max and 0 <= dk <= dn) or value < 1:
                 continue
             derived = BestBound(value, "literature" if premise.kind == "literature" else "computed",
@@ -321,9 +329,10 @@ def compute_left_to_solve(
             check = validate_single_propagation_step(
                 rule=rule, direction=direction,
                 parent_params={"q": q, "n": n, "k": k}, premise_bound=premise.validator_bound(),
-                derived_params={"q": q, "n": dn, "k": dk}, derived_bound=derived.validator_bound())
+                derived_params={"q": q, "n": dn, "k": dk}, derived_bound=derived.validator_bound(),
+                premise_pure_to=premise.pure_to)
             if check.ok:
-                add(q, dn, dk, side, derived)
+                add(q, dn, dk, side, replace(derived, pure_to=check.pure_to))
 
     by_slot: dict[tuple[int, int, int], dict[str, list[BestBound]]] = {}
     for key, bound in facts.items():
