@@ -9,3 +9,6 @@ import CertBounds.Singleton
 import CertBounds.Pure
 import CertBounds.Sanity
 import CertBounds.Cells
+import CertBounds.FiniteFields
+import CertBounds.HermitianWitness
+import CertBounds.Witnesses.Q4N11K3
