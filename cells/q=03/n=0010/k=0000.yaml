@@ -10,11 +10,8 @@ claimed:
   d_lower:
     value: 6
     trust_level: L0
-    source_type: codetables_import
+    source_type: paper_claim
     sources:
-    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=10&k=0
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de entry [[10, 0, 6]]_3
     - doi: 10.5281/zenodo.24603361
       repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
       commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
@@ -34,9 +31,13 @@ claimed:
     trust_level: L0
     source_type: analytic_bound
     sources:
-    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=10&k=0
-      accessed: '2026-12-01'
-      credit_note: Quantum Singleton bound d <= floor(10/2) + 1 = 6
+    - arxiv: quant-ph/9703048
+      title: Nonbinary quantum codes
+      authors:
+      - Eric M. Rains
+      year: 1997
+      accessed: '2026-12-03'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure

@@ -34,7 +34,6 @@ SITE_KEYWORDS: tuple[str, ...] = (
     "stabilizer codes",
     "qudit",
     "minimum distance bounds",
-    "codetables",
     "Lean",
     "SAT/LRAT",
 )

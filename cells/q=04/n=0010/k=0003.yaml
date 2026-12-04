@@ -1,0 +1,76 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n10-k3
+parameters:
+  q: 4
+  n: 10
+  k: 3
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: prop:puncture-q4-n11-k3-to-q4-n10-k3
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified puncturing (lower) propagation from CI-certified premise cell q4-n11-k3 yields degenerate
+        fq_linear_stabilizer [[10, 3, >=4]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: puncturing
+        direction: lower
+        parent_cell_id: q4-n11-k3
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+  d_upper:
+    value: 4
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n10_k3_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[10, 3]]_4 gives
+        d <= 4.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n10_k3_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+history:
+  - direction: lower
+    superseded_at: '2026-12-03T00:00:00Z'
+    bound:
+      value: 4
+      trust_level: L2
+      verification_id: prop:puncture-q4-n11-k3-to-q4-n10-k3
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified puncturing (lower) propagation from CI-certified premise cell q4-n11-k3 yields
+          degenerate additive_stabilizer [[10, 3, >=4]]_4; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: puncturing
+          direction: lower
+          parent_cell_id: q4-n11-k3
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
+disputes: []

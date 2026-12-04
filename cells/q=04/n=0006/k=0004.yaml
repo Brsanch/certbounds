@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n6-k4
+parameters:
+  q: 4
+  n: 6
+  k: 4
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:707b67e9a85b9ae238ef550da8439c069067e737b67c3a08f10f8489d0856765
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Explicit additive stabilizer over GF(4) obtained by stabilizer shortening (three times) of the CI-certified [[9, 1, 5]]_4 seed q4-n9-k1, checked by stabilizer validation and a cake_lpr-verified LRAT proof that no nontrivial logical operator has weight <= 1.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:707b67e9a85b9ae238ef550da8439c069067e737b67c3a08f10f8489d0856765
+      lrat_sha256: sha256:51461f27436a0eb4dd8a2a38989fd9a4d057d2e9676be32377f9304f2e9ef7e4
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+  d_upper:
+    value: 2
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n6_k4_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[6, 4]]_4 gives
+        d <= 2.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n6_k4_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+history: []
+disputes: []

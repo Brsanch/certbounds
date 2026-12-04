@@ -749,11 +749,32 @@ def _cmd_propagate(args: argparse.Namespace, repo_root: Path) -> int:
     cells, load_diags = load_cells_from_directories(target_paths, repo_root=repo_root)
     diags = list(load_diags)
     diags.extend(validate_propagation_graph(cells))
-    if diags:
+    if diags and not getattr(args, "write_derived", False):
         for d in diags:
             print(d.format(), file=sys.stderr)
         return 1
-    print(f"OK: checked {len(cells)} cell(s), propagation graph acyclic and sound")
+    if not diags:
+        print(f"OK: checked {len(cells)} cell(s), propagation graph acyclic and sound")
+    if getattr(args, "write_derived", False):
+        from certbounds.propagation_backfill import apply_derived_lower_bounds, check_graph, compute_derived_lower_bounds
+
+        derived = compute_derived_lower_bounds(repo_root)
+        new_files = sum(1 for d in derived if not d.cell_exists)
+        for d in derived:
+            chain = " <- ".join(f"{rule} {parent}" for rule, parent in reversed(d.chain))
+            print(f"{'would write' if args.dry_run else 'write'}: {d.cell_id} d_lower>={d.value} "
+                  f"({d.family}, {d.mode}) via {chain}"
+                  f"{'' if d.cell_exists else ' [new cell file]'}")
+        print(f"Derived lower bounds: {len(derived)} ({new_files} new cell files, "
+              f"{len(derived) - new_files} existing cell files)")
+        if not args.dry_run and derived:
+            apply_derived_lower_bounds(repo_root, derived)
+            errors = check_graph(repo_root)
+            if errors:
+                for e in errors:
+                    print(e, file=sys.stderr)
+                return 1
+            print("OK: propagation graph re-checked after backfill")
     return 0
 
 
@@ -870,6 +891,17 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="*",
         type=Path,
         help="Cell directories or cell YAML files (defaults to cells/).",
+    )
+    p_prop.add_argument(
+        "--write-derived",
+        action="store_true",
+        help="Seed-first backfill: write propagation_step certified lower bounds for cells "
+             "derivable from directly certified seed bounds (lower direction only).",
+    )
+    p_prop.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="With --write-derived, list the derived bounds without writing cell YAML.",
     )
 
     # ./certify site

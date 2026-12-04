@@ -1153,6 +1153,31 @@ def validate_cell_semantics(
                 )
             )
 
+    certified_blk = cell.get("certified")
+    if isinstance(certified_blk, dict) and isinstance(certified_blk.get("d_upper"), dict) \
+            and isinstance(certified_blk["d_upper"].get("scope"), dict):
+        ce_up_fam = certified_blk["d_upper"]["scope"].get("code_family")
+        if default_family == "additive_stabilizer" and ce_up_fam not in {"general_quantum", "additive_stabilizer"}:
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    "/certified/d_upper/scope/code_family",
+                    "certified_upper_scope_mismatch",
+                    f"certified.d_upper.scope.code_family={ce_up_fam!r} does not cover "
+                    "default_family='additive_stabilizer'; narrow-family (e.g. F_q-linear or Hermitian) "
+                    "upper bounds belong in subfamily_bounds",
+                )
+            )
+        elif default_family == "general_quantum" and ce_up_fam != "general_quantum":
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    "/certified/d_upper/scope/code_family",
+                    "certified_upper_scope_mismatch",
+                    f"certified.d_upper.scope.code_family={ce_up_fam!r} does not cover default_family='general_quantum'",
+                )
+            )
+
     if _is_int(q) and _is_int(n) and _is_int(k):
         for d_idx, disp in enumerate(cell.get("disputes", [])):
             if isinstance(disp, dict) and isinstance(disp.get("author_response"), dict):

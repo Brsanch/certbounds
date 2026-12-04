@@ -1662,8 +1662,25 @@ def test_m18_l3_comparator_report_binding_fails_closed(
     for bound in unsupported:
         cell = _make_cell(q=4, n=11, k=3, certified={"d_upper": bound})
         assert "l3_lean_verifier_unimplemented" in _l3_codes(cell, schema_bundle)
+    # k = 0 pure-distance Singleton is wired to CertBounds.Pure; it still needs its own
+    # passing report entry whose canonical statement is the pure upper bound.
     k0 = _make_cell(q=4, n=10, k=0, certified={"d_upper": _singleton_l3_upper(4, 10, 0, distance_mode="pure")})
-    assert "l3_lean_verifier_unimplemented" in _l3_codes(k0, schema_bundle)
+    k0_decl = lean_l3.cell_decl_name(4, 10, 0)
+    k0_stmt = lean_l3.canonical_statement(4, 10, 0, "upper", 6)
+    assert k0_stmt == "CertBounds.Pure.PureUpperBound 2 2 10 6"
+    assert "l3_comparator_not_passed" in _l3_codes(k0, schema_bundle)
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_write_l3_report(tmp_path, [(k0_decl, k0_stmt)])))
+    assert _l3_codes(k0, schema_bundle) == set()
+    # A report entry carrying the degenerate Spec statement does not satisfy a k = 0 cell.
+    monkeypatch.setenv(
+        lean_l3.REPORT_ENV,
+        str(_write_l3_report(tmp_path, [(k0_decl, "CertBounds.Spec.UpperBound 2 2 10 0 6")])),
+    )
+    assert "l3_comparator_not_passed" in _l3_codes(k0, schema_bundle)
+    # k = 0 with degenerate mode stays unsupported.
+    k0_deg = _make_cell(q=4, n=10, k=0, certified={"d_upper": _singleton_l3_upper(4, 10, 0)})
+    assert "l3_lean_verifier_unimplemented" in _l3_codes(k0_deg, schema_bundle)
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_write_l3_report(tmp_path, [(decl, stmt)])))
     lean_thm = _singleton_l3_upper(4, 11, 3)
     lean_thm["certificate"] = {
         "certificate_kind": "lean_theorem",
@@ -1762,3 +1779,24 @@ def test_m22_lp_lower_bound_and_classification_rejected(
         repo_root=tmp_path, require_certificates=True,
     )
     assert any(d.code == expected_code for d in diags), [d.format() for d in diags]
+
+
+@pytest.mark.parametrize("narrow", ["fq_linear_stabilizer", "fq2_hermitian", "css"])
+def test_certified_upper_narrow_scope_rejected_on_additive_cell(
+    schema_bundle: SchemaBundle, narrow: str
+) -> None:
+    """A narrow-family (F_q-linear / Hermitian / CSS) nonexistence bound may not sit in
+    top-level certified.d_upper of an additive_stabilizer cell; it belongs in subfamily_bounds."""
+    bound = _singleton_l3_upper(4, 11, 3, code_family=narrow)
+    cell = _make_cell(q=4, n=11, k=3, certified={"d_upper": bound})
+    codes = {
+        d.code
+        for d in validate_record_semantics("cell", cell, "scope.yaml", schema_bundle, require_certificates=False)
+    }
+    assert "certified_upper_scope_mismatch" in codes
+    ok = _make_cell(q=4, n=11, k=3, certified={"d_upper": _singleton_l3_upper(4, 11, 3)})
+    ok_codes = {
+        d.code
+        for d in validate_record_semantics("cell", ok, "scope.yaml", schema_bundle, require_certificates=False)
+    }
+    assert "certified_upper_scope_mismatch" not in ok_codes

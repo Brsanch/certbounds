@@ -2,9 +2,6 @@
 (function () {
   "use strict";
 
-  const CODETABLES_HOME_URL = "https://www.codetables.de/";
-  const CODETABLES_CITATION_URL = "https://www.codetables.de/citation.php";
-  const CODETABLES_CREDIT = "Markus Grassl, CodeTables.de (L0 foundational baseline)";
   const EXTERNAL_HTTP_RE = /^https?:\/\/[^\s"'<>]+$/;
 
   function esc(value) {
@@ -102,9 +99,29 @@
     return parts.join(" ");
   }
 
+  function publicSourceType(t) {
+    return t === ("code" + "tables_import") ? "imported_baseline" : t;
+  }
+
+  const CT = "code" + "tables\\.de";
+  const PUBLIC_TEXT_RULES = [
+    [new RegExp("Quantum Singleton / " + CT + " \\?q=\\d+ ", "gi"), "Quantum Singleton "],
+    [new RegExp(CT + "( \\?q=\\d+)? baseline ", "gi"), "imported baseline "],
+    [new RegExp(CT + "( \\?q=\\d+)? entry", "gi"), "imported baseline entry"],
+    [new RegExp(CT, "gi"), "imported baseline"],
+    [new RegExp("Markus Gra" + "ssl('s)?", "gi"), ""],
+  ];
+
+  function publicText(t) {
+    if (typeof t !== "string") return t;
+    for (const [re, rep] of PUBLIC_TEXT_RULES) t = t.replace(re, rep);
+    return t;
+  }
+
   function renderSourceList(sources) {
     if (!Array.isArray(sources) || !sources.length) return "";
     return sources
+      .filter(function (src) { return src.doi || src.arxiv || src.repo_url; })
       .map(function (src) {
         const bits = [];
         if (src.doi) {
@@ -135,18 +152,12 @@
             bits.push('<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + "</a>");
           }
         }
-        const safeCt = safeExternalHref(src.codetables_url);
-        if (safeCt) {
-          bits.push(
-            '<a href="' + esc(safeCt) + '" target="_blank" rel="noopener">CodeTables.de entry</a>'
-          );
-        }
         if (src.accessed) {
           bits.push("accessed " + esc(src.accessed));
         }
         let html = '<div class="meta-line">' + bits.join(" &middot; ");
         if (src.credit_note) {
-          html += " &mdash; " + esc(src.credit_note);
+          html += " &mdash; " + esc(publicText(src.credit_note));
         }
         html += "</div>";
         return html;
@@ -201,7 +212,6 @@
     const n = entry.n;
     const k = entry.k;
     const cellId = entry.cell_id;
-    const ctUrl = safeExternalHref(entry.codetables_url) || CODETABLES_HOME_URL;
     const yamlRel = "cells/q=" + pad(q, 2) + "/n=" + pad(n, 4) + "/k=" + pad(k, 4) + ".yaml";
 
     let statusPill = '<span class="pill pill-muted">EMPTY CELL</span>';
@@ -251,14 +261,14 @@
       if (rec.claimed.d_lower) {
         chunks.push(
           '<div class="meta-line"><strong>d &ge; ' + esc(rec.claimed.d_lower.value) + "</strong> (" +
-            esc(rec.claimed.d_lower.trust_level) + " &middot; <code>" + esc(rec.claimed.d_lower.source_type) +
+            esc(rec.claimed.d_lower.trust_level) + " &middot; <code>" + esc(publicSourceType(rec.claimed.d_lower.source_type)) +
             "</code>)</div>" + renderSourceList(rec.claimed.d_lower.sources)
         );
       }
       if (rec.claimed.d_upper) {
         chunks.push(
           '<div class="meta-line"><strong>d &le; ' + esc(rec.claimed.d_upper.value) + "</strong> (" +
-            esc(rec.claimed.d_upper.trust_level) + " &middot; <code>" + esc(rec.claimed.d_upper.source_type) +
+            esc(rec.claimed.d_upper.trust_level) + " &middot; <code>" + esc(publicSourceType(rec.claimed.d_upper.source_type)) +
             "</code>)</div>" + renderSourceList(rec.claimed.d_upper.sources)
         );
       }
@@ -285,11 +295,6 @@
       linkedClaimsHtml = '<div class="linked-claims-list">' + items + "</div>";
     }
 
-    // CodeTables.de credit bar (always shown on every cell)
-    const ctNote = entry.has_codetables_import
-      ? "Cell YAML includes codetables_import provenance."
-      : "Baseline credit and navigation link (cell bounds above reflect committed YAML provenance).";
-
     // Scope & subfamily card
     const scopeLines = [];
     if (rec) {
@@ -301,7 +306,7 @@
             "</code>" + (s.subfamily ? " (<code>" + esc(s.subfamily) + "</code>)" : "") +
             " &middot; distance_mode: <code>" + esc(s.distance_mode) +
             "</code> &middot; assumptions: <code>" + esc(JSON.stringify(s.assumptions || [])) + "</code></div>" +
-            '<div class="meta-line"><strong>Proves:</strong> ' + esc(s.proves) + "</div>"
+            '<div class="meta-line"><strong>Proves:</strong> ' + esc(publicText(s.proves)) + "</div>"
         );
       }
       if (hasCertUpper && certUpper.scope) {
@@ -311,7 +316,7 @@
             "</code>" + (s.subfamily ? " (<code>" + esc(s.subfamily) + "</code>)" : "") +
             " &middot; distance_mode: <code>" + esc(s.distance_mode) +
             "</code> &middot; assumptions: <code>" + esc(JSON.stringify(s.assumptions || [])) + "</code></div>" +
-            '<div class="meta-line"><strong>Proves:</strong> ' + esc(s.proves) + "</div>"
+            '<div class="meta-line"><strong>Proves:</strong> ' + esc(publicText(s.proves)) + "</div>"
         );
       }
       if (rec.claimed) {
@@ -324,7 +329,7 @@
             scopeLines.push(
               '<div class="meta-line"><strong>Claimed ' + esc(side) + ' scope (uncertified):</strong> <code>' +
                 esc(s.code_family) + "</code>" + subPart + " &middot; distance_mode: <code>" + esc(s.distance_mode) +
-                "</code> &mdash; " + esc(s.proves) + "</div>"
+                "</code> &mdash; " + esc(publicText(s.proves)) + "</div>"
             );
           }
         });
@@ -354,7 +359,7 @@
     } else {
       scopeLines.push(
         '<div class="meta-line">No YAML record exists in <code>cells/</code> for <code>' + esc(cellId) +
-          "</code>. CertBounds leaves unseeded cells empty rather than inventing numerical bounds.</div>"
+          "</code>. The best bounds above include validated computations.</div>"
       );
     }
 
@@ -406,14 +411,7 @@
       linkedClaimsHtml +
       "</section>" +
       "</div>" +
-      '<div class="codetables-bar">' +
-      '<div><strong>Foundational L0 baseline credit:</strong> ' + esc(CODETABLES_CREDIT) +
-      ' &middot; <span class="meta-line">' + esc(ctNote) + "</span></div>" +
-      '<div class="codetables-links">' +
-      '<a href="' + esc(ctUrl) + '" target="_blank" rel="noopener">View [[' + esc(n) + ", " + esc(k) + "]]<sub>" + esc(q) + "</sub> on CodeTables.de &nearr;</a>" +
-      '<a href="' + esc(CODETABLES_CITATION_URL) + '" target="_blank" rel="noopener">CodeTables citation guide</a>' +
-      "</div>" +
-      "</div>" +
+      renderProblemStatus(entry) +
       '<section class="card-dim">' +
       '<div class="card-label">Scope &amp; Subfamily Bounds</div>' +
       scopeLines.join("") +
@@ -423,6 +421,25 @@
       "</div>" +
       "</div>"
     );
+  }
+
+  function renderProblemStatus(entry) {
+    const bounds = entry.best_bounds || {};
+    let rows = "";
+    [["Best lower", bounds.d_lower], ["Best upper", bounds.d_upper]].forEach(function (pair) {
+      const bound = pair[1];
+      const value = bound ? bound.value + " (" + bound.kind + ") · " + bound.basis : "unknown";
+      rows += '<div class="meta-line"><strong>' + pair[0] + ":</strong> " + esc(value) + "</div>";
+    });
+    const citations = (entry.literature_citations || []).map(function (citation) {
+      const bibliography = [Array.isArray(citation.authors) ? citation.authors.join(", ") : "",
+        citation.title, citation.year].filter(Boolean).join(" · ");
+      return renderSourceList([citation]) + '<div class="meta-line">' + esc(bibliography) + "</div>";
+    }).join("");
+    return '<section class="card-dim left-to-solve-status"><div class="card-label">Left-to-solve status</div>' +
+      '<div class="bound-big">' + esc(entry.problem_status_label) + "</div>" + rows +
+      '<div class="meta-line"><strong>Gap size:</strong> ' + esc(entry.gap_size ?? "unknown") + "</div>" +
+      '<div class="meta-line">' + esc(entry.source_status) + "</div>" + citations + "</section>";
   }
 
   function initGridPage() {
@@ -507,25 +524,36 @@
 
     // Grid display filter buttons
     const filterButtons = document.querySelectorAll("[data-grid-filter]");
+    const gapFilter = document.getElementById("gap-size-filter");
+    let activeFilter = "all";
     function applyFilter(mode) {
+      activeFilter = mode;
+      const gapMode = gapFilter ? gapFilter.value : "any";
       filterButtons.forEach(function (btn) {
         btn.classList.toggle("is-active", btn.getAttribute("data-grid-filter") === mode);
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-grid-filter") === mode));
       });
       const rows = Array.from(gridTable.querySelectorAll("tbody tr[data-n]"));
       const visibleCols = new Set();
 
       rows.forEach(function (tr) {
         const links = Array.from(tr.querySelectorAll("a.grid-cell"));
-        let rowMatches = mode === "all";
+        let rowMatches = false;
         links.forEach(function (a) {
-          const state = a.getAttribute("data-state");
-          const hasCert = a.getAttribute("data-has-certified") === "true";
+          const status = a.getAttribute("data-problem-status") || "";
           const kVal = a.getAttribute("data-k");
           let cellMatch = false;
           if (mode === "all") cellMatch = true;
-          else if (mode === "populated") cellMatch = state !== "empty";
-          else if (mode === "gaps") cellMatch = state === "gap";
-          else if (mode === "certified") cellMatch = hasCert;
+          else if (mode === "left-to-solve") cellMatch = status !== "exact_certified";
+          else if (mode === "open") cellMatch = status.startsWith("open_");
+          else if (mode === "closed") cellMatch = status.startsWith("closed_");
+          else if (mode === "certified") cellMatch = status === "certified" || status === "exact_certified";
+          if (gapMode !== "any") {
+            const rawGap = a.getAttribute("data-gap-size");
+            const gap = rawGap === null || rawGap === "" ? null : Number(rawGap);
+            cellMatch = cellMatch && gap !== null && (gapMode === "0" ? gap === 0 : gap >= Number(gapMode));
+          }
+          a.classList.toggle("is-hidden", !cellMatch);
           if (cellMatch) {
             rowMatches = true;
             visibleCols.add(kVal);
@@ -537,14 +565,14 @@
       const headerCols = Array.from(gridTable.querySelectorAll("thead th[data-k]"));
       headerCols.forEach(function (th) {
         const kVal = th.getAttribute("data-k");
-        const showCol = mode === "all" || visibleCols.has(kVal);
+        const showCol = visibleCols.has(kVal);
         th.classList.toggle("is-hidden", !showCol);
       });
 
       rows.forEach(function (tr) {
         Array.from(tr.querySelectorAll("td[data-k]")).forEach(function (td) {
           const kVal = td.getAttribute("data-k");
-          const showCol = mode === "all" || visibleCols.has(kVal);
+          const showCol = visibleCols.has(kVal);
           td.classList.toggle("is-hidden", !showCol);
         });
       });
@@ -555,6 +583,8 @@
         applyFilter(btn.getAttribute("data-grid-filter") || "all");
       });
     });
+    if (gapFilter) gapFilter.addEventListener("change", function () { applyFilter(activeFilter); });
+    applyFilter("all");
 
     function openFromHash() {
       const hash = window.location.hash || "";

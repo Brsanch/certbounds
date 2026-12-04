@@ -30,7 +30,7 @@ Following [Left to Solve (`lefttosolve2/open-math-agents`)](https://github.com/l
 ```
 # CertBounds — Machine-Checked Quantum Error-Correcting Code Bounds & Paper Claims
 
-> Public, CI-verified registry of [[n, k, d]]_q quantum error-correcting code bounds (crediting Markus Grassl's codetables.de as foundational L0 baseline) and identifier-indexed per-paper claim verifications. Only L2 (certificate-checked) and L3 (Lean 4 kernel-checked) entries count as official records.
+> Public, CI-verified registry of [[n, k, d]]_q quantum error-correcting code bounds and identifier-indexed per-paper claim verifications. Only L2 (certificate-checked) and L3 (Lean 4 kernel-checked) entries count as official records.
 
 ## Machine-Readable Feeds (Do Not Scrape HTML)
 - Open grid certification gaps (smallest q^n first): /api/gaps.json

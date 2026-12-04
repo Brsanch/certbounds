@@ -21,7 +21,7 @@
 
 - [ ] **Set GitHub repository description and topics** on `Brsanch/certbounds`:
   - Suggested description: `Machine-checked [[n, k, d]]_q quantum error-correcting code bounds (SAT/LRAT + Lean 4) and identifier-indexed per-paper claims.`
-  - Suggested topics: `quantum-error-correction`, `stabilizer-codes`, `qudits`, `quantum-codes`, `lean4`, `sat`, `lrat`, `codetables`
+  - Suggested topics: `quantum-error-correction`, `stabilizer-codes`, `qudits`, `quantum-codes`, `lean4`, `sat`, `lrat`
 - [ ] **Change repository visibility from private to public** on GitHub (only when Bryan explicitly says yes).
 - [ ] **Enable GitHub Pages** (build type: GitHub Actions). `.github/workflows/pages.yml` rebuilds `site/_build` from `main` after `Verify PR and Main` succeeds and deploys it; it can also be started by hand with `workflow_dispatch`. It is skipped while the repository is private.
 - [ ] **Mint a Zenodo DOI** via the GitHub–Zenodo integration (owner signs in at zenodo.org, enables the repository under GitHub settings; `.zenodo.json` supplies the metadata) on the first public GitHub release, then record the resulting Zenodo concept DOI in `CITATION.cff` (`identifiers` / `doi`) and rebuild the site metadata.

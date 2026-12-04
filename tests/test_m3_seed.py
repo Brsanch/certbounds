@@ -192,8 +192,9 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     cells = _load_all_cells()
     claims = _load_all_claims()
 
-    # L3 is allowed only for Lean-comparator-checked quantum Singleton upper bounds on k >= 1
-    # cells (additive_stabilizer, degenerate). Everything else stays at L2.
+    # L3 is allowed only for Lean-comparator-checked quantum Singleton upper bounds
+    # (additive_stabilizer; degenerate for k >= 1, pure for k = 0 via CertBounds.Pure).
+    # Everything else stays at L2.
     l3_singleton_cells = {
         "q4-n9-k1",
         "q4-n10-k2",
@@ -204,6 +205,25 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         "q4-n12-k4",
         "q4-n13-k1",
         "q4-n17-k9",
+        "q4-n4-k0",
+        "q4-n6-k4",
+        "q4-n7-k3",
+        "q4-n7-k4",
+        "q4-n8-k1",
+        "q4-n8-k2",
+        "q4-n8-k3",
+        "q4-n9-k0",
+        "q4-n9-k2",
+        "q4-n10-k0",
+        "q4-n10-k1",
+        "q4-n10-k3",
+        "q4-n11-k6",
+        "q4-n12-k5",
+        "q4-n12-k6",
+        "q4-n13-k6",
+        "q4-n16-k9",
+        "q4-n17-k8",
+        "q4-n18-k9",
     }
     seen_l3: set[str] = set()
     for cid, cell in cells.items():
@@ -215,7 +235,7 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
                 assert side == "d_upper", f"{cid}.certified.{side}: L3 only for Singleton d_upper"
                 params = cell["parameters"]
                 n_i, k_i = params["n"], params["k"]
-                assert k_i >= 1
+                assert k_i >= 0
                 assert cert[side]["value"] == (n_i - k_i) // 2 + 1
                 assert cert[side]["certificate"] == {
                     "certificate_kind": "closed_form_bound",
@@ -223,7 +243,7 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
                     "lean_decl": f"CertBounds.Cells.q{params['q']}_n{n_i}_k{k_i}_d_upper",
                 }
                 assert cert[side]["scope"]["code_family"] == "additive_stabilizer"
-                assert cert[side]["scope"]["distance_mode"] == "degenerate"
+                assert cert[side]["scope"]["distance_mode"] == ("pure" if k_i == 0 else "degenerate")
                 seen_l3.add(cid)
             else:
                 assert cert[side]["trust_level"] == "L2", f"{cid}.certified.{side} unexpected trust level"
@@ -254,15 +274,18 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert cells["q4-n11-k2"]["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
 
     # S1-06: q=4 cells with default_family == additive_stabilizer carry contravariant claimed.d_upper
-    for cid, expected_lo, expected_hi in (
-        ("q4-n10-k2", 4, 5),
-        ("q4-n12-k2", 5, 6),
-        ("q4-n12-k4", 4, 5),
-        ("q4-n13-k1", 6, 7),
-        ("q4-n14-k0", 7, 8),
+    # Claimed d_lower values that cited only the internal import baseline were dropped
+    # (Bryan, 2026-12-03): no verified original paper was found for them.
+    for cid, expected_hi in (
+        ("q4-n10-k2", 5),
+        ("q4-n12-k2", 6),
+        ("q4-n12-k4", 5),
+        ("q4-n13-k1", 7),
+        ("q4-n14-k0", 8),
     ):
-        assert cells[cid]["claimed"]["d_lower"]["value"] == expected_lo
+        assert "d_lower" not in cells[cid]["claimed"]
         assert cells[cid]["claimed"]["d_upper"]["value"] == expected_hi
+        assert cells[cid]["claimed"]["d_upper"]["sources"][0]["arxiv"] == "quant-ph/9703048"
         assert cells[cid]["claimed"]["d_upper"]["scope"]["code_family"] in {
             "general_quantum",
             "additive_stabilizer",
@@ -280,7 +303,8 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     # Required qutrit nonexistence [[11, 2, 5]]_3 must NOT be certified (case-split cover not pinned)
     c_11_2_5 = cells["q3-n11-k2"]
     assert "certified" not in c_11_2_5
-    assert c_11_2_5["claimed"]["d_lower"]["value"] == 4
+    # claimed d_lower=4 cited only the internal import baseline; dropped (no verified original paper)
+    assert "d_lower" not in c_11_2_5["claimed"]
     assert c_11_2_5["claimed"]["d_upper"]["value"] == 4
 
     # [[15, 0, 7]]_3: L2 d_lower only (Release-backed witness_2 graph-state proof). d_upper stays claimed.
@@ -314,7 +338,7 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     # Qutrit stabilizer AME(n, 3) existence vs nonexistence cells
     for n_ex in (2, 3, 4, 5, 6, 7, 9, 10):
         cell = cells[f"q3-n{n_ex}-k0"]
-        assert cell["claimed"]["d_lower"]["source_type"] == "codetables_import"
+        assert cell["claimed"]["d_lower"]["source_type"] == "paper_claim"
         assert cell["certified"]["d_lower"]["value"] == n_ex // 2 + 1
         assert cell["certified"]["d_lower"]["trust_level"] == "L2"
         assert cell["certified"]["d_lower"]["scope"]["code_family"] == "graph_state"

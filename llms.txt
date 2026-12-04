@@ -1,13 +1,13 @@
 # CertBounds — Machine-Checked Quantum Error-Correcting Code Bounds & Paper Claims
 
-> Public, CI-verified registry of [[n, k, d]]_q quantum error-correcting code bounds (crediting Markus Grassl's codetables.de as foundational L0 baseline) and identifier-indexed per-paper claim verifications. Only L2 (certificate-checked) and L3 (Lean 4 kernel-checked) entries count as official records.
+> Public, CI-verified registry of [[n, k, d]]_q quantum error-correcting code bounds and identifier-indexed per-paper claim verifications. Only L2 (certificate-checked) and L3 (Lean 4 kernel-checked) entries count as official records.
 
 ## Machine-Readable Feeds (Do Not Scrape HTML)
 - Base URL: https://brsanch.github.io/certbounds/ (all paths below are relative to it, e.g. /api/index.json -> https://brsanch.github.io/certbounds/api/index.json)
 - Site index & coverage summary: /api/index.json
-- Open grid certification gaps (smallest q^n first): /api/gaps.json, /api/gaps.csv
+- Certification gaps (smallest q^n first): /api/gaps.json, /api/gaps.csv; full-range left-to-solve queue in gaps.json and /api/left-to-solve.csv (gap size ascending, unknown last)
 - Literature-cited paper claims queue: /api/literature-cited-claims.json
-- Stable tabular CSV exports (UTF-8): /api/cells.csv (all committed cells), /api/claims.csv (all per-paper claims)
+- Stable tabular CSV exports (UTF-8): /api/cells.csv (every v1 slot: 1,485, with problem_status and stand-behind best bounds), /api/claims.csv (all per-paper claims)
 - Per-dimension grids: /api/grid-q2.json, /api/grid-q3.json, /api/grid-q4.json
 - Per-paper scorecards: /api/papers/<kind>/<id>.json (e.g., /api/papers/doi/10.5281/zenodo.24603361.json)
 - Crawl discovery: /sitemap.xml, /robots.txt
@@ -31,7 +31,7 @@
    - For prime-power qudits (e.g., q = 4), never conflate `fp_additive`, `fq_linear_stabilizer`, and `fq2_hermitian`. Narrower upper bounds belong in `subfamily_bounds`, never top-level `certified.d_upper`.
 4. Batched propagation: Always run `./certify propagate` so all implied lengthened, punctured, or subcoded child cells are included in the SAME commit and PR.
 5. Venue-free & neutral-tone policy (CI-enforced):
-   - Cite works strictly by unversioned `arxiv` (+ separate `version`), `doi`, `codetables_url`, or `repo_url` + `commit`. Never include periodical, journal, conference, or publisher names in YAML files, Markdown, or commit messages.
+   - Cite works strictly by unversioned `arxiv` (+ separate `version`), `doi`, or `repo_url` + `commit`. Never include periodical, journal, conference, or publisher names in YAML files, Markdown, or commit messages.
    - For `could-not-reproduce` paper claims, state strictly factual checker outputs anchored to a `sha256:` digest or quantified observable (`rank <N>`, `weight <N>`, `exit code <N>`).
 6. Attribution honesty: Set `credits.verification[].role` to `"agent"` or `"human_and_agent"` when an AI system generated or verified the certificate. ORCID, GitHub handle, Ed25519 pubkey, or `"anonymous"` are all accepted.
 
@@ -49,4 +49,4 @@
 ## License and Attribution
 - Software (checkers, CLI, scripts, site generator, templates, Lean sources): MIT. See /LICENSE.
 - Data (cells/, claims/, certificates/, generated feeds and site pages, and Release proof assets): CC BY 4.0. See /LICENSE-DATA.
-- Attribution: cite CertBounds (CITATION.cff) and the original papers identified on each cell or claim; credit Markus Grassl / CodeTables.de as the L0 baseline.
+- Attribution: cite CertBounds (CITATION.cff) and the original papers identified on each cell or claim.

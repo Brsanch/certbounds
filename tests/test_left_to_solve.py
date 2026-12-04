@@ -1,0 +1,280 @@
+"""Full-range display invariants and adversarial scope/provenance examples."""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
+
+from certbounds.site.data import (
+    build_cells_csv, build_gaps_feed, build_grid_feed, build_left_to_solve_csv, load_site_dataset,
+)
+from certbounds.site.left_to_solve import (
+    PROBLEM_STATUS_LABELS, PinnedAuthorArtifact, compute_left_to_solve,
+)
+from certbounds.site.render import render_cell_drawer_section
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGINAL = {"doi": "10.5281/zenodo.24613225", "authors": ["Bryan Sanchez"],
+            "title": "Existence and Sporadic Non-GRS Construction of F16- and F4-Linear Ququart Quantum MDS Codes", "year": 2026}
+
+
+def record(n=5, k=1, q=2, *, lower=None, upper=None, certified=False,
+           family="additive_stabilizer", mode=None, sources=None):
+    bounds = {}
+    for side, value in (("d_lower", lower), ("d_upper", upper)):
+        if value is not None:
+            bounds[side] = {"value": value, "trust_level": "L2" if certified else "L0",
+                            "scope": {"code_family": family, "distance_mode": mode or ("pure" if k == 0 else "degenerate"),
+                                      "assumptions": []},
+                            "sources": sources if sources is not None else [ORIGINAL]}
+    cid = f"q{q}-n{n}-k{k}"
+    return {cid: {"cell_id": cid, "parameters": {"q": q, "n": n, "k": k},
+                  "default_family": "additive_stabilizer", "certified" if certified else "claimed": bounds}}
+
+
+def test_full_range_feed_and_csv_bounds_agree():
+    dataset = load_site_dataset(ROOT)
+    rows = list(csv.DictReader(io.StringIO(build_cells_csv(dataset))))
+    assert len(rows) == len({row["cell_id"] for row in rows}) == 1485
+    assert [(int(r["q"]), int(r["n"]), int(r["k"])) for r in rows] == [
+        (q, n, k) for q in (2, 3, 4) for n in range(1, 31) for k in range(n + 1)]
+    csv_by_id = {r["cell_id"]: r for r in rows}
+    citations_on_disk = set()
+    for path in [*ROOT.glob("cells/**/*.yaml"), *ROOT.glob("claims/**/*.yaml")]:
+        import yaml
+
+        def identifiers(value):
+            if isinstance(value, dict):
+                citations_on_disk.update((key, str(v)) for key, v in value.items() if key in {"doi", "arxiv"})
+                for child in value.values():
+                    identifiers(child)
+            elif isinstance(value, list):
+                for child in value:
+                    identifiers(child)
+        identifiers(yaml.safe_load(path.read_text()))
+    for q in (2, 3, 4):
+        grid = build_grid_feed(dataset, q)
+        assert sum(grid["summary"]["counts_by_problem_status"].values()) == len(grid["cells"]) == 495
+        for cell in grid["cells"]:
+            assert cell["problem_status"] in PROBLEM_STATUS_LABELS
+            assert cell["problem_status"] != "runnable_unchecked"
+            lower, upper = (cell["best_bounds"][side] for side in ("d_lower", "d_upper"))
+            assert lower["value"] >= 1
+            assert cell["gap_size"] == (upper["value"] - lower["value"] if upper else None)
+            assert upper is None or lower["value"] <= upper["value"]
+            if cell["k"] == 0:
+                assert upper is None or upper["basis"] != "quantum Singleton"
+            for citation in cell["literature_citations"]:
+                assert citation.get("doi") or citation.get("arxiv")
+                assert all((key, str(citation[key])) in citations_on_disk for key in ("doi", "arxiv") if key in citation)
+            csv_row = csv_by_id[cell["cell_id"]]
+            assert csv_row["problem_status"] == cell["problem_status"]
+            assert csv_row["gap_size"] == (str(cell["gap_size"]) if upper else "")
+            assert csv_row["best_d_lower"] == str(lower["value"])
+            assert csv_row["best_d_lower_kind"] == lower["kind"]
+            assert csv_row["best_d_upper"] == (str(upper["value"]) if upper else "")
+            if not cell["has_record"]:
+                assert csv_row["default_family"] == "additive_stabilizer"
+                assert csv_row["state"] == "empty"
+                assert csv_row["yaml_path"] == csv_row["cell_html_url"] == ""
+    # q4-n9-k0 and q4-n10-k0 now carry a certified L3 pure-distance Singleton upper bound.
+    assert {s.cell_id for s in dataset.left_to_solve.values() if s.d_lower.value > 1 and s.d_upper is None} == set()
+    assert dataset.left_to_solve["q4-n10-k0"].problem_status == "exact_certified"
+
+
+def test_solve_queue_preserves_legacy_gaps_and_orders_nulls_last():
+    dataset = load_site_dataset(ROOT)
+    feed = build_gaps_feed(dataset)
+    assert {g["cell_id"] for g in feed["gaps"]} == {c.cell_id for c in dataset.cells_by_id.values() if c.has_gap}
+    rows = feed["left_to_solve"]
+    assert feed["left_to_solve_count"] == len(rows) == 1485 - feed["counts_by_problem_status"]["exact_certified"]
+    assert all(r["problem_status"] != "exact_certified" for r in rows)
+    keys = [(r["gap_size"] is None, r["gap_size"] or 0, *(r["parameters"][p] for p in ("q", "n", "k"))) for r in rows]
+    assert keys == sorted(keys)
+    for row in rows:
+        assert row["grid_anchor_url"] == f'/q{row["parameters"]["q"]}/index.html#cell={row["cell_id"]}'
+    csv_rows = list(csv.DictReader(io.StringIO(build_left_to_solve_csv(dataset))))
+    assert [r["cell_id"] for r in csv_rows] == [r["cell_id"] for r in rows]
+    assert [r["gap_size"] for r in csv_rows] == [str(r["gap_size"]) if r["gap_size"] is not None else "" for r in rows]
+
+
+def test_empty_slots_use_only_trivial_and_k_positive_singleton():
+    slots = compute_left_to_solve({}, [], q_values=(2,), n_max=8)
+    for s in slots.values():
+        assert s.d_lower.value == 1
+        assert not s.literature_citations
+        assert s.source_status == "no literature bound recorded"
+        if s.k == 0:
+            assert s.d_upper is None
+            assert s.problem_status == "open_nothing_known"
+        else:
+            assert s.d_upper.value == (s.n - s.k) // 2 + 1
+            expected = "closed_computed_needs_result" if s.gap_size == 0 else "open_gap"
+            assert s.problem_status == expected
+
+
+def test_codetables_only_is_not_a_stand_behind_bound_or_citation():
+    records = record(lower=3, upper=3, sources=[{"codetables_url": "https://www.codetables.de/QECC.php?q=4&n=5&k=1"}])
+    slot = compute_left_to_solve(records, [], n_max=5)["q2-n5-k1"]
+    assert (slot.d_lower.value, slot.d_upper.value, slot.gap_size) == (1, 3, 2)
+    assert slot.problem_status == "open_gap"
+    assert slot.literature_citations == ()
+    assert slot.source_status == "bound known, original source not identified"
+
+
+def test_original_paper_closure_and_citation_survive_propagation():
+    slots = compute_left_to_solve(record(lower=3), [], n_max=6)
+    parent = slots["q2-n5-k1"]
+    assert parent.problem_status == "closed_literature_needs_result"
+    child = slots["q2-n6-k1"]
+    assert child.d_lower.kind == "literature"
+    assert child.d_lower.basis == "propagation lengthening from q2-n5-k1"
+    assert child.literature_citations == (ORIGINAL,)
+
+
+def test_certified_propagation_does_not_certify_children():
+    slots = compute_left_to_solve(record(lower=3, upper=3, certified=True), [], n_max=7)
+    assert slots["q2-n5-k1"].problem_status == "exact_certified"
+    assert slots["q2-n6-k1"].d_lower.value == 3
+    assert slots["q2-n6-k1"].d_lower.kind == "computed"
+    assert slots["q2-n6-k1"].problem_status == "closed_computed_needs_result"
+    assert slots["q2-n4-k1"].d_lower.value == 2  # puncturing
+    assert slots["q2-n5-k0"].d_lower.value == 1  # degenerate k=1 cannot subcode into pure k=0
+
+
+@pytest.mark.parametrize("certified", [False, True])
+def test_narrow_and_pure_upper_bounds_do_not_cover_additive(certified):
+    slots = compute_left_to_solve(record(lower=3, upper=3, certified=certified,
+                                         family="fq2_hermitian", mode="pure"), [], n_max=6)
+    assert slots["q2-n5-k1"].d_lower.value == 3
+    assert slots["q2-n5-k1"].d_upper.kind == "computed"
+    assert slots["q2-n5-k1"].problem_status != "exact_certified"
+
+
+def test_equal_value_pure_linear_premise_is_retained_for_q4_rules():
+    records = record(n=9, k=1, q=4, lower=5, certified=True)
+    claim = {"claim_id": "doi:10.5281/zenodo.24613225#pure", "source": ORIGINAL,
+             "statement": {"linked_cells": ["q4-n9-k1"], "parameters": {"q": 4, "n": 9, "k": 1, "d_lower": 5},
+                           "declared_scope": {"code_family": "fq2_hermitian", "distance_mode": "pure"}}}
+    slots = compute_left_to_solve(records, [claim], n_max=10)
+    assert slots["q4-n9-k1"].d_lower.kind == "certified"
+    assert slots["q4-n8-k1"].d_lower.value == 4
+    assert slots["q4-n8-k1"].d_lower.kind == "literature"
+    assert slots["q4-n9-k0"].d_lower.value == 5
+    assert slots["q4-n9-k0"].d_upper is None
+    assert slots["q4-n9-k0"].problem_status == "open_upper_unknown"
+
+
+def test_linked_claim_requires_matching_explicit_parameters_and_covering_scope():
+    claim = {"claim_id": "doi:10.5281/zenodo.24613225#bound", "source": ORIGINAL,
+             "statement": {"linked_cells": ["q2-n5-k1"], "parameters": {"q": 2, "n": 5, "k": 1, "d_lower": 3},
+                           "declared_scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate"}}}
+    assert compute_left_to_solve({}, [claim], n_max=5)["q2-n5-k1"].problem_status == "closed_literature_needs_result"
+    claim["statement"]["linked_cells"] = ["q2-n4-k1"]
+    assert compute_left_to_solve({}, [claim], n_max=5)["q2-n5-k1"].d_lower.value == 1
+    claim["statement"]["parameters"].pop("k")
+    assert compute_left_to_solve({}, [claim], n_max=5)["q2-n4-k1"].d_lower.value == 1
+
+
+def test_runnable_requires_explicit_vetted_artifact_and_loses_to_certification():
+    artifact = PinnedAuthorArtifact("q2-n5-k1", "d_lower", "https://example.org/original", "a" * 40,
+                                    "python verify.py", "doi:10.5281/zenodo.24613225")
+    slots = compute_left_to_solve(record(lower=3), [], runnable_artifacts=[artifact], n_max=5)
+    assert slots[artifact.cell_id].problem_status == "runnable_unchecked"
+    slots = compute_left_to_solve(record(lower=3, certified=True), [], runnable_artifacts=[artifact], n_max=5)
+    assert slots[artifact.cell_id].problem_status == "certified"
+    with pytest.raises(ValueError):
+        PinnedAuthorArtifact(artifact.cell_id, "d_lower", artifact.repo_url, "main", artifact.command, artifact.original_identifier)
+
+
+def test_contradictory_original_bounds_fail_closed():
+    with pytest.raises(ValueError, match="Inconsistent stand-behind bounds"):
+        compute_left_to_solve(record(lower=4), [], n_max=5)
+
+
+def test_empty_slot_server_drawer_includes_status_and_computations():
+    from certbounds.site.data import summarize_cell
+
+    dataset = load_site_dataset(ROOT)
+    cell = summarize_cell(2, 30, 0, None)
+    html = render_cell_drawer_section(cell, linked_claims=(), base="../", problem=dataset.left_to_solve[cell.cell_id])
+    assert "Left-to-solve status" in html
+    assert "Open, nothing known" in html
+    assert "trivial d &gt;= 1" in html
+    assert "codetables.de/QECC.php" not in html
+    assert "codetables-bar" not in html
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node is needed to exercise browser JavaScript")
+def test_browser_filters_and_empty_drawer(tmp_path):
+    dataset = load_site_dataset(ROOT)
+    grid = build_grid_feed(dataset, 4)
+    # Real entries exercise empty slots and source-list suppression on a record.
+    payload = {"cells": [next(c for c in grid["cells"] if c["cell_id"] == cid)
+                         for cid in ("q4-n4-k1", "q4-n11-k3")]}
+    payload_path = tmp_path / "grid.json"
+    payload_path.write_text(json.dumps(payload))
+    script = r'''
+const fs = require("fs"), vm = require("vm"), assert = require("assert");
+const payload = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+function node(attrs = {}) {
+  const classes = new Set(), handlers = {};
+  return {attrs, handlers, classes, value: "any", innerHTML: "",
+    getAttribute: k => attrs[k] ?? null, setAttribute: (k,v) => attrs[k] = v,
+    addEventListener: (k,fn) => handlers[k] = fn, scrollIntoView() {},
+    classList: {toggle: (k,on) => on ? classes.add(k) : classes.delete(k),
+      add: k => classes.add(k), remove: k => classes.delete(k)}};
+}
+const specs = [["exact_certified", "0"], ["certified", "2"], ["open_gap", "3"],
+  ["open_nothing_known", ""], ["closed_computed_needs_result", "0"],
+  ["closed_literature_needs_result", "0"], ["open_upper_unknown", ""], ["runnable_unchecked", "1"]];
+const links = specs.map(([s,g],k) => node({"data-problem-status":s,"data-gap-size":g,"data-k":String(k)}));
+const tds = links.map((a,k) => node({"data-k":String(k)}));
+const row = node(); row.querySelectorAll = s => s === "a.grid-cell" ? links : tds;
+const headers = tds.map(td => node(td.attrs));
+const table = node(); table.querySelectorAll = s => s.startsWith("tbody") ? [row] : headers;
+table.querySelector = () => null;
+const drawer = node(), gapSelect = node();
+const buttons = ["all","left-to-solve","open","closed","certified"].map(s => node({"data-grid-filter":s}));
+let ready;
+const document = {body:node({"data-q":"4","data-base":"../"}),
+  getElementById: id => ({"qec-grid":table,"cell-drawer-region":drawer,"gap-size-filter":gapSelect})[id],
+  querySelectorAll: s => s === "[data-grid-filter]" ? buttons : [],
+  addEventListener: (event,fn) => ready = fn};
+const window = {location:{hash:""}, history:{replaceState(){}}, addEventListener(){}};
+vm.runInNewContext(fs.readFileSync(process.argv[1], "utf8"), {document,window,
+  fetch: async () => ({ok:true, json:async () => payload})});
+ready();
+function select(mode) { buttons.find(b => b.attrs["data-grid-filter"] === mode).handlers.click(); }
+function visible() { return links.filter(a => !a.classes.has("is-hidden")).map(a => a.attrs["data-problem-status"]); }
+select("open"); assert.deepStrictEqual(visible(), ["open_gap","open_nothing_known","open_upper_unknown"]);
+gapSelect.value="2"; gapSelect.handlers.change(); assert.deepStrictEqual(visible(), ["open_gap"]);
+select("certified"); assert.deepStrictEqual(visible(), ["certified"]);
+gapSelect.value="0"; gapSelect.handlers.change(); assert.deepStrictEqual(visible(), ["exact_certified"]);
+select("left-to-solve"); assert.deepStrictEqual(visible(), ["closed_computed_needs_result","closed_literature_needs_result"]);
+gapSelect.value="any"; gapSelect.handlers.change();
+select("closed"); assert.deepStrictEqual(visible(), ["closed_computed_needs_result","closed_literature_needs_result"]);
+select("all"); assert.strictEqual(visible().length, specs.length);
+(async () => {
+  for (const entry of payload.cells) {
+    const link = node({"data-cell-id":entry.cell_id});
+    table.handlers.click({target:{closest:()=>link}, preventDefault(){}});
+    await new Promise(resolve => setImmediate(resolve));
+    assert(drawer.innerHTML.includes("Left-to-solve status"));
+    assert(drawer.innerHTML.includes(entry.problem_status_label));
+    assert(drawer.innerHTML.includes("Best lower"));
+    assert(!drawer.innerHTML.includes("codetables-bar"));
+    assert(!drawer.innerHTML.includes("codetables.de/QECC.php"));
+  }
+  assert(drawer.innerHTML.includes("https://doi.org/10.5281/zenodo.24613225"));
+})().catch(err => { console.error(err); process.exitCode = 1; });
+'''
+    result = subprocess.run([shutil.which("node"), "-e", script, str(ROOT / "site/assets/app.js"), str(payload_path)],
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr

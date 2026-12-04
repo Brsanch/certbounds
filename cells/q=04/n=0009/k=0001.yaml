@@ -22,9 +22,6 @@ claimed:
       year: 2026
       accessed: '2026-12-01'
       credit_note: Theorem 2 and Theorem 3 strictly non-F_16-linear F_4-linear [[9, 1, 5]]_4 witness
-    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=9&k=1
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de baseline entry [[9, 1, 5]]_4
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: pure
@@ -34,9 +31,13 @@ claimed:
     trust_level: L0
     source_type: analytic_bound
     sources:
-    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=9&k=1
-      accessed: '2026-12-01'
-      credit_note: Quantum Singleton bound 2d <= n - k + 2 = 10 gives d <= 5
+    - arxiv: quant-ph/9703048
+      title: Nonbinary quantum codes
+      authors:
+      - Eric M. Rains
+      year: 1997
+      accessed: '2026-12-03'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): an ((n, K, d))_alpha quantum code with K > 1 satisfies K <= alpha^(n-2d+2), i.e. d <= floor((n-k)/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: degenerate

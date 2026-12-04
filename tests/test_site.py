@@ -40,7 +40,6 @@ from certbounds.site import (
     build_site,
     cell_pretty_relpath,
     cell_pretty_url_path,
-    codetables_cell_url,
     create_preview_server,
     normalize_base_url,
 )
@@ -94,6 +93,7 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
         "api/cells.csv",
         "api/claims.csv",
         "api/gaps.csv",
+        "api/left-to-solve.csv",
         "api/grid-q2.json",
         "api/grid-q3.json",
         "api/grid-q4.json",
@@ -140,6 +140,30 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
         assert gz_len < MAX_GRID_GZIP_BYTES, f"grid-q{q}.json gzipped size {gz_len} >= 40 KB"
 
 
+def test_no_codetables_or_grassl_credit_anywhere_in_built_site_or_docs(tmp_path: Path) -> None:
+    """Bryan, 2026-12-03: no site-wide CodeTables.de / Grassl credit; cells cite original papers."""
+    out_dir = tmp_path / "site"
+    build_site(REPO_ROOT, out_dir=out_dir)
+    offenders = []
+    for path in out_dir.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(out_dir).as_posix()
+        # Machine-readable schema vocabulary (source_type/codetables_url field names) is internal.
+        if rel.startswith("schemas/"):
+            continue
+        data = path.read_bytes().lower()
+        if b"codetables" in data or b"grassl" in data:
+            offenders.append(rel)
+    assert offenders == [], offenders
+    for rel in (
+        "README.md", "llms.txt", "CITATION.cff", "pyproject.toml", ".zenodo.json", "AGENTS.md",
+        "CONTRIBUTING.md", "docs/LAUNCH_CHECKLIST.md", "site/assets/og-card.svg",
+    ):
+        text = (REPO_ROOT / rel).read_text(encoding="utf-8").lower()
+        assert "codetables" not in text and "grassl" not in text, rel
+
+
 def test_footer_and_llms_txt_mention_both_licenses(tmp_path: Path) -> None:
     out_dir = tmp_path / "site_build"
     build_site(REPO_ROOT, out_dir=out_dir)
@@ -158,7 +182,7 @@ def test_footer_and_llms_txt_mention_both_licenses(tmp_path: Path) -> None:
     assert "CC BY 4.0" in llms
     assert "LICENSE-DATA" in llms
     assert "cite CertBounds" in llms
-    assert "CodeTables.de" in llms
+    assert "codetables" not in llms.lower() and "grassl" not in llms.lower()
 
     built_license = (out_dir / "LICENSE").read_bytes()
     built_data = (out_dir / "LICENSE-DATA").read_bytes()
@@ -181,8 +205,7 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     assert idx["site_scope"]["q_values"] == [2, 3, 4]
     assert idx["site_scope"]["n_min"] == 1
     assert idx["site_scope"]["n_max"] == 30
-    assert idx["baseline_credit"]["author"] == "Markus Grassl"
-    assert idx["baseline_credit"]["name"] == "CodeTables.de"
+    assert "baseline_credit" not in idx
     assert set(idx["totals"]["claims_by_status"].keys()) == set(CLAIM_STATUSES)
     expected_cells = len(list((REPO_ROOT / "cells").rglob("*.yaml")))
     expected_papers = len(list((REPO_ROOT / "claims").rglob("paper.yaml")))
@@ -211,14 +234,13 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     gaps = _load_json(out_dir / "api" / "gaps.json")
     assert gaps["schema_version"] == "1.2"
     assert gaps["count"] == len(gaps["gaps"])
-    assert gaps["count"] == idx["totals"]["cells_with_gap"] >= 9
+    assert gaps["count"] == idx["totals"]["cells_with_gap"] >= 5
     sort_keys = []
     for entry in gaps["gaps"]:
         p = entry["parameters"]
         sort_keys.append((p["q"] ** p["n"], p["n"], p["k"]))
         assert entry["hilbert_dim"] == p["q"] ** p["n"]
         assert entry["gap_sides"], f"Gap entry {entry['cell_id']} must specify at least one gap side"
-        assert entry["codetables_url"] == codetables_cell_url(p["q"], p["n"], p["k"])
         diags = validate_record_schema(entry["record"], "cell", entry["cell_id"], schema_bundle)
         assert diags == [], [d.format() for d in diags]
     assert sort_keys == sorted(sort_keys)
@@ -258,9 +280,7 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
         expected_coords = [(n, k) for n in range(V1_N_MIN, V1_N_MAX + 1) for k in range(0, n + 1)]
         assert coords == expected_coords
         for c in grid["cells"]:
-            assert c["codetables_url"] == codetables_cell_url(q, c["n"], c["k"])
-            assert "Markus Grassl" in c["codetables_credit"]
-            assert "CodeTables.de" in c["codetables_credit"]
+            assert "codetables_url" not in c and "codetables_credit" not in c
             if c["has_record"]:
                 diags = validate_record_schema(c["record"], "cell", c["cell_id"], schema_bundle)
                 assert diags == [], [d.format() for d in diags]
@@ -359,7 +379,7 @@ def test_site_policy_linter_passes_on_generated_tree_and_catches_html_violations
     assert gate_main(["--root", str(REPO_ROOT), str(bad_html_file)]) != 0
 
 
-def test_seeded_honesty_and_codetables_credit_in_html_drawers(tmp_path: Path) -> None:
+def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path: Path) -> None:
     out_dir = tmp_path / "site_build"
     build_site(REPO_ROOT, out_dir=out_dir)
 
@@ -373,59 +393,63 @@ def test_seeded_honesty_and_codetables_credit_in_html_drawers(tmp_path: Path) ->
     assert "UPPER UNCERTIFIED" not in drawer_11_3
     assert "L2 stab+LRAT" in drawer_11_3
     assert "Claimed d_lower scope (uncertified):" not in drawer_11_3
-    assert "https://www.codetables.de/QECC.php?q=16&amp;n=11&amp;k=3" in drawer_11_3
-    assert "Markus Grassl" in drawer_11_3
-    assert "Baseline credit and navigation link" in drawer_11_3
+    assert "codetables" not in drawer_11_3.lower() and "grassl" not in drawer_11_3.lower()
+    assert "Left-to-solve status" in drawer_11_3
 
-    # q4-n12-k4: L3 Singleton d_upper=5 only; lower bound stays claimed ([4, 5] from CodeTables ?q=16)
+    # q4-n12-k4: L3 Singleton d_upper=5; the unsourced claimed d_lower was dropped, certified d_lower=4 remains
     drawer_12_4 = (out_dir / "cells" / "q4-n12-k4" / "index.html").read_text(encoding="utf-8")
-    assert "CERTIFIED d &le; 5 (L3) &middot; LOWER UNCERTIFIED" in drawer_12_4
+    assert "d &ge; 4" in drawer_12_4 and "d &le; 5" in drawer_12_4
     assert "EXACT d =" not in drawer_12_4
-    assert "https://www.codetables.de/QECC.php?q=16&amp;n=12&amp;k=4" in drawer_12_4
-    assert "Markus Grassl" in drawer_12_4
-    assert "codetables_import" in drawer_12_4
+    assert "codetables" not in drawer_12_4.lower() and "grassl" not in drawer_12_4.lower()
+    assert "imported_baseline" not in drawer_12_4
+    assert "quant-ph/9703048" in drawer_12_4
 
     # q3-n11-k0: claimed-only with paper_claim provenance (no codetables_import source_type)
     drawer_8_0 = (out_dir / "cells" / "q3-n11-k0" / "index.html").read_text(encoding="utf-8")
     assert "UNCERTIFIED (CLAIMED L0 ONLY)" in drawer_8_0
-    assert "Baseline credit and navigation link" in drawer_8_0
+    assert "Left-to-solve status" in drawer_8_0
     assert "codetables_import" not in drawer_8_0
 
     # q4-n10-k2: genuine codetables_import provenance on d_lower; d_upper=5 now L3 Singleton (not Exact: d_lower=4)
     drawer_10_2 = (out_dir / "cells" / "q4-n10-k2" / "index.html").read_text(encoding="utf-8")
-    assert "codetables_import" in drawer_10_2
+    assert "codetables_import" not in drawer_10_2
     assert "L3 Singleton" in drawer_10_2
     assert "Claimed d_upper scope (uncertified):" not in drawer_10_2
     # A cell with no certified upper still renders its claimed d_upper scope
     drawer_15_0 = (out_dir / "cells" / "q3-n15-k0" / "index.html").read_text(encoding="utf-8")
     assert "Claimed d_upper scope (uncertified):" in drawer_15_0
-    assert "https://www.codetables.de/QECC.php?q=16&amp;n=10&amp;k=2" in drawer_10_2
+    assert "codetables.de/QECC.php" not in drawer_10_2
 
     # Grid HTML: q=3 has Exact L2 cells (AME n=2..7), q=4 has Exact L2/L3 cells (Singleton); q=2 none.
     for q in V1_Q_VALUES:
         grid_html = (out_dir / f"q{q}" / "index.html").read_text(encoding="utf-8")
+        assert "codetables.de/QECC.php" not in grid_html
+        assert "data-codetables-url" not in grid_html
+        assert 'class="grid-cell cell-empty"' not in grid_html
+        assert "Cell format: best lower–upper · basis" in grid_html
+        assert 'id="gap-size-filter"' in grid_html
+        assert len(re.findall('data-problem-status=', grid_html)) == EXPECTED_GRID_SLOTS_PER_Q
         if q in (3, 4):
             assert 'class="grid-cell cell-exact"' in grid_html
         else:
             assert 'class="grid-cell cell-exact"' not in grid_html
         assert f'data-q="{q}"' in grid_html
         # All 495 valid (n, k) links present in grid HTML
-        cell_links = re.findall(r'class="grid-cell cell-(?:empty|open|gap|exact)"', grid_html)
+        cell_links = re.findall(r'class="grid-cell cell-[a-z-]+"', grid_html)
         assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
 
-    # Every seeded cell drawer must include CodeTables.de deep link (?q=q^2) + Markus Grassl credit
+    # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
     assert len(cell_pages) == len(list((REPO_ROOT / "cells").rglob("*.yaml"))) >= 29
     for cell_page in cell_pages:
         cell_id = cell_page.parent.name
         m = re.fullmatch(r"q(\d+)-n(\d+)-k(\d+)", cell_id)
         assert m is not None
-        q_i, n_i, k_i = int(m.group(1)), int(m.group(2)), int(m.group(3))
         html_text = cell_page.read_text(encoding="utf-8")
-        expected_href = f"https://www.codetables.de/QECC.php?q={q_i * q_i}&amp;n={n_i}&amp;k={k_i}"
-        assert expected_href in html_text, f"Missing CodeTables deep link in {cell_id}"
-        assert "Markus Grassl" in html_text, f"Missing Grassl credit in {cell_id}"
-        assert "CodeTables.de" in html_text
+        assert "codetables.de/QECC.php" not in html_text
+        assert 'class="codetables-bar"' not in html_text
+        assert "grassl" not in html_text.lower(), f"Grassl credit in {cell_id}"
+        assert "codetables" not in html_text.lower(), f"CodeTables mention in {cell_id}"
         exact_uppers = {
             "q3-n2-k0": 2,
             "q3-n3-k0": 2,
@@ -440,6 +464,26 @@ def test_seeded_honesty_and_codetables_credit_in_html_drawers(tmp_path: Path) ->
             "q4-n11-k3": 5,
             "q4-n12-k3": 5,
             "q4-n17-k9": 5,
+            # Pure-distance Singleton (k = 0) and tight Singleton uppers wired at L3.
+            "q4-n4-k0": 3,
+            "q4-n6-k4": 2,
+            "q4-n7-k3": 3,
+            "q4-n7-k4": 2,
+            "q4-n8-k1": 4,
+            "q4-n8-k2": 4,
+            "q4-n8-k3": 3,
+            "q4-n9-k0": 5,
+            "q4-n9-k2": 4,
+            "q4-n10-k0": 6,
+            "q4-n10-k1": 5,
+            "q4-n10-k3": 4,
+            "q4-n11-k6": 3,
+            "q4-n12-k5": 4,
+            "q4-n12-k6": 4,
+            "q4-n13-k6": 4,
+            "q4-n16-k9": 4,
+            "q4-n17-k8": 5,
+            "q4-n18-k9": 5,
         }
         if cell_id in exact_uppers:
             assert f"EXACT d = {exact_uppers[cell_id]}" in html_text, f"{cell_id} should be Exact"
@@ -1124,8 +1168,7 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(tmp_path: Path) -> 
     assert home_ld["@type"] == "Dataset"
     for kw in SITE_KEYWORDS:
         assert kw in home_ld["keywords"]
-    assert home_ld["isBasedOn"]["name"] == "CodeTables.de"
-    assert home_ld["isBasedOn"]["creator"]["name"] == "Markus Grassl"
+    assert "isBasedOn" not in home_ld and "creditText" not in home_ld
     dist_urls = {d["contentUrl"] for d in home_ld["distribution"]}
     assert f"{DEFAULT_SITE_BASE_URL}api/index.json" in dist_urls
     assert f"{DEFAULT_SITE_BASE_URL}api/cells.csv" in dist_urls
@@ -1142,7 +1185,7 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(tmp_path: Path) -> 
     assert isinstance(cell_11_3_ld, dict)
     assert cell_11_3_ld["@type"] == "Dataset"
     assert cell_11_3_ld["url"] == f"{DEFAULT_SITE_BASE_URL}q4/n11/k3/"
-    assert "https://www.codetables.de/QECC.php?q=16&n=11&k=3" in cell_11_3_ld["identifier"]
+    assert not any("codetables.de/QECC.php" in identifier for identifier in cell_11_3_ld["identifier"])
     vm_11_3 = {item["name"]: item["value"] for item in cell_11_3_ld["variableMeasured"]}
     assert (vm_11_3["q"], vm_11_3["n"], vm_11_3["k"]) == (4, 11, 3)
     assert vm_11_3["certified_d_lower"] == 5
@@ -1164,7 +1207,7 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(tmp_path: Path) -> 
     cell_12_4_desc = _extract_meta(cell_12_4_html, "name", "description") or ""
     assert "official record uncertified (no L2/L3 certificate)" not in cell_12_4_desc
     assert "official record claimed" not in cell_12_4_desc
-    assert "certified d &lt;= 5 (L3), lower uncertified" in cell_12_4_desc
+    assert "official record certified 4 &lt;= d &lt;= 5" in cell_12_4_desc
 
     # A still-uncertified claimed-only cell must never call L0 an official record
     cell_14_0_html = (out_dir / "q4" / "n14" / "k0" / "index.html").read_text(encoding="utf-8")
@@ -1241,7 +1284,7 @@ def test_pretty_cell_urls_legacy_compatibility_and_csv_exports(tmp_path: Path) -
     cells_rows = list(csv.reader(io.StringIO((out_dir / "api" / "cells.csv").read_text(encoding="utf-8"))))
     assert tuple(cells_rows[0]) == CELLS_CSV_COLUMNS
     cells_dicts = [dict(zip(cells_rows[0], row)) for row in cells_rows[1:]]
-    assert len(cells_dicts) == idx["totals"]["cells_total"]
+    assert len(cells_dicts) == idx["totals"]["v1_grid_slots_total"] == 1485
     cells_by_id = {r["cell_id"]: r for r in cells_dicts}
     assert [(int(r["q"]), int(r["n"]), int(r["k"])) for r in cells_dicts] == sorted(
         (int(r["q"]), int(r["n"]), int(r["k"])) for r in cells_dicts
@@ -1253,7 +1296,7 @@ def test_pretty_cell_urls_legacy_compatibility_and_csv_exports(tmp_path: Path) -
     assert cells_by_id["q3-n6-k0"]["certified_d_lower"] == "4"
     assert cells_by_id["q3-n6-k0"]["certified_d_upper"] == "4"
     assert cells_by_id["q3-n6-k0"]["is_exact_certified"] == "true"
-    assert cells_by_id["q4-n12-k4"]["certified_d_lower"] == ""
+    assert cells_by_id["q4-n12-k4"]["certified_d_lower"] == "4"
     assert cells_by_id["q4-n12-k4"]["certified_d_upper"] == "5"
 
     claims_rows = list(csv.reader(io.StringIO((out_dir / "api" / "claims.csv").read_text(encoding="utf-8"))))
@@ -1279,7 +1322,6 @@ def test_repo_metadata_keywords_and_launch_checklist_present() -> None:
         "stabilizer codes",
         "qudit",
         "minimum distance bounds",
-        "codetables",
         "Lean",
         "SAT/LRAT",
     }
@@ -1294,7 +1336,7 @@ def test_repo_metadata_keywords_and_launch_checklist_present() -> None:
 
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     first_para = readme.split("\n\n", 2)[1]
-    for kw in ("quantum codes", "stabilizer codes", "qudit", "minimum distance bounds", "codetables", "Lean", "SAT/LRAT"):
+    for kw in ("quantum codes", "stabilizer codes", "qudit", "minimum distance bounds", "Lean", "SAT/LRAT"):
         assert kw.lower() in first_para.lower(), f"Missing keyword {kw!r} in README first paragraph"
 
     checklist = (REPO_ROOT / "docs" / "LAUNCH_CHECKLIST.md").read_text(encoding="utf-8")

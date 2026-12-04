@@ -7,29 +7,21 @@ parameters:
   k: 0
 default_family: additive_stabilizer
 claimed:
-  d_lower:
-    value: 7
-    trust_level: L0
-    source_type: codetables_import
-    sources:
-    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=14&k=0
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de ?q=16 entry [[14, 0]]_4 ([7, 8])
-    scope:
-      code_family: additive_stabilizer
-      distance_mode: pure
-      proves: CodeTables.de ?q=16 baseline lower bound d >= 7 for pure [[14, 0]]_4 stabilizer states.
   d_upper:
     value: 8
     trust_level: L0
     source_type: analytic_bound
     sources:
-    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=14&k=0
-      accessed: '2026-12-01'
-      credit_note: Quantum Singleton / CodeTables.de ?q=16 bound d <= 8 (F_4-linear AME(14, 4) nonexistence d <= 7 in linked claim doi:10.5281/zenodo.24613225#thm-3-nonexistence-ame-14-4; F_2-additive d = 8 remains open)
+    - arxiv: quant-ph/9703048
+      title: Nonbinary quantum codes
+      authors:
+      - Eric M. Rains
+      year: 1997
+      accessed: '2026-12-03'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure
-      proves: Quantum Singleton / CodeTables.de ?q=16 upper bound d <= 8 for [[14, 0]]_4; F_16- and F_4-linear AME(14, 4) nonexistence d <= 7 is in linked claim doi:10.5281/zenodo.24613225#thm-3-nonexistence-ame-14-4 while F_2-additive d = 8 remains open.
+      proves: Quantum Singleton upper bound d <= 8 for [[14, 0]]_4; F_16- and F_4-linear AME(14, 4) nonexistence d <= 7 is in linked claim doi:10.5281/zenodo.24613225#thm-3-nonexistence-ame-14-4 while F_2-additive d = 8 remains open.
 history: []
 disputes: []

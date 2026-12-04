@@ -25,6 +25,6 @@ Use a venue-free conventional header matching `llms.txt`:
 
 ## Citation & Tone Rules (CI-Enforced)
 
-- Cite sources strictly via persistent identifiers: unversioned `arxiv` (+ separate `version`), `doi`, `codetables_url`, or `repo_url` + `commit`. Never include periodical, conference, or publisher names in YAML, JSON, Markdown, SVG, Lean, tests, or commit messages.
+- Cite sources strictly via persistent identifiers: unversioned `arxiv` (+ separate `version`), `doi`, or `repo_url` + `commit`. Never include periodical, conference, or publisher names in YAML, JSON, Markdown, SVG, Lean, tests, or commit messages.
 - Keep all notes and `DisputeEntry.diagnostic_note` entries strictly factual, neutral, and anchored to a concrete verifiable token (`sha256:<hex>`, `rank <N>`, `weight <N>`, `exit code <N>`, `UNSAT`, `SAT`, or `checksum <hex>`).
 - Never commit secrets, tokens, or credentials.

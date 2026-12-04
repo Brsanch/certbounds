@@ -11,13 +11,9 @@ from certbounds.site.config import (
     normalize_base_url,
 )
 from certbounds.site.data import (
-    BASELINE_CREDIT,
     CELLS_CSV_COLUMNS,
     CLAIM_STATUSES,
     CLAIMS_CSV_COLUMNS,
-    CODETABLES_CITATION_URL,
-    CODETABLES_CREDIT_TEXT,
-    CODETABLES_HOME_URL,
     DEFERRED_Q_VALUES,
     GAPS_CSV_COLUMNS,
     V1_N_MAX,
@@ -34,6 +30,7 @@ from certbounds.site.data import (
     build_grid_feed,
     build_index_feed,
     build_literature_cited_feed,
+    build_left_to_solve_csv,
     build_paper_feed,
     cell_legacy_relpath,
     cell_legacy_url_path,
@@ -46,13 +43,9 @@ from certbounds.site.data import (
 from certbounds.site.server import create_preview_server, serve_site
 
 __all__ = [
-    "BASELINE_CREDIT",
     "CELLS_CSV_COLUMNS",
     "CLAIM_STATUSES",
     "CLAIMS_CSV_COLUMNS",
-    "CODETABLES_CITATION_URL",
-    "CODETABLES_CREDIT_TEXT",
-    "CODETABLES_HOME_URL",
     "DEFAULT_DATA_LICENSE_URL",
     "DEFAULT_GRID_Q",
     "DEFAULT_SITE_BASE_URL",
@@ -76,6 +69,7 @@ __all__ = [
     "build_grid_feed",
     "build_index_feed",
     "build_literature_cited_feed",
+    "build_left_to_solve_csv",
     "build_paper_feed",
     "build_site",
     "cell_legacy_relpath",

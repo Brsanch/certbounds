@@ -15,7 +15,6 @@ keywords = [
   "stabilizer codes",
   "qudit",
   "minimum distance bounds",
-  "codetables",
   "Lean",
   "SAT/LRAT",
 ]

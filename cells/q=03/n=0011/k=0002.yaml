@@ -7,18 +7,6 @@ parameters:
   k: 2
 default_family: additive_stabilizer
 claimed:
-  d_lower:
-    value: 4
-    trust_level: L0
-    source_type: codetables_import
-    sources:
-    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=11&k=2
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de baseline lower bound d >= 4 for [[11, 2]]_3
-    scope:
-      code_family: additive_stabilizer
-      distance_mode: degenerate
-      proves: Baseline lower bound d >= 4 for [[11, 2]]_3 qutrit stabilizer codes.
   d_upper:
     value: 4
     trust_level: L0
@@ -34,9 +22,6 @@ claimed:
       year: 2026
       accessed: '2026-12-01'
       credit_note: Theorem 1 nonexistence of pure and impure [[11, 2, 5]]_3 stabilizer codes (archive DOI 10.5281/zenodo.24600109)
-    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=11&k=2
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de entry [[11, 2]]_3 (4-5 closed to 4 by Theorem 1)
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate

@@ -86,6 +86,8 @@ def canonical_statement(q: int, n: int, k: int, direction: str, value: int) -> s
         raise L3Unsupported("n, k, and the bound value must be non-negative integers")
     p, m = pm
     if direction == "upper":
+        if k == 0:
+            return f"CertBounds.Pure.PureUpperBound {p} {m} {n} {value}"
         return f"CertBounds.Spec.UpperBound {p} {m} {n} {k} {value}"
     if direction == "lower":
         return f"CertBounds.Spec.LowerBound {p} {m} {n} {k} {value}"
@@ -115,16 +117,20 @@ def l3_obligation(
         raise L3Unsupported("quantum_singleton certifies only d_upper")
     if not (_is_int(q) and _is_int(n) and _is_int(k)):
         raise L3Unsupported("cell parameters must be integers")
-    if k < 1 or k > n:
-        raise L3Unsupported(
-            "quantum_singleton L3 requires 1 <= k <= n (k = 0 uses pure distance, which the Lean spec does not model)"
-        )
+    if k < 0 or k > n:
+        raise L3Unsupported("quantum_singleton L3 requires 0 <= k <= n")
+    if k == 0:
+        # k = 0 uses pure distance, modelled in CertBounds.Pure (separate from the pinned Spec).
+        if n < 1:
+            raise L3Unsupported("pure-distance Singleton L3 requires n >= 1")
+        if scope.get("distance_mode") != "pure":
+            raise L3Unsupported("scope.distance_mode must be 'pure' for k = 0 cells")
+    elif scope.get("distance_mode") != SUPPORTED_DISTANCE_MODE:
+        raise L3Unsupported("scope.distance_mode must be 'degenerate' for the Lean Singleton theorem")
     if scope.get("code_family") != SUPPORTED_SCOPE_FAMILY:
         raise L3Unsupported(
             f"scope.code_family={scope.get('code_family')!r}: the Lean theorem covers additive_stabilizer codes only"
         )
-    if scope.get("distance_mode") != SUPPORTED_DISTANCE_MODE:
-        raise L3Unsupported("scope.distance_mode must be 'degenerate' for the Lean Singleton theorem")
     if scope.get("assumptions"):
         raise L3Unsupported("scope.assumptions must be empty")
     if not _is_int(bound_value) or bound_value != singleton_ceiling(n, k):
@@ -440,6 +446,7 @@ def render_cells_module(obligations: Iterable[Mapping[str, Any]]) -> str:
         "generates from the cell record, independently of this file.",
         "-/",
         "import CertBounds.Singleton",
+        "import CertBounds.Pure",
         "",
     ]
     seen = set()
@@ -448,6 +455,16 @@ def render_cells_module(obligations: Iterable[Mapping[str, Any]]) -> str:
             continue
         seen.add(ob["lean_decl"])
         p, m = prime_power(ob["q"])  # type: ignore[misc]
+        if ob["k"] == 0:
+            out += [
+                f"/-- Pure-distance quantum Singleton bound for `[[{ob['n']}, 0]]_{ob['q']}`: `d ≤ {ob['value']}`. -/",
+                f"theorem {ob['lean_decl']} : {ob['statement']} := by",
+                f"  haveI : Fact (Nat.Prime {p}) := ⟨by norm_num⟩",
+                f"  exact CertBounds.Pure.pure_singleton_upperBound (p := {p}) (m := {m}) (n := {ob['n']})",
+                "    (by norm_num) (by norm_num)",
+                "",
+            ]
+            continue
         out += [
             f"/-- Quantum Singleton bound for `[[{ob['n']}, {ob['k']}]]_{ob['q']}`: `d ≤ {ob['value']}`. -/",
             f"theorem {ob['lean_decl']} : {ob['statement']} := by",

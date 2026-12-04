@@ -1,6 +1,6 @@
 # CertBounds
 
-Machine-checked minimum distance bounds for `[[n, k, d]]_q` quantum codes — covering qubit and qudit stabilizer codes and general quantum error-correcting codes — paired with an identifier-keyed per-paper claims view. Building on Markus Grassl's [codetables.de](https://www.codetables.de/) as the foundational `L0` baseline, CertBounds separates literature claims from CI-verified official records backed by SAT/LRAT (`cake_lpr`) proofs and Lean 4 kernel theorems.
+Machine-checked minimum distance bounds for `[[n, k, d]]_q` quantum codes — covering qubit and qudit stabilizer codes and general quantum error-correcting codes — paired with an identifier-keyed per-paper claims view. CertBounds separates literature claims from CI-verified official records backed by SAT/LRAT (`cake_lpr`) proofs and Lean 4 kernel theorems.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24740076.svg)](https://doi.org/10.5281/zenodo.24740076)
 
@@ -12,10 +12,10 @@ Machine-checked minimum distance bounds for `[[n, k, d]]_q` quantum codes — co
 
 ## What it is
 
-CertBounds builds on the quantum code tables at [codetables.de](https://www.codetables.de/) (maintained by Markus Grassl), keeping them as the foundational `L0` baseline and crediting them prominently on every cell. It adds:
+CertBounds separates literature claims (cited to their original papers) from CI-verified official records. It provides:
 
 - **Grid cells** (`cells/q=QQ/n=NNNN/k=KKKK.yaml`). Each cell keeps two separate layers. `claimed` holds literature or imported bounds. `certified` holds bounds accepted by deterministic CI checkers: `L2` is certificate-checked (stabilizer tableau + LRAT/LPR UNSAT proof, `class_nonexistence_lrat`, or verified propagation), and `L3` is a Lean 4 kernel-checked theorem whose statement CI regenerates from the cell's parameters and compares against the named declaration (currently the quantum Singleton bound for `k ≥ 1` additive stabilizer codes).
-- **Per-paper claims** (`claims/<arxiv|doi>/<id>/...yaml`). Atomic claims from preprints and papers, keyed strictly by persistent identifier (`arXiv`, `DOI`, repository commit, or `codetables.de` URL). Each carries a status of `literature-cited`, `reproduced`, `certified`, or `could-not-reproduce`, along with verification records and neutral, evidence-anchored disputes.
+- **Per-paper claims** (`claims/<arxiv|doi>/<id>/...yaml`). Atomic claims from preprints and papers, keyed strictly by persistent identifier (`arXiv`, `DOI`, or repository commit). Each carries a status of `literature-cited`, `reproduced`, `certified`, or `could-not-reproduce`, along with verification records and neutral, evidence-anchored disputes.
 - **Content-addressed certificates** (`certificates/sha256/..` plus SHA-256-pinned GitHub Release `.lrat.zst` assets for oversized proofs), checked in CI by deterministic, fail-closed verifiers.
 
 ## Layout
@@ -115,10 +115,8 @@ this repository.
 ### Attribution
 
 When you use the data, cite CertBounds (see [CITATION.cff](CITATION.cff)) and
-the original papers identified on each cell or claim. Credit
-[Markus Grassl / CodeTables.de](https://www.codetables.de/) as the L0 baseline
-for the quantum code tables that CertBounds builds on.
+the original papers identified on each cell or claim.
 
 ## Citation policy
 
-Sources are cited strictly by persistent identifiers (`arXiv`, `DOI`, repository commit, or `codetables.de` URL). Periodical, conference, and publisher names never appear in records, docs, or commit messages, and CI enforces this.
+Sources are cited strictly by persistent identifiers (`arXiv`, `DOI`, or repository commit). Periodical, conference, and publisher names never appear in records, docs, or commit messages, and CI enforces this.

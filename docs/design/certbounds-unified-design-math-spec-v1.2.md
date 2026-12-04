@@ -18,14 +18,14 @@
 
 # **1\. Design Goals & Lineage**
 
-This project designs a public GitHub repository for machine-checked bounds on `[[n, k, d]]_q` quantum error-correcting codes—serving as a certified successor to Markus Grassl's [CodeTables.de](https://www.codetables.de/) (quantum tables updated 23–24 May 2024; `q = 2` with `n ≤ 256`, `q ∈ {3, 4, 5, 7, 8}` with `n ≤ 100`, \~59,000 non-empty `(q, n, k)` cells)—unified with an identifier-keyed per-paper claims view that records, checks, and credits reproductions or certifications of atomic claims in preprints and papers.
+This project designs a public GitHub repository for machine-checked bounds on `[[n, k, d]]_q` quantum error-correcting codes—unified with an identifier-keyed per-paper claims view that records, checks, and credits reproductions or certifications of atomic claims in preprints and papers.
 
 It synthesizes four existing patterns:
 
 * [**Left to Solve (`lefttosolve2/open-math-agents`)**](https://github.com/lefttosolve2/open-math-agents)**:** A deterministic checker in CI decides what counts as certified.  
 * **Open Math Frontier (`jaredwilder/open-math-frontier`):** Structured records pairing each bound with an explicit `scope` block stating what the check proves.  
 * [**Erdős Problems (`teorth/erdosproblems`)**](https://github.com/teorth/erdosproblems)**:** One plain-text data file per entry, static site rebuilt on merge, and [formal verification status decoupled from informal literature status](https://mathstodon.xyz/@tao/116987866420438091).  
-* [**CodeTables.de**](https://www.codetables.de/)**:** The familiar `n × k` grid, credited prominently as the foundational `L0` baseline.
+* [**CodeTables.de**](https://www.codetables.de/)**:** The familiar `n × k` grid layout (internal import source only; not credited on the site, Bryan 2026-12-03).
 
 Keeping `common.schema.json` and `claim.schema.json` domain-portable allows sibling extremal tables (such as Hadamard maximal determinants or 2D HP lattice folding on [brsanch.github.io](https://brsanch.github.io/)) to share the same verification infrastructure later.
 
@@ -66,7 +66,7 @@ claimed:
     sources:
       - codetables_url: "https://www.codetables.de/QECC.php?q=16&n=11&k=3"
         accessed: "2026-11-30"
-        credit_note: "Imported numerical bound from Markus Grassl, CodeTables.de"
+        credit_note: "Imported numerical bound (internal import source)"
   d_upper:
     value: 5
     trust_level: "L0"
@@ -287,6 +287,6 @@ Allocate 1-based DIMACS variable IDs via `next_var = 1, 2, ...`, emit zero comme
 
 * **Three-part attribution:** Credits `construction`, `verification`, and `curation` independently via [ORCID](https://info.orcid.org/what-is-orcid/), GitHub handle, Ed25519 public key, or `anonymous`.  
 * **Neutral failure policy & author\_response:** Specified in [CertBounds Agent Protocol (`llms.txt`) & Policy Linter Specification (v1.2)](./certbounds-agent-protocol-policy-linter-spec-v1.2.md).  
-* **Respectful [CodeTables.de](https://www.codetables.de/) L0 import:** Credits Markus Grassl per the [CodeTables citation guide](https://www.codetables.de/citation.php), deep-links every cell to `https://www.codetables.de/QECC.php?q=<q^2>&n=<n>&k=<k>`, avoids scraping Magma scripts or prose, and requests Grassl's explicit permission before bulk-importing all \~59k numerical tuples to respect EU sui generis database rights (96/9/EC).  
+* **Internal L0 import only:** imported table values stay internal; the public site credits only original papers, and no per-cell deep links or site-wide credit are published (Bryan, 2026-12-03).
 * **v1 Scope vs. Deferred:** `v1` launches small-`n` (`q ∈ {2, 3, 4}`, `n ≤ 30`) automated `L2` checks seeded from `Brsanch/qutrit-stabilizer-ame` and `Brsanch/ququad-qmds-classification` ([brsanch.github.io](https://brsanch.github.io/)), deferring [LeanCert](https://github.com/alerad/leanbound) LP/SDP dual verifiers and [LRAT-Catcher (arXiv:2607.00815)](https://arxiv.org/html/2607.00815v1) large-`n` cube-cover imports to `v2+`.  
 * **Project naming:** **CertBounds** (`certbounds`), short for "Certified Bounds" (distinct from the `LeanCert/CertifiedBounds` module in [alerad/leanbound](https://github.com/alerad/leanbound) and the algorithm name in [arXiv:2603.11946](https://arxiv.org/html/2603.11946v1)).

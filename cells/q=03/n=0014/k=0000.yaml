@@ -22,9 +22,6 @@ claimed:
       year: 2026
       accessed: '2026-12-01'
       credit_note: Theorem 2 stabilizer AME(n, 3) classification excludes n=14 (d <= 7)
-    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=14&k=0
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de entry [[14, 0]]_3
     scope:
       code_family: additive_stabilizer
       distance_mode: pure

@@ -47,7 +47,7 @@ Then (the first command is also `make test`):
 
 ## Policy (CI-enforced)
 
-- Never include journal, conference, or publisher names in YAML, Markdown, Lean, tests, or commit messages. Cite by `arxiv`, `doi`, `codetables_url`, or `repo_url` plus `commit`.
+- Never include journal, conference, or publisher names in YAML, Markdown, Lean, tests, or commit messages. Cite by `arxiv`, `doi`, or `repo_url` plus `commit`.
 - Set `credits.verification[].role` to `agent` or `human_and_agent` when an agent generated or verified the certificate.
 - Never commit secrets, tokens, or credentials.
 - Run `./certify propagate` in the same PR as any bound change.

@@ -78,6 +78,6 @@
 
   <!-- Footer bar -->
   <line x1="72" y1="514" x2="1128" y2="514" stroke="#e4e6e8" stroke-width="1.25"/>
-  <text x="72" y="554" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" fill="#5f6368">L0 baseline credited to Markus Grassl (CodeTables.de)  |  Code MIT / Data CC BY 4.0</text>
+  <text x="72" y="554" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" fill="#5f6368">Code MIT / Data CC BY 4.0</text>
   <text x="1128" y="554" text-anchor="end" font-family="SF Mono, Menlo, Consolas, monospace" font-size="15" fill="#1a6ce6">github.com/Brsanch/certbounds</text>
 </svg>

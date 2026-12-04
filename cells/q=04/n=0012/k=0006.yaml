@@ -1,0 +1,51 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n12-k6
+parameters:
+  q: 4
+  n: 12
+  k: 6
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:7903acc23044b17f77d10e1e5bcd387be35d78d5aafb162f16f074bf33de9ce7
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: degenerate
+      assumptions: []
+      proves: Explicit Hermitian (F_16-linear) stabilizer with 3 generators over GF(16), obtained as a 12-coordinate
+        restriction of an extended narrow-sense Reed-Solomon evaluation code over GF(16), checked by stabilizer
+        validation and a cake_lpr-verified LRAT proof that no nontrivial logical operator has weight <= 3.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:7903acc23044b17f77d10e1e5bcd387be35d78d5aafb162f16f074bf33de9ce7
+      lrat_sha256: sha256:93f2f7c036e0b1c86bb95613588f7a1efdae7c355ea466583b32c129b061675b
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+  d_upper:
+    value: 4
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n12_k6_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[12, 6]]_4 gives
+        d <= 4.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n12_k6_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+history: []
+disputes: []

@@ -24,9 +24,6 @@ claimed:
       accessed: '2026-12-01'
       credit_note: Theorem 3 two LC-inequivalent Z_5-symmetric [[15, 0, 7]]_3 graph states
         (archive DOI 10.5281/zenodo.24600109)
-    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=15&k=0
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de entry [[15, 0]]_3 (6-8 closed to 7 by Theorems 2 and 3)
     scope:
       code_family: graph_state
       distance_mode: pure
@@ -50,9 +47,6 @@ claimed:
       accessed: '2026-12-01'
       credit_note: Theorem 2 nonexistence of stabilizer AME(15, 3) = [[15, 0, 8]]_3 (archive
         DOI 10.5281/zenodo.24600109)
-    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=15&k=0
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de entry [[15, 0]]_3
     scope:
       code_family: additive_stabilizer
       distance_mode: pure

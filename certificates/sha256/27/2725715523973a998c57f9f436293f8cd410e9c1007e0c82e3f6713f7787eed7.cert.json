@@ -1,0 +1,194 @@
+{
+  "cert_schema_version": "1.2",
+  "certificate_kind": "stabilizer_and_lrat",
+  "field_spec": {
+    "p": 2,
+    "m": 2,
+    "modulus_poly": [
+      1,
+      1,
+      1
+    ],
+    "element_encoding": "base_p_le"
+  },
+  "parameters": {
+    "q": 4,
+    "n": 7,
+    "k": 3,
+    "distance_mode": "degenerate",
+    "d_target": 3
+  },
+  "stabilizer": {
+    "linearity": "fp_additive",
+    "generators": [
+      {
+        "x": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          2,
+          3
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "x": [
+          2,
+          0,
+          2,
+          0,
+          0,
+          3,
+          1
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          2,
+          3,
+          3,
+          2
+        ]
+      },
+      {
+        "x": [
+          0,
+          0,
+          0,
+          2,
+          1,
+          1,
+          2
+        ],
+        "z": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          3,
+          2
+        ]
+      },
+      {
+        "x": [
+          0,
+          0,
+          0,
+          3,
+          2,
+          2,
+          3
+        ],
+        "z": [
+          2,
+          0,
+          2,
+          0,
+          0,
+          1,
+          3
+        ]
+      },
+      {
+        "x": [
+          0,
+          1,
+          1,
+          3,
+          2,
+          1,
+          1
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          2,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "x": [
+          0,
+          2,
+          2,
+          1,
+          3,
+          2,
+          2
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          3,
+          2,
+          2,
+          3
+        ]
+      },
+      {
+        "x": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          2,
+          1
+        ],
+        "z": [
+          0,
+          1,
+          1,
+          2,
+          3,
+          1,
+          1
+        ]
+      },
+      {
+        "x": [
+          0,
+          0,
+          0,
+          2,
+          3,
+          3,
+          2
+        ],
+        "z": [
+          0,
+          2,
+          2,
+          3,
+          1,
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  "distance_unsat": {
+    "encoder_version": "qecc-dist-cnf-v1.2",
+    "proof_format": "lrat_text",
+    "expected_cnf_sha256": "sha256:301aa4f81221c56af7a47bf24e46699702a69b775dfb972bca052adb76510c5a",
+    "expected_num_vars": 154,
+    "expected_num_clauses": 525,
+    "lrat_sha256": "sha256:ccd30e80b203910a6325ab44881c464d9a768fa9f8cad2d63f15d7cc2d8eb185"
+  }
+}

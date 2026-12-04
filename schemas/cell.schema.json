@@ -44,7 +44,8 @@
     },
     "subfamily_bounds": { "type": "array", "items": { "$ref": "#/$defs/SubfamilyBoundEntry" }, "default": [] },
     "history": { "type": "array", "items": { "$ref": "#/$defs/HistoricalCellBound" }, "default": [] },
-    "disputes": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/DisputeEntry" }, "default": [] }
+    "disputes": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/DisputeEntry" }, "default": [] },
+    "discovered_at": { "description": "Original discovery date of the result recorded for this cell: first public arXiv/publication date, or CertBounds' own first public certification date for results CertBounds found. The new-record badge window starts here, never at a later (re-)certification date.", "$ref": "common.schema.json#/$defs/IsoDate" }
   },
   "allOf": [
     {

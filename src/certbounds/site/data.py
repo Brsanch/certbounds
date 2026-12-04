@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+import copy
 import csv
 from dataclasses import dataclass
 import io
 from pathlib import Path
 import re
 import subprocess
-from typing import Any
+from typing import Any, Sequence
 
 from certbounds.schemas import load_structured_file
+from certbounds.site.left_to_solve import SlotProblem, compute_left_to_solve, status_counts
 
 SCHEMA_VERSION = "1.2"
 V1_Q_VALUES: tuple[int, ...] = (2, 3, 4)
@@ -32,21 +34,60 @@ CLAIM_DISPLAY_RANK: dict[str, int] = {
     "literature-cited": 3,
 }
 
-CODETABLES_HOME_URL = "https://www.codetables.de/"
-CODETABLES_CITATION_URL = "https://www.codetables.de/citation.php"
-CODETABLES_CREDIT_TEXT = "Markus Grassl, CodeTables.de (L0 foundational baseline)"
+def public_record(record: Any) -> Any:
+    """Return a copy of a cell record for public feeds with CodeTables provenance removed.
 
-BASELINE_CREDIT: dict[str, str] = {
-    "author": "Markus Grassl",
-    "citation_url": CODETABLES_CITATION_URL,
-    "name": "CodeTables.de",
-    "note": (
-        "Foundational L0 baseline credited to Markus Grassl (CodeTables.de). "
-        "Official records count CERTIFIED (L2/L3) bounds only."
-    ),
-    "role": "foundational_L0_baseline",
-    "url": CODETABLES_HOME_URL,
-}
+    CodeTables is an internal import source only; the public site cites original papers.
+    Claimed bounds keep their values; only codetables_url sources and codetables_import
+    source_type labels are dropped (the label becomes ``imported_baseline``).
+    """
+    if record is None:
+        return None
+    rec = copy.deepcopy(record)
+
+    def walk(o: Any) -> None:
+        if isinstance(o, dict):
+            if isinstance(o.get("sources"), list):
+                o["sources"] = [x for x in o["sources"]
+                                if not (isinstance(x, dict) and "codetables_url" in x)]
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    def scrub(o: Any) -> Any:
+        if isinstance(o, dict):
+            return {k: scrub(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [scrub(v) for v in o]
+        if isinstance(o, str) and ("codetables" in o.lower() or "grassl" in o.lower()):
+            return public_text(o)
+        return o
+
+    rec = scrub(rec)
+    walk(rec)
+    return rec
+
+
+_PUBLIC_TEXT_RULES = (
+    (re.compile(r"Quantum Singleton / CodeTables\.de \?q=\d+ ", re.I), "Quantum Singleton "),
+    (re.compile(r"CodeTables\.de \?q=\d+ baseline ", re.I), "imported baseline "),
+    (re.compile(r"CodeTables\.de baseline ", re.I), "imported baseline "),
+    (re.compile(r"CodeTables\.de \?q=\d+ entry", re.I), "imported baseline entry"),
+    (re.compile(r"CodeTables\.de entry", re.I), "imported baseline entry"),
+    (re.compile(r"CodeTables\.de", re.I), "imported baseline"),
+    (re.compile(r"Markus Grassl('s)?", re.I), ""),
+)
+
+
+def public_text(text: str) -> str:
+    """Public wording for free-text fields: name no CodeTables/Grassl source."""
+    for pat, rep in _PUBLIC_TEXT_RULES:
+        text = pat.sub(rep, text)
+    return re.sub(r"[ \t]{2,}", " ", text)
+
+
 
 _CELL_ID_RE = re.compile(r"^q([2-9]|[1-9][0-9]+)-n([1-9][0-9]*)-k(0|[1-9][0-9]*)$")
 
@@ -313,6 +354,7 @@ class SiteDataset:
     linked_claims_by_cell: dict[str, tuple[LinkedClaimRef, ...]]
     recent_commits: tuple[dict[str, str], ...]
     latest_merged_prs: tuple[dict[str, str], ...]
+    left_to_solve: dict[str, SlotProblem]
 
 
 def claim_anchor_slug(claim_id: str) -> str:
@@ -517,6 +559,18 @@ def load_site_dataset(repo_root: Path) -> SiteDataset:
     recent_commits = _read_local_git_commits(repo_root, merges_only=False, limit=10)
     latest_merged_prs = _read_local_git_commits(repo_root, merges_only=True, limit=10)
 
+    # Fill missing bibliography only from the matching original paper header.
+    bound_claims = []
+    for bundle in papers_list:
+        for claim in bundle.claims:
+            source = claim["source"]
+            paper_source = bundle.paper_record["source"]
+            if any(source.get(key) and source.get(key) == paper_source.get(key) for key in ("doi", "arxiv")):
+                source = {**paper_source, **source}
+            bound_claims.append({**claim, "source": source})
+    problems = compute_left_to_solve(
+        {cid: c.record for cid, c in ordered_cells.items() if c.record is not None}, bound_claims)
+
     return SiteDataset(
         repo_root=repo_root,
         cells_by_id=ordered_cells,
@@ -525,6 +579,7 @@ def load_site_dataset(repo_root: Path) -> SiteDataset:
         linked_claims_by_cell=linked_claims_by_cell,
         recent_commits=recent_commits,
         latest_merged_prs=latest_merged_prs,
+        left_to_solve=problems,
     )
 
 
@@ -616,7 +671,6 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
             "n_max": V1_N_MAX,
             "k_range": "0 <= k <= n",
         },
-        "baseline_credit": dict(BASELINE_CREDIT),
         "totals": totals,
         "by_q": by_q,
         "papers": papers_index,
@@ -627,6 +681,7 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
             "index": "/api/index.json",
             "gaps": "/api/gaps.json",
             "gaps_csv": "/api/gaps.csv",
+            "left_to_solve_csv": "/api/left-to-solve.csv",
             "cells_csv": "/api/cells.csv",
             "claims_csv": "/api/claims.csv",
             "literature_cited_claims": "/api/literature-cited-claims.json",
@@ -663,21 +718,28 @@ def build_gaps_feed(dataset: SiteDataset) -> dict[str, Any]:
                 "claimed_d_upper": c.claimed_d_upper,
                 "certified_d_lower": c.certified_d_lower,
                 "certified_d_upper": c.certified_d_upper,
-                "codetables_url": c.codetables_url,
-                "codetables_credit": CODETABLES_CREDIT_TEXT,
                 "cell_html_url": cell_pretty_url_path(c.q, c.n, c.k),
                 "cell_html_url_legacy": cell_legacy_url_path(c.cell_id),
-                "record": c.record,
+                "record": public_record(c.record),
             }
         )
 
     return {
         "schema_version": SCHEMA_VERSION,
         "sort_order": "ascending (q^n, n, k)",
-        "baseline_credit": dict(BASELINE_CREDIT),
         "count": len(items),
         "gaps": items,
+        "left_to_solve": build_left_to_solve_rows(dataset),
+        "left_to_solve_count": sum(s.problem_status != "exact_certified" for s in dataset.left_to_solve.values()),
+        "counts_by_problem_status": status_counts(list(dataset.left_to_solve.values())),
     }
+
+
+def build_left_to_solve_rows(dataset: SiteDataset) -> list[dict[str, Any]]:
+    slots = [s for s in dataset.left_to_solve.values() if s.problem_status != "exact_certified"]
+    slots.sort(key=lambda s: (s.gap_size is None, s.gap_size or 0, s.q, s.n, s.k))
+    return [{"cell_id": s.cell_id, "parameters": {"q": s.q, "n": s.n, "k": s.k},
+             **s.to_dict(), "grid_anchor_url": f"/q{s.q}/index.html#cell={s.cell_id}"} for s in slots]
 
 
 def _literature_cited_sort_key(claim: dict[str, Any]) -> tuple[tuple[int, int, int, int, str], dict[str, int | None]]:
@@ -723,7 +785,7 @@ def build_literature_cited_feed(dataset: SiteDataset) -> dict[str, Any]:
                         "paper_api_url": pb.api_url,
                         "paper_html_url": f"{pb.html_url}#{claim_anchor_slug(str(rec['claim_id']))}",
                         "sort_key": sort_key_obj,
-                        "record": rec,
+                        "record": public_record(rec),
                     },
                 )
             )
@@ -765,9 +827,7 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
                 "gap_sides": list(summary.gap_sides),
                 "display_claimed": summary.display_claimed,
                 "display_certified": summary.display_certified,
-                "codetables_url": summary.codetables_url,
-                "codetables_credit": CODETABLES_CREDIT_TEXT,
-                "has_codetables_import": summary.has_codetables_import,
+                **dataset.left_to_solve[cell_id].to_dict(),
             }
             if summary.has_record:
                 assert summary.record is not None
@@ -793,20 +853,21 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
                 )
                 entry["cell_html_url"] = cell_pretty_url_path(summary.q, summary.n, summary.k)
                 entry["cell_html_url_legacy"] = cell_legacy_url_path(summary.cell_id)
-                entry["linked_claims"] = [
-                    {
-                        "claim_id": ref.claim_id,
-                        "slug": ref.slug,
-                        "status": ref.status,
-                        "highest_trust_level": ref.highest_trust_level,
-                        "locator": ref.locator,
-                        "paper_key": ref.paper_key,
-                        "paper_display_id": ref.paper_display_id,
-                        "paper_html_url": f"{ref.paper_html_url}#{ref.slug}",
-                    }
-                    for ref in linked_refs
-                ]
-                entry["record"] = summary.record
+            entry["linked_claims"] = [
+                {
+                    "claim_id": ref.claim_id,
+                    "slug": ref.slug,
+                    "status": ref.status,
+                    "highest_trust_level": ref.highest_trust_level,
+                    "locator": ref.locator,
+                    "paper_key": ref.paper_key,
+                    "paper_display_id": ref.paper_display_id,
+                    "paper_html_url": f"{ref.paper_html_url}#{ref.slug}",
+                }
+                for ref in linked_refs
+            ]
+            if summary.has_record:
+                entry["record"] = public_record(summary.record)
             else:
                 entry["claimed"] = None
                 entry["certified"] = None
@@ -815,6 +876,7 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
     stats = _cell_stats_for_subset(populated_summaries)
     stats["grid_slots"] = len(entries)
     stats["cells_populated"] = len(populated_summaries)
+    stats["counts_by_problem_status"] = status_counts([s for s in dataset.left_to_solve.values() if s.q == q])
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -822,7 +884,6 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
         "n_min": V1_N_MIN,
         "n_max": V1_N_MAX,
         "k_range": "0 <= k <= n",
-        "baseline_credit": dict(BASELINE_CREDIT),
         "summary": stats,
         "cells": entries,
     }
@@ -862,8 +923,17 @@ CELLS_CSV_COLUMNS: tuple[str, ...] = (
     "has_gap",
     "gap_sides",
     "cell_html_url",
-    "codetables_url",
     "yaml_path",
+    "problem_status",
+    "gap_size",
+    "best_d_lower",
+    "best_d_lower_kind",
+    "best_d_upper",
+    "best_d_upper_kind",
+    "literature_citations",
+    "record_improvement",
+    "record_date",
+    "discovered_at",
 )
 
 CLAIMS_CSV_COLUMNS: tuple[str, ...] = (
@@ -907,7 +977,6 @@ GAPS_CSV_COLUMNS: tuple[str, ...] = (
     "certified_d_lower",
     "certified_d_upper",
     "cell_html_url",
-    "codetables_url",
 )
 
 
@@ -924,16 +993,15 @@ def build_cells_csv(dataset: SiteDataset) -> str:
     buf = io.StringIO()
     writer = csv.writer(buf, lineterminator="\n")
     writer.writerow(CELLS_CSV_COLUMNS)
-    ordered = sorted(dataset.cells_by_id.values(), key=lambda c: (c.q, c.n, c.k))
-    for c in ordered:
-        assert c.record is not None
+    for slot in dataset.left_to_solve.values():
+        c = dataset.cells_by_id.get(slot.cell_id) or summarize_cell(slot.q, slot.n, slot.k, None)
         writer.writerow(
             [
                 c.cell_id,
                 c.q,
                 c.n,
                 c.k,
-                c.record["default_family"],
+                c.record["default_family"] if c.record else "additive_stabilizer",
                 c.state,
                 _csv_val(c.claimed_d_lower),
                 _csv_val(c.claimed_d_lower_trust),
@@ -946,11 +1014,43 @@ def build_cells_csv(dataset: SiteDataset) -> str:
                 _csv_val(c.is_exact_certified),
                 _csv_val(c.has_gap),
                 ";".join(c.gap_sides),
-                cell_pretty_url_path(c.q, c.n, c.k),
-                c.codetables_url,
-                cell_yaml_relpath(c.q, c.n, c.k),
+                cell_pretty_url_path(c.q, c.n, c.k) if c.has_record else "",
+                cell_yaml_relpath(c.q, c.n, c.k) if c.has_record else "",
+                slot.problem_status,
+                _csv_val(slot.gap_size),
+                slot.d_lower.value,
+                slot.d_lower.kind,
+                _csv_val(slot.d_upper.value if slot.d_upper else None),
+                slot.d_upper.kind if slot.d_upper else "",
+                citation_ids(slot.literature_citations),
+                _csv_val(slot.record_improvement),
+                _csv_val(slot.record_date),
+                _csv_val(slot.discovered_at),
             ]
         )
+    return buf.getvalue()
+
+
+def citation_ids(citations: Sequence[dict[str, Any]]) -> str:
+    return ";".join(f"{key}:{c[key]}" for c in citations for key in ("doi", "arxiv") if c.get(key))
+
+
+def build_left_to_solve_csv(dataset: SiteDataset) -> str:
+    """Export the solve queue in the same order as gaps.json.left_to_solve."""
+    buf = io.StringIO()
+    columns = ("cell_id", "q", "n", "k", "problem_status", "gap_size", "best_d_lower",
+               "best_d_lower_kind", "best_d_upper", "best_d_upper_kind", "literature_citations", "grid_anchor_url",
+               "record_improvement", "record_date", "discovered_at")
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(columns)
+    for row in build_left_to_solve_rows(dataset):
+        lo, hi = row["best_bounds"]["d_lower"], row["best_bounds"]["d_upper"]
+        writer.writerow([row["cell_id"], *(row["parameters"][p] for p in ("q", "n", "k")),
+                         row["problem_status"], _csv_val(row["gap_size"]), lo["value"], lo["kind"],
+                         hi["value"] if hi else "", hi["kind"] if hi else "",
+                         citation_ids(row["literature_citations"]), row["grid_anchor_url"],
+                         _csv_val(row.get("record_improvement", False)), _csv_val(row.get("record_date")),
+                         _csv_val(row.get("discovered_at"))])
     return buf.getvalue()
 
 
@@ -1034,7 +1134,6 @@ def build_gaps_csv(dataset: SiteDataset) -> str:
                 _csv_val(c.certified_d_lower),
                 _csv_val(c.certified_d_upper),
                 cell_pretty_url_path(c.q, c.n, c.k),
-                c.codetables_url,
             ]
         )
     return buf.getvalue()

@@ -22,9 +22,6 @@ claimed:
       year: 2026
       accessed: '2026-12-01'
       credit_note: Theorem 3 existence cell [[10, 0, 6]]_4 = AME(10, 4) over F_16
-    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=10&k=0
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de baseline entry [[10, 0, 6]]_4
     scope:
       code_family: fq2_hermitian
       distance_mode: pure
@@ -34,9 +31,13 @@ claimed:
     trust_level: L0
     source_type: analytic_bound
     sources:
-    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=10&k=0
-      accessed: '2026-12-01'
-      credit_note: Quantum Singleton bound 2d <= n - k + 2 = 12 gives d <= 6
+    - arxiv: quant-ph/9703048
+      title: Nonbinary quantum codes
+      authors:
+      - Eric M. Rains
+      year: 1997
+      accessed: '2026-12-03'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure
@@ -66,5 +67,25 @@ certified:
         role: system
     verified_at: '2026-12-01T22:00:00Z'
     source_claim_id: doi:10.5281/zenodo.24613225#thm-3-ame-10-4
+  d_upper:
+    value: 6
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n10_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive
+        stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only)
+        instantiated at [[10, 0]]_4 gives pure d <= 6.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n10_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
 history: []
 disputes: []

@@ -7,31 +7,44 @@ parameters:
   k: 1
 default_family: additive_stabilizer
 claimed:
-  d_lower:
-    value: 6
-    trust_level: L0
-    source_type: codetables_import
-    sources:
-    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=13&k=1
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de ?q=16 entry [[13, 1]]_4 ([6, 7])
-    scope:
-      code_family: additive_stabilizer
-      distance_mode: degenerate
-      proves: CodeTables.de ?q=16 baseline lower bound d >= 6 for [[13, 1]]_4 stabilizer codes.
   d_upper:
     value: 7
     trust_level: L0
     source_type: analytic_bound
     sources:
-    - codetables_url: https://www.codetables.de/QECC.php?q=16&n=13&k=1
-      accessed: '2026-12-01'
-      credit_note: Quantum Singleton / CodeTables.de ?q=16 bound d <= 7 (F_4-linear d <= 6 in linked claim doi:10.5281/zenodo.24613225#thm-3-qmds-classification-q4; F_2-additive d = 7 remains open)
+    - arxiv: quant-ph/9703048
+      title: Nonbinary quantum codes
+      authors:
+      - Eric M. Rains
+      year: 1997
+      accessed: '2026-12-03'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): an ((n, K, d))_alpha quantum code with K > 1 satisfies K <= alpha^(n-2d+2), i.e. d <= floor((n-k)/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: degenerate
-      proves: Quantum Singleton / CodeTables.de ?q=16 upper bound d <= 7 for [[13, 1]]_4; F_16- and F_4-linear codes satisfy d <= 6 in linked claim doi:10.5281/zenodo.24613225#thm-3-qmds-classification-q4 while F_2-additive d = 7 remains open.
+      proves: Quantum Singleton upper bound d <= 7 for [[13, 1]]_4; F_16- and F_4-linear codes satisfy d <= 6 in linked claim doi:10.5281/zenodo.24613225#thm-3-qmds-classification-q4 while F_2-additive d = 7 remains open.
 certified:
+  d_lower:
+    value: 5
+    trust_level: L2
+    verification_id: prop:lengthen-q4-n12-k1-to-q4-n13-k1
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n12-k1 yields degenerate
+        fq_linear_stabilizer [[13, 1, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q4-n12-k1
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
   d_upper:
     value: 7
     trust_level: L3

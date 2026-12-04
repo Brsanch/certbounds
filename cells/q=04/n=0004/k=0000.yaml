@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n4-k0
+parameters:
+  q: 4
+  n: 4
+  k: 0
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:02c3ff5758c2a4e9f1d0d8e8b19fac4e2a0cb0327981f3b4d067502711e57408
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Hermitian self-dual stabilizer state from the repository test fixture tests/fixtures/m2/q4_n4_k0.generators.yaml, checked by stabilizer validation and a cake_lpr-verified LRAT proof that no nonzero stabilizer element has weight <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:02c3ff5758c2a4e9f1d0d8e8b19fac4e2a0cb0327981f3b4d067502711e57408
+      lrat_sha256: sha256:d689e81f113b45ef2aa018685985263ed71b3b84eeddfe2a4cdc1d2607ec855c
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n4_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive
+        stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only)
+        instantiated at [[4, 0]]_4 gives pure d <= 3.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n4_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+history: []
+disputes: []

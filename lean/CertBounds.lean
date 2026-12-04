@@ -6,5 +6,6 @@ separately by the generated check file.
 -/
 import CertBounds.Spec
 import CertBounds.Singleton
+import CertBounds.Pure
 import CertBounds.Sanity
 import CertBounds.Cells

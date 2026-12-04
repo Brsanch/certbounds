@@ -10,12 +10,12 @@ from urllib.parse import quote
 from xml.sax.saxutils import escape as xml_escape
 
 from certbounds.site.config import SiteConfig, make_site_config
+from certbounds.site.left_to_solve import (
+    BestBound, SlotProblem, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, status_counts,
+)
 from certbounds.site.data import (
     CERTIFIED_TRUST_LEVELS,
     CLAIM_STATUSES,
-    CODETABLES_CITATION_URL,
-    CODETABLES_CREDIT_TEXT,
-    CODETABLES_HOME_URL,
     DEFERRED_Q_VALUES,
     SCHEMA_VERSION,
     V1_N_MAX,
@@ -26,6 +26,7 @@ from certbounds.site.data import (
     PaperBundle,
     SiteDataset,
     cell_pretty_url_path,
+    public_text,
     cell_yaml_relpath,
     claim_anchor_slug,
     parse_cell_id,
@@ -102,6 +103,8 @@ def _render_contributor(contrib: dict[str, Any]) -> str:
 def _render_sources_html(sources: list[dict[str, Any]]) -> str:
     rows: list[str] = []
     for src in sources:
+        if not (src.get("doi") or src.get("arxiv") or src.get("repo_url")):
+            continue
         bits: list[str] = []
         doi = src.get("doi")
         if isinstance(doi, str) and doi:
@@ -123,14 +126,11 @@ def _render_sources_html(sources: list[dict[str, Any]]) -> str:
                 label = repo_url.removeprefix("https://").removeprefix("http://")
             if _safe_external_href(href) is not None:
                 bits.append(f'<a href="{_e(href)}" target="_blank" rel="noopener">{_e(label)}</a>')
-        ct_url = _safe_external_href(src.get("codetables_url"))
-        if ct_url is not None:
-            bits.append(f'<a href="{_e(ct_url)}" target="_blank" rel="noopener">CodeTables.de entry</a>')
         accessed = src.get("accessed")
         if isinstance(accessed, str) and accessed:
             bits.append(f"accessed {_e(accessed)}")
         note = src.get("credit_note")
-        suffix = f" &mdash; {_e(note)}" if isinstance(note, str) and note else ""
+        suffix = f" &mdash; {_e(public_text(note))}" if isinstance(note, str) and note else ""
         rows.append(f'<div class="meta-line">{" &middot; ".join(bits)}{suffix}</div>')
     return "\n".join(rows)
 
@@ -175,6 +175,12 @@ def _render_nav_chrome(
   </nav>"""
 
 
+def _public_source_type(source_type: Any) -> str:
+    """Public label for a claimed-bound source type; CodeTables imports are shown as an imported baseline."""
+    return "imported_baseline" if source_type == "codetables_import" else str(source_type)
+
+
+
 def _render_footer(*, base: str, active_q: int | None) -> str:
     grid_feed_link = (
         f'<a href="{_e(base)}api/grid-q{_e(active_q)}.json">api/grid-q{_e(active_q)}.json</a>'
@@ -183,9 +189,7 @@ def _render_footer(*, base: str, active_q: int | None) -> str:
     )
     return f"""  <footer class="site-footer">
     <div>
-      L0 baseline credited to <a href="{_e(CODETABLES_HOME_URL)}" target="_blank" rel="noopener">Markus Grassl (CodeTables.de)</a>
-      (<a href="{_e(CODETABLES_CITATION_URL)}" target="_blank" rel="noopener">citation guide</a>)
-      &middot; Official records count CERTIFIED (L2/L3) only
+      Official records count CERTIFIED (L2/L3) only
       &middot; Code <a href="{_e(base)}LICENSE">MIT</a>
       &middot; Data <a href="{_e(base)}LICENSE-DATA">CC BY 4.0</a>
       (cite CertBounds and the original papers)
@@ -198,6 +202,7 @@ def _render_footer(*, base: str, active_q: int | None) -> str:
       <a href="{_e(base)}api/cells.csv">api/cells.csv</a>
       <a href="{_e(base)}api/claims.csv">api/claims.csv</a>
       <a href="{_e(base)}api/gaps.csv">api/gaps.csv</a>
+      <a href="{_e(base)}api/left-to-solve.csv">api/left-to-solve.csv</a>
       {grid_feed_link}
       <a href="{_e(base)}schemas/cell.schema.json">schemas/</a>
       <a href="{_e(base)}sitemap.xml">sitemap.xml</a>
@@ -217,18 +222,6 @@ def _creator_json_ld(config: SiteConfig) -> dict[str, Any]:
         "name": config.creator_name,
         "identifier": config.creator_orcid,
         "sameAs": config.creator_orcid,
-    }
-
-
-def _codetables_baseline_json_ld(url: str = CODETABLES_HOME_URL) -> dict[str, Any]:
-    return {
-        "@type": "Dataset",
-        "name": "CodeTables.de",
-        "url": url,
-        "creator": {
-            "@type": "Person",
-            "name": "Markus Grassl",
-        },
     }
 
 
@@ -292,14 +285,11 @@ def _collect_source_identifiers(sources: Sequence[dict[str, Any]]) -> list[str]:
                 _add(f"{repo_url}/tree/{commit}")
             else:
                 _add(repo_url)
-        ct_url = _safe_external_href(src.get("codetables_url"))
-        if ct_url is not None:
-            _add(ct_url)
     return ids
 
 
 def _collect_cell_identifiers(summary: CellSummary) -> list[str]:
-    ids: list[str] = [summary.cell_id, summary.codetables_url]
+    ids: list[str] = [summary.cell_id]
     seen = set(ids)
     rec = summary.record
     if isinstance(rec, dict):
@@ -344,6 +334,7 @@ def _build_grid_json_ld(
             _data_download_ld("Cells Table CSV", "text/csv", config.abs_url("api/cells.csv")),
             _data_download_ld("Paper Claims CSV", "text/csv", config.abs_url("api/claims.csv")),
             _data_download_ld("Open Certification Gaps CSV", "text/csv", config.abs_url("api/gaps.csv")),
+            _data_download_ld("Left-to-solve CSV", "text/csv", config.abs_url("api/left-to-solve.csv")),
         ]
         return {
             "@context": "https://schema.org",
@@ -357,8 +348,6 @@ def _build_grid_json_ld(
             "isAccessibleForFree": True,
             "creator": creator,
             "author": creator,
-            "creditText": CODETABLES_CREDIT_TEXT,
-            "isBasedOn": _codetables_baseline_json_ld(CODETABLES_HOME_URL),
             "sameAs": config.repo_url,
             "keywords": list(config.keywords),
             "distribution": distributions,
@@ -383,8 +372,6 @@ def _build_grid_json_ld(
         "isAccessibleForFree": True,
         "creator": creator,
         "author": creator,
-        "creditText": CODETABLES_CREDIT_TEXT,
-        "isBasedOn": _codetables_baseline_json_ld(CODETABLES_HOME_URL),
         "isPartOf": {
             "@type": "Dataset",
             "@id": config.abs_url(""),
@@ -463,8 +450,6 @@ def _build_cell_json_ld(
         "license": config.data_license_url,
         "isAccessibleForFree": True,
         "creator": creator,
-        "creditText": CODETABLES_CREDIT_TEXT,
-        "isBasedOn": _codetables_baseline_json_ld(summary.codetables_url),
         "isPartOf": {
             "@type": "Dataset",
             "@id": parent_url,
@@ -670,12 +655,44 @@ def _wrap_page(
 """
 
 
+def _citation_text(c: dict[str, Any]) -> str:
+    if c.get("arxiv"):
+        return f"arXiv:{c['arxiv']}"
+    if c.get("doi"):
+        return f"doi:{c['doi']}"
+    return ""
+
+
+def _record_badge_html(problem: "SlotProblem", base: str) -> str:
+    """New-record badge: certified bound strictly beats the best published bound with an
+    original citation. Shown only within NEW_RECORD_WINDOW_DAYS of the certification date."""
+    from certbounds.site.left_to_solve import record_badge_active
+
+    if problem is None or not getattr(problem, "record_improvement", False):
+        return ""
+    if not record_badge_active(problem.discovered_at):
+        return ""
+    sym = "d &ge;" if problem.record_side == "d_lower" else "d &le;"
+    cites = ", ".join(t for t in (_citation_text(c) for c in problem.record_citations) if t)
+    cite_html = f" [{_e(cites)}]" if cites else ""
+    day = str(problem.discovered_at)[:10]
+    return (
+        '<div class="new-record"><span class="badge-new-record">New record</span> '
+        f'<span class="meta-line">first public {_e(day)} &middot; previous best published '
+        f'{sym} {_e(problem.record_previous_published)}{cite_html} &rarr; certified '
+        f'{_e(problem.record_certified_value)}</span></div>'
+    )
+
+
+
 def render_cell_drawer_section(
     summary: CellSummary,
     *,
     linked_claims: tuple[LinkedClaimRef, ...],
     base: str,
+    problem: SlotProblem,
     include_standalone_link: bool = False,
+    dataset: "SiteDataset | None" = None,
 ) -> str:
     """Render the Cell Drawer card layout (docs/mockups/cell-drawer.svg) strictly honestly."""
     q, n, k = summary.q, summary.n, summary.k
@@ -732,13 +749,13 @@ def render_cell_drawer_section(
         if dl_entry is not None:
             claimed_parts.append(
                 f'<div class="meta-line"><strong>d &ge; {_e(dl_entry["value"])}</strong> '
-                f'({_e(dl_entry["trust_level"])} &middot; <code>{_e(dl_entry["source_type"])}</code>)</div>'
+                f'({_e(dl_entry["trust_level"])} &middot; <code>{_e(_public_source_type(dl_entry["source_type"]))}</code>)</div>'
                 + _render_sources_html(dl_entry.get("sources", []))
             )
         if du_entry is not None:
             claimed_parts.append(
                 f'<div class="meta-line"><strong>d &le; {_e(du_entry["value"])}</strong> '
-                f'({_e(du_entry["trust_level"])} &middot; <code>{_e(du_entry["source_type"])}</code>)</div>'
+                f'({_e(du_entry["trust_level"])} &middot; <code>{_e(_public_source_type(du_entry["source_type"]))}</code>)</div>'
                 + _render_sources_html(du_entry.get("sources", []))
             )
         claimed_body = "\n".join(claimed_parts) or '<div class="meta-line">No claimed baseline entries recorded.</div>'
@@ -782,6 +799,18 @@ def render_cell_drawer_section(
                 f'{_e(prop["rule"])} ({_e(prop["direction"])}) from '
                 f'<a href="{_e(parent_href)}">{_e(parent_id)}</a>'
             )
+            chain = _propagation_chain(dataset, parent_id, str(prop["direction"])) if dataset is not None else []
+            if chain:
+                chain = [(str(prop["rule"]), parent_id)] + chain
+                steps = []
+                for rule_i, cid_i in chain:
+                    steps.append(f'{_e(rule_i)} &larr; {_cell_link(cid_i, base)}')
+                seed_id = chain[-1][1]
+                seed_kind = _seed_kind(dataset, seed_id, str(prop["direction"]))
+                details.append(
+                    '<span class="prov-chain">provenance: this cell &larr; ' + " &larr; ".join(steps)
+                    + f' (seed {_cell_link(seed_id, base)}{", " + _e(seed_kind) if seed_kind else ""})</span>'
+                )
         if isinstance(cert_ptr.get("lean_decl"), str):
             details.append(f'<code>{_e(cert_ptr["lean_decl"])}</code>')
         return (
@@ -804,13 +833,6 @@ def render_cell_drawer_section(
             )
         linked_html = '<div class="linked-claims-list">\n' + "\n".join(lc_rows) + "\n</div>"
 
-    # CodeTables.de credit bar (ALWAYS rendered, honestly separating credit from import provenance)
-    ct_note = (
-        "Cell YAML includes codetables_import provenance."
-        if summary.has_codetables_import
-        else "Baseline credit and navigation link (cell bounds above reflect committed YAML provenance)."
-    )
-
     # Scope & subfamily bounds
     scope_lines: list[str] = []
     if rec:
@@ -829,7 +851,7 @@ def render_cell_drawer_section(
                     f'distance_mode: <code>{_e(sc["distance_mode"])}</code> &middot; '
                     f"assumptions: <code>{_e(assump)}</code></div>"
                 )
-                scope_lines.append(f'<div class="meta-line"><strong>Proves:</strong> {_e(sc["proves"])}</div>')
+                scope_lines.append(f'<div class="meta-line"><strong>Proves:</strong> {_e(public_text(sc["proves"]))}</div>')
 
         if isinstance(rec.get("claimed"), dict):
             side_cert_map = {
@@ -846,7 +868,7 @@ def render_cell_drawer_section(
                     scope_lines.append(
                         f'<div class="meta-line"><strong>Claimed {_e(side_key)} scope (uncertified):</strong> '
                         f'<code>{_e(sc["code_family"])}</code>{sub_part} &middot; '
-                        f'distance_mode: <code>{_e(sc["distance_mode"])}</code> &mdash; {_e(sc["proves"])}</div>'
+                        f'distance_mode: <code>{_e(sc["distance_mode"])}</code> &mdash; {_e(public_text(sc["proves"]))}</div>'
                     )
 
         sub_bounds = rec.get("subfamily_bounds") or []
@@ -894,7 +916,6 @@ def render_cell_drawer_section(
     if not credit_spans:
         credit_spans.append("<span>No certified verification credits recorded yet.</span>")
 
-    ct_cell_href = _safe_external_href(summary.codetables_url) or CODETABLES_HOME_URL
     return f"""    <div class="drawer-card-wrap" data-drawer-cell="{_e(summary.cell_id)}">
       <div class="drawer-header">
         <div class="drawer-title-group">
@@ -915,22 +936,14 @@ def render_cell_drawer_section(
         </section>
         <section class="card-cert">
           <div class="card-label">Certified record (official L2 / L3 only)</div>
+          {_record_badge_html(problem, base)}
           {_cert_row("d &ge;", "d_lower")}
           {_cert_row("d &le;", "d_upper")}
           {linked_html}
         </section>
       </div>
 
-      <div class="codetables-bar">
-        <div>
-          <strong>Foundational L0 baseline credit:</strong> {_e(CODETABLES_CREDIT_TEXT)}
-          &middot; <span class="meta-line">{_e(ct_note)}</span>
-        </div>
-        <div class="codetables-links">
-          <a href="{_e(ct_cell_href)}" target="_blank" rel="noopener">View [[{_e(n)}, {_e(k)}]]<sub>{_e(q)}</sub> on CodeTables.de &nearr;</a>
-          <a href="{_e(CODETABLES_CITATION_URL)}" target="_blank" rel="noopener">CodeTables citation guide</a>
-        </div>
-      </div>
+      {_render_problem_status(problem)}
 
       <section class="card-dim">
         <div class="card-label">Scope &amp; Subfamily Bounds</div>
@@ -941,6 +954,29 @@ def render_cell_drawer_section(
         {"".join(credit_spans)}
       </div>
     </div>"""
+
+
+def _render_problem_status(problem: SlotProblem) -> str:
+    rows = []
+    for label, bound in (("Best lower", problem.d_lower), ("Best upper", problem.d_upper)):
+        value = f"{bound.value} ({bound.kind}) · {bound.basis}" if bound else "unknown"
+        rows.append(f'<div class="meta-line"><strong>{label}:</strong> {_e(value)}</div>')
+    citations = []
+    for citation in problem.literature_citations:
+        bibliography = " · ".join(str(citation[key]) if key != "authors" else ", ".join(citation[key])
+                                  for key in ("authors", "title", "year") if citation.get(key))
+        citations.append(_render_sources_html([citation]) + f'<div class="meta-line">{_e(bibliography)}</div>')
+    return (f'<section class="card-dim left-to-solve-status">'
+            f'<div class="card-label">Left-to-solve status</div><div class="bound-big">{_e(problem.label)}</div>'
+            + "".join(rows) + f'<div class="meta-line"><strong>Gap size:</strong> {_e(problem.gap_size if problem.gap_size is not None else "unknown")}</div>'
+            + f'<div class="meta-line">{_e(problem.source_status)}</div>' + "".join(citations) + '</section>')
+
+
+def _grid_bound_html(bound: BestBound | None) -> str:
+    if bound is None:
+        return "&ndash;"
+    marker = {"computed": "c", "literature": "lit"}.get(bound.kind, "")
+    return _e(bound.value) + (f'<sup>{marker}</sup>' if marker else "")
 
 
 def render_grid_page(
@@ -966,7 +1002,21 @@ def render_grid_page(
     slots_total = sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))
     n_cert_lower = sum(1 for c in populated if c.certified_d_lower is not None)
     n_exact = sum(1 for c in populated if c.is_exact_certified and not c.has_gap)
-    n_gaps = sum(1 for c in populated if c.has_gap)
+    counts = status_counts([s for s in dataset.left_to_solve.values() if s.q == q])
+    tier_key_html = (
+        '  <p class="tier-key" aria-label="Trust tier key">'
+        '<strong>Trust tiers:</strong> '
+        'L0 = claimed or literature, unverified &middot; '
+        'L1 = reproduced run &middot; '
+        'L2 = independent machine checker (LRAT/cake_lpr or exact rational LP) &middot; '
+        'L3 = Lean kernel-checked formal proof'
+        '</p>\n'
+    ) if is_home else ""
+    legend_html = "".join(
+        f'<span class="status-key"><span class="status-swatch {PROBLEM_STATUS_CLASSES[status]}" aria-hidden="true"></span>{_e(label)}</span>'
+        for status, label in PROBLEM_STATUS_LABELS.items())
+    counts_html = "".join(f'<span>{_e(PROBLEM_STATUS_LABELS[status])}: <strong>{count}</strong></span>'
+                          for status, count in counts.items())
 
     # Header columns k = 0..30
     k_headers = "".join(
@@ -983,28 +1033,24 @@ def render_grid_page(
                 continue
             cid = f"q{q}-n{n}-k{k}"
             summary = dataset.cells_by_id.get(cid) or summarize_cell(q, n, k, None)
+            problem = dataset.left_to_solve[cid]
             href = f"{base}q{q}/n{n}/k{k}/" if summary.has_record else f"#cell={cid}"
-            claimed_txt = _e(summary.display_claimed) if summary.display_claimed else "&mdash;"
-            cert_txt = _e(summary.display_certified) if summary.display_certified else "&mdash;"
             title_parts = [f"Cell [[{n}, {k}, d]]_{q} ({cid})"]
-            if summary.has_record:
-                title_parts.append(f"claimed: {summary.display_claimed or 'none'}")
-                title_parts.append(f"certified: {summary.display_certified or 'uncertified'}")
-            else:
-                title_parts.append("empty (no YAML record)")
-            title_parts.append("L0 baseline credit: Markus Grassl (CodeTables.de)")
-            cell_cls = f"grid-cell cell-{_e(summary.state)}"
+            title_parts.append(problem.label)
+            for label, bound in (("lower", problem.d_lower), ("upper", problem.d_upper)):
+                title_parts.append(f"{label}: {bound.value} ({bound.kind}; {bound.basis})" if bound else f"{label}: unknown")
+            cell_cls = f"grid-cell {PROBLEM_STATUS_CLASSES[problem.problem_status]}"
             tds.append(
                 f'<td data-k="{_e(k)}">'
                 f'<a class="{cell_cls}" href="{_e(href)}" '
                 f'data-cell-id="{_e(cid)}" data-q="{_e(q)}" data-n="{_e(n)}" data-k="{_e(k)}" '
                 f'data-state="{_e(summary.state)}" '
                 f'data-has-certified="{"true" if summary.has_any_certified else "false"}" '
-                f'data-codetables-url="{_e(summary.codetables_url)}" '
+                f'data-problem-status="{_e(problem.problem_status)}" data-gap-size="{_e(problem.gap_size)}" '
                 f'title="{_e(" | ".join(title_parts))}">'
-                f'<span class="cell-claimed">{claimed_txt}</span>'
-                f'<span class="cell-div" aria-hidden="true"></span>'
-                f'<span class="cell-certified">{cert_txt}</span>'
+                f'<span class="cell-lower">{_grid_bound_html(problem.d_lower)}</span>'
+                f'<span class="cell-div" aria-hidden="true">-</span>'
+                f'<span class="cell-upper">{_grid_bound_html(problem.d_upper)}</span>'
                 f"</a></td>"
             )
         body_rows.append(
@@ -1019,7 +1065,7 @@ def render_grid_page(
         chips = "".join(
             f'<a class="quick-chip state-{_e(c.state)}" href="{_e(base)}q{_e(c.q)}/n{_e(c.n)}/k{_e(c.k)}/" '
             f'data-cell-id="{_e(c.cell_id)}">{_e(c.cell_id)} '
-            f'({_e(c.display_claimed or "—")} | {_e(c.display_certified or "—")})</a>'
+            f'({_e(dataset.left_to_solve[c.cell_id].label)})</a>'
             for c in populated
         )
         quick_jump_html = f'<div class="quick-jump"><span>Populated q={_e(q)} cells:</span> {chips}</div>'
@@ -1027,34 +1073,34 @@ def render_grid_page(
         quick_jump_html = (
             f'<div class="empty-q-banner">'
             f"No YAML cell records are seeded yet for <strong>q={_e(q)}</strong> (n = {_e(V1_N_MIN)}..{_e(V1_N_MAX)}). "
-            f"CertBounds keeps unseeded cells empty rather than inventing numerical bounds or bulk-importing CodeTables.de tuples. "
-            f'Browse <a href="{_e(CODETABLES_HOME_URL)}" target="_blank" rel="noopener">CodeTables.de (Markus Grassl)</a> '
-            f"as the foundational L0 baseline reference, or click any grid cell below for its CodeTables deep link."
+            f"Every slot below shows stand-behind computed bounds and what is left to solve."
             f"</div>"
         )
 
     body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=q)}
 
   <div class="legend-row" aria-label="Grid legend">
-    <span class="legend-format">Cell format: claimed | CERTIFIED</span>
-    <span class="pill pill-pos">Exact L2/L3</span>
-    <span class="pill pill-warn">Uncertified gap</span>
-    <span class="pill pill-dim">Open / partial</span>
-    <span class="pill pill-selected">Selected cell</span>
+    <span class="legend-format">Cell format: best lower–upper · basis</span>
+    <span>c = computed · lit = literature · unmarked = certified</span>
+    {legend_html}
   </div>
-
+{tier_key_html}
   <div class="stats-strip">
     <div class="stats-counts">
-      <span>v1 grid (q={_e(q)}, n={_e(V1_N_MIN)}..{_e(V1_N_MAX)}): <strong>{_e(len(populated))} / {_e(slots_total)}</strong> populated</span>
-      <span>L2/L3 lower: <strong>{_e(n_cert_lower)}</strong></span>
-      <span>Exact L2/L3: <strong>{_e(n_exact)}</strong></span>
-      <span>Uncertified gaps: <strong>{_e(n_gaps)}</strong></span>
+      <span>Slots: <strong>{_e(slots_total)}</strong></span>
+      {counts_html}
     </div>
     <div class="filter-controls" role="group" aria-label="Grid row and column filter">
       <button type="button" class="filter-btn is-active" data-grid-filter="all">All v1 (n &le; {_e(V1_N_MAX)})</button>
-      <button type="button" class="filter-btn" data-grid-filter="populated">Populated only</button>
-      <button type="button" class="filter-btn" data-grid-filter="gaps">Uncertified gaps</button>
-      <button type="button" class="filter-btn" data-grid-filter="certified">Any L2/L3</button>
+      <button type="button" class="filter-btn" data-grid-filter="left-to-solve">Left to solve</button>
+      <button type="button" class="filter-btn" data-grid-filter="open">Open</button>
+      <button type="button" class="filter-btn" data-grid-filter="closed">Closed, needs result</button>
+      <button type="button" class="filter-btn" data-grid-filter="certified">Certified/Exact</button>
+      <label>Gap size <select id="gap-size-filter" class="filter-btn">
+        <option value="any">Any</option><option value="0">gap = 0</option>
+        <option value="1">gap &ge; 1</option><option value="2">gap &ge; 2</option>
+        <option value="3">gap &ge; 3</option><option value="5">gap &ge; 5</option>
+      </select></label>
     </div>
   </div>
 
@@ -1077,8 +1123,8 @@ def render_grid_page(
 
     <section id="cell-drawer-region" class="drawer-region" aria-live="polite">
       <div class="drawer-placeholder">
-        Click any cell in the grid above (or any populated cell chip) to open the Cell Drawer with claimed baseline,
-        official L2/L3 certified bounds, scope, linked claims, and its CodeTables.de L0 deep link.
+        Click any slot to see its left-to-solve status, best bounds, original-paper citations,
+        official L2/L3 records, scope, and linked claims.
       </div>
     </section>
   </main>
@@ -1091,16 +1137,15 @@ def render_grid_page(
         page_desc = (
             f"CertBounds is a CI-verified registry of machine-checked [[n, k, d]]_q quantum "
             f"error-correcting code bounds (q in {{2, 3, 4}}, n <= {V1_N_MAX}) and identifier-indexed "
-            f"per-paper claims. L0 baseline credited to Markus Grassl (CodeTables.de)."
+            f"per-paper claims."
         )
         canonical_url = site_cfg.abs_url("")
     else:
         page_title = f"q={q} ({dim_label}) [[n, k, d]]_{q} Quantum Code Bounds Grid (n <= {V1_N_MAX}) — CertBounds"
         page_desc = (
             f"CertBounds v1 grid of [[n, k, d]]_{q} {dim_label} stabilizer code minimum distance bounds "
-            f"for n = {V1_N_MIN}..{V1_N_MAX}: {len(populated)} populated cells, "
+            f"for n = {V1_N_MIN}..{V1_N_MAX}: {slots_total} slots with left-to-solve status, "
             f"{n_cert_lower} L2/L3 certified lower bounds, {n_exact} exact L2/L3 cells. "
-            f"L0 baseline credited to Markus Grassl (CodeTables.de)."
         )
         canonical_url = site_cfg.abs_url(f"q{q}/")
 
@@ -1124,6 +1169,50 @@ def render_grid_page(
     )
 
 
+def _cell_link(cid: str, base: str) -> str:
+    parsed = parse_cell_id(cid)
+    if parsed is not None:
+        pq, pn, pk = parsed
+        return f'<a href="{_e(base)}q{pq}/n{pn}/k{pk}/">{_e(cid)}</a>'
+    return _e(cid)
+
+
+def _bound_of(dataset: "SiteDataset", cid: str, direction: str) -> dict[str, Any] | None:
+    summ = dataset.cells_by_id.get(cid)
+    rec = getattr(summ, "record", None) if summ is not None else None
+    if not isinstance(rec, dict):
+        return None
+    entry = (rec.get("certified") or {}).get(f"d_{direction}")
+    return entry if isinstance(entry, dict) else None
+
+
+def _propagation_chain(dataset: "SiteDataset", parent_id: str, direction: str) -> list[tuple[str, str]]:
+    """Walk certified propagation parents from parent_id to the seed; returns [(rule, parent_cell_id)]."""
+    chain: list[tuple[str, str]] = []
+    seen = {parent_id}
+    cur = parent_id
+    while True:
+        entry = _bound_of(dataset, cur, direction)
+        cert = (entry or {}).get("certificate") or {}
+        prop = cert.get("propagation") if isinstance(cert, dict) else None
+        if not isinstance(prop, dict) or not prop.get("parent_cell_id"):
+            break
+        nxt = str(prop["parent_cell_id"])
+        if nxt in seen:
+            break
+        seen.add(nxt)
+        chain.append((str(prop.get("rule", "propagation")), nxt))
+        cur = nxt
+    return chain
+
+
+def _seed_kind(dataset: "SiteDataset", cid: str, direction: str) -> str:
+    entry = _bound_of(dataset, cid, direction)
+    cert = (entry or {}).get("certificate") or {}
+    kind = cert.get("certificate_kind") if isinstance(cert, dict) else None
+    return str(kind) if kind else ""
+
+
 def render_cell_page(
     dataset: SiteDataset,
     summary: CellSummary,
@@ -1145,7 +1234,7 @@ def render_cell_page(
   </div>
 
   <main>
-{render_cell_drawer_section(summary, linked_claims=linked, base=base, include_standalone_link=False)}
+{render_cell_drawer_section(summary, linked_claims=linked, base=base, problem=dataset.left_to_solve[summary.cell_id], include_standalone_link=False, dataset=dataset)}
   </main>
 
 {_render_footer(base=base, active_q=active_q)}"""
@@ -1171,7 +1260,6 @@ def render_cell_page(
     page_desc = (
         f"CertBounds record for {param_str} ({summary.cell_id}, {family}): "
         f"claimed baseline {claimed_summary}; {official_clause}. "
-        f"L0 baseline credited to Markus Grassl (CodeTables.de)."
     )
     cell_ld = _build_cell_json_ld(
         summary=summary,
@@ -1273,7 +1361,7 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
             v_items.append(
                 '<div class="verification-item">'
                 + f"<div>{' &middot; '.join(bits)}</div>"
-                + f'<div class="meta-line">{_e(ver["scope"]["proves"])}</div>'
+                + f'<div class="meta-line">{_e(public_text(ver["scope"]["proves"]))}</div>'
                 + (f'<div class="meta-line">{" &middot; ".join(credit_bits)}</div>' if credit_bits else "")
                 + "</div>"
             )
@@ -1328,7 +1416,7 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
         <code>{_e(cid)}</code> &middot; kind: <code>{_e(stmt["kind"])}</code> &middot;
         scope: <code>{_e(declared["code_family"])}</code>{sub_str} (<code>{_e(declared["distance_mode"])}</code>)
       </div>
-      <div class="meta-line">{_e(declared["proves"])}</div>
+      <div class="meta-line">{_e(public_text(declared["proves"]))}</div>
       {ver_html}
       {disputes_html}
     </article>"""
@@ -1379,7 +1467,7 @@ def render_paper_scorecard_page(
     id_links.append(f'<a class="mono" href="{_e(base)}{_e(paper.api_url.lstrip("/"))}">JSON scorecard</a>')
 
     credit_note = src.get("credit_note")
-    note_html = f'<div class="meta-line">{_e(credit_note)}</div>' if isinstance(credit_note, str) and credit_note else ""
+    note_html = f'<div class="meta-line">{_e(public_text(credit_note))}</div>' if isinstance(credit_note, str) and credit_note else ""
 
     claims_html = "\n".join(_render_claim_card(c, dataset=dataset, base=base) for c in paper.claims)
 

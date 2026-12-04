@@ -38,8 +38,8 @@
   <rect class="card-dim" x="20" y="70" width="256" height="118" rx="20"/>
   <text class="t-sub" x="38" y="92" dominant-baseline="central">CLAIMED BASELINE (L0)</text>
   <text class="t-h" x="38" y="118" dominant-baseline="central">5 ≤ d ≤ 5</text>
-  <text class="t-sub" x="38" y="144" dominant-baseline="central">Source: CodeTables.de (?q=16, n=11, k=3)</text>
-  <text class="t-sub" x="38" y="166" dominant-baseline="central">Credit: Markus Grassl · 2026-11-30</text>
+  <text class="t-sub" x="38" y="144" dominant-baseline="central">Source: original paper</text>
+  <text class="t-sub" x="38" y="166" dominant-baseline="central"></text>
 
   <rect class="card-cert" x="290" y="70" width="370" height="118" rx="20"/>
   <text class="t-mono-pri" x="310" y="92" dominant-baseline="central">CERTIFIED RECORD (COUNTS AS RECORD)</text>

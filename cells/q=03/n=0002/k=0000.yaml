@@ -10,7 +10,7 @@ claimed:
   d_lower:
     value: 2
     trust_level: L0
-    source_type: codetables_import
+    source_type: paper_claim
     sources:
     - doi: 10.5281/zenodo.24603361
       repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
@@ -21,9 +21,6 @@ claimed:
       year: 2026
       accessed: '2026-12-01'
       credit_note: Theorem 2 stabilizer AME(n, 3) existence set includes n=2 ([[2, 0, 2]]_3)
-    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=2&k=0
-      accessed: '2026-12-01'
-      credit_note: CodeTables.de entry [[2, 0, 2]]_3
     scope:
       code_family: graph_state
       distance_mode: pure
@@ -33,9 +30,13 @@ claimed:
     trust_level: L0
     source_type: analytic_bound
     sources:
-    - codetables_url: https://www.codetables.de/QECC.php?q=9&n=2&k=0
-      accessed: '2026-12-01'
-      credit_note: Quantum Singleton bound d <= floor(2/2) + 1 = 2
+    - arxiv: quant-ph/9703048
+      title: Nonbinary quantum codes
+      authors:
+      - Eric M. Rains
+      year: 1997
+      accessed: '2026-12-03'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure
