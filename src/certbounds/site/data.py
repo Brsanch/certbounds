@@ -12,7 +12,7 @@ import subprocess
 from typing import Any, Sequence
 
 from certbounds.schemas import load_structured_file
-from certbounds.site.left_to_solve import SlotProblem, compute_left_to_solve, status_counts
+from certbounds.site.left_to_solve import PROBLEM_STATUS_CLASSES, SlotProblem, compute_left_to_solve, status_counts
 
 SCHEMA_VERSION = "1.2"
 V1_Q_VALUES: tuple[int, ...] = (2, 3, 4)
@@ -327,6 +327,81 @@ def summarize_cell(q: int, n: int, k: int, record: dict[str, Any] | None) -> Cel
         codetables_url=ct_url,
         record=record,
     )
+
+
+TRUST_LEVELS: tuple[str, ...] = ("L0", "L1", "L2", "L3")
+TRUST_RANK: dict[str, int] = {level: index for index, level in enumerate(TRUST_LEVELS)}
+
+# Gap-size fill buckets for the grid: 1, 2, 3-4, then 5+.
+GAP_FILL_CLASSES: tuple[tuple[int | None, str, str], ...] = (
+    (1, "1", "cell-gap-1"),
+    (2, "2", "cell-gap-2"),
+    (4, "3-4", "cell-gap-3-4"),
+    (None, "5+", "cell-gap-5plus"),
+)
+
+
+def gap_fill_bucket(gap_size: int | None) -> tuple[str, str] | None:
+    """Return (legend_label, css_class) for a numerical gap, or None if the upper is unknown."""
+    if gap_size is None:
+        return None
+    if gap_size <= 0:
+        return ("Closed", "cell-closed")
+    for max_gap, label, css in GAP_FILL_CLASSES:
+        if max_gap is None or gap_size <= max_gap:
+            return (f"Gap {label}", css)
+    return ("Gap 5+", "cell-gap-5plus")
+
+
+def grid_cell_fill_classes(problem: SlotProblem) -> str:
+    """Fill classes: closed vs gap-size shade, with exact kept as a closed subclass.
+
+    'Certified L2/L3' is not a fill color. Those slots are numerically closed
+    (gap 0) or a gap (gap >= 1), so they share the closed/gap fills.
+    """
+    bucket = gap_fill_bucket(problem.gap_size)
+    if bucket is None:
+        return PROBLEM_STATUS_CLASSES[problem.problem_status]
+    _label, css = bucket
+    if css == "cell-closed":
+        if problem.problem_status == "exact_certified":
+            return "cell-closed cell-exact"
+        return "cell-closed"
+    return f"cell-gap {css}"
+
+
+def bound_side_trust_level(side: str, cell: CellSummary, problem: SlotProblem) -> str | None:
+    """Trust of one displayed bound: certified/claimed level from the cell record, else L0."""
+    if side not in {"d_lower", "d_upper"}:
+        raise ValueError(f"side must be d_lower or d_upper, got {side!r}")
+    bound = problem.d_lower if side == "d_lower" else problem.d_upper
+    if bound is None:
+        return None
+    if side == "d_lower":
+        certified_trust = cell.certified_d_lower_trust
+        claimed_trust = cell.claimed_d_lower_trust
+    else:
+        certified_trust = cell.certified_d_upper_trust
+        claimed_trust = cell.claimed_d_upper_trust
+    if bound.kind == "certified":
+        return certified_trust if certified_trust in TRUST_RANK else "L2"
+    if bound.kind == "literature":
+        return claimed_trust if claimed_trust in TRUST_RANK else "L0"
+    return "L0"
+
+
+def weakest_trust_level(cell: CellSummary, problem: SlotProblem) -> str | None:
+    """Weakest L0-L3 trust across the displayed lower and upper; None if the cell has no record."""
+    if not cell.has_record:
+        return None
+    sides = [
+        bound_side_trust_level("d_lower", cell, problem),
+        bound_side_trust_level("d_upper", cell, problem),
+    ]
+    present = [level for level in sides if level is not None]
+    if not present:
+        return "L0"
+    return min(present, key=lambda level: TRUST_RANK[level])
 
 
 @dataclass(frozen=True)

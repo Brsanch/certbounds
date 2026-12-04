@@ -8,6 +8,7 @@ from typing import Any
 import csv
 import gzip
 import hashlib
+import html
 import io
 import json
 from pathlib import Path
@@ -46,6 +47,8 @@ from certbounds.site import (
     create_preview_server,
     normalize_base_url,
 )
+from certbounds.site.data import load_site_dataset, weakest_trust_level
+from certbounds.site.left_to_solve import PROBLEM_STATUS_LABELS
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_GRID_SLOTS_PER_Q = sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))  # 495
@@ -444,13 +447,13 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
         assert 'id="gap-size-filter"' in grid_html
         assert len(re.findall('data-problem-status=', grid_html)) == EXPECTED_GRID_SLOTS_PER_Q
         if q in (3, 4):
-            assert 'class="grid-cell cell-exact"' in grid_html
+            assert "grid-cell cell-closed cell-exact" in grid_html
         else:
             # q=2 now has exact diagonal cells (k = n, k = n - 1) with trivial L2 + L3 Singleton.
-            assert 'class="grid-cell cell-exact"' in grid_html
+            assert "grid-cell cell-closed cell-exact" in grid_html
         assert f'data-q="{q}"' in grid_html
         # All 495 valid (n, k) links present in grid HTML
-        cell_links = re.findall(r'class="grid-cell cell-[a-z-]+"', grid_html)
+        cell_links = re.findall(r'class="grid-cell[^"]*"', grid_html)
         assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
@@ -696,6 +699,83 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
         assert "unchecked" not in text.lower()
         for st in CLAIM_STATUSES:
             assert st in text
+
+
+def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
+    """Grid pages use closed/gap fills, drop zero-count legend and summary entries, and badge records."""
+    out_dir = tmp_path / "site_build"
+    build_site(REPO_ROOT, out_dir=out_dir)
+    dataset = load_site_dataset(REPO_ROOT)
+
+    for q in V1_Q_VALUES:
+        grid_html = (out_dir / f"q{q}" / "index.html").read_text(encoding="utf-8")
+        q_slots = [s for s in dataset.left_to_solve.values() if s.q == q]
+        populated = [c for c in dataset.cells_by_id.values() if c.q == q]
+        counts = {status: sum(1 for s in q_slots if s.problem_status == status) for status in PROBLEM_STATUS_LABELS}
+
+        # No zero-count status labels in the legend or the summary strip.
+        legend = html.unescape(grid_html.split('aria-label="Grid legend"', 1)[1].split('class="stats-strip"', 1)[0])
+        summary = html.unescape(grid_html.split('class="stats-strip"', 1)[1].split("</div>", 1)[0])
+        for status, label in PROBLEM_STATUS_LABELS.items():
+            if counts[status] == 0:
+                assert f"{label}:" not in summary, f"q={q} summary still shows zero {label}"
+                assert label not in legend, f"q={q} legend still shows zero-count {label}"
+            else:
+                assert f"{label}: <strong>{counts[status]}</strong>" in summary
+
+        # The eight raw status names are not the fill legend; only observed closed/gap shades appear.
+        assert "The L0–L3 badge is the weakest recorded trust" in grid_html
+        assert "Trust tiers:" not in grid_html
+        assert f"Show {len(populated)} cells with records" in grid_html
+        assert "populated cells" not in grid_html
+
+        observed_fills = set()
+        for slot in q_slots:
+            if slot.gap_size is None:
+                continue
+            if slot.gap_size <= 0:
+                observed_fills.add("Closed")
+            elif slot.gap_size == 1:
+                observed_fills.add("Gap 1")
+            elif slot.gap_size == 2:
+                observed_fills.add("Gap 2")
+            elif slot.gap_size <= 4:
+                observed_fills.add("Gap 3-4")
+            else:
+                observed_fills.add("Gap 5+")
+        for label in ("Closed", "Gap 1", "Gap 2", "Gap 3-4", "Gap 5+"):
+            if label in observed_fills:
+                assert label in legend, f"q={q} missing legend entry {label}"
+            else:
+                assert label not in legend, f"q={q} legend has unused fill {label}"
+
+        # Every populated cell has exactly one tier badge matching the weakest recorded trust.
+        badges = re.findall(
+            r'data-cell-id="([^"]+)"[^>]*data-trust-level="(L[0-3])"',
+            grid_html,
+        )
+        badge_map = dict(badges)
+        assert len(badges) == len(badge_map) == len(populated)
+        assert grid_html.count('class="tier-badge ') == len(populated)
+        for cell in populated:
+            problem = dataset.left_to_solve[cell.cell_id]
+            expected = weakest_trust_level(cell, problem)
+            assert expected in {"L0", "L1", "L2", "L3"}
+            assert badge_map[cell.cell_id] == expected, (
+                f"{cell.cell_id}: badge {badge_map.get(cell.cell_id)} != weakest {expected}"
+            )
+            # Unpopulated slots must not carry a badge.
+        unpopulated_ids = [s.cell_id for s in q_slots if s.cell_id not in dataset.cells_by_id]
+        for cid in unpopulated_ids[:20]:
+            snippet = re.search(rf'data-cell-id="{re.escape(cid)}"[^>]*>', grid_html)
+            assert snippet is not None
+            assert "data-trust-level" not in snippet.group(0)
+
+    # Home (q=4) also uses the badge legend rather than a home-only trust-tiers line.
+    home = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert "Trust tiers:" not in home
+    assert "The L0–L3 badge is the weakest recorded trust" in home
+    assert "cells with records" in home
 
 
 def test_synthetic_fixture_exact_cell_and_all_four_claim_statuses(

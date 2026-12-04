@@ -26,12 +26,15 @@ from certbounds.site.data import (
     PaperBundle,
     SiteDataset,
     cell_pretty_url_path,
+    gap_fill_bucket,
+    grid_cell_fill_classes,
     public_text,
     public_proves_text,
     cell_yaml_relpath,
     claim_anchor_slug,
     parse_cell_id,
     summarize_cell,
+    weakest_trust_level,
 )
 
 _EXTERNAL_HTTP_RE = re.compile(r"^https?://[^\s\"'<>]+$")
@@ -1101,21 +1104,37 @@ def render_grid_page(
     slots_total = sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))
     n_cert_lower = sum(1 for c in populated if c.certified_d_lower is not None)
     n_exact = sum(1 for c in populated if c.is_exact_certified and not c.has_gap)
-    counts = status_counts([s for s in dataset.left_to_solve.values() if s.q == q])
-    tier_key_html = (
-        '  <p class="tier-key" aria-label="Trust tier key">'
-        '<strong>Trust tiers:</strong> '
-        'L0 = claimed or literature, unverified &middot; '
-        'L1 = reproduced run &middot; '
-        'L2 = independent machine checker (LRAT/cake_lpr or exact rational LP) &middot; '
-        'L3 = Lean kernel-checked formal proof'
-        '</p>\n'
-    ) if is_home else ""
+    q_slots = [s for s in dataset.left_to_solve.values() if s.q == q]
+    counts = status_counts(q_slots)
+    fill_legend: list[tuple[str, str]] = []
+    seen_fill: set[str] = set()
+    for slot in q_slots:
+        bucket = gap_fill_bucket(slot.gap_size)
+        if bucket is None:
+            css = PROBLEM_STATUS_CLASSES[slot.problem_status]
+            label = PROBLEM_STATUS_LABELS[slot.problem_status]
+        else:
+            label, css = bucket
+            if css != "cell-closed":
+                css = f"cell-gap {css}"
+        if css not in seen_fill:
+            seen_fill.add(css)
+            fill_legend.append((css.split()[-1], label))
+    # Stable visual order: closed, then gap shades lightest to deepest, then other statuses.
+    fill_order = {"cell-closed": 0, "cell-gap-1": 1, "cell-gap-2": 2, "cell-gap-3-4": 3, "cell-gap-5plus": 4}
+    fill_legend.sort(key=lambda item: (fill_order.get(item[0], 50), item[1]))
     legend_html = "".join(
-        f'<span class="status-key"><span class="status-swatch {PROBLEM_STATUS_CLASSES[status]}" aria-hidden="true"></span>{_e(label)}</span>'
-        for status, label in PROBLEM_STATUS_LABELS.items())
-    counts_html = "".join(f'<span>{_e(PROBLEM_STATUS_LABELS[status])}: <strong>{count}</strong></span>'
-                          for status, count in counts.items())
+        f'<span class="status-key"><span class="status-swatch {css}" aria-hidden="true"></span>{_e(label)}</span>'
+        for css, label in fill_legend)
+    counts_html = "".join(
+        f'<span>{_e(PROBLEM_STATUS_LABELS[status])}: <strong>{count}</strong></span>'
+        for status, count in counts.items() if count)
+    legend_note = (
+        '  <p class="legend-note">'
+        "The L0–L3 badge is the weakest recorded trust across the displayed lower and upper. "
+        "Gap fill is darker for larger remaining gaps (1, 2, 3–4, 5+)."
+        "</p>\n"
+    )
 
     # Header columns k = 0..30
     k_headers = "".join(
@@ -1138,15 +1157,24 @@ def render_grid_page(
             title_parts.append(problem.label)
             for label, bound in (("lower", problem.d_lower), ("upper", problem.d_upper)):
                 title_parts.append(f"{label}: {bound.value} ({bound.kind}; {bound.basis})" if bound else f"{label}: unknown")
-            cell_cls = f"grid-cell {PROBLEM_STATUS_CLASSES[problem.problem_status]}"
+            cell_cls = f"grid-cell {grid_cell_fill_classes(problem)}"
+            badge = weakest_trust_level(summary, problem)
+            badge_html = (
+                f'<span class="tier-badge tier-{_e(badge)}" '
+                f'title="Weakest trust across lower and upper: {_e(badge)}">{_e(badge)}</span>'
+                if badge else ""
+            )
+            badge_attr = f' data-trust-level="{_e(badge)}"' if badge else ""
             tds.append(
                 f'<td data-k="{_e(k)}">'
                 f'<a class="{cell_cls}" href="{_e(href)}" '
                 f'data-cell-id="{_e(cid)}" data-q="{_e(q)}" data-n="{_e(n)}" data-k="{_e(k)}" '
                 f'data-state="{_e(summary.state)}" '
                 f'data-has-certified="{"true" if summary.has_any_certified else "false"}" '
-                f'data-problem-status="{_e(problem.problem_status)}" data-gap-size="{_e(problem.gap_size)}" '
+                f'data-problem-status="{_e(problem.problem_status)}" data-gap-size="{_e(problem.gap_size)}"'
+                f'{badge_attr} '
                 f'title="{_e(" | ".join(title_parts))}">'
+                f'{badge_html}'
                 f'<span class="cell-lower">{_grid_bound_html(problem.d_lower)}</span>'
                 f'<span class="cell-div" aria-hidden="true">-</span>'
                 f'<span class="cell-upper">{_grid_bound_html(problem.d_upper)}</span>'
@@ -1188,8 +1216,8 @@ def render_grid_page(
         collapsed_cells = [c for c in populated if c not in inline_cells]
         chips = "".join(chip(c, False) for c in inline_cells)
         if collapsed_cells:
-            label = (f"Show all {len(populated)} populated cells ({len(collapsed_cells)} more)"
-                     if inline_cells else f"Show {len(populated)} populated cells")
+            label = (f"Show all {len(populated)} cells with records ({len(collapsed_cells)} more)"
+                     if inline_cells else f"Show {len(populated)} cells with records")
             chips += (
                 f'<details class="quick-jump-more"><summary>{label}</summary>'
                 '<div class="quick-jump-more-chips">'
@@ -1212,7 +1240,7 @@ def render_grid_page(
     <span>c = computed · lit = literature · unmarked = certified</span>
     {legend_html}
   </div>
-{tier_key_html}
+{legend_note}
   <div class="stats-strip">
     <div class="stats-counts">
       <span>Slots: <strong>{_e(slots_total)}</strong></span>
