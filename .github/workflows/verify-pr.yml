@@ -158,10 +158,24 @@ jobs:
           # The hard limit on GitHub-hosted runners is typically already unlimited.
           ulimit -s unlimited || ulimit -s 65536
           ulimit -s
-          # The q4-n11-k2 information-set checks are memory-heavy. A default
-          # parallel lake build starts several of them at once and the runner
-          # is SIGTERM'd (exit 143). Serialize the Lean jobs.
-          lake build -j1
+          # Lake 4.29 has no -j flag, and a default build starts the memory-heavy
+          # n=11 information-set check modules together (SIGTERM, exit 143).
+          # Build those modules one at a time, then the rest of the library.
+          for m in \
+            CertBounds.Witnesses.Q4N11K2Checks0 \
+            CertBounds.Witnesses.Q4N11K2Checks1 \
+            CertBounds.Witnesses.Q4N11K2Checks2 \
+            CertBounds.Witnesses.Q4N11K2Checks3 \
+            CertBounds.Witnesses.Q4N11K2RawChecks0 \
+            CertBounds.Witnesses.Q4N11K2RawChecks1 \
+            CertBounds.Witnesses.Q4N11K2RawChecks2 \
+            CertBounds.Witnesses.Q4N11K2RawChecks3 \
+            CertBounds.Witnesses.Q4N11K2 \
+            CertBounds.Witnesses.Q4N9K1
+          do
+            lake build "$m"
+          done
+          lake build
 
       - name: Audit #print axioms against the v1.2 set and Audit.lean manifest
         working-directory: lean
