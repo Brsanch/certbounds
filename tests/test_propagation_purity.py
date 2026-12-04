@@ -210,7 +210,15 @@ def test_backfill_drops_k0_proposal_when_recorded_premise_is_degenerate(monkeypa
                         lambda *args, **kwargs: (cells, []))
     derived = {d.cell_id: d for d in compute_derived_lower_bounds(tmp_path, n_max=8)}
     assert "q2-n7-k0" not in derived
-    assert "q2-n6-k0" not in derived
+    # q2-n6-k0 is reachable without the degenerate q2-n7-k1: puncture the pure [[7, 2, 3]]
+    # seed (pure_to 2), then two subcode steps; every step is a new recorded proposal.
+    assert [(c, derived[c].rule, derived[c].parent_cell_id, derived[c].value, derived[c].pure_to)
+            for c in ("q2-n6-k2", "q2-n6-k1", "q2-n6-k0")] == [
+        ("q2-n6-k2", "puncturing", "q2-n7-k2", 2, 2),
+        ("q2-n6-k1", "subcode", "q2-n6-k2", 2, 2),
+        ("q2-n6-k0", "subcode", "q2-n6-k1", 2, 2),
+    ]
+    assert not any(d.purity_rewrite for d in derived.values())
     assert cells == original
     assert list(tmp_path.iterdir()) == []
 
@@ -245,3 +253,22 @@ def test_display_bfs_preserves_purity_and_provenance(kind):
     expected_kind = "computed" if kind == "certified" else "literature"
     assert slots["q2-n7-k0"].d_lower.kind == expected_kind
     assert records == original
+
+
+def test_backfill_rewrites_recorded_step_only_when_a_child_needs_the_purer_chain(monkeypatch, tmp_path):
+    # q2-n7-k1 is a recorded lengthening step (purity 1) of the same value as the pure
+    # subcode chain from the [[7, 2, 3]] seed.  The k = 0 child needs the purer chain, so the
+    # backfill re-records q2-n7-k1 as a subcode step; without that child nothing is rewritten.
+    cells = {**cell(6, 1, bound(3, "pure")), **cell(7, 1, bound(3, parent="q2-n6-k1", rule="lengthening")),
+             **cell(7, 2, bound(3, "pure"))}
+    monkeypatch.setattr("certbounds.propagation_backfill.load_cells_from_directories",
+                        lambda *args, **kwargs: (cells, []))
+    derived = {d.cell_id: d for d in compute_derived_lower_bounds(tmp_path, n_max=7)}
+    assert derived["q2-n7-k1"].purity_rewrite
+    assert (derived["q2-n7-k1"].rule, derived["q2-n7-k1"].parent_cell_id) == ("subcode", "q2-n7-k2")
+    assert (derived["q2-n7-k0"].rule, derived["q2-n7-k0"].parent_cell_id, derived["q2-n7-k0"].value) == (
+        "subcode", "q2-n7-k1", 3)
+    monkeypatch.setattr("certbounds.propagation_backfill.load_cells_from_directories",
+                        lambda *args, **kwargs: ({**cells, **cell(7, 0, bound(3, "pure"))}, []))
+    derived = {d.cell_id: d for d in compute_derived_lower_bounds(tmp_path, n_max=7)}
+    assert not any(d.purity_rewrite for d in derived.values())

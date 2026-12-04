@@ -66,6 +66,15 @@ class DerivedBound:
     chain: list[tuple[str, str]]
     cell_exists: bool
     second_parent_cell_id: str | None = None
+    pure_to: float | int = 1
+    purity_rewrite: bool = False
+
+
+def _recorded_lower_purity(cells: Mapping[str, tuple[str, dict[str, Any]]]) -> dict[str, float | int | None]:
+    """Purity the propagation graph validator grants each recorded active lower bound."""
+    out: dict[str, float | int | None] = {}
+    validate_propagation_graph(cells, lower_purity_out=out)
+    return out
 
 
 def _cid(q: int, n: int, k: int) -> str:
@@ -110,6 +119,11 @@ def compute_derived_lower_bounds(
         lst.append(fact)
         return True
 
+    # Purity the graph validator grants each recorded propagation_step lower bound.  A
+    # derived proposal with the same value but strictly higher purity may replace such a
+    # recorded step (directly certified bounds are never replaced), so that children that
+    # need the purer chain are recorded against a premise that actually carries it.
+    recorded_purity = _recorded_lower_purity(cells)
     for cid, (_path, cell) in cells.items():
         q, n, k = (cell["parameters"][p] for p in ("q", "n", "k"))
         entry = (cell.get("certified") or {}).get("d_lower")
@@ -143,20 +157,27 @@ def compute_derived_lower_bounds(
         # ``derived`` (reachable once purity-distinct facts are kept separately).
         if existing_lower is not None and existing_lower["value"] > value:
             return
-        if (existing_lower is not None and existing_lower["value"] == value
-                and _FAMILY_RANK.get((existing_lower.get("scope") or {}).get("code_family"), 0)
-                >= _FAMILY_RANK.get(fam_d, 0)):
-            return
+        purer = False
+        if existing_lower is not None and existing_lower["value"] == value:
+            old_rank = _FAMILY_RANK.get((existing_lower.get("scope") or {}).get("code_family"), 0)
+            new_rank = _FAMILY_RANK.get(fam_d, 0)
+            old_purity = recorded_purity.get(child_cid)
+            purer = (old_purity is not None and pure_to > old_purity and new_rank >= old_rank
+                     and existing_lower.get("trust_level") == "L2"
+                     and (existing_lower.get("certificate") or {}).get("certificate_kind") == "propagation_step")
+            if old_rank >= new_rank and not purer:
+                return
         previous = derived.get(child_cid)
         if previous is not None and (
             previous.value > value
             or (previous.value == value
-                and _FAMILY_RANK.get(previous.family, 0) >= _FAMILY_RANK.get(fam_d, 0))
+                and (_FAMILY_RANK.get(previous.family, 0), previous.pure_to)
+                >= (_FAMILY_RANK.get(fam_d, 0), pure_to))
         ):
             return
         derived[child_cid] = DerivedBound(
             child_cid, q, dn, dk, value, fam_d, mode_d, "L2", rule, premise_cid,
-            chain, existing is not None, second_cid)
+            chain, existing is not None, second_cid, pure_to, purer)
 
     def dominated(child: tuple[int, int, int], value: int, pure_to: float | int) -> bool:
         """Cheap prefilter for direct sums: an existing fact is at least as good in every respect."""
@@ -244,6 +265,16 @@ def compute_derived_lower_bounds(
     # premise is a lengthening, which poisons purity).  The written certificate names only
     # the immediate premise cell, so keep a proposal only if the propagation graph
     # validator accepts it against the recorded (and co-proposed) bounds.
+    # Keep a same-value purity rewrite only when a real improvement depends on it.
+    needed: set[str] = set()
+    stack = [c for c, d in derived.items() if not d.purity_rewrite]
+    while stack:
+        d = derived[stack.pop()]
+        for pid in (d.parent_cell_id, d.second_parent_cell_id):
+            if pid in derived and derived[pid].purity_rewrite and pid not in needed:
+                needed.add(pid)
+                stack.append(pid)
+    derived = {c: d for c, d in derived.items() if not d.purity_rewrite or c in needed}
     derived = _drop_proposals_rejected_by_graph(cells, derived)
     return [derived[c] for c in sorted(derived, key=lambda c: tuple(
         int(x[1:]) for x in c.split("-")))]
@@ -387,7 +418,12 @@ def _insert_lower_into_existing(path: Path, d: "DerivedBound") -> None:
     if old_lower is not None:
         old_rank = _FAMILY_RANK.get((old_lower.get("scope") or {}).get("code_family"), 0)
         new_rank = _FAMILY_RANK.get(d.family, 0)
-        if old_lower["value"] > d.value or (old_lower["value"] == d.value and old_rank >= new_rank):
+        weaker = old_lower["value"] < d.value or (old_lower["value"] == d.value and old_rank < new_rank)
+        # A same-value purity rewrite replaces only a recorded L2 propagation step.
+        rewrite = (d.purity_rewrite and old_lower["value"] == d.value and old_rank <= new_rank
+                   and old_lower.get("trust_level") == "L2"
+                   and (old_lower.get("certificate") or {}).get("certificate_kind") == "propagation_step")
+        if not (weaker or rewrite):
             raise RuntimeError(f"{path}: certified.d_lower already present and not weaker; refusing to overwrite")
         _supersede_lower(path, d, old_lower)
         return

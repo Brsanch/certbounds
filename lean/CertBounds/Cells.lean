@@ -9,10 +9,40 @@ generates from the cell record, independently of this file.
 import CertBounds.Singleton
 import CertBounds.Pure
 
+/-- Pure-distance quantum Singleton bound for `[[10, 0]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n10_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 10 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 10)
+    (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[10, 10]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n10_k10_d_upper : CertBounds.Spec.UpperBound 2 1 10 10 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 10) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[10, 1]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n10_k1_d_upper : CertBounds.Spec.UpperBound 2 1 10 1 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 10) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[10, 2]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n10_k2_d_upper : CertBounds.Spec.UpperBound 2 1 10 2 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 10) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[10, 3]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n10_k3_d_upper : CertBounds.Spec.UpperBound 2 1 10 3 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 10) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[10, 4]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n10_k4_d_upper : CertBounds.Spec.UpperBound 2 1 10 4 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 10) (k := 4)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[10, 9]]_2`: `d ≤ 1`. -/
@@ -20,6 +50,12 @@ theorem CertBounds.Cells.q2_n10_k9_d_upper : CertBounds.Spec.UpperBound 2 1 10 9
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 10) (k := 9)
     (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[11, 0]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n11_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 11 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 11)
+    (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[11, 10]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n11_k10_d_upper : CertBounds.Spec.UpperBound 2 1 11 10 1 := by
@@ -33,6 +69,48 @@ theorem CertBounds.Cells.q2_n11_k11_d_upper : CertBounds.Spec.UpperBound 2 1 11 
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 11) (k := 11)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[11, 1]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n11_k1_d_upper : CertBounds.Spec.UpperBound 2 1 11 1 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 11) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[11, 2]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n11_k2_d_upper : CertBounds.Spec.UpperBound 2 1 11 2 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 11) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[11, 3]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n11_k3_d_upper : CertBounds.Spec.UpperBound 2 1 11 3 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 11) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[11, 4]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n11_k4_d_upper : CertBounds.Spec.UpperBound 2 1 11 4 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 11) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[11, 5]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n11_k5_d_upper : CertBounds.Spec.UpperBound 2 1 11 5 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 11) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[11, 6]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n11_k6_d_upper : CertBounds.Spec.UpperBound 2 1 11 6 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 11) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[12, 0]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n12_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 12 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 12)
+    (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[12, 11]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n12_k11_d_upper : CertBounds.Spec.UpperBound 2 1 12 11 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -44,6 +122,48 @@ theorem CertBounds.Cells.q2_n12_k12_d_upper : CertBounds.Spec.UpperBound 2 1 12 
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 12) (k := 12)
     (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[12, 1]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n12_k1_d_upper : CertBounds.Spec.UpperBound 2 1 12 1 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 12) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[12, 2]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n12_k2_d_upper : CertBounds.Spec.UpperBound 2 1 12 2 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 12) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[12, 3]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n12_k3_d_upper : CertBounds.Spec.UpperBound 2 1 12 3 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 12) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[12, 4]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n12_k4_d_upper : CertBounds.Spec.UpperBound 2 1 12 4 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 12) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[12, 5]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n12_k5_d_upper : CertBounds.Spec.UpperBound 2 1 12 5 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 12) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[12, 6]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n12_k6_d_upper : CertBounds.Spec.UpperBound 2 1 12 6 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 12) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[13, 0]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n13_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 13 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 13)
+    (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[13, 12]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n13_k12_d_upper : CertBounds.Spec.UpperBound 2 1 13 12 1 := by
@@ -57,6 +177,48 @@ theorem CertBounds.Cells.q2_n13_k13_d_upper : CertBounds.Spec.UpperBound 2 1 13 
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 13) (k := 13)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[13, 1]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n13_k1_d_upper : CertBounds.Spec.UpperBound 2 1 13 1 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 13) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[13, 2]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n13_k2_d_upper : CertBounds.Spec.UpperBound 2 1 13 2 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 13) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[13, 3]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n13_k3_d_upper : CertBounds.Spec.UpperBound 2 1 13 3 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 13) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[13, 4]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n13_k4_d_upper : CertBounds.Spec.UpperBound 2 1 13 4 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 13) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[13, 5]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n13_k5_d_upper : CertBounds.Spec.UpperBound 2 1 13 5 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 13) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[13, 6]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n13_k6_d_upper : CertBounds.Spec.UpperBound 2 1 13 6 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 13) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[14, 0]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n14_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 14 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 14)
+    (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[14, 13]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n14_k13_d_upper : CertBounds.Spec.UpperBound 2 1 14 13 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -68,6 +230,60 @@ theorem CertBounds.Cells.q2_n14_k14_d_upper : CertBounds.Spec.UpperBound 2 1 14 
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 14) (k := 14)
     (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[14, 1]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n14_k1_d_upper : CertBounds.Spec.UpperBound 2 1 14 1 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 14) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[14, 2]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n14_k2_d_upper : CertBounds.Spec.UpperBound 2 1 14 2 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 14) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[14, 3]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n14_k3_d_upper : CertBounds.Spec.UpperBound 2 1 14 3 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 14) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[14, 4]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n14_k4_d_upper : CertBounds.Spec.UpperBound 2 1 14 4 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 14) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[14, 5]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n14_k5_d_upper : CertBounds.Spec.UpperBound 2 1 14 5 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 14) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[14, 6]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n14_k6_d_upper : CertBounds.Spec.UpperBound 2 1 14 6 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 14) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[14, 7]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n14_k7_d_upper : CertBounds.Spec.UpperBound 2 1 14 7 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 14) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[14, 8]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n14_k8_d_upper : CertBounds.Spec.UpperBound 2 1 14 8 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 14) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[15, 0]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n15_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 15 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 15)
+    (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[15, 14]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n15_k14_d_upper : CertBounds.Spec.UpperBound 2 1 15 14 1 := by
@@ -81,6 +297,60 @@ theorem CertBounds.Cells.q2_n15_k15_d_upper : CertBounds.Spec.UpperBound 2 1 15 
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 15) (k := 15)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[15, 1]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n15_k1_d_upper : CertBounds.Spec.UpperBound 2 1 15 1 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 15) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[15, 2]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n15_k2_d_upper : CertBounds.Spec.UpperBound 2 1 15 2 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 15) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[15, 3]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n15_k3_d_upper : CertBounds.Spec.UpperBound 2 1 15 3 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 15) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[15, 4]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n15_k4_d_upper : CertBounds.Spec.UpperBound 2 1 15 4 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 15) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[15, 5]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n15_k5_d_upper : CertBounds.Spec.UpperBound 2 1 15 5 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 15) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[15, 6]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n15_k6_d_upper : CertBounds.Spec.UpperBound 2 1 15 6 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 15) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[15, 7]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n15_k7_d_upper : CertBounds.Spec.UpperBound 2 1 15 7 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 15) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[15, 8]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n15_k8_d_upper : CertBounds.Spec.UpperBound 2 1 15 8 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 15) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[16, 0]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n16_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 16 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 16)
+    (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[16, 15]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n16_k15_d_upper : CertBounds.Spec.UpperBound 2 1 16 15 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -93,6 +363,60 @@ theorem CertBounds.Cells.q2_n16_k16_d_upper : CertBounds.Spec.UpperBound 2 1 16 
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 16) (k := 16)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[16, 1]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n16_k1_d_upper : CertBounds.Spec.UpperBound 2 1 16 1 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 16) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[16, 2]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n16_k2_d_upper : CertBounds.Spec.UpperBound 2 1 16 2 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 16) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[16, 3]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n16_k3_d_upper : CertBounds.Spec.UpperBound 2 1 16 3 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 16) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[16, 4]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n16_k4_d_upper : CertBounds.Spec.UpperBound 2 1 16 4 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 16) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[16, 5]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n16_k5_d_upper : CertBounds.Spec.UpperBound 2 1 16 5 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 16) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[16, 6]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n16_k6_d_upper : CertBounds.Spec.UpperBound 2 1 16 6 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 16) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[16, 7]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n16_k7_d_upper : CertBounds.Spec.UpperBound 2 1 16 7 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 16) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[16, 8]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n16_k8_d_upper : CertBounds.Spec.UpperBound 2 1 16 8 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 16) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[17, 0]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n17_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 17 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 17)
+    (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[17, 16]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n17_k16_d_upper : CertBounds.Spec.UpperBound 2 1 17 16 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -103,6 +427,66 @@ theorem CertBounds.Cells.q2_n17_k16_d_upper : CertBounds.Spec.UpperBound 2 1 17 
 theorem CertBounds.Cells.q2_n17_k17_d_upper : CertBounds.Spec.UpperBound 2 1 17 17 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 17) (k := 17)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[17, 1]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n17_k1_d_upper : CertBounds.Spec.UpperBound 2 1 17 1 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 17) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[17, 2]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n17_k2_d_upper : CertBounds.Spec.UpperBound 2 1 17 2 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 17) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[17, 3]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n17_k3_d_upper : CertBounds.Spec.UpperBound 2 1 17 3 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 17) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[17, 4]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n17_k4_d_upper : CertBounds.Spec.UpperBound 2 1 17 4 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 17) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[17, 5]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n17_k5_d_upper : CertBounds.Spec.UpperBound 2 1 17 5 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 17) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[17, 6]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n17_k6_d_upper : CertBounds.Spec.UpperBound 2 1 17 6 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 17) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[17, 7]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n17_k7_d_upper : CertBounds.Spec.UpperBound 2 1 17 7 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 17) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[17, 8]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n17_k8_d_upper : CertBounds.Spec.UpperBound 2 1 17 8 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 17) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[18, 0]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n18_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 18 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 18)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[18, 10]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n18_k10_d_upper : CertBounds.Spec.UpperBound 2 1 18 10 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 10)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[18, 17]]_2`: `d ≤ 1`. -/
@@ -117,6 +501,72 @@ theorem CertBounds.Cells.q2_n18_k18_d_upper : CertBounds.Spec.UpperBound 2 1 18 
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 18)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[18, 1]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n18_k1_d_upper : CertBounds.Spec.UpperBound 2 1 18 1 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[18, 2]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n18_k2_d_upper : CertBounds.Spec.UpperBound 2 1 18 2 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[18, 3]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n18_k3_d_upper : CertBounds.Spec.UpperBound 2 1 18 3 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[18, 4]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n18_k4_d_upper : CertBounds.Spec.UpperBound 2 1 18 4 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[18, 5]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n18_k5_d_upper : CertBounds.Spec.UpperBound 2 1 18 5 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[18, 6]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n18_k6_d_upper : CertBounds.Spec.UpperBound 2 1 18 6 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[18, 7]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n18_k7_d_upper : CertBounds.Spec.UpperBound 2 1 18 7 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[18, 8]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n18_k8_d_upper : CertBounds.Spec.UpperBound 2 1 18 8 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[18, 9]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n18_k9_d_upper : CertBounds.Spec.UpperBound 2 1 18 9 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 18) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[19, 0]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n19_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 19 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 19)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[19, 10]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n19_k10_d_upper : CertBounds.Spec.UpperBound 2 1 19 10 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[19, 18]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n19_k18_d_upper : CertBounds.Spec.UpperBound 2 1 19 18 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -127,6 +577,60 @@ theorem CertBounds.Cells.q2_n19_k18_d_upper : CertBounds.Spec.UpperBound 2 1 19 
 theorem CertBounds.Cells.q2_n19_k19_d_upper : CertBounds.Spec.UpperBound 2 1 19 19 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 19)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[19, 1]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n19_k1_d_upper : CertBounds.Spec.UpperBound 2 1 19 1 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[19, 2]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n19_k2_d_upper : CertBounds.Spec.UpperBound 2 1 19 2 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[19, 3]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n19_k3_d_upper : CertBounds.Spec.UpperBound 2 1 19 3 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[19, 4]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n19_k4_d_upper : CertBounds.Spec.UpperBound 2 1 19 4 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[19, 5]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n19_k5_d_upper : CertBounds.Spec.UpperBound 2 1 19 5 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[19, 6]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n19_k6_d_upper : CertBounds.Spec.UpperBound 2 1 19 6 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[19, 7]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n19_k7_d_upper : CertBounds.Spec.UpperBound 2 1 19 7 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[19, 8]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n19_k8_d_upper : CertBounds.Spec.UpperBound 2 1 19 8 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[19, 9]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n19_k9_d_upper : CertBounds.Spec.UpperBound 2 1 19 9 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 19) (k := 9)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Pure-distance quantum Singleton bound for `[[1, 0]]_2`: `d ≤ 1`. -/
@@ -141,16 +645,112 @@ theorem CertBounds.Cells.q2_n1_k1_d_upper : CertBounds.Spec.UpperBound 2 1 1 1 1
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 1) (k := 1)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Pure-distance quantum Singleton bound for `[[20, 0]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n20_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 20 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 20)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[20, 10]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n20_k10_d_upper : CertBounds.Spec.UpperBound 2 1 20 10 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[20, 19]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n20_k19_d_upper : CertBounds.Spec.UpperBound 2 1 20 19 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 19)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[20, 1]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n20_k1_d_upper : CertBounds.Spec.UpperBound 2 1 20 1 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[20, 20]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n20_k20_d_upper : CertBounds.Spec.UpperBound 2 1 20 20 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 20)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[20, 2]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n20_k2_d_upper : CertBounds.Spec.UpperBound 2 1 20 2 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[20, 3]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n20_k3_d_upper : CertBounds.Spec.UpperBound 2 1 20 3 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[20, 4]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n20_k4_d_upper : CertBounds.Spec.UpperBound 2 1 20 4 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[20, 5]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n20_k5_d_upper : CertBounds.Spec.UpperBound 2 1 20 5 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[20, 6]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n20_k6_d_upper : CertBounds.Spec.UpperBound 2 1 20 6 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[20, 7]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n20_k7_d_upper : CertBounds.Spec.UpperBound 2 1 20 7 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[20, 8]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n20_k8_d_upper : CertBounds.Spec.UpperBound 2 1 20 8 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[20, 9]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n20_k9_d_upper : CertBounds.Spec.UpperBound 2 1 20 9 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 20) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[21, 0]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n21_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 21 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 21)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 10]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n21_k10_d_upper : CertBounds.Spec.UpperBound 2 1 21 10 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 11]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n21_k11_d_upper : CertBounds.Spec.UpperBound 2 1 21 11 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 11)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 12]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n21_k12_d_upper : CertBounds.Spec.UpperBound 2 1 21 12 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 12)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 1]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n21_k1_d_upper : CertBounds.Spec.UpperBound 2 1 21 1 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 1)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[21, 20]]_2`: `d ≤ 1`. -/
@@ -165,6 +765,84 @@ theorem CertBounds.Cells.q2_n21_k21_d_upper : CertBounds.Spec.UpperBound 2 1 21 
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 21)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[21, 2]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n21_k2_d_upper : CertBounds.Spec.UpperBound 2 1 21 2 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 3]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n21_k3_d_upper : CertBounds.Spec.UpperBound 2 1 21 3 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 4]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n21_k4_d_upper : CertBounds.Spec.UpperBound 2 1 21 4 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 5]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n21_k5_d_upper : CertBounds.Spec.UpperBound 2 1 21 5 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 6]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n21_k6_d_upper : CertBounds.Spec.UpperBound 2 1 21 6 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 7]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n21_k7_d_upper : CertBounds.Spec.UpperBound 2 1 21 7 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 8]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n21_k8_d_upper : CertBounds.Spec.UpperBound 2 1 21 8 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[21, 9]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n21_k9_d_upper : CertBounds.Spec.UpperBound 2 1 21 9 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 21) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[22, 0]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n22_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 22 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 22)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 10]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n22_k10_d_upper : CertBounds.Spec.UpperBound 2 1 22 10 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 11]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n22_k11_d_upper : CertBounds.Spec.UpperBound 2 1 22 11 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 11)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 12]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n22_k12_d_upper : CertBounds.Spec.UpperBound 2 1 22 12 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 12)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 1]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n22_k1_d_upper : CertBounds.Spec.UpperBound 2 1 22 1 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[22, 21]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n22_k21_d_upper : CertBounds.Spec.UpperBound 2 1 22 21 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -175,6 +853,84 @@ theorem CertBounds.Cells.q2_n22_k21_d_upper : CertBounds.Spec.UpperBound 2 1 22 
 theorem CertBounds.Cells.q2_n22_k22_d_upper : CertBounds.Spec.UpperBound 2 1 22 22 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 22)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 2]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n22_k2_d_upper : CertBounds.Spec.UpperBound 2 1 22 2 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 3]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n22_k3_d_upper : CertBounds.Spec.UpperBound 2 1 22 3 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 4]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n22_k4_d_upper : CertBounds.Spec.UpperBound 2 1 22 4 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 5]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n22_k5_d_upper : CertBounds.Spec.UpperBound 2 1 22 5 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 6]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n22_k6_d_upper : CertBounds.Spec.UpperBound 2 1 22 6 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 7]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n22_k7_d_upper : CertBounds.Spec.UpperBound 2 1 22 7 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 8]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n22_k8_d_upper : CertBounds.Spec.UpperBound 2 1 22 8 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[22, 9]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n22_k9_d_upper : CertBounds.Spec.UpperBound 2 1 22 9 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 22) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[23, 0]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n23_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 23 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 23)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 10]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n23_k10_d_upper : CertBounds.Spec.UpperBound 2 1 23 10 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 11]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n23_k11_d_upper : CertBounds.Spec.UpperBound 2 1 23 11 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 11)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 12]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n23_k12_d_upper : CertBounds.Spec.UpperBound 2 1 23 12 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 12)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 1]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n23_k1_d_upper : CertBounds.Spec.UpperBound 2 1 23 1 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 1)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[23, 22]]_2`: `d ≤ 1`. -/
@@ -189,6 +945,84 @@ theorem CertBounds.Cells.q2_n23_k23_d_upper : CertBounds.Spec.UpperBound 2 1 23 
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 23)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[23, 2]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n23_k2_d_upper : CertBounds.Spec.UpperBound 2 1 23 2 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 3]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n23_k3_d_upper : CertBounds.Spec.UpperBound 2 1 23 3 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 4]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n23_k4_d_upper : CertBounds.Spec.UpperBound 2 1 23 4 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 5]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n23_k5_d_upper : CertBounds.Spec.UpperBound 2 1 23 5 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 6]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n23_k6_d_upper : CertBounds.Spec.UpperBound 2 1 23 6 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 7]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n23_k7_d_upper : CertBounds.Spec.UpperBound 2 1 23 7 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 8]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n23_k8_d_upper : CertBounds.Spec.UpperBound 2 1 23 8 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[23, 9]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n23_k9_d_upper : CertBounds.Spec.UpperBound 2 1 23 9 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 23) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[24, 0]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n24_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 24 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 24)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 10]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n24_k10_d_upper : CertBounds.Spec.UpperBound 2 1 24 10 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 11]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n24_k11_d_upper : CertBounds.Spec.UpperBound 2 1 24 11 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 11)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 12]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n24_k12_d_upper : CertBounds.Spec.UpperBound 2 1 24 12 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 12)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 1]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n24_k1_d_upper : CertBounds.Spec.UpperBound 2 1 24 1 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[24, 23]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n24_k23_d_upper : CertBounds.Spec.UpperBound 2 1 24 23 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -199,6 +1033,96 @@ theorem CertBounds.Cells.q2_n24_k23_d_upper : CertBounds.Spec.UpperBound 2 1 24 
 theorem CertBounds.Cells.q2_n24_k24_d_upper : CertBounds.Spec.UpperBound 2 1 24 24 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 24)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 2]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n24_k2_d_upper : CertBounds.Spec.UpperBound 2 1 24 2 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 3]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n24_k3_d_upper : CertBounds.Spec.UpperBound 2 1 24 3 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 4]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n24_k4_d_upper : CertBounds.Spec.UpperBound 2 1 24 4 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 5]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n24_k5_d_upper : CertBounds.Spec.UpperBound 2 1 24 5 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 6]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n24_k6_d_upper : CertBounds.Spec.UpperBound 2 1 24 6 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 7]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n24_k7_d_upper : CertBounds.Spec.UpperBound 2 1 24 7 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 8]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n24_k8_d_upper : CertBounds.Spec.UpperBound 2 1 24 8 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[24, 9]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n24_k9_d_upper : CertBounds.Spec.UpperBound 2 1 24 9 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 24) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[25, 0]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n25_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 25 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 25)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 10]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n25_k10_d_upper : CertBounds.Spec.UpperBound 2 1 25 10 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 11]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n25_k11_d_upper : CertBounds.Spec.UpperBound 2 1 25 11 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 11)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 12]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n25_k12_d_upper : CertBounds.Spec.UpperBound 2 1 25 12 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 12)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 13]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n25_k13_d_upper : CertBounds.Spec.UpperBound 2 1 25 13 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 13)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 14]]_2`: `d ≤ 6`. -/
+theorem CertBounds.Cells.q2_n25_k14_d_upper : CertBounds.Spec.UpperBound 2 1 25 14 6 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 14)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 1]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n25_k1_d_upper : CertBounds.Spec.UpperBound 2 1 25 1 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 1)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[25, 24]]_2`: `d ≤ 1`. -/
@@ -213,6 +1137,96 @@ theorem CertBounds.Cells.q2_n25_k25_d_upper : CertBounds.Spec.UpperBound 2 1 25 
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 25)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[25, 2]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n25_k2_d_upper : CertBounds.Spec.UpperBound 2 1 25 2 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 3]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n25_k3_d_upper : CertBounds.Spec.UpperBound 2 1 25 3 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 4]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n25_k4_d_upper : CertBounds.Spec.UpperBound 2 1 25 4 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 5]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n25_k5_d_upper : CertBounds.Spec.UpperBound 2 1 25 5 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 6]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n25_k6_d_upper : CertBounds.Spec.UpperBound 2 1 25 6 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 7]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n25_k7_d_upper : CertBounds.Spec.UpperBound 2 1 25 7 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 8]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n25_k8_d_upper : CertBounds.Spec.UpperBound 2 1 25 8 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[25, 9]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n25_k9_d_upper : CertBounds.Spec.UpperBound 2 1 25 9 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 25) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[26, 0]]_2`: `d ≤ 14`. -/
+theorem CertBounds.Cells.q2_n26_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 26 14 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 26)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 10]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n26_k10_d_upper : CertBounds.Spec.UpperBound 2 1 26 10 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 11]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n26_k11_d_upper : CertBounds.Spec.UpperBound 2 1 26 11 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 11)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 12]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n26_k12_d_upper : CertBounds.Spec.UpperBound 2 1 26 12 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 12)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 13]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n26_k13_d_upper : CertBounds.Spec.UpperBound 2 1 26 13 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 13)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 14]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n26_k14_d_upper : CertBounds.Spec.UpperBound 2 1 26 14 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 14)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 1]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n26_k1_d_upper : CertBounds.Spec.UpperBound 2 1 26 1 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[26, 25]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n26_k25_d_upper : CertBounds.Spec.UpperBound 2 1 26 25 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -223,6 +1237,96 @@ theorem CertBounds.Cells.q2_n26_k25_d_upper : CertBounds.Spec.UpperBound 2 1 26 
 theorem CertBounds.Cells.q2_n26_k26_d_upper : CertBounds.Spec.UpperBound 2 1 26 26 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 26)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 2]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n26_k2_d_upper : CertBounds.Spec.UpperBound 2 1 26 2 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 3]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n26_k3_d_upper : CertBounds.Spec.UpperBound 2 1 26 3 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 4]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n26_k4_d_upper : CertBounds.Spec.UpperBound 2 1 26 4 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 5]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n26_k5_d_upper : CertBounds.Spec.UpperBound 2 1 26 5 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 6]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n26_k6_d_upper : CertBounds.Spec.UpperBound 2 1 26 6 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 7]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n26_k7_d_upper : CertBounds.Spec.UpperBound 2 1 26 7 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 8]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n26_k8_d_upper : CertBounds.Spec.UpperBound 2 1 26 8 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[26, 9]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n26_k9_d_upper : CertBounds.Spec.UpperBound 2 1 26 9 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 26) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[27, 0]]_2`: `d ≤ 14`. -/
+theorem CertBounds.Cells.q2_n27_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 27 14 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 27)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 10]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n27_k10_d_upper : CertBounds.Spec.UpperBound 2 1 27 10 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 11]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n27_k11_d_upper : CertBounds.Spec.UpperBound 2 1 27 11 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 11)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 12]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n27_k12_d_upper : CertBounds.Spec.UpperBound 2 1 27 12 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 12)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 13]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n27_k13_d_upper : CertBounds.Spec.UpperBound 2 1 27 13 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 13)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 14]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n27_k14_d_upper : CertBounds.Spec.UpperBound 2 1 27 14 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 14)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 1]]_2`: `d ≤ 14`. -/
+theorem CertBounds.Cells.q2_n27_k1_d_upper : CertBounds.Spec.UpperBound 2 1 27 1 14 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 1)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[27, 26]]_2`: `d ≤ 1`. -/
@@ -237,6 +1341,108 @@ theorem CertBounds.Cells.q2_n27_k27_d_upper : CertBounds.Spec.UpperBound 2 1 27 
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 27)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[27, 2]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n27_k2_d_upper : CertBounds.Spec.UpperBound 2 1 27 2 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 3]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n27_k3_d_upper : CertBounds.Spec.UpperBound 2 1 27 3 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 4]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n27_k4_d_upper : CertBounds.Spec.UpperBound 2 1 27 4 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 5]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n27_k5_d_upper : CertBounds.Spec.UpperBound 2 1 27 5 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 6]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n27_k6_d_upper : CertBounds.Spec.UpperBound 2 1 27 6 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 7]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n27_k7_d_upper : CertBounds.Spec.UpperBound 2 1 27 7 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 8]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n27_k8_d_upper : CertBounds.Spec.UpperBound 2 1 27 8 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[27, 9]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n27_k9_d_upper : CertBounds.Spec.UpperBound 2 1 27 9 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 27) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[28, 0]]_2`: `d ≤ 15`. -/
+theorem CertBounds.Cells.q2_n28_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 28 15 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 28)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 10]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n28_k10_d_upper : CertBounds.Spec.UpperBound 2 1 28 10 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 11]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n28_k11_d_upper : CertBounds.Spec.UpperBound 2 1 28 11 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 11)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 12]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n28_k12_d_upper : CertBounds.Spec.UpperBound 2 1 28 12 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 12)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 13]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n28_k13_d_upper : CertBounds.Spec.UpperBound 2 1 28 13 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 13)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 14]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n28_k14_d_upper : CertBounds.Spec.UpperBound 2 1 28 14 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 14)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 15]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n28_k15_d_upper : CertBounds.Spec.UpperBound 2 1 28 15 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 15)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 16]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n28_k16_d_upper : CertBounds.Spec.UpperBound 2 1 28 16 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 16)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 1]]_2`: `d ≤ 14`. -/
+theorem CertBounds.Cells.q2_n28_k1_d_upper : CertBounds.Spec.UpperBound 2 1 28 1 14 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[28, 27]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n28_k27_d_upper : CertBounds.Spec.UpperBound 2 1 28 27 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -247,6 +1453,108 @@ theorem CertBounds.Cells.q2_n28_k27_d_upper : CertBounds.Spec.UpperBound 2 1 28 
 theorem CertBounds.Cells.q2_n28_k28_d_upper : CertBounds.Spec.UpperBound 2 1 28 28 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 28)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 2]]_2`: `d ≤ 14`. -/
+theorem CertBounds.Cells.q2_n28_k2_d_upper : CertBounds.Spec.UpperBound 2 1 28 2 14 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 3]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n28_k3_d_upper : CertBounds.Spec.UpperBound 2 1 28 3 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 4]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n28_k4_d_upper : CertBounds.Spec.UpperBound 2 1 28 4 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 5]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n28_k5_d_upper : CertBounds.Spec.UpperBound 2 1 28 5 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 6]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n28_k6_d_upper : CertBounds.Spec.UpperBound 2 1 28 6 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 7]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n28_k7_d_upper : CertBounds.Spec.UpperBound 2 1 28 7 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 8]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n28_k8_d_upper : CertBounds.Spec.UpperBound 2 1 28 8 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[28, 9]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n28_k9_d_upper : CertBounds.Spec.UpperBound 2 1 28 9 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 28) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[29, 0]]_2`: `d ≤ 15`. -/
+theorem CertBounds.Cells.q2_n29_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 29 15 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 29)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 10]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n29_k10_d_upper : CertBounds.Spec.UpperBound 2 1 29 10 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 11]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n29_k11_d_upper : CertBounds.Spec.UpperBound 2 1 29 11 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 11)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 12]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n29_k12_d_upper : CertBounds.Spec.UpperBound 2 1 29 12 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 12)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 13]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n29_k13_d_upper : CertBounds.Spec.UpperBound 2 1 29 13 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 13)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 14]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n29_k14_d_upper : CertBounds.Spec.UpperBound 2 1 29 14 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 14)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 15]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n29_k15_d_upper : CertBounds.Spec.UpperBound 2 1 29 15 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 15)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 16]]_2`: `d ≤ 7`. -/
+theorem CertBounds.Cells.q2_n29_k16_d_upper : CertBounds.Spec.UpperBound 2 1 29 16 7 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 16)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 1]]_2`: `d ≤ 15`. -/
+theorem CertBounds.Cells.q2_n29_k1_d_upper : CertBounds.Spec.UpperBound 2 1 29 1 15 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 1)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[29, 28]]_2`: `d ≤ 1`. -/
@@ -261,6 +1569,60 @@ theorem CertBounds.Cells.q2_n29_k29_d_upper : CertBounds.Spec.UpperBound 2 1 29 
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 29)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[29, 2]]_2`: `d ≤ 14`. -/
+theorem CertBounds.Cells.q2_n29_k2_d_upper : CertBounds.Spec.UpperBound 2 1 29 2 14 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 3]]_2`: `d ≤ 14`. -/
+theorem CertBounds.Cells.q2_n29_k3_d_upper : CertBounds.Spec.UpperBound 2 1 29 3 14 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 4]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n29_k4_d_upper : CertBounds.Spec.UpperBound 2 1 29 4 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 5]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n29_k5_d_upper : CertBounds.Spec.UpperBound 2 1 29 5 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 6]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n29_k6_d_upper : CertBounds.Spec.UpperBound 2 1 29 6 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 7]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n29_k7_d_upper : CertBounds.Spec.UpperBound 2 1 29 7 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 8]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n29_k8_d_upper : CertBounds.Spec.UpperBound 2 1 29 8 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[29, 9]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n29_k9_d_upper : CertBounds.Spec.UpperBound 2 1 29 9 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 29) (k := 9)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[2, 0]]_2`: `d ≤ 2`. -/
+theorem CertBounds.Cells.q2_n2_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 2 2 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 2)
+    (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[2, 1]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n2_k1_d_upper : CertBounds.Spec.UpperBound 2 1 2 1 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -273,16 +1635,118 @@ theorem CertBounds.Cells.q2_n2_k2_d_upper : CertBounds.Spec.UpperBound 2 1 2 2 1
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 2) (k := 2)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Pure-distance quantum Singleton bound for `[[30, 0]]_2`: `d ≤ 16`. -/
+theorem CertBounds.Cells.q2_n30_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 30 16 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 30)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 10]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n30_k10_d_upper : CertBounds.Spec.UpperBound 2 1 30 10 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 10)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 11]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n30_k11_d_upper : CertBounds.Spec.UpperBound 2 1 30 11 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 11)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 12]]_2`: `d ≤ 10`. -/
+theorem CertBounds.Cells.q2_n30_k12_d_upper : CertBounds.Spec.UpperBound 2 1 30 12 10 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 12)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 13]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n30_k13_d_upper : CertBounds.Spec.UpperBound 2 1 30 13 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 13)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 14]]_2`: `d ≤ 9`. -/
+theorem CertBounds.Cells.q2_n30_k14_d_upper : CertBounds.Spec.UpperBound 2 1 30 14 9 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 14)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 15]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n30_k15_d_upper : CertBounds.Spec.UpperBound 2 1 30 15 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 15)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 16]]_2`: `d ≤ 8`. -/
+theorem CertBounds.Cells.q2_n30_k16_d_upper : CertBounds.Spec.UpperBound 2 1 30 16 8 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 16)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 1]]_2`: `d ≤ 15`. -/
+theorem CertBounds.Cells.q2_n30_k1_d_upper : CertBounds.Spec.UpperBound 2 1 30 1 15 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[30, 29]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n30_k29_d_upper : CertBounds.Spec.UpperBound 2 1 30 29 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 29)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Quantum Singleton bound for `[[30, 2]]_2`: `d ≤ 15`. -/
+theorem CertBounds.Cells.q2_n30_k2_d_upper : CertBounds.Spec.UpperBound 2 1 30 2 15 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[30, 30]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n30_k30_d_upper : CertBounds.Spec.UpperBound 2 1 30 30 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 30)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 3]]_2`: `d ≤ 14`. -/
+theorem CertBounds.Cells.q2_n30_k3_d_upper : CertBounds.Spec.UpperBound 2 1 30 3 14 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 4]]_2`: `d ≤ 14`. -/
+theorem CertBounds.Cells.q2_n30_k4_d_upper : CertBounds.Spec.UpperBound 2 1 30 4 14 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 5]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n30_k5_d_upper : CertBounds.Spec.UpperBound 2 1 30 5 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 5)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 6]]_2`: `d ≤ 13`. -/
+theorem CertBounds.Cells.q2_n30_k6_d_upper : CertBounds.Spec.UpperBound 2 1 30 6 13 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 7]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n30_k7_d_upper : CertBounds.Spec.UpperBound 2 1 30 7 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 7)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 8]]_2`: `d ≤ 12`. -/
+theorem CertBounds.Cells.q2_n30_k8_d_upper : CertBounds.Spec.UpperBound 2 1 30 8 12 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[30, 9]]_2`: `d ≤ 11`. -/
+theorem CertBounds.Cells.q2_n30_k9_d_upper : CertBounds.Spec.UpperBound 2 1 30 9 11 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 30) (k := 9)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[3, 2]]_2`: `d ≤ 1`. -/
@@ -297,6 +1761,24 @@ theorem CertBounds.Cells.q2_n3_k3_d_upper : CertBounds.Spec.UpperBound 2 1 3 3 1
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 3) (k := 3)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Pure-distance quantum Singleton bound for `[[4, 0]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n4_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 4 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 4)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[4, 1]]_2`: `d ≤ 2`. -/
+theorem CertBounds.Cells.q2_n4_k1_d_upper : CertBounds.Spec.UpperBound 2 1 4 1 2 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 4) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[4, 2]]_2`: `d ≤ 2`. -/
+theorem CertBounds.Cells.q2_n4_k2_d_upper : CertBounds.Spec.UpperBound 2 1 4 2 2 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 4) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[4, 3]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n4_k3_d_upper : CertBounds.Spec.UpperBound 2 1 4 3 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -307,6 +1789,24 @@ theorem CertBounds.Cells.q2_n4_k3_d_upper : CertBounds.Spec.UpperBound 2 1 4 3 1
 theorem CertBounds.Cells.q2_n4_k4_d_upper : CertBounds.Spec.UpperBound 2 1 4 4 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 4) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[5, 0]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n5_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 5 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 5)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[5, 1]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n5_k1_d_upper : CertBounds.Spec.UpperBound 2 1 5 1 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 5) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[5, 2]]_2`: `d ≤ 2`. -/
+theorem CertBounds.Cells.q2_n5_k2_d_upper : CertBounds.Spec.UpperBound 2 1 5 2 2 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 5) (k := 2)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[5, 4]]_2`: `d ≤ 1`. -/
@@ -321,6 +1821,24 @@ theorem CertBounds.Cells.q2_n5_k5_d_upper : CertBounds.Spec.UpperBound 2 1 5 5 1
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 5) (k := 5)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Pure-distance quantum Singleton bound for `[[6, 0]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n6_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 6 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 6)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[6, 1]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n6_k1_d_upper : CertBounds.Spec.UpperBound 2 1 6 1 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 6) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[6, 2]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n6_k2_d_upper : CertBounds.Spec.UpperBound 2 1 6 2 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 6) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[6, 5]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n6_k5_d_upper : CertBounds.Spec.UpperBound 2 1 6 5 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -331,6 +1849,36 @@ theorem CertBounds.Cells.q2_n6_k5_d_upper : CertBounds.Spec.UpperBound 2 1 6 5 1
 theorem CertBounds.Cells.q2_n6_k6_d_upper : CertBounds.Spec.UpperBound 2 1 6 6 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 6) (k := 6)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[7, 0]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n7_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 7 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 7)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[7, 1]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n7_k1_d_upper : CertBounds.Spec.UpperBound 2 1 7 1 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 7) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[7, 2]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n7_k2_d_upper : CertBounds.Spec.UpperBound 2 1 7 2 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 7) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[7, 3]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n7_k3_d_upper : CertBounds.Spec.UpperBound 2 1 7 3 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 7) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[7, 4]]_2`: `d ≤ 2`. -/
+theorem CertBounds.Cells.q2_n7_k4_d_upper : CertBounds.Spec.UpperBound 2 1 7 4 2 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 7) (k := 4)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[7, 6]]_2`: `d ≤ 1`. -/
@@ -345,6 +1893,36 @@ theorem CertBounds.Cells.q2_n7_k7_d_upper : CertBounds.Spec.UpperBound 2 1 7 7 1
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 7) (k := 7)
     (by norm_num) (by norm_num) (by norm_num)
 
+/-- Pure-distance quantum Singleton bound for `[[8, 0]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n8_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 8 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 8)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[8, 1]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n8_k1_d_upper : CertBounds.Spec.UpperBound 2 1 8 1 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 8) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[8, 2]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n8_k2_d_upper : CertBounds.Spec.UpperBound 2 1 8 2 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 8) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[8, 3]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n8_k3_d_upper : CertBounds.Spec.UpperBound 2 1 8 3 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 8) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[8, 4]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n8_k4_d_upper : CertBounds.Spec.UpperBound 2 1 8 4 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 8) (k := 4)
+    (by norm_num) (by norm_num) (by norm_num)
+
 /-- Quantum Singleton bound for `[[8, 7]]_2`: `d ≤ 1`. -/
 theorem CertBounds.Cells.q2_n8_k7_d_upper : CertBounds.Spec.UpperBound 2 1 8 7 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
@@ -355,6 +1933,36 @@ theorem CertBounds.Cells.q2_n8_k7_d_upper : CertBounds.Spec.UpperBound 2 1 8 7 1
 theorem CertBounds.Cells.q2_n8_k8_d_upper : CertBounds.Spec.UpperBound 2 1 8 8 1 := by
   haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 8) (k := 8)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Pure-distance quantum Singleton bound for `[[9, 0]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n9_k0_d_upper : CertBounds.Pure.PureUpperBound 2 1 9 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.Pure.pure_singleton_upperBound (p := 2) (m := 1) (n := 9)
+    (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[9, 1]]_2`: `d ≤ 5`. -/
+theorem CertBounds.Cells.q2_n9_k1_d_upper : CertBounds.Spec.UpperBound 2 1 9 1 5 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 9) (k := 1)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[9, 2]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n9_k2_d_upper : CertBounds.Spec.UpperBound 2 1 9 2 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 9) (k := 2)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[9, 3]]_2`: `d ≤ 4`. -/
+theorem CertBounds.Cells.q2_n9_k3_d_upper : CertBounds.Spec.UpperBound 2 1 9 3 4 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 9) (k := 3)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Quantum Singleton bound for `[[9, 4]]_2`: `d ≤ 3`. -/
+theorem CertBounds.Cells.q2_n9_k4_d_upper : CertBounds.Spec.UpperBound 2 1 9 4 3 := by
+  haveI : Fact (Nat.Prime 2) := ⟨by norm_num⟩
+  exact CertBounds.singleton_upperBound (p := 2) (m := 1) (n := 9) (k := 4)
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Quantum Singleton bound for `[[9, 8]]_2`: `d ≤ 1`. -/

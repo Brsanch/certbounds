@@ -1,0 +1,70 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q2-n7-k1
+parameters:
+  q: 2
+  n: 7
+  k: 1
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 3
+    trust_level: L0
+    source_type: paper_claim
+    sources:
+    - arxiv: quant-ph/9601029
+      title: Multiple Particle Interference and Quantum Error Correction
+      authors:
+      - Andrew Steane
+      year: 1996
+      accessed: '2026-12-04'
+      credit_note: Seven-qubit code built from cosets of the [7, 4, 3] Hamming code, correcting any single-qubit
+        error
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Original construction of the Steane seven-qubit code [[7, 1, 3]]_2.
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:03dbc4a59448c237d03b81a64330a391e522e4bf8241136a90e007dff269eaab
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit qubit stabilizer generators of the Steane seven-qubit code (X and Z checks of the
+        [7, 4, 3] Hamming code), checked by stabilizer validation and a cake_lpr-verified LRAT proof that
+        no nonzero normalizer element has weight <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:03dbc4a59448c237d03b81a64330a391e522e4bf8241136a90e007dff269eaab
+      lrat_sha256: sha256:93d5757e4ec682b2fe5c77fa887798b21274d7e1a8026c65828c2c1e4672d5d9
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+      - name: CertBounds maintainers
+        role: human_and_agent
+    verified_at: '2026-12-04T00:00:00Z'
+  d_upper:
+    value: 4
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q2_n7_k1_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
+        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[7, 1]]_2 gives d <= 4.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q2_n7_k1_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
+history: []
+disputes: []

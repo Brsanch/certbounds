@@ -30,3 +30,6 @@ import CertBounds.HermitianLower
 import CertBounds.PauliBlock
 import CertBounds.PropagationExtra
 import CertBounds.LinearPropagationExtra
+import CertBounds.QubitWitness
+import CertBounds.Witnesses.Q2Seeds
+import CertBounds.ReplayQ2

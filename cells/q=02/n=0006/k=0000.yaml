@@ -1,0 +1,74 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q2-n6-k0
+parameters:
+  q: 2
+  n: 6
+  k: 0
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 4
+    trust_level: L0
+    source_type: paper_claim
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-04'
+      credit_note: 'Theorem 24: a pure code meeting the quantum Singleton bound with these parameters
+        is the unique [[6, 0, 4]] code, the additive form of the hexacode'
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Original construction of the hexacode stabilizer state in graph-state form [[6, 0, 4]]_2.
+certified:
+  d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:6700c847ddf7f3f34ab5504c576842d18572eab65331156511207e9bb1726b70
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit qubit stabilizer generators of the hexacode stabilizer state in graph-state form
+        (generators X_i Z_N(i)), checked by stabilizer validation and a cake_lpr-verified LRAT proof that
+        no nonzero stabilizer element has weight <= 3.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:6700c847ddf7f3f34ab5504c576842d18572eab65331156511207e9bb1726b70
+      lrat_sha256: sha256:4e40963c7ef3e04d7539c1a23ad435cbcd5da1a0dfcf1fbc28f20bd8b2a42986
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+      - name: CertBounds maintainers
+        role: human_and_agent
+    verified_at: '2026-12-04T00:00:00Z'
+  d_upper:
+    value: 4
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q2_n6_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[6, 0]]_2
+        gives pure d <= 4.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q2_n6_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
+history: []
+disputes: []

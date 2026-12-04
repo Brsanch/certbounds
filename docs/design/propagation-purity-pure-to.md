@@ -50,3 +50,10 @@ example when the recorded premise is a lengthening, which poisons purity). Since
 a written `propagation_step` names only its immediate premise cell, a proposal is
 kept only if the graph validator accepts it against the recorded bounds and the
 other kept proposals.
+
+So that such children are not lost, the backfill may also re-record a premise
+cell whose active lower bound is an L2 `propagation_step` of the same value but
+lower validator purity, replacing it by the purer in-memory step (the old step
+moves to `history`). A purity rewrite is kept only when another proposal depends
+on it; directly certified bounds and L3 bounds are never rewritten. Among
+proposals of equal value and family the purer one is preferred.

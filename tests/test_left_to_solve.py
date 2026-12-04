@@ -209,10 +209,10 @@ def test_empty_slot_server_drawer_includes_status_and_computations():
     from certbounds.site.data import summarize_cell
 
     dataset = load_site_dataset(ROOT)
-    cell = summarize_cell(2, 30, 0, None)
+    cell = summarize_cell(2, 30, 17, None)
     html = render_cell_drawer_section(cell, linked_claims=(), base="../", problem=dataset.left_to_solve[cell.cell_id])
     assert "Left-to-solve status" in html
-    assert "Open, gap = 15" in html  # q2-n30-k0: pure Singleton upper 16, trivial lower 1
+    assert "Open, gap = 6" in html  # q2-n30-k17 (empty slot): Singleton upper 7, trivial lower 1
     assert "trivial d &gt;= 1" in html
     assert "codetables.de/QECC.php" not in html
     assert "codetables-bar" not in html

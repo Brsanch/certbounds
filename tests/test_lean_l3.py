@@ -36,7 +36,7 @@ def test_pins_match_trusted_lean_files() -> None:
 def test_cells_module_is_generated_from_cells() -> None:
     obligations, errors = lean_l3.collect_cell_obligations(REPO_ROOT)
     assert errors == []
-    assert {ob["cell_id"] for ob in obligations} == {
+    expected = {
         "q2-n1-k0",
         "q2-n1-k1",
         "q2-n2-k1",
@@ -436,6 +436,20 @@ def test_cells_module_is_generated_from_cells() -> None:
         "q4-n30-k29",
         "q4-n30-k30",
     }
+    # q = 2 seeds and their propagated children: every q = 2 cell with a certified lower
+    # bound records the L3 Singleton upper (the registry practice since the badge fix).
+    import yaml
+
+    q2_lower = set()
+    for path in (REPO_ROOT / "cells" / "q=02").rglob("*.yaml"):
+        cell = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if "d_lower" in (cell.get("certified") or {}):
+            q2_lower.add(cell["cell_id"])
+    assert len(q2_lower) == 328
+    assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_lower
+    assert {cid for cid in expected if cid.startswith("q2-")} <= q2_lower
+    expected |= q2_lower
+    assert {ob["cell_id"] for ob in obligations} == expected
     rendered = lean_l3.render_cells_module(obligations)
     assert (REPO_ROOT / lean_l3.CELLS_MODULE_REL).read_text(encoding="utf-8") == rendered
 

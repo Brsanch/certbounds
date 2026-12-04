@@ -1,0 +1,141 @@
+{
+  "cert_schema_version": "1.2",
+  "certificate_kind": "stabilizer_and_lrat",
+  "field_spec": {
+    "p": 2,
+    "m": 1,
+    "modulus_poly": [
+      0,
+      1
+    ],
+    "element_encoding": "base_p_le"
+  },
+  "parameters": {
+    "q": 2,
+    "n": 6,
+    "k": 0,
+    "distance_mode": "pure",
+    "d_target": 4
+  },
+  "stabilizer": {
+    "linearity": "fp_additive",
+    "generators": [
+      {
+        "x": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "x": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "z": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "x": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "z": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "x": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "z": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "x": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "z": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "x": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "z": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "distance_unsat": {
+    "encoder_version": "qecc-dist-cnf-v1.2",
+    "proof_format": "lrat_text",
+    "expected_cnf_sha256": "sha256:4996d5f9e65ad2d8ce49ca85190a007a8d54a4d6ac18c778c84666aceac2ac8d",
+    "expected_num_vars": 42,
+    "expected_num_clauses": 115,
+    "lrat_sha256": "sha256:4e40963c7ef3e04d7539c1a23ad435cbcd5da1a0dfcf1fbc28f20bd8b2a42986"
+  }
+}

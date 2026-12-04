@@ -1,0 +1,70 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q2-n8-k3
+parameters:
+  q: 2
+  n: 8
+  k: 3
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 3
+    trust_level: L0
+    source_type: paper_claim
+    sources:
+    - arxiv: quant-ph/9604038
+      title: A Class of Quantum Error-Correcting Codes Saturating the Quantum Hamming Bound
+      authors:
+      - Daniel Gottesman
+      year: 1996
+      accessed: '2026-12-04'
+      credit_note: Codes [[2^j, 2^j - j - 2, 3]]; j = 3 gives [[8, 3, 3]] with explicit stabilizer tables
+        for n = 8
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Original construction of the [[8, 3, 3]]_2 code.
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:8ba179c77b0531f5e6348fff561ac7ea0110fea097ef2e6dcf0b2690ed42b9ff
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit qubit stabilizer generators of the [[8, 3, 3]]_2 code (stabilizer XXXXXXXX, ZZZZZZZZ,
+        IXIXYZYZ, IXZYIXZY, IYXZXZIY), checked by stabilizer validation and a cake_lpr-verified LRAT proof
+        that no nonzero normalizer element has weight <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:8ba179c77b0531f5e6348fff561ac7ea0110fea097ef2e6dcf0b2690ed42b9ff
+      lrat_sha256: sha256:b0cff1fb5bc822cb5474f804bbaa5292e620a9f8335e0240e87d819d1eaa1259
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+      - name: CertBounds maintainers
+        role: human_and_agent
+    verified_at: '2026-12-04T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q2_n8_k3_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
+        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[8, 3]]_2 gives d <= 3.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q2_n8_k3_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
+history: []
+disputes: []

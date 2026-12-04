@@ -1,0 +1,73 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q2-n4-k2
+parameters:
+  q: 2
+  n: 4
+  k: 2
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 2
+    trust_level: L0
+    source_type: paper_claim
+    sources:
+    - arxiv: quant-ph/9603031
+      title: Error Prevention Scheme with Four Particles
+      authors:
+      - Lev Vaidman
+      - Lior Goldenberg
+      - Stephen Wiesner
+      year: 1996
+      accessed: '2026-12-04'
+      credit_note: 'Eq. (5): two qubits encoded in four particles so that no single-particle error maps
+        one codeword to another; the span is the +1 eigenspace of XXXX and ZZZZ, i.e. the [[4, 2, 2]]
+        code'
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Original construction of the [[4, 2, 2]]_2 code.
+certified:
+  d_lower:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:588ae821ef16afe1dcbbb2f5d1f89c6db531c40b247ce12fe8b25d9c81f2d93c
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit qubit stabilizer generators of the [[4, 2, 2]]_2 code (stabilizer XXXX, ZZZZ),
+        checked by stabilizer validation and a cake_lpr-verified LRAT proof that no nonzero normalizer
+        element has weight <= 1.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:588ae821ef16afe1dcbbb2f5d1f89c6db531c40b247ce12fe8b25d9c81f2d93c
+      lrat_sha256: sha256:d9de5f1236067e40e7ef18905a1cb53f5af32a308e7bed6f35179ebe7a5a6ce2
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+      - name: CertBounds maintainers
+        role: human_and_agent
+    verified_at: '2026-12-04T00:00:00Z'
+  d_upper:
+    value: 2
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q2_n4_k2_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
+        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[4, 2]]_2 gives d <= 2.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q2_n4_k2_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
+history: []
+disputes: []

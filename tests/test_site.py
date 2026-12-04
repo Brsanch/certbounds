@@ -306,9 +306,13 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
                 assert c["certified"] is None
                 assert c["is_exact_certified"] is False
         if q == 2:
-            # q=2 records are exactly the diagonal slots k = n and k = n - 1.
-            assert grid["summary"]["cells_populated"] == 60
-            assert all((c["k"] in (c["n"], c["n"] - 1)) == c["has_record"] for c in grid["cells"])
+            # q=2 records: the 60 diagonal slots k = n and k = n - 1, the 7 stabilizer seeds,
+            # and 261 propagated children; every record carries a certified lower bound.
+            assert grid["summary"]["cells_populated"] == 328
+            assert all(c["has_record"] for c in grid["cells"] if c["k"] in (c["n"], c["n"] - 1))
+            for c in grid["cells"]:
+                if c["has_record"]:
+                    assert "d_lower" in (c["record"].get("certified") or {}), c["cell_id"]
 
     # 5. /api/papers/<kind>/<id>.json schema validation for paper + claims
     for paper_rel in (
@@ -512,6 +516,17 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
             "q4-n16-k9": 4,
             "q4-n17-k8": 5,
             "q4-n18-k9": 5,
+            # q = 2 seeds and propagated children whose certified lower meets the L3 Singleton upper.
+            "q2-n2-k0": 2,
+            "q2-n4-k1": 2,
+            "q2-n4-k2": 2,
+            "q2-n5-k0": 3,
+            "q2-n5-k1": 3,
+            "q2-n5-k2": 2,
+            "q2-n6-k0": 4,
+            "q2-n6-k1": 3,
+            "q2-n7-k4": 2,
+            "q2-n8-k3": 3,
         # Diagonal trivial codes: L2 stabilizer_and_lrat d >= 1 and L3 Singleton d <= 1.
             "q2-n1-k0": 1,
             "q2-n1-k1": 1,
@@ -838,17 +853,20 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         assert table_at != -1
         assert table_at < details_at, f"q={q} <table> must precede <details> in the DOM"
 
-    # (a) q=3: L2 certified upper + computed trivial lower badges L2, not L0.
+    # (a) q=3: L2 certified upper.  With pure k = 0 puncturing the displayed lower is the
+    # literature value punctured from the next k = 0 claim (q3-n9-k0 5, q3-n13-k0 6 and
+    # q3-n14-k0 7 in the cited paper), so the weakest recorded side is that literature lower.
     q3 = (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
-    for cid in ("q3-n8-k0", "q3-n12-k0", "q3-n13-k0"):
+    for cid, lit_lower in (("q3-n8-k0", 4), ("q3-n12-k0", 4), ("q3-n13-k0", 5)):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_solve[cid]
-        assert weakest_trust_level(cell, problem) == "L2", cid
-        assert problem.d_lower.kind == "computed" and problem.d_lower.value == 1
+        assert problem.d_lower.kind == "literature" and problem.d_lower.value == lit_lower, cid
+        assert "puncturing" in problem.d_lower.basis
         assert problem.d_upper.kind == "certified"
+        assert weakest_trust_level(cell, problem) == "L0", cid
         m = re.search(rf'data-cell-id="{cid}"[^>]*>', q3)
         assert m is not None, cid
-        assert 'data-trust-level="L2"' in m.group(0), cid
+        assert 'data-trust-level="L0"' in m.group(0), cid
     for cid in ("q3-n11-k0", "q3-n14-k0"):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_solve[cid]
@@ -876,8 +894,14 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         m = re.search(rf'data-cell-id="{cid}"[^>]*>.*?</a>', q3, re.S)
         assert m is not None, cid
         snippet = m.group(0)
-        assert "<sup>lit</sup>" not in snippet, cid
-        assert 'data-trust-level="L3"' in snippet
+        # The upper is certified; the lower may be a literature value propagated by the
+        # shortening / puncturing rules, so only the upper span must be free of ^lit.
+        upper = re.search(r'<span class="cell-upper">(.*?)</span>', snippet)
+        assert upper is not None, cid
+        assert "<sup>lit</sup>" not in upper.group(1), cid
+        # A literature lower is recorded trust L0 and sets the badge; otherwise the L3 upper does.
+        expected_badge = "L0" if problem.d_lower.kind == "literature" else "L3"
+        assert f'data-trust-level="{expected_badge}"' in snippet, cid
 
 
 def test_papers_page_lists_every_citation_in_the_data(tmp_path: Path) -> None:

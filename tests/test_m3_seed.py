@@ -645,7 +645,13 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
                 seen_l3.add(cid)
             else:
                 assert cert[side]["trust_level"] == "L2", f"{cid}.certified.{side} unexpected trust level"
-    assert seen_l3 == l3_singleton_cells
+    # q = 2 seeds and their propagated children: every q = 2 cell with a certified lower
+    # bound records the L3 Singleton upper (328 cells: 60 trivial + 7 seeds + 261 derived).
+    q2_lower = {cid for cid, cell in cells.items()
+                if cid.startswith("q2-") and "d_lower" in (cell.get("certified") or {})}
+    assert len(q2_lower) == 328
+    assert {cid for cid in l3_singleton_cells if cid.startswith("q2-")} <= q2_lower
+    assert seen_l3 == l3_singleton_cells | q2_lower
     # L3 lower bounds: the 36 nodes of the q = 4 F4-linear replay (3 seeds + 33 derived).
     assert seen_l3_lower == {"q4-n6-k0", "q4-n6-k1", "q4-n7-k0", "q4-n7-k1", "q4-n8-k0", "q4-n8-k1", "q4-n9-k0", "q4-n9-k1", "q4-n9-k3", "q4-n10-k1", "q4-n10-k2", "q4-n10-k3", "q4-n11-k0", "q4-n11-k1", "q4-n11-k2", "q4-n11-k3", "q4-n12-k1", "q4-n12-k3", "q4-n13-k3", "q4-n14-k3", "q4-n15-k3", "q4-n16-k3", "q4-n17-k3", "q4-n18-k3", "q4-n19-k3", "q4-n20-k3", "q4-n21-k3", "q4-n22-k3", "q4-n23-k3", "q4-n24-k3", "q4-n25-k3", "q4-n26-k3", "q4-n27-k3", "q4-n28-k3", "q4-n29-k3", "q4-n30-k3"}
     for claim_id, claim in claims.items():

@@ -13,7 +13,9 @@ recorded step is not valid in Lean fails the kernel ``decide`` and the build.
 
 Subcommands:
   generate [--q Q]     rewrite the replay sources from the registry
-  singleton-uppers     add the L3 Singleton d_upper where the certified d_lower meets it
+  singleton-uppers [--everywhere]
+                       add the L3 Singleton d_upper where the certified d_lower meets it
+                       (or, with --everywhere, to every certified-lower cell)
   promote --lean-commit SHA [--dry-run]
                        move each replayed cell's active L2 lower bound to history and
                        record the L3 ``lean_theorem`` (seed witness or replay export)
@@ -456,11 +458,13 @@ def _singleton_upper_entry(q: int, n: int, k: int) -> dict[str, Any]:
     }
 
 
-def cmd_singleton_uppers(repo_root: Path, q_values: set[int], dry_run: bool) -> int:
-    """Add the L3 Singleton d_upper to every cell whose certified d_lower meets it (exact cells).
+def cmd_singleton_uppers(repo_root: Path, q_values: set[int], dry_run: bool, everywhere: bool = False) -> int:
+    """Add the L3 Singleton d_upper to cells with a certified d_lower and no certified d_upper.
 
-    This is the existing registry practice: the closed-form upper is recorded where it closes
-    the cell.  Regenerate `lean/CertBounds/Cells.lean` afterwards with
+    By default only where the certified d_lower meets it (exact cells).  With ``everywhere``
+    it is added to every such cell, the registry practice since the Singleton-as-L3 badge
+    fix, except where a claimed (literature) upper is already tighter than the Singleton
+    ceiling.  Regenerate `lean/CertBounds/Cells.lean` afterwards with
     `scripts/lean_l3_comparator.py --write-cells`.
     """
     added = 0
@@ -474,7 +478,11 @@ def cmd_singleton_uppers(repo_root: Path, q_values: set[int], dry_run: bool) -> 
         if not isinstance(low, dict) or "d_upper" in cert:
             continue
         entry = _singleton_upper_entry(q, n, k)
-        if low.get("value") != entry["value"]:
+        if everywhere:
+            claimed_up = (cell.get("claimed") or {}).get("d_upper")
+            if isinstance(claimed_up, dict) and claimed_up.get("value", entry["value"]) < entry["value"]:
+                continue
+        elif low.get("value") != entry["value"]:
             continue
         print(f"{'would add' if dry_run else 'add'}: {cell['cell_id']} d<={entry['value']} (L3 Singleton)")
         added += 1
@@ -506,9 +514,11 @@ def main(argv: list[str] | None = None) -> int:
     ps = sub.add_parser("singleton-uppers")
     ps.add_argument("--q", type=int, action="append", choices=[2, 3, 4], help="dimensions (default: all)")
     ps.add_argument("--dry-run", action="store_true")
+    ps.add_argument("--everywhere", action="store_true",
+                    help="add to every certified-lower cell, not only exact ones")
     args = ap.parse_args(argv)
     if args.cmd == "singleton-uppers":
-        return cmd_singleton_uppers(ROOT, set(args.q or [2, 3, 4]), args.dry_run)
+        return cmd_singleton_uppers(ROOT, set(args.q or [2, 3, 4]), args.dry_run, args.everywhere)
     q_values = set(args.q or [2, 4])
     if args.cmd == "generate":
         return cmd_generate(ROOT, q_values)

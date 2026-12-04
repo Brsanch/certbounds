@@ -613,11 +613,14 @@ def _detect_cycles(
 
 def validate_propagation_graph(
     cells: Mapping[str, tuple[str, dict[str, Any]]],
+    lower_purity_out: dict[str, float | int | None] | None = None,
 ) -> list[Diagnostic]:
     """Validate all propagation_step entries and global DAG acyclicity across a set of cell records.
 
     Args:
         cells: mapping cell_id -> (display_path, cell_dict)
+        lower_purity_out: if given, filled with the purity (``pure_to``) the validator grants
+            each cell's active certified lower bound (None when no valid chain exists).
     """
     diagnostics: list[Diagnostic] = []
     edges: dict[tuple[str, str], list[tuple[tuple[str, str], str, str]]] = {}
@@ -905,6 +908,13 @@ def validate_propagation_graph(
                 )
 
     diagnostics.extend(_detect_cycles(edges))
+    if lower_purity_out is not None:
+        for cell_id, (_display_path, cell) in cells.items():
+            if not isinstance(cell, Mapping):
+                continue
+            for direction, ptr, bound in _iter_active_certified_bounds(cell):
+                if direction == "lower":
+                    lower_purity_out[cell_id] = chain_pure_to(cell_id, ptr, bound, False)
     return diagnostics
 
 
