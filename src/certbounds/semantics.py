@@ -860,6 +860,7 @@ def _check_closed_form_and_l3_gate(
                 q=q,
                 n=n,
                 k=k,
+                superseded=entry_ptr.startswith("/history/"),
             )
         except lean_l3.L3Unsupported as exc:
             diagnostics.append(

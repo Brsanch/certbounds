@@ -47,20 +47,23 @@ certified:
   d_lower:
     value: 5
     trust_level: L3
-    verification_id: lean:CertBounds.Witnesses.q4_n11_k3_d_lower
+    verification_id: lean:CertBounds.Witnesses.q4_n11_k3_hermitian
     scope:
       code_family: fq2_hermitian
       distance_mode: pure
       assumptions: []
-      proves: Lean 4 kernel-checked constructive pure lower bound d >= 5 for the F_16-linear Hermitian self-orthogonal
-        additive stabilizer [[11, 3]]_4 (CertBounds.Pure.PureLowerBound 2 2 11 3 5; every nonzero element of N(S) has
-        weight >= 5), from the Hermitian self-orthogonal generator matrix in the archived stabilizer_and_lrat certificate
-        a3f119a7, with Hermitian self-orthogonality, full stabilizer rank, and 330 information-set left-inverse checks
-        with full coverage replayed in the kernel; standard axioms only.
+      proves: >-
+        Lean 4 kernel-checked Hermitian-family pure lower bound d >= 5 for the F_16-linear Hermitian self-orthogonal
+        [[11, 3]]_4 (CertBounds.F4Linear.HermitianPureLowerBound 11 3 5: there is an additive stabilizer code whose
+        stabilizer is the psi-image of an F_16-linear Hermitian self-orthogonal subspace and every nonzero element of
+        N(S) has weight >= 5), from the Hermitian generator matrix of the archived stabilizer_and_lrat certificate
+        a3f119a7, replaying the existing Hermitian self-orthogonality, rank, and information-set checks in the kernel;
+        standard axioms only. This strengthens the superseded L3 record CertBounds.Witnesses.q4_n11_k3_d_lower, whose
+        statement was additive-family existence.
     certificate:
       certificate_kind: lean_theorem
-      lean_decl: CertBounds.Witnesses.q4_n11_k3_d_lower
-      lean_commit: a8f910fd0a0301cf3d213854afdf1f28f30b0b94
+      lean_decl: CertBounds.Witnesses.q4_n11_k3_hermitian
+      lean_commit: 64858ad8cb8a31fea1eb73727f920fbcb4aa5a79
     credits:
       construction:
       - name: Bryan Sanchez
@@ -69,7 +72,7 @@ certified:
       verification:
       - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-04T15:30:00Z'
     source_claim_id: doi:10.5281/zenodo.24613225#thm-1-non-grs-11-3-5
   d_upper:
     value: 5
@@ -121,5 +124,35 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-01T22:00:00Z'
+      source_claim_id: doi:10.5281/zenodo.24613225#thm-1-non-grs-11-3-5
+  - direction: lower
+    superseded_at: '2026-12-04T15:30:00Z'
+    bound:
+      value: 5
+      trust_level: L3
+      verification_id: lean:CertBounds.Witnesses.q4_n11_k3_d_lower
+      scope:
+        code_family: fq2_hermitian
+        distance_mode: pure
+        assumptions: []
+        proves: >-
+          Lean 4 kernel-checked constructive pure lower bound d >= 5 for the F_16-linear Hermitian self-orthogonal
+          additive stabilizer [[11, 3]]_4 (CertBounds.Pure.PureLowerBound 2 2 11 3 5; every nonzero element of N(S) has
+          weight >= 5), from the Hermitian self-orthogonal generator matrix in the archived stabilizer_and_lrat
+          certificate a3f119a7, with Hermitian self-orthogonality, full stabilizer rank, and 330 information-set
+          left-inverse checks with full coverage replayed in the kernel; standard axioms only.
+      certificate:
+        certificate_kind: lean_theorem
+        lean_decl: CertBounds.Witnesses.q4_n11_k3_d_lower
+        lean_commit: a8f910fd0a0301cf3d213854afdf1f28f30b0b94
+      credits:
+        construction:
+        - name: Bryan Sanchez
+          github: Brsanch
+          orcid: 0009-0000-6080-5407
+        verification:
+        - name: CertBounds L3 Lean comparator
+          role: system
+      verified_at: '2026-12-04T00:00:00Z'
       source_claim_id: doi:10.5281/zenodo.24613225#thm-1-non-grs-11-3-5
 disputes: []

@@ -45,30 +45,31 @@ claimed:
 certified:
   d_lower:
     value: 5
-    trust_level: L2
-    verification_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q4_n9_k1_f4_linear
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Explicit 8x18 F_4-linear symplectic self-orthogonal stabilizer (strictly non-F_16-linear witness from results/f4_rigidity_theorem.json,
-        F_2-rank 16, k=1) with pinned qecc-dist-cnf-v1.2 pure-mode CNF and cake_lpr-verified binary LRAT proof for d_target=5.
+      proves: >-
+        Lean 4 kernel-checked F_4-linear pure lower bound d >= 5 for [[9, 1]]_4
+        (CertBounds.F4Linear.LinearPureLowerBound 9 1 5: there is an additive stabilizer code whose stabilizer is closed
+        under multiplication by omega in F_4 and every nonzero element of N(S) has weight >= 5), from the archived
+        stabilizer of the L2 stabilizer_and_lrat certificate, with the omega-closure of each generator pair checked in
+        the kernel; standard axioms only.
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
-      lrat_sha256: sha256:23d350cf46963801c50874bcdd663f8793e6debb7ec93aa73e00cfcd82ed185a
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q4_n9_k1_f4_linear
+      lean_commit: 64858ad8cb8a31fea1eb73727f920fbcb4aa5a79
     credits:
       construction:
       - name: Bryan Sanchez
         github: Brsanch
         orcid: 0009-0000-6080-5407
       verification:
-      - name: Bryan Sanchez
-        github: Brsanch
-        orcid: 0009-0000-6080-5407
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-01T22:00:00Z'
+    verified_at: '2026-12-04T15:30:00Z'
     source_claim_id: doi:10.5281/zenodo.24613225#thm-2-non-f16-witness-9-1-5
   d_upper:
     value: 5
@@ -89,5 +90,36 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-02T04:13:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T15:30:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: >-
+          Explicit 8x18 F_4-linear symplectic self-orthogonal stabilizer (strictly non-F_16-linear witness from
+          results/f4_rigidity_theorem.json, F_2-rank 16, k=1) with pinned qecc-dist-cnf-v1.2 pure-mode CNF and
+          cake_lpr-verified binary LRAT proof for d_target=5.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
+        lrat_sha256: sha256:23d350cf46963801c50874bcdd663f8793e6debb7ec93aa73e00cfcd82ed185a
+      credits:
+        construction:
+        - name: Bryan Sanchez
+          github: Brsanch
+          orcid: 0009-0000-6080-5407
+        verification:
+        - name: Bryan Sanchez
+          github: Brsanch
+          orcid: 0009-0000-6080-5407
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-01T22:00:00Z'
+      source_claim_id: doi:10.5281/zenodo.24613225#thm-2-non-f16-witness-9-1-5
 disputes: []

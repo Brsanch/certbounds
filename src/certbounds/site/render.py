@@ -873,8 +873,9 @@ def render_cell_drawer_section(
         if isinstance(cert_ptr.get("lrat_sha256"), str):
             lrat_sha = cert_ptr["lrat_sha256"]
             details.append(f'LRAT <code title="{_e(lrat_sha)}">{_e(_short_hash(lrat_sha))}</code>')
-        if isinstance(cert_ptr.get("propagation"), dict):
-            prop = cert_ptr["propagation"]
+        recorded_prop = _recorded_propagation(rec, entry, side_key)
+        if isinstance(recorded_prop, dict):
+            prop = recorded_prop
             parent_id = str(prop["parent_cell_id"])
             parent_parsed = parse_cell_id(parent_id)
             if parent_parsed is not None:
@@ -1294,6 +1295,26 @@ def _bound_of(dataset: "SiteDataset", cid: str, direction: str) -> dict[str, Any
     return entry if isinstance(entry, dict) else None
 
 
+def _recorded_propagation(rec: Any, entry: Any, side_key: str) -> dict[str, Any] | None:
+    """Propagation step behind a bound: the active certificate's step, or, when the active
+    bound is a Lean theorem that replayed that step, the most recent superseded
+    ``propagation_step`` in ``history`` for the same direction."""
+    cert = (entry or {}).get("certificate") if isinstance(entry, dict) else None
+    if isinstance(cert, dict) and isinstance(cert.get("propagation"), dict):
+        return cert["propagation"]
+    if not (isinstance(cert, dict) and cert.get("certificate_kind") == "lean_theorem"):
+        return None
+    direction = "lower" if side_key == "d_lower" else "upper"
+    hist = [h for h in (rec.get("history") or []) if isinstance(h, dict) and h.get("direction") == direction]
+    for h in reversed(hist):
+        hcert = (h.get("bound") or {}).get("certificate") or {}
+        if isinstance(hcert, dict) and hcert.get("certificate_kind") == "propagation_step" and isinstance(
+            hcert.get("propagation"), dict
+        ):
+            return hcert["propagation"]
+    return None
+
+
 def _propagation_chain(dataset: "SiteDataset", parent_id: str, direction: str) -> list[tuple[str, str]]:
     """Walk certified propagation parents from parent_id to the seed; returns [(rule, parent_cell_id)]."""
     chain: list[tuple[str, str]] = []
@@ -1301,8 +1322,9 @@ def _propagation_chain(dataset: "SiteDataset", parent_id: str, direction: str) -
     cur = parent_id
     while True:
         entry = _bound_of(dataset, cur, direction)
-        cert = (entry or {}).get("certificate") or {}
-        prop = cert.get("propagation") if isinstance(cert, dict) else None
+        summ = dataset.cells_by_id.get(cur)
+        rec = getattr(summ, "record", None) if summ is not None else None
+        prop = _recorded_propagation(rec if isinstance(rec, dict) else {}, entry, f"d_{direction}")
         if not isinstance(prop, dict) or not prop.get("parent_cell_id"):
             break
         nxt = str(prop["parent_cell_id"])

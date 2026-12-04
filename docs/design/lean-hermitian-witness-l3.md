@@ -173,11 +173,48 @@ Every accepted step still requires a proof of the parent's existence. The
 exports are explicit compositions; there is no serialized indexed-DAG loader.
 Registry records and Python routing are handled separately.
 
-These proofs establish **additive-family existence**. They do not formalize
-an F₄ action or prove that the selected extensions/reductions preserve
-F₄ linearity. In particular, their canonical theorem types alone are not
-evidence for the narrower `fq_linear_stabilizer` labels on the current YAML
-records. No family-level L3 promotion is claimed here.
+The theorems described above establish **additive-family existence**. They
+were superseded for the family-scoped records by the F₄-linear refinement
+below.
+
+## F₄-linear refinement
+
+`F4Linear.lean` defines multiplication by ω on the polynomial-basis
+coordinates of F₄, as an F₂-linear endomorphism of the Pauli space, and
+`OmegaClosed S` (S is closed under ω). It proves ω² + ω + 1 = 0,
+symplectic adjointness, `symp v (ω v) = 0`, that ω has no nonzero fixed
+vector, and that ω-closure passes to normalizers and to spans whose
+generators have ω-multiples in the span. The refined statements are
+
+- `F4Linear.LinearLowerBound n k d`: an additive stabilizer code with
+  ω-closed stabilizer and the degenerate distance bound;
+- `F4Linear.LinearPureLowerBound n k d`: the same with pure distance;
+- `F4Linear.HermitianPureLowerBound n k d` (`HermitianLower.lean`): the
+  stabilizer is the ψ-image of an F₁₆-linear Hermitian self-orthogonal
+  subspace, with pure distance. Hermitian-family membership implies
+  ω-closure through the kernel-checked identity `ψ (ω a) = ω · ψ a`.
+
+Each refined predicate implies the corresponding additive statement.
+
+Seeds (`LinearSeeds.lean`): q4-n9-k1 and q4-n11-k2 are ω-closed by separate
+kernel checks on each generator pair (ω·row₂ᵢ = row₂ᵢ₊₁,
+ω·row₂ᵢ₊₁ = row₂ᵢ + row₂ᵢ₊₁). q4-n11-k3 is `HermitianFamily` by
+construction of its F₁₆-linear encoder, hence ω-closed.
+
+Rules (`F4Extension.lean`, `F4Local.lean`, `LinearPropagation.lean`):
+
+- Lengthening appends the Z-type local Lagrangian {X part = 0}, which is
+  ω-closed.
+- Subcode adjoins an isotropic F₄ line: for v ∈ N(S) \ S,
+  T = S ⊔ span{v, ω v} is ω-closed, isotropic, and has F₂-dimension
+  dim S + 2, because ω v ∈ S + F₂·v would force v ∈ S.
+- Puncturing chooses an ω-closed local Lagrangian L with U ≤ L ≤ W.
+  When the closed isotropic U is nonzero it already has F₂-dimension two
+  and is such a Lagrangian; when U = 0 the Z-type Lagrangian is used.
+
+`LinearReplayQ4.lean` composes these rules along the same 36 nodes as
+`ReplayQ4.lean` and exports `CertBounds.LinearReplay.q4_n<n>_k<k>_f4_linear`
+with the linear statement matching each record's distance mode.
 
 Review form: implementation checks and Lean kernel/comparator verification.
 No independent mathematical review has run in this implementation pass.

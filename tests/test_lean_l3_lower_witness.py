@@ -17,8 +17,10 @@ from certbounds.semantics import validate_record_semantics
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CELL = REPO_ROOT / "cells/q=04/n=0011/k=0003.yaml"
-DECL = "CertBounds.Witnesses.q4_n11_k3_d_lower"
-STMT = "CertBounds.Pure.PureLowerBound 2 2 11 3 5"
+DECL = "CertBounds.Witnesses.q4_n11_k3_hermitian"
+STMT = "CertBounds.F4Linear.HermitianPureLowerBound 11 3 5"
+SUPERSEDED_DECL = "CertBounds.Witnesses.q4_n11_k3_d_lower"
+SUPERSEDED_STMT = "CertBounds.Pure.PureLowerBound 2 2 11 3 5"
 DEG_STMT = "CertBounds.Spec.LowerBound 2 2 11 3 5"
 UPPER = ("CertBounds.Cells.q4_n11_k3_d_upper", "CertBounds.Spec.UpperBound 2 2 11 3 5", "ok")
 
@@ -58,16 +60,29 @@ def test_cell_record_lower_is_l3_lean_theorem_and_keeps_l2_history() -> None:
     assert lower["certificate"]["certificate_kind"] == "lean_theorem"
     assert lower["certificate"]["lean_decl"] == DECL
     hist = [h for h in cell["history"] if h["direction"] == "lower"]
-    assert len(hist) == 1
+    assert len(hist) == 2
     assert hist[0]["bound"]["trust_level"] == "L2"
     assert hist[0]["bound"]["certificate"]["certificate_kind"] == "stabilizer_and_lrat"
+    # The superseded additive-statement L3 record is kept in history.
+    assert hist[1]["bound"]["trust_level"] == "L3"
+    assert hist[1]["bound"]["certificate"]["lean_decl"] == SUPERSEDED_DECL
 
 
 def test_lower_witness_obligation_is_collected_and_cells_module_unchanged() -> None:
     obligations, errors = lean_l3.collect_cell_obligations(REPO_ROOT)
     assert errors == []
     lower = [o for o in obligations if o["direction"] == "lower"]
-    assert [(o["cell_id"], o["lean_decl"], o["statement"]) for o in lower] == [("q4-n11-k3", DECL, STMT)]
+    got = [(o["cell_id"], o["pointer"], o["lean_decl"], o["statement"]) for o in lower]
+    assert ("q4-n11-k3", "/certified/d_lower", DECL, STMT) in got
+    # Superseded additive-statement L3 record in history keeps its own statement.
+    assert (
+        "q4-n11-k3",
+        "/history/1/bound",
+        SUPERSEDED_DECL,
+        "CertBounds.Pure.PureLowerBound 2 2 11 3 5",
+    ) in got
+    active = [g for g in got if g[1] == "/certified/d_lower"]
+    assert len(active) == 36
     rendered = lean_l3.render_cells_module(obligations)
     assert (REPO_ROOT / lean_l3.CELLS_MODULE_REL).read_text(encoding="utf-8") == rendered
     assert DECL not in rendered
@@ -76,7 +91,10 @@ def test_lower_witness_obligation_is_collected_and_cells_module_unchanged() -> N
 def test_lower_witness_passes_with_matching_report(
     schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_report(tmp_path, [UPPER, (DECL, STMT, "ok")])))
+    monkeypatch.setenv(
+        lean_l3.REPORT_ENV,
+        str(_report(tmp_path, [UPPER, (DECL, STMT, "ok"), (SUPERSEDED_DECL, SUPERSEDED_STMT, "ok")])),
+    )
     assert _codes(_cell(), schema_bundle) == set()
 
 
@@ -162,9 +180,9 @@ def _k0_cell(mode: str, decl: str) -> dict[str, Any]:
 def test_lower_replay_k0_pure_accepted(
     schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    decl = "CertBounds.Replay.q4_n6_k0_d_lower"
-    stmt = "CertBounds.Pure.PureLowerBound 2 2 6 0 2"
-    assert lean_l3.canonical_statement(4, 6, 0, "lower", 2, "pure") == stmt
+    decl = "CertBounds.LinearReplay.q4_n6_k0_f4_linear"
+    stmt = "CertBounds.F4Linear.LinearPureLowerBound 6 0 2"
+    assert lean_l3.linear_canonical_statement(6, 0, 2, "pure") == stmt
     monkeypatch.setenv(lean_l3.REPORT_ENV, str(_report(tmp_path, [(decl, stmt, "ok")])))
     assert _codes(_k0_cell("pure", decl), schema_bundle) == set()
 
@@ -173,7 +191,7 @@ def test_lower_replay_k0_vacuous_degenerate_statement_rejected(
     schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A k = 0 pure cell cannot pass on the vacuous Spec.LowerBound statement."""
-    decl = "CertBounds.Replay.q4_n6_k0_d_lower"
+    decl = "CertBounds.LinearReplay.q4_n6_k0_f4_linear"
     monkeypatch.setenv(
         lean_l3.REPORT_ENV,
         str(_report(tmp_path, [(decl, "CertBounds.Spec.LowerBound 2 2 6 0 2", "ok")])),
@@ -184,7 +202,7 @@ def test_lower_replay_k0_vacuous_degenerate_statement_rejected(
 def test_lower_witness_k0_degenerate_scope_rejected(
     schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    decl = "CertBounds.Witnesses.q4_n6_k0_d_lower"
+    decl = "CertBounds.Witnesses.q4_n6_k0_f4_linear"
     monkeypatch.setenv(
         lean_l3.REPORT_ENV,
         str(_report(tmp_path, [(decl, "CertBounds.Spec.LowerBound 2 2 6 0 2", "ok")])),
@@ -195,10 +213,10 @@ def test_lower_witness_k0_degenerate_scope_rejected(
 def test_lower_replay_declaration_must_match_cell(
     schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    decl = "CertBounds.Replay.q4_n7_k0_d_lower"
+    decl = "CertBounds.LinearReplay.q4_n7_k0_f4_linear"
     monkeypatch.setenv(
         lean_l3.REPORT_ENV,
-        str(_report(tmp_path, [(decl, "CertBounds.Pure.PureLowerBound 2 2 6 0 2", "ok")])),
+        str(_report(tmp_path, [(decl, "CertBounds.F4Linear.LinearPureLowerBound 6 0 2", "ok")])),
     )
     assert "l3_lean_verifier_unimplemented" in _codes(_k0_cell("pure", decl), schema_bundle)
 
@@ -248,9 +266,77 @@ def test_pure_scope_needs_pure_statement(
 def test_degenerate_scope_uses_degenerate_statement(
     schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_report(tmp_path, [UPPER, (DECL, DEG_STMT, "ok")])))
+    decl = SUPERSEDED_DECL
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_report(tmp_path, [UPPER, (decl, DEG_STMT, "ok")])))
     cell = _cell()
-    cell["certified"]["d_lower"]["scope"]["distance_mode"] = "degenerate"
-    cell["certified"]["d_lower"]["scope"]["code_family"] = "additive_stabilizer"
+    lower = cell["certified"]["d_lower"]
+    lower["certificate"]["lean_decl"] = decl
+    lower["verification_id"] = f"lean:{decl}"
+    lower["scope"]["distance_mode"] = "degenerate"
+    lower["scope"]["code_family"] = "additive_stabilizer"
     cell["history"] = []
     assert _codes(cell, schema_bundle) == set()
+
+
+def _set_lower_decl(cell: dict[str, Any], decl: str) -> None:
+    lower = cell["certified"]["d_lower"]
+    lower["certificate"]["lean_decl"] = decl
+    lower["verification_id"] = f"lean:{decl}"
+
+
+def test_linear_scope_rejects_additive_statement_declaration(
+    schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An fq_linear_stabilizer scope is not certified by an additive-statement declaration."""
+    cell = yaml.safe_load((REPO_ROOT / "cells/q=04/n=0009/k=0001.yaml").read_text(encoding="utf-8"))
+    assert cell["certified"]["d_lower"]["scope"]["code_family"] == "fq_linear_stabilizer"
+    additive = "CertBounds.Witnesses.q4_n9_k1_d_lower"
+    additive_stmt = "CertBounds.Pure.PureLowerBound 2 2 9 1 5"
+    _set_lower_decl(cell, additive)
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_report(tmp_path, [(additive, additive_stmt, "ok")])))
+    assert "l3_lean_verifier_unimplemented" in _codes(cell, schema_bundle)
+
+
+def test_linear_scope_accepts_linear_statement_declaration(
+    schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cell = yaml.safe_load((REPO_ROOT / "cells/q=04/n=0009/k=0001.yaml").read_text(encoding="utf-8"))
+    decl = "CertBounds.Witnesses.q4_n9_k1_f4_linear"
+    assert cell["certified"]["d_lower"]["certificate"]["lean_decl"] == decl
+    monkeypatch.setenv(
+        lean_l3.REPORT_ENV,
+        str(
+            _report(
+                tmp_path,
+                [
+                    ("CertBounds.Cells.q4_n9_k1_d_upper", "CertBounds.Spec.UpperBound 2 2 9 1 5", "ok"),
+                    (decl, "CertBounds.F4Linear.LinearPureLowerBound 9 1 5", "ok"),
+                ],
+            )
+        ),
+    )
+    assert _codes(cell, schema_bundle) == set()
+
+
+def test_hermitian_scope_rejects_linear_statement_declaration(
+    schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An fq2_hermitian scope needs the Hermitian-family statement, not only F4-linearity."""
+    cell = _cell()
+    assert cell["certified"]["d_lower"]["scope"]["code_family"] == "fq2_hermitian"
+    linear = "CertBounds.Witnesses.q4_n11_k3_f4_linear"
+    _set_lower_decl(cell, linear)
+    monkeypatch.setenv(
+        lean_l3.REPORT_ENV,
+        str(_report(tmp_path, [UPPER, (linear, "CertBounds.F4Linear.LinearPureLowerBound 11 3 5", "ok")])),
+    )
+    assert "l3_lean_verifier_unimplemented" in _codes(cell, schema_bundle)
+
+
+def test_superseded_history_l3_uses_its_own_statement() -> None:
+    obligations, errors = lean_l3.collect_cell_obligations(REPO_ROOT)
+    assert errors == []
+    hist = [o for o in obligations if o["pointer"].startswith("/history/") and o["direction"] == "lower"]
+    assert [(o["cell_id"], o["lean_decl"], o["statement"]) for o in hist] == [
+        ("q4-n11-k3", SUPERSEDED_DECL, SUPERSEDED_STMT)
+    ]

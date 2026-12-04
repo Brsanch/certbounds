@@ -9,24 +9,51 @@ default_family: additive_stabilizer
 certified:
   d_lower:
     value: 3
-    trust_level: L2
-    verification_id: prop:puncture-q4-n8-k1-to-q4-n7-k1
+    trust_level: L3
+    verification_id: lean:CertBounds.LinearReplay.q4_n7_k1_f4_linear
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified puncturing (lower) propagation from CI-certified premise cell q4-n8-k1 yields degenerate
-        fq_linear_stabilizer [[7, 1, >=3]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: >-
+        Lean 4 kernel-checked F_4-linear degenerate lower bound d >= 3 for [[7, 1]]_4
+        (CertBounds.F4Linear.LinearLowerBound 7 1 3: there is an additive stabilizer code whose stabilizer is closed
+        under multiplication by omega in F_4 and every element of N(S) \ S has weight >= 3), by the F_4-linear replay
+        (CertBounds.LinearReplay) of the recorded chain puncturing q4-n9-k1 -> q4-n8-k1, puncturing q4-n8-k1 ->
+        q4-n7-k1, starting from the F_4-linear seed q4-n9-k1. Lengthening, puncturing, and subcode are proved to
+        preserve omega-closure; standard axioms only.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: puncturing
-        direction: lower
-        parent_cell_id: q4-n8-k1
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.LinearReplay.q4_n7_k1_f4_linear
+      lean_commit: 64858ad8cb8a31fea1eb73727f920fbcb4aa5a79
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
-history: []
+    verified_at: '2026-12-04T15:30:00Z'
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T15:30:00Z'
+    bound:
+      value: 3
+      trust_level: L2
+      verification_id: prop:puncture-q4-n8-k1-to-q4-n7-k1
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: >-
+          Verified puncturing (lower) propagation from CI-certified premise cell q4-n8-k1 yields degenerate
+          fq_linear_stabilizer [[7, 1, >=3]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: puncturing
+          direction: lower
+          parent_cell_id: q4-n8-k1
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

@@ -45,31 +45,31 @@ claimed:
 certified:
   d_lower:
     value: 5
-    trust_level: L2
-    verification_id: sha256:79371aaaeeed96495c393f6503b9113671976309e7d31a6d6b0b2e2df2729558
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q4_n11_k2_f4_linear
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Explicit 9x22 F_4-linear symplectic self-orthogonal stabilizer S_9 (F_2-rank 18, k=2) derived from G_11 with
-        pinned qecc-dist-cnf-v1.2 pure-mode CNF and cake_lpr-verified binary LRAT proof that no nonzero operator in N(S) has
-        weight <= 4.
+      proves: >-
+        Lean 4 kernel-checked F_4-linear pure lower bound d >= 5 for [[11, 2]]_4
+        (CertBounds.F4Linear.LinearPureLowerBound 11 2 5: there is an additive stabilizer code whose stabilizer is
+        closed under multiplication by omega in F_4 and every nonzero element of N(S) has weight >= 5), from the
+        archived stabilizer of the L2 stabilizer_and_lrat certificate, with the omega-closure of each generator pair
+        checked in the kernel; standard axioms only.
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:79371aaaeeed96495c393f6503b9113671976309e7d31a6d6b0b2e2df2729558
-      lrat_sha256: sha256:c9311f1bcc95432f2c82a20003d78ff093e7064522e3c38623414e4d142f0a63
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q4_n11_k2_f4_linear
+      lean_commit: 64858ad8cb8a31fea1eb73727f920fbcb4aa5a79
     credits:
       construction:
       - name: Bryan Sanchez
         github: Brsanch
         orcid: 0009-0000-6080-5407
       verification:
-      - name: Bryan Sanchez
-        github: Brsanch
-        orcid: 0009-0000-6080-5407
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-01T22:00:00Z'
+    verified_at: '2026-12-04T15:30:00Z'
     source_claim_id: doi:10.5281/zenodo.24613225#cor-1-derived-11-2-5
   d_upper:
     value: 5
@@ -90,5 +90,36 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-02T04:13:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T15:30:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: sha256:79371aaaeeed96495c393f6503b9113671976309e7d31a6d6b0b2e2df2729558
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: >-
+          Explicit 9x22 F_4-linear symplectic self-orthogonal stabilizer S_9 (F_2-rank 18, k=2) derived from G_11 with
+          pinned qecc-dist-cnf-v1.2 pure-mode CNF and cake_lpr-verified binary LRAT proof that no nonzero operator in
+          N(S) has weight <= 4.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:79371aaaeeed96495c393f6503b9113671976309e7d31a6d6b0b2e2df2729558
+        lrat_sha256: sha256:c9311f1bcc95432f2c82a20003d78ff093e7064522e3c38623414e4d142f0a63
+      credits:
+        construction:
+        - name: Bryan Sanchez
+          github: Brsanch
+          orcid: 0009-0000-6080-5407
+        verification:
+        - name: Bryan Sanchez
+          github: Brsanch
+          orcid: 0009-0000-6080-5407
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-01T22:00:00Z'
+      source_claim_id: doi:10.5281/zenodo.24613225#cor-1-derived-11-2-5
 disputes: []

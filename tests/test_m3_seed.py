@@ -419,10 +419,18 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
                     assert cert[side]["certificate"]["certificate_kind"] == "lean_theorem", (
                         f"{cid}.certified.d_lower: L3 lower only via lean_theorem"
                     )
-                    assert cert[side]["certificate"]["lean_decl"] == (
-                        f"CertBounds.Witnesses.q{params['q']}_n{params['n']}_k{params['k']}_d_lower"
-                    )
-                    assert params["k"] >= 1
+                    # L3 lower bounds are Lean-kernel-checked: constructive witnesses, propagation
+                    # replays, and their F4-linear / Hermitian-family refinements at q = 4.
+                    from certbounds import lean_l3
+
+                    allowed = set(lean_l3.allowed_lower_decl_names(params["q"], params["n"], params["k"]))
+                    for kind in ("f4_linear", "hermitian"):
+                        allowed |= set(
+                            lean_l3.allowed_lower_decl_names(params["q"], params["n"], params["k"], kind)
+                        )
+                    assert cert[side]["certificate"]["lean_decl"] in allowed
+                    if params["k"] == 0:
+                        assert cert[side]["scope"]["distance_mode"] == "pure"
                     seen_l3_lower.add(cid)
                     continue
                 assert side == "d_upper", f"{cid}.certified.{side}: L3 only for Singleton d_upper"
@@ -441,7 +449,8 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
             else:
                 assert cert[side]["trust_level"] == "L2", f"{cid}.certified.{side} unexpected trust level"
     assert seen_l3 == l3_singleton_cells
-    assert seen_l3_lower == {"q4-n11-k3"}
+    # L3 lower bounds: the 36 nodes of the q = 4 F4-linear replay (3 seeds + 33 derived).
+    assert seen_l3_lower == {"q4-n6-k0", "q4-n6-k1", "q4-n7-k0", "q4-n7-k1", "q4-n8-k0", "q4-n8-k1", "q4-n9-k0", "q4-n9-k1", "q4-n9-k3", "q4-n10-k1", "q4-n10-k2", "q4-n10-k3", "q4-n11-k0", "q4-n11-k1", "q4-n11-k2", "q4-n11-k3", "q4-n12-k1", "q4-n12-k3", "q4-n13-k3", "q4-n14-k3", "q4-n15-k3", "q4-n16-k3", "q4-n17-k3", "q4-n18-k3", "q4-n19-k3", "q4-n20-k3", "q4-n21-k3", "q4-n22-k3", "q4-n23-k3", "q4-n24-k3", "q4-n25-k3", "q4-n26-k3", "q4-n27-k3", "q4-n28-k3", "q4-n29-k3", "q4-n30-k3"}
     for claim_id, claim in claims.items():
         assert claim["highest_trust_level"] in {"L0", "L1", "L2"}, f"{claim_id} unexpected trust level"
         if claim["status"] == "literature-cited":
@@ -499,8 +508,16 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
 
     c_12_3_5 = cells["q4-n12-k3"]
     assert c_12_3_5["certified"]["d_lower"]["value"] == 5
-    assert c_12_3_5["certified"]["d_lower"]["certificate"]["certificate_kind"] == "propagation_step"
-    assert c_12_3_5["certified"]["d_lower"]["certificate"]["propagation"] == {
+    # Active: L3 F4-linear replay theorem. The superseded L2 propagation step stays in history.
+    assert c_12_3_5["certified"]["d_lower"]["certificate"]["certificate_kind"] == "lean_theorem"
+    assert c_12_3_5["certified"]["d_lower"]["certificate"]["lean_decl"] == "CertBounds.LinearReplay.q4_n12_k3_f4_linear"
+    hist_steps = [
+        h["bound"]["certificate"]["propagation"]
+        for h in c_12_3_5.get("history") or []
+        if h.get("direction") == "lower"
+        and h["bound"]["certificate"].get("certificate_kind") == "propagation_step"
+    ]
+    assert hist_steps[-1] == {
         "rule": "lengthening",
         "direction": "lower",
         "parent_cell_id": "q4-n11-k3",

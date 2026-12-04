@@ -396,7 +396,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     assert "lean:CertBounds.Cells.q4_n11_k3_d_upper" in drawer_11_3
     assert "UPPER UNCERTIFIED" not in drawer_11_3
     assert "L3 Lean 4" in drawer_11_3
-    assert "lean:CertBounds.Witnesses.q4_n11_k3_d_lower" in drawer_11_3
+    assert "lean:CertBounds.Witnesses.q4_n11_k3_hermitian" in drawer_11_3
     assert "Claimed d_lower scope (uncertified):" not in drawer_11_3
     assert "codetables" not in drawer_11_3.lower() and "grassl" not in drawer_11_3.lower()
     assert "Left-to-solve status" in drawer_11_3

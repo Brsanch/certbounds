@@ -9,25 +9,30 @@ default_family: additive_stabilizer
 certified:
   d_lower:
     value: 5
-    trust_level: L2
-    verification_id: prop:lengthen-q4-n17-k3-to-q4-n18-k3
+    trust_level: L3
+    verification_id: lean:CertBounds.LinearReplay.q4_n18_k3_f4_linear
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n17-k3 yields degenerate
-        fq_linear_stabilizer [[18, 3, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: >-
+        Lean 4 kernel-checked F_4-linear degenerate lower bound d >= 5 for [[18, 3]]_4
+        (CertBounds.F4Linear.LinearLowerBound 18 3 5: there is an additive stabilizer code whose stabilizer is closed
+        under multiplication by omega in F_4 and every element of N(S) \ S has weight >= 5), by the F_4-linear replay
+        (CertBounds.LinearReplay) of the recorded chain lengthening q4-n11-k3 -> q4-n12-k3, lengthening q4-n12-k3 ->
+        q4-n13-k3, lengthening q4-n13-k3 -> q4-n14-k3, lengthening q4-n14-k3 -> q4-n15-k3, lengthening q4-n15-k3 ->
+        q4-n16-k3, lengthening q4-n16-k3 -> q4-n17-k3, lengthening q4-n17-k3 -> q4-n18-k3, starting from the
+        Hermitian-family seed q4-n11-k3. Lengthening, puncturing, and subcode are proved to preserve omega-closure;
+        standard axioms only.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q4-n17-k3
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.LinearReplay.q4_n18_k3_f4_linear
+      lean_commit: 64858ad8cb8a31fea1eb73727f920fbcb4aa5a79
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-04T15:30:00Z'
 history:
   - direction: lower
     superseded_at: '2026-12-03T00:00:00Z'
@@ -42,6 +47,30 @@ history:
         proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n17-k3 yields
           degenerate additive_stabilizer [[18, 3, >=5]]_4; checked by the CertBounds propagation validator
           (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q4-n17-k3
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-04T15:30:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:lengthen-q4-n17-k3-to-q4-n18-k3
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: >-
+          Verified lengthening (lower) propagation from CI-certified premise cell q4-n17-k3 yields degenerate
+          fq_linear_stabilizer [[18, 3, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
       certificate:
         certificate_kind: propagation_step
         propagation:

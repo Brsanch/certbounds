@@ -126,12 +126,14 @@ def l3_obligation(
     q: Any,
     n: Any,
     k: Any,
+    superseded: bool = False,
 ) -> dict[str, Any]:
     """Return the comparator obligation for an L3 pointer or raise L3Unsupported."""
     kind = cert_ptr.get("certificate_kind")
     if kind == "lean_theorem":
         return _lean_theorem_lower_obligation(
-            cert_ptr=cert_ptr, scope=scope, bound_value=bound_value, direction=direction, q=q, n=n, k=k
+            cert_ptr=cert_ptr, scope=scope, bound_value=bound_value, direction=direction, q=q, n=n, k=k,
+            superseded=superseded,
         )
     if kind != "closed_form_bound":
         raise L3Unsupported(
@@ -179,6 +181,58 @@ def l3_obligation(
     }
 
 
+# Refined (family-aware) lower-bound statements at q = 4.  The F4-linear predicates
+# (`CertBounds.F4Linear.Linear*LowerBound`) additionally require the stabilizer to be
+# closed under multiplication by omega; the Hermitian predicate additionally requires the
+# stabilizer to be the psi-image of an F16-linear Hermitian self-orthogonal subspace.
+LINEAR_STATEMENT_Q = 4
+F4_LINEAR_SCOPE_FAMILIES = frozenset({"fq_linear_stabilizer", "css", "graph_state"})
+HERMITIAN_SCOPE_FAMILIES = frozenset({"fq2_hermitian"})
+
+
+def linear_canonical_statement(n: int, k: int, value: int, distance_mode: str = "degenerate") -> str:
+    """Canonical F4-linear Lean statement for a q = 4 lower bound."""
+    if distance_mode == "pure":
+        return f"CertBounds.F4Linear.LinearPureLowerBound {n} {k} {value}"
+    return f"CertBounds.F4Linear.LinearLowerBound {n} {k} {value}"
+
+
+def hermitian_canonical_statement(n: int, k: int, value: int, distance_mode: str = "degenerate") -> str:
+    """Canonical Hermitian-family Lean statement for a q = 4 lower bound."""
+    if distance_mode != "pure":
+        raise L3Unsupported(
+            "Hermitian-family Lean statements are wired only for scope.distance_mode 'pure'"
+        )
+    return f"CertBounds.F4Linear.HermitianPureLowerBound {n} {k} {value}"
+
+
+def linear_witness_decl_name(q: int, n: int, k: int) -> str:
+    return f"CertBounds.Witnesses.q{q}_n{n}_k{k}_f4_linear"
+
+
+def linear_replay_decl_name(q: int, n: int, k: int) -> str:
+    return f"CertBounds.LinearReplay.q{q}_n{n}_k{k}_f4_linear"
+
+
+def hermitian_witness_decl_name(q: int, n: int, k: int) -> str:
+    return f"CertBounds.Witnesses.q{q}_n{n}_k{k}_hermitian"
+
+
+def lower_statement_kind(scope: Mapping[str, Any], q: Any) -> str:
+    """Which Lean statement family a lower-bound scope must be matched against.
+
+    Returns "additive", "f4_linear", or "hermitian".  Only q = 4 scopes narrower than
+    additive are refined; every other scope keeps the additive statement.
+    """
+    fam = scope.get("code_family")
+    if q == LINEAR_STATEMENT_Q:
+        if fam in HERMITIAN_SCOPE_FAMILIES:
+            return "hermitian"
+        if fam in F4_LINEAR_SCOPE_FAMILIES:
+            return "f4_linear"
+    return "additive"
+
+
 def witness_decl_name(q: int, n: int, k: int) -> str:
     """Pinned declaration name for a Lean-checked constructive lower-bound witness."""
     return f"CertBounds.Witnesses.q{q}_n{n}_k{k}_d_lower"
@@ -189,7 +243,11 @@ def replay_decl_name(q: int, n: int, k: int) -> str:
     return f"CertBounds.Replay.q{q}_n{n}_k{k}_d_lower"
 
 
-def allowed_lower_decl_names(q: int, n: int, k: int) -> tuple[str, ...]:
+def allowed_lower_decl_names(q: int, n: int, k: int, kind: str = "additive") -> tuple[str, ...]:
+    if kind == "f4_linear":
+        return (linear_witness_decl_name(q, n, k), linear_replay_decl_name(q, n, k))
+    if kind == "hermitian":
+        return (hermitian_witness_decl_name(q, n, k),)
     return (witness_decl_name(q, n, k), replay_decl_name(q, n, k))
 
 
@@ -202,6 +260,7 @@ def _lean_theorem_lower_obligation(
     q: Any,
     n: Any,
     k: Any,
+    superseded: bool = False,
 ) -> dict[str, Any]:
     """Obligation for an L3 `lean_theorem` d_lower bound (fails closed otherwise).
 
@@ -244,15 +303,34 @@ def _lean_theorem_lower_obligation(
     if scope.get("assumptions"):
         raise L3Unsupported("scope.assumptions must be empty")
     decl = cert_ptr.get("lean_decl")
-    expected = allowed_lower_decl_names(q, n, k)
+    if superseded:
+        # A superseded (history) L3 record is checked against the statement it was
+        # certified with, which is named by its own declaration.  The active record is
+        # always held to the statement required by its scope family.
+        if isinstance(decl, str) and decl.endswith("_hermitian"):
+            kind = "hermitian"
+        elif isinstance(decl, str) and decl.endswith("_f4_linear"):
+            kind = "f4_linear"
+        else:
+            kind = "additive"
+    else:
+        kind = lower_statement_kind(scope, q)
+    expected = allowed_lower_decl_names(q, n, k, kind)
     if decl not in expected:
         raise L3Unsupported(
-            f"lean_decl={decl!r} does not match a pinned lower-bound declaration for this cell "
-            f"({', '.join(expected)})"
+            f"lean_decl={decl!r} does not match a pinned {kind} lower-bound declaration for this cell "
+            f"({', '.join(expected)}); the scope family {scope.get('code_family')!r} requires the "
+            f"{kind} Lean statement"
         )
+    if kind == "hermitian":
+        statement = hermitian_canonical_statement(n, k, bound_value, mode)
+    elif kind == "f4_linear":
+        statement = linear_canonical_statement(n, k, bound_value, mode)
+    else:
+        statement = canonical_statement(q, n, k, "lower", bound_value, mode)
     return {
         "lean_decl": decl,
-        "statement": canonical_statement(q, n, k, "lower", bound_value, mode),
+        "statement": statement,
         "direction": "lower",
         "q": q,
         "n": n,
@@ -303,6 +381,7 @@ def collect_cell_obligations(repo_root: Path) -> tuple[list[dict[str, Any]], lis
                     q=params.get("q"),
                     n=params.get("n"),
                     k=params.get("k"),
+                    superseded=pointer.startswith("/history/"),
                 )
             except L3Unsupported as exc:
                 errors.append(f"{label}{pointer}: {exc}")

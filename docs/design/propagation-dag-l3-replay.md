@@ -162,6 +162,19 @@ linear-family route is used. An additive existence theorem can always target
 the broader additive family, but cannot silently supply narrower-family
 claims. Lengthening has its own existing family-closure restrictions.
 
+At `q = 4` the refined predicate is `F4Linear.LinearHasCodeWithPurity`, which
+adds `OmegaClosed C.S` to the same-witness distance/purity predicate. The
+linear rule lemmas (`LinearPropagation.lean`) keep the additive distance and
+purity arithmetic and guards, and additionally show that the chosen
+constructions are ω-closed: the Z-type ancillary Lagrangian for lengthening,
+an isotropic F₄ line `span{v, ω v}` for subcode, and an ω-closed local
+Lagrangian between `S.comap insert` and `S.map last` for puncturing.
+`LinearReplayQ4.lean` mirrors `ReplayQ4.lean`; the registry binding checks
+that both replays have the same nodes, steps and seeds. The L3 obligation for
+a lower bound is generated from the scope family, so an
+`fq_linear_stabilizer` scope requires a linear declaration and an
+`fq2_hermitian` scope requires the Hermitian-family declaration.
+
 ## Certificate format and replay invariant
 
 Use a finite seed enumeration tied to actual Lean declarations, with a

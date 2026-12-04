@@ -17,8 +17,12 @@ propagation chain the registry records. This module closes that gap structurally
   distances and distance modes, and it requires every ancestor of a derived L3 replay bound
   to be an L3 ``lean_theorem`` lower bound in the registry.
 
-Any mismatch fails closed. The Lean theorems prove additive-family existence; this module
-does not claim anything about F_4-linear families (see ``family_scope_warnings``).
+Any mismatch fails closed. The additive replay (`ReplayQ4.lean`) proves additive-family
+existence. The F4-linear replay (`LinearReplayQ4.lean`) mirrors it node for node and proves
+F4-linear existence (``F4Linear.Linear*LowerBound``). ``linear_family_problems`` fails
+closed when an L3 ``lean_theorem`` lower bound on a replay node is proved by a Lean
+statement whose family is broader than the recorded scope family (for example an additive
+statement under an ``fq_linear_stabilizer`` or ``fq2_hermitian`` scope).
 """
 
 from __future__ import annotations
@@ -29,8 +33,17 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 REPLAY_SOURCE = Path("lean/CertBounds/ReplayQ4.lean")
+LINEAR_REPLAY_SOURCE = Path("lean/CertBounds/LinearReplayQ4.lean")
 REPLAY_DECL_PREFIX = "CertBounds.Replay."
+LINEAR_REPLAY_DECL_PREFIX = "CertBounds.LinearReplay."
 SEED_DECL_PREFIX = "CertBounds.Witnesses."
+
+# Statement kind -> (replay source, export namespace prefix).  ``additive`` is the
+# original replay (additive-family existence); ``f4_linear`` is the F4-linear refinement.
+REPLAY_SOURCES: dict[str, tuple[Path, str]] = {
+    "additive": (REPLAY_SOURCE, REPLAY_DECL_PREFIX),
+    "f4_linear": (LINEAR_REPLAY_SOURCE, LINEAR_REPLAY_DECL_PREFIX),
+}
 
 _NODE = r"(q\d+_n\d+_k\d+)"
 _META_RE = re.compile(
@@ -49,12 +62,12 @@ _WITH_PURITY_STEP_RE = re.compile(
 )
 _SEED_RE = re.compile(
     r"^theorem " + _NODE + r"_with_purity : " + _NODE + r"_meta\.Holds :=\s*"
-    r"of_pure (Witnesses\." + _NODE + r"_d_lower)",
+    r"of_pure (Witnesses\." + _NODE + r"_(?:d_lower|f4_linear))",
     re.M,
 )
 _EXPORT_RE = re.compile(
-    r"^theorem (" + _NODE + r"_d_lower) :\s*(CertBounds\.(?:Spec\.LowerBound|Pure\.PureLowerBound)"
-    r"(?:\s+\d+){5})\s*:=",
+    r"^theorem (" + _NODE + r"_(?:d_lower|f4_linear)) :\s*(CertBounds\.(?:(?:Spec\.LowerBound|Pure\.PureLowerBound)"
+    r"(?:\s+\d+){5}|F4Linear\.(?:LinearLowerBound|LinearPureLowerBound)(?:\s+\d+){3}))\s*:=",
     re.M,
 )
 
@@ -269,6 +282,9 @@ def replay_ancestors(graph: ReplayGraph, node: str) -> list[str]:
 def derived_l3_replay_problems(
     graph: ReplayGraph,
     cells: Mapping[str, Mapping[str, Any]],
+    *,
+    decl_prefix: str = REPLAY_DECL_PREFIX,
+    decl_suffix: str = "_d_lower",
 ) -> list[str]:
     """For every registry L3 lower bound proved by a Replay declaration, require L3 ancestors."""
     problems: list[str] = []
@@ -278,13 +294,17 @@ def derived_l3_replay_problems(
         if not b or b.get("trust_level") != "L3":
             continue
         decl = (b.get("certificate") or {}).get("lean_decl")
-        if not isinstance(decl, str) or not decl.startswith(REPLAY_DECL_PREFIX):
+        if not isinstance(decl, str):
+            continue
+        if decl.startswith(decl_prefix):
+            suffix = decl_suffix
+        else:
             continue
         rn = by_cell.get(cid)
         if rn is None or rn.export_statement is None:
             problems.append(f"{cid}: L3 replay declaration {decl} has no exported replay theorem")
             continue
-        if decl != f"{REPLAY_DECL_PREFIX}{rn.node}_d_lower":
+        if decl != f"{decl_prefix}{rn.node}{suffix}":
             problems.append(f"{cid}: lean_decl {decl} does not name this cell's replay theorem")
         for anc in replay_ancestors(graph, rn.node):
             anc_cell = cells.get(graph.nodes[anc].cell_id)
@@ -292,6 +312,56 @@ def derived_l3_replay_problems(
                 problems.append(
                     f"{cid}: ancestor {graph.nodes[anc].cell_id} in the replay chain is not an L3 lean_theorem lower bound"
                 )
+    return problems
+
+
+def _plain_cells(
+    cells: Mapping[str, tuple[str, Mapping[str, Any]]] | Mapping[str, Mapping[str, Any]],
+) -> dict[str, Mapping[str, Any]]:
+    plain: dict[str, Mapping[str, Any]] = {}
+    for cid, value in cells.items():
+        if isinstance(value, tuple) and len(value) == 2 and isinstance(value[1], Mapping):
+            plain[cid] = value[1]
+        elif isinstance(value, Mapping):
+            plain[cid] = value
+    return plain
+
+
+def statement_for_kind(kind: str, canonical_statement: Any) -> Any:
+    """Canonical-statement generator for a replay flavour."""
+    from certbounds.lean_l3 import hermitian_canonical_statement, linear_canonical_statement
+
+    if kind == "f4_linear":
+        def gen(q: Any, n: int, k: int, direction: str, value: int, mode: str = "degenerate") -> str:
+            if direction != "lower":
+                raise ValueError("linear replay statements are lower bounds")
+            return linear_canonical_statement(n, k, value, mode)
+        return gen
+    if kind == "hermitian":
+        def gen_h(q: Any, n: int, k: int, direction: str, value: int, mode: str = "degenerate") -> str:
+            if direction != "lower":
+                raise ValueError("Hermitian statements are lower bounds")
+            return hermitian_canonical_statement(n, k, value, mode)
+        return gen_h
+    return canonical_statement
+
+
+def graph_agreement_problems(additive: ReplayGraph, linear: ReplayGraph) -> list[str]:
+    """The F4-linear replay must mirror the additive replay's nodes, steps and seeds."""
+    problems: list[str] = []
+    if set(additive.nodes) != set(linear.nodes):
+        missing = sorted(set(additive.nodes) - set(linear.nodes))
+        extra = sorted(set(linear.nodes) - set(additive.nodes))
+        problems.append(f"linear replay node set differs (missing {missing}, extra {extra})")
+    for node in sorted(set(additive.nodes) & set(linear.nodes)):
+        a, b = additive.nodes[node], linear.nodes[node]
+        for attr in ("n", "k", "d", "purity", "pure_mode", "rule", "parent"):
+            if getattr(a, attr) != getattr(b, attr):
+                problems.append(
+                    f"{node}: linear replay {attr}={getattr(b, attr)!r} differs from additive replay {getattr(a, attr)!r}"
+                )
+        if (a.seed_decl is None) != (b.seed_decl is None):
+            problems.append(f"{node}: linear replay seed status differs from additive replay")
     return problems
 
 
@@ -308,27 +378,120 @@ def replay_diagnostics(
     from certbounds.diagnostics import Diagnostic
     from certbounds.lean_l3 import canonical_statement
 
-    source = repo_root / REPLAY_SOURCE
-    if not source.is_file():
-        return []
-    plain: dict[str, Mapping[str, Any]] = {}
-    for cid, value in cells.items():
-        if isinstance(value, tuple) and len(value) == 2 and isinstance(value[1], Mapping):
-            plain[cid] = value[1]
-        elif isinstance(value, Mapping):
-            plain[cid] = value
-    graph = parse_replay_source(source.read_text(encoding="utf-8"))
-    problems = check_replay_against_registry(graph, plain, canonical_statement=canonical_statement)
-    problems += derived_l3_replay_problems(graph, plain)
-    return [
-        Diagnostic(
-            path=str(REPLAY_SOURCE),
-            location="replay",
-            code="lean_replay_mismatch",
-            message=msg,
+    plain = _plain_cells(cells)
+    graphs: dict[str, ReplayGraph] = {}
+    out: list[Any] = []
+    for kind, (rel, prefix) in REPLAY_SOURCES.items():
+        source = repo_root / rel
+        if not source.is_file():
+            continue
+        graph = parse_replay_source(source.read_text(encoding="utf-8"))
+        graphs[kind] = graph
+        problems = check_replay_against_registry(
+            graph, plain, canonical_statement=statement_for_kind(kind, canonical_statement)
         )
-        for msg in problems
-    ]
+        problems += derived_l3_replay_problems(
+            graph,
+            plain,
+            decl_prefix=prefix,
+            decl_suffix="_f4_linear" if kind == "f4_linear" else "_d_lower",
+        )
+        out += [
+            Diagnostic(path=str(rel), location="replay", code="lean_replay_mismatch", message=msg)
+            for msg in problems
+        ]
+    if "additive" in graphs and "f4_linear" in graphs:
+        out += [
+            Diagnostic(
+                path=str(LINEAR_REPLAY_SOURCE),
+                location="replay",
+                code="lean_replay_mismatch",
+                message=msg,
+            )
+            for msg in graph_agreement_problems(graphs["additive"], graphs["f4_linear"])
+        ]
+    if "f4_linear" in graphs:
+        out += [
+            Diagnostic(
+                path=str(LINEAR_REPLAY_SOURCE),
+                location="replay",
+                code="lean_replay_family_scope",
+                message=msg,
+            )
+            for msg in linear_family_problems(graphs["f4_linear"], plain)
+        ]
+    return out
+
+
+def _bound_statement_kind(bound: Mapping[str, Any], q: Any) -> str | None:
+    """Statement kind proved by an L3 lean_theorem lower bound, from its declaration."""
+    if bound.get("trust_level") != "L3":
+        return None
+    cert = bound.get("certificate") or {}
+    if cert.get("certificate_kind") != "lean_theorem":
+        return None
+    decl = cert.get("lean_decl")
+    if not isinstance(decl, str):
+        return None
+    if decl.endswith("_hermitian"):
+        return "hermitian"
+    if decl.endswith("_f4_linear"):
+        return "f4_linear"
+    if decl.endswith("_d_lower"):
+        return "additive"
+    return None
+
+
+# Statement kinds that justify a registry scope family (q = 4).
+_KIND_COVERS: dict[str, frozenset[str]] = {
+    "hermitian": frozenset({"fq2_hermitian", "fq_linear_stabilizer", "css", "graph_state", "additive_stabilizer", "general_quantum"}),
+    "f4_linear": frozenset({"fq_linear_stabilizer", "css", "graph_state", "additive_stabilizer", "general_quantum"}),
+    "additive": frozenset({"additive_stabilizer", "general_quantum"}),
+}
+
+
+def linear_family_problems(
+    linear: ReplayGraph, cells: Mapping[str, Mapping[str, Any]]
+) -> list[str]:
+    """Family-scope check for L3 lower bounds on linear-replay nodes (q = 4).
+
+    An L3 ``lean_theorem`` lower bound must be proved by a Lean statement whose family is
+    at least as narrow as the recorded scope family: an ``fq_linear_stabilizer`` scope
+    needs an F4-linear (or Hermitian) statement, and an ``fq2_hermitian`` scope needs a
+    Hermitian-family statement.  A derived linear replay bound additionally needs every
+    ancestor's L3 statement to justify the ancestor's own recorded family.
+    """
+    problems: list[str] = []
+    for node, rn in sorted(linear.nodes.items()):
+        cell = cells.get(rn.cell_id)
+        b = _lower(cell or {})
+        if not b:
+            continue
+        q = ((cell or {}).get("parameters") or {}).get("q")
+        if q != 4:
+            continue
+        kind = _bound_statement_kind(b, q)
+        if kind is None:
+            continue
+        fam = (b.get("scope") or {}).get("code_family")
+        if fam is not None and fam not in _KIND_COVERS[kind]:
+            problems.append(
+                f"{rn.cell_id}: L3 lower bound proved by a {kind} Lean statement does not justify "
+                f"scope.code_family={fam}"
+            )
+        decl = (b.get("certificate") or {}).get("lean_decl")
+        if isinstance(decl, str) and decl.startswith(LINEAR_REPLAY_DECL_PREFIX) and rn.rule is not None:
+            for anc in replay_ancestors(linear, node):
+                anc_cell = cells.get(linear.nodes[anc].cell_id) or {}
+                anc_b = _lower(anc_cell)
+                anc_kind = _bound_statement_kind(anc_b or {}, (anc_cell.get("parameters") or {}).get("q"))
+                anc_fam = ((anc_b or {}).get("scope") or {}).get("code_family")
+                if anc_kind is None or (anc_fam is not None and anc_fam not in _KIND_COVERS[anc_kind]):
+                    problems.append(
+                        f"{rn.cell_id}: ancestor {linear.nodes[anc].cell_id} has no L3 statement justifying "
+                        f"its scope family {anc_fam!r}"
+                    )
+    return problems
 
 
 def family_scope_warnings(

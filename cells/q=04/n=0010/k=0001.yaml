@@ -9,25 +9,27 @@ default_family: additive_stabilizer
 certified:
   d_lower:
     value: 5
-    trust_level: L2
-    verification_id: prop:lengthen-q4-n9-k1-to-q4-n10-k1
+    trust_level: L3
+    verification_id: lean:CertBounds.LinearReplay.q4_n10_k1_f4_linear
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Single-ququart ancilla Z-lengthening from CI-certified F_4-linear [[9, 1, 5]]_4 premise cell q4-n9-k1 yields
-        degenerate F_4-linear [[10, 1, >=5]]_4.
+      proves: >-
+        Lean 4 kernel-checked F_4-linear degenerate lower bound d >= 5 for [[10, 1]]_4
+        (CertBounds.F4Linear.LinearLowerBound 10 1 5: there is an additive stabilizer code whose stabilizer is closed
+        under multiplication by omega in F_4 and every element of N(S) \ S has weight >= 5), by the F_4-linear replay
+        (CertBounds.LinearReplay) of the recorded chain lengthening q4-n9-k1 -> q4-n10-k1, starting from the F_4-linear
+        seed q4-n9-k1. Lengthening, puncturing, and subcode are proved to preserve omega-closure; standard axioms only.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q4-n9-k1
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.LinearReplay.q4_n10_k1_f4_linear
+      lean_commit: 64858ad8cb8a31fea1eb73727f920fbcb4aa5a79
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-01T22:00:00Z'
+    verified_at: '2026-12-04T15:30:00Z'
   d_upper:
     value: 5
     trust_level: L3
@@ -48,5 +50,29 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T15:30:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:lengthen-q4-n9-k1-to-q4-n10-k1
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: >-
+          Single-ququart ancilla Z-lengthening from CI-certified F_4-linear [[9, 1, 5]]_4 premise cell q4-n9-k1 yields
+          degenerate F_4-linear [[10, 1, >=5]]_4.
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q4-n9-k1
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-01T22:00:00Z'
 disputes: []
