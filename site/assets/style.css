@@ -919,3 +919,25 @@ code,
 .badge-new-record { display: inline-block; padding: 0.05rem 0.45rem; border-radius: 0.6rem; background: #b45309; color: #fff; font-weight: 600; font-size: 0.8rem; }
 .new-record { margin: 0.25rem 0 0.5rem; }
 .prov-chain { display: block; margin-top: 0.15rem; }
+
+/* Collapsed populated-cell chips: only seed witnesses and exact cells are shown by default. */
+.quick-jump-more {
+  display: contents;
+}
+
+.quick-jump-more[open] > .quick-jump-more-chips {
+  flex-basis: 100%;
+}
+
+.quick-jump-more > summary {
+  cursor: pointer;
+  display: inline-block;
+  padding: 2px 0;
+}
+
+.quick-jump-more-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}

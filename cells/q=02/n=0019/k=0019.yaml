@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q2-n19-k19
+parameters:
+  q: 2
+  n: 19
+  k: 19
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 1
+    trust_level: L2
+    verification_id: sha256:9ac68072d3b4272b6b8ecf0757c7e2862ad1f4b97d9290d8915be338ea4efbeb
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: >-
+        Trivial [[19, 19, 1]]_2 code: the zero stabilizer (no generators, the full space is encoded), which is F_2-linear. Every nonzero Pauli operator has qudit weight at least 1, so d >= 1. Checked by stabilizer validation and a cake_lpr-verified binary LRAT proof of the distance-1 UNSAT instance.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:9ac68072d3b4272b6b8ecf0757c7e2862ad1f4b97d9290d8915be338ea4efbeb
+      lrat_sha256: sha256:8cd7608dabe9d3657bb3270cd5a679a5b006f753f4eaf378ab90e9f7dc279370
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+  d_upper:
+    value: 1
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q2_n19_k19_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: >-
+        Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[19, 19]]_2 gives d <= 1.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q2_n19_k19_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+history: []
+disputes: []

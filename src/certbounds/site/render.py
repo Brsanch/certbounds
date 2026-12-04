@@ -34,6 +34,10 @@ from certbounds.site.data import (
 )
 
 _EXTERNAL_HTTP_RE = re.compile(r"^https?://[^\s\"'<>]+$")
+
+# Chip bar: seed/exact chips are shown inline only when there are at most this many.
+QUICK_CHIP_INLINE_MAX = 30
+
 _Q_DIM_LABELS: dict[int, str] = {
     2: "qubit",
     3: "qutrit",
@@ -1062,13 +1066,42 @@ def render_grid_page(
 
     quick_jump_html = ""
     if populated:
-        chips = "".join(
-            f'<a class="quick-chip state-{_e(c.state)}" href="{_e(base)}q{_e(c.q)}/n{_e(c.n)}/k{_e(c.k)}/" '
-            f'data-cell-id="{_e(c.cell_id)}">{_e(c.cell_id)} '
-            f'({_e(dataset.left_to_solve[c.cell_id].label)})</a>'
-            for c in populated
-        )
-        quick_jump_html = f'<div class="quick-jump"><span>Populated q={_e(q)} cells:</span> {chips}</div>'
+        def chip(c: CellSummary, hidden: bool) -> str:
+            return (
+                f'<a class="quick-chip state-{_e(c.state)}" href="{_e(base)}q{_e(c.q)}/n{_e(c.n)}/k{_e(c.k)}/" '
+                f'data-cell-id="{_e(c.cell_id)}"{" data-chip-extra=\"true\"" if hidden else ""}>{_e(c.cell_id)} '
+                f'({_e(dataset.left_to_solve[c.cell_id].label)})</a>'
+            )
+
+        def is_default_chip(c: CellSummary) -> bool:
+            # Candidate inline chips: seed witnesses (a direct stabilizer_and_lrat
+            # certificate on either side) and cells that are exact-certified.
+            problem = dataset.left_to_solve.get(c.cell_id)
+            if problem is not None and problem.problem_status == "exact_certified":
+                return True
+            certified = (c.record or {}).get("certified") or {}
+            return any(
+                ((certified.get(side) or {}).get("certificate") or {}).get("certificate_kind")
+                == "stabilizer_and_lrat"
+                for side in ("d_lower", "d_upper")
+            )
+
+        inline_cells = [c for c in populated if is_default_chip(c)]
+        # Keep the grid above the fold: inline chips only when there are 30 or fewer.
+        if len(inline_cells) > QUICK_CHIP_INLINE_MAX:
+            inline_cells = []
+        collapsed_cells = [c for c in populated if c not in inline_cells]
+        chips = "".join(chip(c, False) for c in inline_cells)
+        if collapsed_cells:
+            label = (f"Show all {len(populated)} populated cells ({len(collapsed_cells)} more)"
+                     if inline_cells else f"Show {len(populated)} populated cells")
+            chips += (
+                f'<details class="quick-jump-more"><summary>{label}</summary>'
+                '<div class="quick-jump-more-chips">'
+                + "".join(chip(c, True) for c in collapsed_cells)
+                + "</div></details>"
+            )
+        quick_jump_html = f'<div class="quick-jump">{chips}</div>'
     else:
         quick_jump_html = (
             f'<div class="empty-q-banner">'

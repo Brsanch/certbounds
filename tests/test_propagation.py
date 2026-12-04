@@ -296,3 +296,65 @@ class TestPropagationGraphAndCli:
         )
         assert proc_miss.returncode != 0
         assert "io_error" in proc_miss.stderr
+
+
+class TestSubcodePurityGuard:
+    """k = 1 -> k = 0 subcode (lower) needs a pure premise; an impure (degenerate) parent must fail."""
+
+    def _step(self, premise_mode: str, derived_mode: str, q: int = 4):
+        return validate_single_propagation_step(
+            rule="subcode",
+            direction="lower",
+            parent_params={"q": q, "n": 9, "k": 1},
+            premise_bound=_bound(5, code_family="fq_linear_stabilizer", distance_mode=premise_mode),
+            derived_params={"q": q, "n": 9, "k": 0},
+            derived_bound=_bound(5, code_family="fq_linear_stabilizer", distance_mode=derived_mode),
+        )
+
+    def test_pure_parent_pure_child_ok(self) -> None:
+        res = self._step("pure", "pure")
+        assert res.ok, res.reasons
+
+    def test_impure_parent_rejected(self) -> None:
+        res = self._step("degenerate", "pure")
+        assert not res.ok
+        assert any("premise distance_mode=='pure'" in r for r in res.reasons), res.reasons
+
+    def test_degenerate_derived_k0_rejected(self) -> None:
+        res = self._step("pure", "degenerate")
+        assert not res.ok
+        assert any("derived distance_mode=='pure'" in r for r in res.reasons), res.reasons
+
+    def test_subcode_k2_to_k1_degenerate_ok(self) -> None:
+        res = validate_single_propagation_step(
+            rule="subcode",
+            direction="lower",
+            parent_params={"q": 4, "n": 9, "k": 2},
+            premise_bound=_bound(4, code_family="fq_linear_stabilizer"),
+            derived_params={"q": 4, "n": 9, "k": 1},
+            derived_bound=_bound(4, code_family="fq_linear_stabilizer"),
+        )
+        assert res.ok, res.reasons
+
+    def test_graph_rejects_impure_parent_record(self) -> None:
+        def cell(cid, q, n, k, bound, prop=None):
+            b = {**bound, "verification_id": "prop:test" if prop else "sha256:" + "0" * 64}
+            if prop:
+                b["certificate"] = {"certificate_kind": "propagation_step", "propagation": prop}
+            return (cid + ".yaml", {
+                "schema_version": "1.2",
+                "record_type": "cell",
+                "cell_id": cid,
+                "parameters": {"q": q, "n": n, "k": k},
+                "certified": {"d_lower": b},
+            })
+
+        cells = {
+            "q4-n9-k1": cell("q4-n9-k1", 4, 9, 1,
+                             _bound(5, code_family="fq_linear_stabilizer", distance_mode="degenerate")),
+            "q4-n9-k0": cell("q4-n9-k0", 4, 9, 0,
+                             _bound(5, code_family="fq_linear_stabilizer", distance_mode="pure"),
+                             {"rule": "subcode", "direction": "lower", "parent_cell_id": "q4-n9-k1"}),
+        }
+        diags = validate_propagation_graph(cells)
+        assert diags, "impure k=1 parent must not certify a pure k=0 child"

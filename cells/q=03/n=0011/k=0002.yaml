@@ -28,5 +28,26 @@ claimed:
       proves: 'No pure or impure [[11, 2, 5]]_3 qutrit stabilizer code exists, closing d_max = 4 (not CI-rechecked: multi-case
         cover-tautology LRAT replay is not yet pinned, subcase4b_lrat.tar.xz ~83 MB + multi-GB u=5,6 proofs are excluded from
         git, and Lean QeccFarkas verifies the 29 Farkas LP dual subcases rather than the end-to-end theorem). Interim evidence: regenerated pure u=5 (151 of 155 classes) and pure u=6 (39 of the 49 non-analytic classes) CNF+LRAT bundles are recorded by hash in evidence/qutrit-stabilizer-ame/v1.1-manifest.json; they are not CI-checked and the case split is incomplete, so this bound stays uncertified.'
+certified:
+  d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:cc96176633ffe2773f4bbd2f25920aab45f7fe34035cd0f07fd1829931ff4506
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Explicit F_3-linear qutrit stabilizer with 9 generators (k=2), whose generator matrix was
+        obtained from a public table and verified independently, checked by stabilizer validation and a cake_lpr-verified
+        binary LRAT proof that no nontrivial logical operator has weight <= 3.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:cc96176633ffe2773f4bbd2f25920aab45f7fe34035cd0f07fd1829931ff4506
+      lrat_sha256: sha256:2b824e8f849315b34d85daac68817dd12d3d58f033b40d9c9dec17e9f12f9e93
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
 history: []
 disputes: []

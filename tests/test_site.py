@@ -214,7 +214,7 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     assert idx["totals"]["cells_with_certified_lower"] >= 20
     assert idx["totals"]["cells_with_certified_upper"] >= 15
     assert idx["totals"]["cells_exact_certified"] >= 11
-    assert idx["totals"]["cells_claimed_only"] >= 4
+    assert idx["totals"]["cells_claimed_only"] >= 2
     assert idx["totals"]["papers_total"] == expected_papers >= 2
     assert idx["totals"]["claims_total"] == expected_claims >= 16
     assert set(idx["by_q"].keys()) == {"2", "3", "4"}
@@ -290,8 +290,9 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
                 assert c["certified"] is None
                 assert c["is_exact_certified"] is False
         if q == 2:
-            assert grid["summary"]["cells_populated"] == 0
-            assert all(c["state"] == "empty" for c in grid["cells"])
+            # q=2 records are exactly the diagonal slots k = n and k = n - 1.
+            assert grid["summary"]["cells_populated"] == 60
+            assert all((c["k"] in (c["n"], c["n"] - 1)) == c["has_record"] for c in grid["cells"])
 
     # 5. /api/papers/<kind>/<id>.json schema validation for paper + claims
     for paper_rel in (
@@ -432,7 +433,8 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
         if q in (3, 4):
             assert 'class="grid-cell cell-exact"' in grid_html
         else:
-            assert 'class="grid-cell cell-exact"' not in grid_html
+            # q=2 now has exact diagonal cells (k = n, k = n - 1) with trivial L2 + L3 Singleton.
+            assert 'class="grid-cell cell-exact"' in grid_html
         assert f'data-q="{q}"' in grid_html
         # All 495 valid (n, k) links present in grid HTML
         cell_links = re.findall(r'class="grid-cell cell-[a-z-]+"', grid_html)
@@ -484,6 +486,187 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
             "q4-n16-k9": 4,
             "q4-n17-k8": 5,
             "q4-n18-k9": 5,
+        # Diagonal trivial codes: L2 stabilizer_and_lrat d >= 1 and L3 Singleton d <= 1.
+            "q2-n1-k0": 1,
+            "q2-n1-k1": 1,
+            "q2-n2-k1": 1,
+            "q2-n2-k2": 1,
+            "q2-n3-k2": 1,
+            "q2-n3-k3": 1,
+            "q2-n4-k3": 1,
+            "q2-n4-k4": 1,
+            "q2-n5-k4": 1,
+            "q2-n5-k5": 1,
+            "q2-n6-k5": 1,
+            "q2-n6-k6": 1,
+            "q2-n7-k6": 1,
+            "q2-n7-k7": 1,
+            "q2-n8-k7": 1,
+            "q2-n8-k8": 1,
+            "q2-n9-k8": 1,
+            "q2-n9-k9": 1,
+            "q2-n10-k9": 1,
+            "q2-n10-k10": 1,
+            "q2-n11-k10": 1,
+            "q2-n11-k11": 1,
+            "q2-n12-k11": 1,
+            "q2-n12-k12": 1,
+            "q2-n13-k12": 1,
+            "q2-n13-k13": 1,
+            "q2-n14-k13": 1,
+            "q2-n14-k14": 1,
+            "q2-n15-k14": 1,
+            "q2-n15-k15": 1,
+            "q2-n16-k15": 1,
+            "q2-n16-k16": 1,
+            "q2-n17-k16": 1,
+            "q2-n17-k17": 1,
+            "q2-n18-k17": 1,
+            "q2-n18-k18": 1,
+            "q2-n19-k18": 1,
+            "q2-n19-k19": 1,
+            "q2-n20-k19": 1,
+            "q2-n20-k20": 1,
+            "q2-n21-k20": 1,
+            "q2-n21-k21": 1,
+            "q2-n22-k21": 1,
+            "q2-n22-k22": 1,
+            "q2-n23-k22": 1,
+            "q2-n23-k23": 1,
+            "q2-n24-k23": 1,
+            "q2-n24-k24": 1,
+            "q2-n25-k24": 1,
+            "q2-n25-k25": 1,
+            "q2-n26-k25": 1,
+            "q2-n26-k26": 1,
+            "q2-n27-k26": 1,
+            "q2-n27-k27": 1,
+            "q2-n28-k27": 1,
+            "q2-n28-k28": 1,
+            "q2-n29-k28": 1,
+            "q2-n29-k29": 1,
+            "q2-n30-k29": 1,
+            "q2-n30-k30": 1,
+            "q3-n1-k0": 1,
+            "q3-n1-k1": 1,
+            "q3-n2-k1": 1,
+            "q3-n2-k2": 1,
+            "q3-n3-k2": 1,
+            "q3-n3-k3": 1,
+            "q3-n4-k3": 1,
+            "q3-n4-k4": 1,
+            "q3-n5-k4": 1,
+            "q3-n5-k5": 1,
+            "q3-n6-k5": 1,
+            "q3-n6-k6": 1,
+            "q3-n7-k6": 1,
+            "q3-n7-k7": 1,
+            "q3-n8-k7": 1,
+            "q3-n8-k8": 1,
+            "q3-n9-k8": 1,
+            "q3-n9-k9": 1,
+            "q3-n10-k9": 1,
+            "q3-n10-k10": 1,
+            "q3-n11-k10": 1,
+            "q3-n11-k11": 1,
+            "q3-n12-k11": 1,
+            "q3-n12-k12": 1,
+            "q3-n13-k12": 1,
+            "q3-n13-k13": 1,
+            "q3-n14-k13": 1,
+            "q3-n14-k14": 1,
+            "q3-n15-k14": 1,
+            "q3-n15-k15": 1,
+            "q3-n16-k15": 1,
+            "q3-n16-k16": 1,
+            "q3-n17-k16": 1,
+            "q3-n17-k17": 1,
+            "q3-n18-k17": 1,
+            "q3-n18-k18": 1,
+            "q3-n19-k18": 1,
+            "q3-n19-k19": 1,
+            "q3-n20-k19": 1,
+            "q3-n20-k20": 1,
+            "q3-n21-k20": 1,
+            "q3-n21-k21": 1,
+            "q3-n22-k21": 1,
+            "q3-n22-k22": 1,
+            "q3-n23-k22": 1,
+            "q3-n23-k23": 1,
+            "q3-n24-k23": 1,
+            "q3-n24-k24": 1,
+            "q3-n25-k24": 1,
+            "q3-n25-k25": 1,
+            "q3-n26-k25": 1,
+            "q3-n26-k26": 1,
+            "q3-n27-k26": 1,
+            "q3-n27-k27": 1,
+            "q3-n28-k27": 1,
+            "q3-n28-k28": 1,
+            "q3-n29-k28": 1,
+            "q3-n29-k29": 1,
+            "q3-n30-k29": 1,
+            "q3-n30-k30": 1,
+            "q4-n1-k0": 1,
+            "q4-n1-k1": 1,
+            "q4-n2-k1": 1,
+            "q4-n2-k2": 1,
+            "q4-n3-k2": 1,
+            "q4-n3-k3": 1,
+            "q4-n4-k3": 1,
+            "q4-n4-k4": 1,
+            "q4-n5-k4": 1,
+            "q4-n5-k5": 1,
+            "q4-n6-k5": 1,
+            "q4-n6-k6": 1,
+            "q4-n7-k6": 1,
+            "q4-n7-k7": 1,
+            "q4-n8-k7": 1,
+            "q4-n8-k8": 1,
+            "q4-n9-k8": 1,
+            "q4-n9-k9": 1,
+            "q4-n10-k9": 1,
+            "q4-n10-k10": 1,
+            "q4-n11-k10": 1,
+            "q4-n11-k11": 1,
+            "q4-n12-k11": 1,
+            "q4-n12-k12": 1,
+            "q4-n13-k12": 1,
+            "q4-n13-k13": 1,
+            "q4-n14-k13": 1,
+            "q4-n14-k14": 1,
+            "q4-n15-k14": 1,
+            "q4-n15-k15": 1,
+            "q4-n16-k15": 1,
+            "q4-n16-k16": 1,
+            "q4-n17-k16": 1,
+            "q4-n17-k17": 1,
+            "q4-n18-k17": 1,
+            "q4-n18-k18": 1,
+            "q4-n19-k18": 1,
+            "q4-n19-k19": 1,
+            "q4-n20-k19": 1,
+            "q4-n20-k20": 1,
+            "q4-n21-k20": 1,
+            "q4-n21-k21": 1,
+            "q4-n22-k21": 1,
+            "q4-n22-k22": 1,
+            "q4-n23-k22": 1,
+            "q4-n23-k23": 1,
+            "q4-n24-k23": 1,
+            "q4-n24-k24": 1,
+            "q4-n25-k24": 1,
+            "q4-n25-k25": 1,
+            "q4-n26-k25": 1,
+            "q4-n26-k26": 1,
+            "q4-n27-k26": 1,
+            "q4-n27-k27": 1,
+            "q4-n28-k27": 1,
+            "q4-n28-k28": 1,
+            "q4-n29-k28": 1,
+            "q4-n29-k29": 1,
+            "q4-n30-k29": 1,
+            "q4-n30-k30": 1,
         }
         if cell_id in exact_uppers:
             assert f"EXACT d = {exact_uppers[cell_id]}" in html_text, f"{cell_id} should be Exact"
@@ -1210,7 +1393,8 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(tmp_path: Path) -> 
     assert "official record certified 4 &lt;= d &lt;= 5" in cell_12_4_desc
 
     # A still-uncertified claimed-only cell must never call L0 an official record
-    cell_14_0_html = (out_dir / "q4" / "n14" / "k0" / "index.html").read_text(encoding="utf-8")
+    # q4-n14-k0 now has a certified L2 lower bound, so use q3-n11-k0 (claimed-only).
+    cell_14_0_html = (out_dir / "q3" / "n11" / "k0" / "index.html").read_text(encoding="utf-8")
     cell_14_0_desc = _extract_meta(cell_14_0_html, "name", "description") or ""
     assert "official record uncertified (no L2/L3 certificate)" in cell_14_0_desc
     assert "official record claimed" not in cell_14_0_desc

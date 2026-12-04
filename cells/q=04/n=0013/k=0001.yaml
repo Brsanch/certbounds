@@ -25,21 +25,21 @@ claimed:
       proves: Quantum Singleton upper bound d <= 7 for [[13, 1]]_4; F_16- and F_4-linear codes satisfy d <= 6 in linked claim doi:10.5281/zenodo.24613225#thm-3-qmds-classification-q4 while F_2-additive d = 7 remains open.
 certified:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L2
-    verification_id: prop:lengthen-q4-n12-k1-to-q4-n13-k1
+    verification_id: sha256:a907043449800338226fdc3ae462168514c6abea38533dc4907c13129c23f6bc
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n12-k1 yields degenerate
-        fq_linear_stabilizer [[13, 1, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Explicit F_4-linear stabilizer with 12 generators over F_4 (k=1), whose generator matrix was
+        obtained from a public table and verified independently; it is the stabilizer shortening at coordinate 14 of our
+        certified quasi-cyclic [[14, 0, 7]]_4 code (seed q4-n14-k0). Checked by stabilizer validation and a cake_lpr-verified
+        binary LRAT proof that no nontrivial logical operator has weight <= 5.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q4-n12-k1
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:a907043449800338226fdc3ae462168514c6abea38533dc4907c13129c23f6bc
+      lrat_sha256: sha256:29b941fcdc09e50d66b5032b111444974ceff06f3b13d70deff83aa66d5a8bab
     credits:
       verification:
       - name: CertBounds M3 Checker
@@ -64,5 +64,28 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-02T04:13:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-03T00:00:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:lengthen-q4-n12-k1-to-q4-n13-k1
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n12-k1 yields degenerate
+          fq_linear_stabilizer [[13, 1, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q4-n12-k1
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

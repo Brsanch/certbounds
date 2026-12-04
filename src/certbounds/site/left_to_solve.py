@@ -295,6 +295,13 @@ def compute_left_to_solve(
                 add(q, n, k, "d_lower", BestBound(1, "computed", "trivial d >= 1", mode=mode))
                 if k >= 1:
                     add(q, n, k, "d_upper", BestBound((n - k) // 2 + 1, "computed", "quantum Singleton"))
+                else:
+                    # k = 0 default distance mode is pure; the pure-distance quantum
+                    # Singleton bound d <= floor(n/2)+1 is Lean-proved in
+                    # CertBounds.Pure.pure_singleton_upperBound (Rains, arXiv:quant-ph/9703048,
+                    # Theorem 2, pure case). Computed here, not certified.
+                    add(q, n, k, "d_upper", BestBound(n // 2 + 1, "computed",
+                                                      "pure-distance quantum Singleton", mode="pure"))
 
     while pending:
         key = pending.popleft()

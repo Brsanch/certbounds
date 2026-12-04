@@ -104,15 +104,20 @@ def test_solve_queue_preserves_legacy_gaps_and_orders_nulls_last():
     assert [r["gap_size"] for r in csv_rows] == [str(r["gap_size"]) if r["gap_size"] is not None else "" for r in rows]
 
 
-def test_empty_slots_use_only_trivial_and_k_positive_singleton():
+def test_empty_slots_use_trivial_lower_and_singleton_upper_including_pure_k0():
     slots = compute_left_to_solve({}, [], q_values=(2,), n_max=8)
     for s in slots.values():
         assert s.d_lower.value == 1
         assert not s.literature_citations
         assert s.source_status == "no literature bound recorded"
         if s.k == 0:
-            assert s.d_upper is None
-            assert s.problem_status == "open_nothing_known"
+            # Pure-distance quantum Singleton ceiling (Lean CertBounds.Pure).
+            assert s.d_upper is not None
+            assert s.d_upper.value == s.n // 2 + 1
+            assert s.d_upper.mode == "pure"
+            assert s.d_upper.basis == "pure-distance quantum Singleton"
+            expected = "closed_computed_needs_result" if s.gap_size == 0 else "open_gap"
+            assert s.problem_status == expected
         else:
             assert s.d_upper.value == (s.n - s.k) // 2 + 1
             expected = "closed_computed_needs_result" if s.gap_size == 0 else "open_gap"
@@ -167,8 +172,10 @@ def test_equal_value_pure_linear_premise_is_retained_for_q4_rules():
     assert slots["q4-n8-k1"].d_lower.value == 4
     assert slots["q4-n8-k1"].d_lower.kind == "literature"
     assert slots["q4-n9-k0"].d_lower.value == 5
-    assert slots["q4-n9-k0"].d_upper is None
-    assert slots["q4-n9-k0"].problem_status == "open_upper_unknown"
+    assert slots["q4-n9-k0"].d_upper.value == 5
+    assert slots["q4-n9-k0"].d_upper.kind == "computed"
+    # The lower side is the literature-derived pure subcode bound, so closure is literature.
+    assert slots["q4-n9-k0"].problem_status == "closed_literature_needs_result"
 
 
 def test_linked_claim_requires_matching_explicit_parameters_and_covering_scope():
@@ -205,7 +212,7 @@ def test_empty_slot_server_drawer_includes_status_and_computations():
     cell = summarize_cell(2, 30, 0, None)
     html = render_cell_drawer_section(cell, linked_claims=(), base="../", problem=dataset.left_to_solve[cell.cell_id])
     assert "Left-to-solve status" in html
-    assert "Open, nothing known" in html
+    assert "Open, gap = 15" in html  # q2-n30-k0: pure Singleton upper 16, trivial lower 1
     assert "trivial d &gt;= 1" in html
     assert "codetables.de/QECC.php" not in html
     assert "codetables-bar" not in html

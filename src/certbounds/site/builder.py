@@ -276,7 +276,9 @@ def build_site(
     grid_gzip_bytes: dict[int, int] = {}
     for q in V1_Q_VALUES:
         grid_feed = build_grid_feed(dataset, q)
-        raw = _dump_json_bytes(grid_feed)
+        # Compact encoding keeps the grid shard under the protocol's 40 KB gzipped cap
+        # now that every diagonal slot (k = n, k = n - 1) carries a full cell record.
+        raw = (json.dumps(grid_feed, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
         grid_gzip_bytes[q] = len(gzip.compress(raw, mtime=0))
         _write_bytes(f"api/grid-q{q}.json", raw)
 

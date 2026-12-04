@@ -27,24 +27,25 @@ certified:
   d_lower:
     value: 5
     trust_level: L2
-    verification_id: prop:lengthen-q4-n11-k2-to-q4-n12-k2
+    verification_id: sha256:1ef6f6065ab6372060cc16544d44a2e28803b171f3ac07da38f849ff39fa9f40
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Single-ququart ancilla Z-lengthening from CI-certified F_4-linear [[11, 2, 5]]_4 premise cell q4-n11-k2 yields
-        degenerate F_4-linear [[12, 2, >=5]]_4.
+      proves: Explicit F_4-linear stabilizer with 10 generators over F_4 (k=2), whose generator matrix was
+        obtained from a public table and verified independently; it is the stabilizer shortening at coordinates 13 and 14
+        of our certified [[14, 0, 7]]_4 code (seed q4-n14-k0), equivalently at coordinate 13 of our certified [[13, 1, 6]]_4
+        code. Checked by stabilizer validation and a cake_lpr-verified binary LRAT proof that no nontrivial logical
+        operator has weight <= 4.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q4-n11-k2
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:1ef6f6065ab6372060cc16544d44a2e28803b171f3ac07da38f849ff39fa9f40
+      lrat_sha256: sha256:8864a5945d30f0ac34365dd1c4e234c9983378869a988824830e5c554927fed6
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-01T22:00:00Z'
+    verified_at: '2026-12-03T00:00:00Z'
   d_upper:
     value: 6
     trust_level: L3
@@ -64,5 +65,28 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-02T04:13:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-03T00:00:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:lengthen-q4-n11-k2-to-q4-n12-k2
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Single-ququart ancilla Z-lengthening from CI-certified F_4-linear [[11, 2, 5]]_4 premise cell q4-n11-k2 yields
+          degenerate F_4-linear [[12, 2, >=5]]_4.
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q4-n11-k2
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-01T22:00:00Z'
 disputes: []
