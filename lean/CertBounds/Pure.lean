@@ -19,7 +19,7 @@ on `S`, giving `dim S = m n ≤ 2 m |Aᶜ| = 2 m (n - u)`, i.e. `u ≤ n - u`.
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum.Prime
-import CertBounds.Singleton
+import CertBounds.Symplectic
 
 namespace CertBounds.Pure
 
@@ -52,6 +52,26 @@ theorem lowerBound_of_pureLowerBound {p m n k d₀ : ℕ} (h : PureLowerBound p 
   exact ⟨C, fun v hv hnot => hC v hv (fun hz => hnot (hz ▸ C.S.zero_mem))⟩
 
 variable {p m n : ℕ} [Fact p.Prime]
+
+/-- At encoded dimension zero the stabilizer is its own normalizer. -/
+theorem normalizer_eq_self_of_k_eq_zero (C : AdditiveStabilizerCode p m n 0) :
+    normalizer C.S = C.S := by
+  apply (Submodule.eq_of_le_of_finrank_le (le_normalizer C) ?_).symm
+  rw [finrank_normalizer, C.rank, Nat.sub_zero]
+  have he : 2 * m * n = m*n + m*n := by ring
+  rw [he, Nat.add_sub_cancel_left]
+
+/-- The pure zero-dimensional lower bound measures nonzero stabilizer vectors,
+rather than the empty set of logical operators. -/
+theorem pureLowerBound_k0_iff {d : ℕ} :
+    PureLowerBound p m n 0 d ↔
+      ∃ C : AdditiveStabilizerCode p m n 0, PureDistAtLeast C.S d := by
+  constructor
+  · rintro ⟨C, h⟩
+    exact ⟨C, fun v hv hn => h v (le_normalizer C hv) hn⟩
+  · rintro ⟨C, h⟩
+    refine ⟨C, fun v hv hn => h v ?_ hn⟩
+    exact normalizer_eq_self_of_k_eq_zero C ▸ hv
 
 /-- Restriction of operators to the qudits in `X`. -/
 def restrict (X : Finset (Fin n)) :

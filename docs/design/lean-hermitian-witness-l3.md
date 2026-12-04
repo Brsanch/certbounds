@@ -1,7 +1,7 @@
 # Kernel replay of an F16 Hermitian witness
 
 The declaration `CertBounds.Witnesses.q4_n11_k3_d_lower` has the exact type
-`CertBounds.Spec.LowerBound 2 2 11 3 5`. The witness uses the Hermitian matrix
+`CertBounds.Pure.PureLowerBound 2 2 11 3 5`. The witness uses the Hermitian matrix
 in `sha256:a3f119a7cc222f6d0cfc56bbd2d0077c80965e94658df03ecaac8642ae19d047`.
 No registry record or Python certificate route is changed by these modules.
 
@@ -82,9 +82,17 @@ at least `t` coordinates. Choose a `t`-element subset of those zero
 coordinates, use coverage to find its certificate, and apply its checked
 left inverse to the dual-basis coefficient vector. All coefficients vanish,
 a contradiction. Thus every nonzero normalizer vector has weight at least
-`r+1`. The requested degenerate statement follows because a vector outside
-the stabilizer cannot be zero. The stronger theorem
-`q4_n11_k3_pure_normalizer` is exported for future purity-carrying replay.
+`r+1`, including stabilizer vectors. This is the pure statement exported by
+`q4_n11_k3_d_lower`. Its degenerate consequence follows from
+`Pure.lowerBound_of_pureLowerBound`, since an operator outside the stabilizer
+cannot be zero. The pointwise theorem `q4_n11_k3_pure_normalizer` describes
+the same normalizer distance for the explicit witness.
+
+At `k = 0`, `Pure.normalizer_eq_self_of_k_eq_zero` proves that the normalizer
+is the stabilizer itself, by nondegeneracy and dimension. The theorem
+`Pure.pureLowerBound_k0_iff` identifies the exported pure existence statement
+with a nonzero-stabilizer weight bound. No logical-distance statement at
+`k = 0` is used to certify pure distance.
 
 `Spec.lean` and `Comparator.lean` remain unchanged. Computational checks use
 constructive decidability and kernel `decide`. Classical linear algebra is
@@ -107,7 +115,9 @@ seconds; its inverse and coverage proofs each depended only on `propext`.
 `#print axioms CertBounds.Witnesses.q4_n11_k3_d_lower` reports exactly
 `[propext, Classical.choice, Quot.sound]`. The comparator emitted
 `CERTBOUNDS_L3_OK CertBounds.Witnesses.q4_n11_k3_d_lower` for
-`Spec.LowerBound 2 2 11 3 5` (exit 0; 3.66 seconds). The negative control
+`Spec.LowerBound 2 2 11 3 5` in that earlier run (exit 0; 3.66 seconds).
+The current exported type is the pure statement above; comparator validation
+for the current implementation must use that type. The negative control
 with distance 6 emitted `CERTBOUNDS_L3_FAIL` for a statement mismatch and
 exited 1. All computational obligations are discharged; there are no
 remaining proof gaps for this seed.
@@ -123,7 +133,51 @@ nonblocking findings were the missing house-playbook link in the agent
 entry file and the local feature branch having no upstream. No commits,
 tags, or pushes were made.
 
-Review form: implementation self-review and Lean kernel/comparator
-verification; independent review is left to the reviewer of this local
-worktree. Propagation remains a design only: no DAG replay or registry L3
-promotion is implemented here.
+## Additive witnesses and propagation
+
+`AdditiveWitness.lean` checks arbitrary binary stabilizer and normalizer
+bases on ququarts. A local symbol stores two X bits and two Z bits in the
+archived polynomial basis; these are Pauli labels, so multiplication in F16
+plays no role. The kernel checks the local symplectic table, both independent
+coordinate-rank certificates, isotropy, stabilizer/normalizer orthogonality,
+and the supplied stabilizer-in-normalizer coefficients. Dimension and
+nondegeneracy identify the candidate normalizer with the full complement.
+
+Information sets contain qudit lists, binary coordinate lists inside those
+qudits, and binary left inverses. Packed XOR evaluates matrix products; a
+proved bitwise identity connects the packed calculation to multiplication
+over F₂, and every cached packed restriction row is checked against the
+original decoded words. Coverage enumerates all length-`t` sublists. A
+low-weight normalizer element vanishes on one covered information set,
+whose inverse forces its coefficients to vanish. Both new seeds export
+`Pure.PureLowerBound`: `q4_n9_k1_d_lower` and `q4_n11_k2_d_lower`, with distance
+5. The two archived generator spans were independently recomputed over F₂.
+
+`PropagationReplay.lean` carries distance and stabilizer purity on one code
+witness. It treats `k = 0` by stabilizer weight, and represents infinite
+purity by `WithTop ℕ`. Lengthening uses a local Lagrangian direct summand;
+puncturing intersects with the inverse image of a local Lagrangian before
+deleting a coordinate, with proved normalizer lifting and rank-nullity;
+subcoding enlarges the stabilizer by `m` prime-field dimensions. A subcode
+reaching `k = 0` requires the parent purity to meet the child distance. The
+lengthening and subcode lemmas explicitly require valid `k ≤ n` parameters,
+which the pinned structure itself does not enforce. The construction lemmas
+also allow child distance zero; the registry step checker requires positive
+finite distances. The proofs work for
+prime `p`, including characteristic two.
+
+`ReplayQ4.lean` composes these rules along the 33 recorded descendant links.
+Its optional-parent step checker rejects missing premises, incorrect
+parameter/distance changes, incorrect modes, and insufficient parent purity.
+Every accepted step still requires a proof of the parent's existence. The
+exports are explicit compositions; there is no serialized indexed-DAG loader.
+Registry records and Python routing are handled separately.
+
+These proofs establish **additive-family existence**. They do not formalize
+an F₄ action or prove that the selected extensions/reductions preserve
+F₄ linearity. In particular, their canonical theorem types alone are not
+evidence for the narrower `fq_linear_stabilizer` labels on the current YAML
+records. No family-level L3 promotion is claimed here.
+
+Review form: implementation checks and Lean kernel/comparator verification.
+No independent mathematical review has run in this implementation pass.

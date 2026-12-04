@@ -12,3 +12,10 @@ import CertBounds.Cells
 import CertBounds.FiniteFields
 import CertBounds.HermitianWitness
 import CertBounds.Witnesses.Q4N11K3
+
+import CertBounds.AdditiveWitness
+import CertBounds.AdditiveBridges
+import CertBounds.Witnesses.Q4N9K1
+import CertBounds.Witnesses.Q4N11K2
+import CertBounds.PropagationReplay
+import CertBounds.ReplayQ4
