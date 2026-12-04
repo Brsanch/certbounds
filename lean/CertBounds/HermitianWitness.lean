@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 import CertBounds.FiniteFields
 import CertBounds.Singleton
+import CertBounds.Pure
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.List.Sublists
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -348,5 +349,14 @@ theorem sound {r t k : ℕ} (W : Data r t) (certs : List (InfoCert (r+t) t))
   apply normalizer_distance W hs certs hi hc v hv
   intro hz
   exact hnot (hz ▸ (stabilizer W).zero_mem)
+
+/-- Kernel-checked certificate replay implies the pure lower-bound predicate: every nonzero
+normalizer element has weight `≥ r + 1`. -/
+theorem sound_pure {r t k : ℕ} (W : Data r t) (certs : List (InfoCert (r+t) t))
+    (h : check W k certs = true) : Pure.PureLowerBound 2 2 (r+t) k (r+1) := by
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨hs, hrank⟩, hi⟩, hc⟩ := h
+  exact ⟨⟨stabilizer W, stabilizer_isotropic W hs, (stabilizer_rank W hs).trans hrank⟩,
+    normalizer_distance W hs certs hi hc⟩
 
 end CertBounds.HermitianWitness

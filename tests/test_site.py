@@ -384,7 +384,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     out_dir = tmp_path / "site_build"
     build_site(REPO_ROOT, out_dir=out_dir)
 
-    # q4-n11-k3: L2 d_lower=5 and Lean-comparator-checked L3 Singleton d_upper=5 -> Exact
+    # q4-n11-k3: Lean-kernel-checked L3 lean_theorem d_lower=5 and L3 Singleton d_upper=5 -> Exact
     drawer_11_3 = (out_dir / "cells" / "q4-n11-k3" / "index.html").read_text(encoding="utf-8")
     assert "Cell [[11, 3, d]]<sub>4</sub>" in drawer_11_3
     assert "q4-n11-k3" in drawer_11_3
@@ -392,7 +392,8 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     assert "L3 Singleton" in drawer_11_3
     assert "lean:CertBounds.Cells.q4_n11_k3_d_upper" in drawer_11_3
     assert "UPPER UNCERTIFIED" not in drawer_11_3
-    assert "L2 stab+LRAT" in drawer_11_3
+    assert "L3 Lean 4" in drawer_11_3
+    assert "lean:CertBounds.Witnesses.q4_n11_k3_d_lower" in drawer_11_3
     assert "Claimed d_lower scope (uncertified):" not in drawer_11_3
     assert "codetables" not in drawer_11_3.lower() and "grassl" not in drawer_11_3.lower()
     assert "Left-to-solve status" in drawer_11_3

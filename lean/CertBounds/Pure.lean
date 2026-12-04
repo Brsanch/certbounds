@@ -34,6 +34,23 @@ has pure distance `≥ u + 1`. -/
 def PureUpperBound (p m n u : ℕ) : Prop :=
   ∀ C : AdditiveStabilizerCode p m n 0, ¬ PureDistAtLeast C.S (u + 1)
 
+/-- Pure distance at least `d` for `k ≥ 1`: every nonzero element of the symplectic
+complement `N(S)` (stabilizer elements included) has qudit weight `≥ d`. This is the
+CertBounds `distance_mode: pure` convention for `k ≥ 1`. -/
+def NormalizerPureDistAtLeast {p m n : ℕ} (S : Submodule (ZMod p) (Pauli p m n)) (d : ℕ) : Prop :=
+  ∀ v : Pauli p m n, (∀ w ∈ S, symp w v = 0) → v ≠ 0 → d ≤ wt v
+
+/-- Lower bound `d ≥ d₀` with pure distance: some additive stabilizer `[[n, k]]_(p^m)` code
+has every nonzero normalizer element of weight `≥ d₀`. -/
+def PureLowerBound (p m n k d₀ : ℕ) : Prop :=
+  ∃ C : AdditiveStabilizerCode p m n k, NormalizerPureDistAtLeast C.S d₀
+
+/-- A pure lower bound is in particular a degenerate lower bound (`Spec.DistAtLeast`). -/
+theorem lowerBound_of_pureLowerBound {p m n k d₀ : ℕ} (h : PureLowerBound p m n k d₀) :
+    LowerBound p m n k d₀ := by
+  obtain ⟨C, hC⟩ := h
+  exact ⟨C, fun v hv hnot => hC v hv (fun hz => hnot (hz ▸ C.S.zero_mem))⟩
+
 variable {p m n : ℕ} [Fact p.Prime]
 
 /-- Restriction of operators to the qudits in `X`. -/

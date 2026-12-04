@@ -406,12 +406,25 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         "q4-n30-k30",
     }
     seen_l3: set[str] = set()
+    seen_l3_lower: set[str] = set()
     for cid, cell in cells.items():
         cert = cell.get("certified") or {}
         for side in ("d_lower", "d_upper"):
             if side not in cert:
                 continue
             if cert[side]["trust_level"] == "L3":
+                if side == "d_lower":
+                    # The only L3 lower bound is the Lean-kernel-checked constructive witness.
+                    params = cell["parameters"]
+                    assert cert[side]["certificate"]["certificate_kind"] == "lean_theorem", (
+                        f"{cid}.certified.d_lower: L3 lower only via lean_theorem"
+                    )
+                    assert cert[side]["certificate"]["lean_decl"] == (
+                        f"CertBounds.Witnesses.q{params['q']}_n{params['n']}_k{params['k']}_d_lower"
+                    )
+                    assert params["k"] >= 1
+                    seen_l3_lower.add(cid)
+                    continue
                 assert side == "d_upper", f"{cid}.certified.{side}: L3 only for Singleton d_upper"
                 params = cell["parameters"]
                 n_i, k_i = params["n"], params["k"]
@@ -428,6 +441,7 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
             else:
                 assert cert[side]["trust_level"] == "L2", f"{cid}.certified.{side} unexpected trust level"
     assert seen_l3 == l3_singleton_cells
+    assert seen_l3_lower == {"q4-n11-k3"}
     for claim_id, claim in claims.items():
         assert claim["highest_trust_level"] in {"L0", "L1", "L2"}, f"{claim_id} unexpected trust level"
         if claim["status"] == "literature-cited":
@@ -443,7 +457,14 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     # Required ququad cells
     c_11_3_5 = cells["q4-n11-k3"]
     assert c_11_3_5["certified"]["d_lower"]["value"] == 5
-    assert c_11_3_5["certified"]["d_lower"]["trust_level"] == "L2"
+    assert c_11_3_5["certified"]["d_lower"]["trust_level"] == "L3"
+    assert c_11_3_5["certified"]["d_lower"]["certificate"]["certificate_kind"] == "lean_theorem"
+    l2_history = [
+        e["bound"] for e in c_11_3_5.get("history", [])
+        if e.get("direction") == "lower" and e["bound"]["trust_level"] == "L2"
+    ]
+    assert len(l2_history) == 1
+    assert l2_history[0]["certificate"]["certificate_kind"] == "stabilizer_and_lrat"
     assert c_11_3_5["certified"]["d_lower"]["scope"]["code_family"] == "fq2_hermitian"
     assert c_11_3_5["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
     assert c_11_3_5["certified"]["d_upper"]["value"] == 5

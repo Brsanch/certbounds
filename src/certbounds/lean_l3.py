@@ -10,9 +10,17 @@ command in `lean/CertBounds/Comparator.lean`, to confirm that
 * its type is syntactically the generated statement, and
 * its axioms are a subset of {propext, Classical.choice, Quot.sound}.
 
-Only `closed_form_bound` / `quantum_singleton` upper bounds on `k >= 1` cells,
-scoped to `additive_stabilizer` with degenerate distance, are wired. Every
-other L3 pointer fails closed (`L3Unsupported`).
+Wired: `closed_form_bound` / `quantum_singleton` upper bounds (k = 0 uses the
+pure-distance Singleton statement in `CertBounds.Pure`), and `lean_theorem`
+d_lower bounds on `k >= 1` cells whose `lean_decl` is exactly
+`CertBounds.Witnesses.q<q>_n<n>_k<k>_d_lower`. Upper bounds are scoped to
+`additive_stabilizer` with degenerate distance. A `lean_theorem` d_lower bound
+may be scoped to any additive stabilizer family (`additive_stabilizer`,
+`fq_linear_stabilizer`, `fq2_hermitian`, `css`); a degenerate scope maps to
+`CertBounds.Spec.LowerBound p m n k d` and a pure scope maps to
+`CertBounds.Pure.PureLowerBound p m n k d` (every nonzero normalizer element has
+weight >= d). Every other L3 pointer fails closed (`L3Unsupported`), including
+`lean_theorem` at k = 0.
 """
 
 from __future__ import annotations
@@ -45,6 +53,12 @@ ALLOWED_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
 
 SUPPORTED_SCOPE_FAMILY = "additive_stabilizer"
 SUPPORTED_DISTANCE_MODE = "degenerate"
+# Additive stabilizer families whose codes are additive stabilizer codes in the
+# pinned Lean model (`CertBounds.Spec`), so a Lean witness existence statement
+# for additive stabilizer codes applies to a bound scoped to any of them.
+LOWER_WITNESS_SCOPE_FAMILIES = frozenset(
+    {"additive_stabilizer", "fq_linear_stabilizer", "fq2_hermitian", "css"}
+)
 LEAN_DECL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_']*(\.[A-Za-z_][A-Za-z0-9_']*)+$")
 _LINE_RE = re.compile(r"^(?P<file>[^:\n]*L3(?:Check|Mutants)\.lean):(?P<line>\d+):(?P<col>\d+): (?P<sev>error|info|warning): (?P<msg>.*)$")
 
@@ -77,7 +91,9 @@ def singleton_ceiling(n: int, k: int) -> int:
     return (n - k) // 2 + 1
 
 
-def canonical_statement(q: int, n: int, k: int, direction: str, value: int) -> str:
+def canonical_statement(
+    q: int, n: int, k: int, direction: str, value: int, distance_mode: str = "degenerate"
+) -> str:
     """Canonical Lean statement for a bound on cell (q, n, k), generated from parameters only."""
     pm = prime_power(q)
     if pm is None:
@@ -90,6 +106,8 @@ def canonical_statement(q: int, n: int, k: int, direction: str, value: int) -> s
             return f"CertBounds.Pure.PureUpperBound {p} {m} {n} {value}"
         return f"CertBounds.Spec.UpperBound {p} {m} {n} {k} {value}"
     if direction == "lower":
+        if distance_mode == "pure" and k >= 1:
+            return f"CertBounds.Pure.PureLowerBound {p} {m} {n} {k} {value}"
         return f"CertBounds.Spec.LowerBound {p} {m} {n} {k} {value}"
     raise L3Unsupported(f"unknown bound direction {direction!r}")
 
@@ -106,9 +124,13 @@ def l3_obligation(
 ) -> dict[str, Any]:
     """Return the comparator obligation for an L3 pointer or raise L3Unsupported."""
     kind = cert_ptr.get("certificate_kind")
+    if kind == "lean_theorem":
+        return _lean_theorem_lower_obligation(
+            cert_ptr=cert_ptr, scope=scope, bound_value=bound_value, direction=direction, q=q, n=n, k=k
+        )
     if kind != "closed_form_bound":
         raise L3Unsupported(
-            f"certificate_kind={kind!r} is not wired to the comparator (only closed_form_bound/quantum_singleton)"
+            f"certificate_kind={kind!r} is not wired to the comparator (only closed_form_bound/quantum_singleton and lean_theorem d_lower)"
         )
     formula = cert_ptr.get("bound_formula")
     if formula != "quantum_singleton":
@@ -145,6 +167,72 @@ def l3_obligation(
         "lean_decl": decl,
         "statement": statement,
         "direction": "upper",
+        "q": q,
+        "n": n,
+        "k": k,
+        "value": bound_value,
+    }
+
+
+def witness_decl_name(q: int, n: int, k: int) -> str:
+    """Pinned declaration name for a Lean-checked constructive lower-bound witness."""
+    return f"CertBounds.Witnesses.q{q}_n{n}_k{k}_d_lower"
+
+
+def _lean_theorem_lower_obligation(
+    *,
+    cert_ptr: Mapping[str, Any],
+    scope: Mapping[str, Any],
+    bound_value: Any,
+    direction: str | None,
+    q: Any,
+    n: Any,
+    k: Any,
+) -> dict[str, Any]:
+    """Obligation for an L3 `lean_theorem` d_lower bound (fails closed otherwise).
+
+    Wired only for `direction == "lower"` on `k >= 1` cells whose `lean_decl` is
+    exactly `CertBounds.Witnesses.q<q>_n<n>_k<k>_d_lower`. The scope family must be
+    an additive stabilizer family (the Lean statements quantify over additive
+    stabilizer codes, which contain every such family). A degenerate scope maps to
+    `CertBounds.Spec.LowerBound p m n k d`; a pure scope maps to
+    `CertBounds.Pure.PureLowerBound p m n k d`, which also requires nonzero
+    stabilizer elements to have weight >= d. Statements are generated from the
+    cell's own parameters and scope.
+    `k = 0` is rejected: `Spec.LowerBound` is vacuous there (the stabilizer is
+    Lagrangian, so `N(S) minus S` is empty) and pure k = 0 distance is not modelled in Spec.
+    """
+    if direction != "lower":
+        raise L3Unsupported("lean_theorem is wired to the comparator only for d_lower")
+    if not (_is_int(q) and _is_int(n) and _is_int(k)):
+        raise L3Unsupported("cell parameters must be integers")
+    if prime_power(q) is None:
+        raise L3Unsupported(f"q={q!r} is not a prime power")
+    if n < 1 or k < 0 or k > n:
+        raise L3Unsupported("lean_theorem d_lower requires n >= 1 and 0 <= k <= n")
+    if k == 0:
+        raise L3Unsupported(
+            "lean_theorem d_lower is not wired for k = 0 (Spec.LowerBound is vacuous there)"
+        )
+    if not _is_int(bound_value) or bound_value < 1:
+        raise L3Unsupported("bound value must be a positive integer")
+    if scope.get("code_family") not in LOWER_WITNESS_SCOPE_FAMILIES:
+        raise L3Unsupported(
+            f"scope.code_family={scope.get('code_family')!r}: the Lean lower-bound witness statements cover additive stabilizer families only"
+        )
+    mode = scope.get("distance_mode")
+    if mode not in {"degenerate", "pure"}:
+        raise L3Unsupported(f"scope.distance_mode={mode!r} must be 'degenerate' or 'pure'")
+    if scope.get("assumptions"):
+        raise L3Unsupported("scope.assumptions must be empty")
+    decl = cert_ptr.get("lean_decl")
+    expected = witness_decl_name(q, n, k)
+    if decl != expected:
+        raise L3Unsupported(f"lean_decl={decl!r} does not match the pinned witness declaration {expected!r} for this cell")
+    return {
+        "lean_decl": decl,
+        "statement": canonical_statement(q, n, k, "lower", bound_value, mode),
+        "direction": "lower",
         "q": q,
         "n": n,
         "k": k,
@@ -451,6 +539,9 @@ def render_cells_module(obligations: Iterable[Mapping[str, Any]]) -> str:
     ]
     seen = set()
     for ob in sorted(obligations, key=lambda o: o["lean_decl"]):
+        if ob.get("direction") != "upper":
+            # Witness lower bounds are hand-written modules (CertBounds.Witnesses.*), not generated.
+            continue
         if ob["lean_decl"] in seen:
             continue
         seen.add(ob["lean_decl"])

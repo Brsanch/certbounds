@@ -28,12 +28,33 @@
    - Other accepted certificate kinds, not used to lower a cell's `certified.d_upper`: `reproducible_run` (L1 pinned container rerun; not an official L2/L3 record).
 3. Scope honesty (`scope.code_family` & `scope.distance_mode`):
    - When k == 0 (stabilizer / graph / AME states), `distance_mode` MUST be `"pure"` (since N(S) = S); `graph_state` is valid only when k == 0.
-   - For prime-power qudits (e.g., q = 4), never conflate `fp_additive`, `fq_linear_stabilizer`, and `fq2_hermitian`. Narrower upper bounds belong in `subfamily_bounds`, never top-level `certified.d_upper`.
-4. Batched propagation: Always run `./certify propagate` so all implied lengthened, punctured, or subcoded child cells are included in the SAME commit and PR.
-5. Venue-free & neutral-tone policy (CI-enforced):
+   - For prime-power qudits (e.g., q = 4), never conflate `additive_stabilizer`, `fq_linear_stabilizer`, and `fq2_hermitian` (the `scope.code_family` enum is `general_quantum`, `additive_stabilizer`, `fq_linear_stabilizer`, `fq2_hermitian`, `css`, `graph_state`). Narrower upper bounds belong in `subfamily_bounds`, never top-level `certified.d_upper`.
+4. Purity through lower propagation (`pure_to`, an integer lower bound on the minimum weight of a nonzero stabilizer element; infinity for a trivial stabilizer):
+   - Lengthening adds a weight-one ancilla stabilizer and poisons purity (`pure_to = 1`).
+   - Puncturing gives `pure_to = max(1, parent_pure_to - 1)`.
+   - Subcode gives `pure_to = min(parent_pure_to, premise value)`.
+   - A subcode step from k = 1 into k = 0 needs `parent_pure_to >= d` (derived value), and the derived k = 0 bound must be pure.
+   - Pure k = 0 Singleton bound: `2(d - 1) <= n`.
+5. L3 `lean_theorem` for `d_lower` (constructive witness checked in the Lean kernel):
+   - The named theorem's type must be exactly the statement generated from the cell's parameters and scope, for `q = p^m` with the cell's n, k, d:
+     - `distance_mode: degenerate`: `CertBounds.Spec.LowerBound p m n k d`;
+     - `distance_mode: pure`: `CertBounds.Pure.PureLowerBound p m n k d` (every nonzero element of N(S), stabilizer elements included, has weight >= d).
+     A pure-scoped bound is not accepted on the weaker degenerate statement.
+   - The declaration must be `CertBounds.Witnesses.q<q>_n<n>_k<k>_d_lower`.
+   - The scope family must be an additive stabilizer family (`additive_stabilizer`, `fq_linear_stabilizer`, `fq2_hermitian`, `css`) with no assumptions.
+   - Only the axioms `propext`, `Classical.choice`, `Quot.sound` are allowed; `sorry`, `native_decide`, and custom axioms are rejected.
+   - It passes only if the Lean declaration comparator report accepts it; otherwise it fails closed.
+   - Not valid at k = 0 yet (`Spec.LowerBound` is vacuous there).
+6. Large proofs: LRAT files over 5 MB are stored as xz-compressed GitHub Release assets, referenced by `lrat_asset` (release `url`, compressed `sha256`, `compression`) plus the decompressed `lrat_sha256`. Never commit them to git, and never move existing `proofs-v*` tags.
+7. Citations and badges:
+   - Cite the original paper only (unversioned `arxiv`, `doi`, or `repo_url` + `commit`); never cite an aggregator or table site as the source.
+   - Known but uncertified results display as "needs result".
+   - The "new record" badge applies only within 183 days of the original discovery date, never to re-certifications.
+8. Batched propagation: Always run `./certify propagate` so all implied lengthened, punctured, or subcoded child cells are included in the SAME commit and PR.
+9. Venue-free & neutral-tone policy (CI-enforced):
    - Cite works strictly by unversioned `arxiv` (+ separate `version`), `doi`, or `repo_url` + `commit`. Never include periodical, journal, conference, or publisher names in YAML files, Markdown, or commit messages.
    - For `could-not-reproduce` paper claims, state strictly factual checker outputs anchored to a `sha256:` digest or quantified observable (`rank <N>`, `weight <N>`, `exit code <N>`).
-6. Attribution honesty: Set `credits.verification[].role` to `"agent"` or `"human_and_agent"` when an AI system generated or verified the certificate. ORCID, GitHub handle, Ed25519 pubkey, or `"anonymous"` are all accepted.
+10. Attribution honesty: Set `credits.verification[].role` to `"agent"` or `"human_and_agent"` when an AI system generated or verified the certificate. ORCID, GitHub handle, Ed25519 pubkey, or `"anonymous"` are all accepted.
 
 ## Standard 4-Command Contribution Flow
 1. Package & prove a code bound:

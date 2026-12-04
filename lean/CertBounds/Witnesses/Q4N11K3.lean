@@ -374,8 +374,8 @@ theorem q4_check : check q4Witness 3 q4Info = true := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨⟨⟨q4_structure, by decide⟩, q4_information_sets⟩, q4_coverage⟩
 
-theorem q4_n11_k3_d_lower : CertBounds.Spec.LowerBound 2 2 11 3 5 :=
-  sound q4Witness q4Info q4_check
+theorem q4_n11_k3_d_lower : CertBounds.Pure.PureLowerBound 2 2 11 3 5 :=
+  sound_pure q4Witness q4Info q4_check
 
 /-- Stronger normalizer statement for later purity-carrying replay. -/
 theorem q4_n11_k3_pure_normalizer (v : CertBounds.Spec.Pauli 2 2 11)
