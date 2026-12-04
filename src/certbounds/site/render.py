@@ -377,26 +377,65 @@ def _papers_index_dataset_description(dataset: SiteDataset) -> str:
         for st in CLAIM_STATUSES:
             totals[st] += pb.counts[st]
     total_claims = sum(totals.values())
+    n_scored = sum(1 for pb in dataset.papers if pb.entry_kind == "scored")
+    n_cited = sum(1 for pb in dataset.papers if pb.entry_kind == "cited")
     return (
         f"Identifier-indexed, venue-neutral per-paper claims view on CertBounds: "
-        f"{len(dataset.papers)} indexed papers and {total_claims} atomic quantum code claims "
+        f"{len(dataset.papers)} indexed papers ({n_scored} scored, {n_cited} cited and not yet scored) "
+        f"and {total_claims} atomic quantum code claims "
         f"({totals['certified']} certified, {totals['reproduced']} reproduced, "
         f"{totals['literature-cited']} literature-cited, "
         f"{totals['could-not-reproduce']} could-not-reproduce)."
     )
 
 
+def _paper_heading(paper: PaperBundle) -> tuple[str, str, str]:
+    src = paper.paper_record.get("source") or {}
+    authors_str = ", ".join(src.get("authors") or [])
+    year = src.get("year")
+    year_str = str(year) if year not in (None, "") else ""
+    title = src.get("title") or ""
+    return authors_str, year_str, title
+
+
 def _paper_scorecard_dataset_description(paper: PaperBundle) -> str:
     """Description of a /papers/<id>/ scorecard Dataset; shared by the page and nested hasPart."""
-    src = paper.paper_record["source"]
-    authors_str = ", ".join(src.get("authors", []))
-    year = src.get("year", "")
+    authors_str, year, title = _paper_heading(paper)
+    who = ", ".join(part for part in (authors_str, year) if part)
+    title_bit = f"{title}: " if title else ""
+    if paper.entry_kind == "cited":
+        n_cells = len(paper.supported_cells)
+        return (
+            f"CertBounds cited-paper entry for {paper.display_id}"
+            f"{f' ({who})' if who else ''} — {title_bit}"
+            f"not yet scored, supporting {n_cells} cell{'s' if n_cells != 1 else ''}."
+        )
     return (
-        f"CertBounds venue-neutral claims scorecard for {paper.display_id} ({authors_str}, {year}) — "
-        f"{src['title']}: {paper.counts['total']} claims "
+        f"CertBounds venue-neutral claims scorecard for {paper.display_id}"
+        f"{f' ({who})' if who else ''} — {title_bit}{paper.counts['total']} claims "
         f"({paper.counts['certified']} certified, {paper.counts['reproduced']} reproduced, "
         f"{paper.counts['literature-cited']} literature-cited, "
         f"{paper.counts['could-not-reproduce']} could-not-reproduce)."
+    )
+
+
+def _render_supported_cells_html(paper: PaperBundle, *, base: str) -> str:
+    if not paper.supported_cells:
+        return ""
+    chips: list[str] = []
+    for cell_id in paper.supported_cells:
+        parsed = parse_cell_id(cell_id)
+        if parsed is None:
+            chips.append(f'<span class="paper-cell-chip">{_e(cell_id)}</span>')
+            continue
+        href = f"{base}{cell_pretty_url_path(*parsed).lstrip('/')}"
+        chips.append(f'<a class="paper-cell-chip" href="{_e(href)}">{_e(cell_id)}</a>')
+    noun = "cell" if len(paper.supported_cells) == 1 else "cells"
+    return (
+        f'<div class="paper-cell-list" aria-label="Cells this paper supports">'
+        f'<span class="meta-line">Supports {len(paper.supported_cells)} {noun}:</span> '
+        + "".join(chips)
+        + "</div>"
     )
 
 
@@ -569,7 +608,8 @@ def _build_paper_json_ld(
     description: str,
     config: SiteConfig,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    src = paper.paper_record["source"]
+    src = paper.paper_record.get("source") or {}
+    authors_str, year, title = _paper_heading(paper)
     ext_identifiers = _collect_source_identifiers([src])
     pub_same_as = [
         u
@@ -577,18 +617,25 @@ def _build_paper_json_ld(
         if u.startswith("https://doi.org/") or u.startswith("https://arxiv.org/abs/")
     ]
     article_id = pub_same_as[0] if pub_same_as else (ext_identifiers[0] if ext_identifiers else canonical_url)
+    article_name = title or paper.display_id
+    page_name = (
+        f"{paper.display_id} Cited Paper — CertBounds"
+        if paper.entry_kind == "cited"
+        else f"{paper.display_id} Claims Scorecard — CertBounds"
+    )
 
     article_ld: dict[str, Any] = {
         "@context": "https://schema.org",
         "@type": "ScholarlyArticle",
         "@id": article_id,
-        "name": src["title"],
-        "author": [{"@type": "Person", "name": str(a)} for a in src.get("authors", [])],
-        "datePublished": str(src["year"]),
+        "name": article_name,
+        "author": [{"@type": "Person", "name": str(a)} for a in (src.get("authors") or [])],
         "url": canonical_url,
         "mainEntityOfPage": canonical_url,
         "identifier": ext_identifiers if ext_identifiers else [paper.display_id],
     }
+    if year:
+        article_ld["datePublished"] = str(year)
     if pub_same_as:
         article_ld["sameAs"] = pub_same_as
 
@@ -597,7 +644,7 @@ def _build_paper_json_ld(
         "@context": "https://schema.org",
         "@type": "Dataset",
         "@id": canonical_url,
-        "name": f"{paper.display_id} Claims Scorecard — CertBounds",
+        "name": page_name,
         "description": description,
         "url": canonical_url,
         "version": SCHEMA_VERSION,
@@ -607,7 +654,7 @@ def _build_paper_json_ld(
         "about": {
             "@type": "ScholarlyArticle",
             "@id": article_id,
-            "name": src["title"],
+            "name": article_name,
         },
         "isPartOf": _nested_dataset_ref(
             dataset_id=config.abs_url("papers/"),
@@ -638,22 +685,30 @@ def _build_papers_index_json_ld(
     creator = _creator_json_ld(config)
     parts: list[dict[str, Any]] = []
     for pb in dataset.papers:
-        src = pb.paper_record["source"]
+        src = pb.paper_record.get("source") or {}
+        _authors, year, title = _paper_heading(pb)
         ext_ids = _collect_source_identifiers([src])
         scorecard_url = config.abs_url(f"papers/{pb.paper_key}/")
+        part_name = (
+            f"{pb.display_id} Cited Paper — CertBounds"
+            if pb.entry_kind == "cited"
+            else f"{pb.display_id} Claims Scorecard — CertBounds"
+        )
+        about: dict[str, Any] = {
+            "@type": "ScholarlyArticle",
+            "name": title or pb.display_id,
+            "identifier": ext_ids if ext_ids else [pb.display_id],
+        }
+        if year:
+            about["datePublished"] = str(year)
         part: dict[str, Any] = {
             "@type": "Dataset",
             "@id": scorecard_url,
-            "name": f"{pb.display_id} Claims Scorecard — CertBounds",
+            "name": part_name,
             "description": _paper_scorecard_dataset_description(pb),
             "url": scorecard_url,
             "license": config.data_license_url,
-            "about": {
-                "@type": "ScholarlyArticle",
-                "name": src["title"],
-                "datePublished": str(src["year"]),
-                "identifier": ext_ids if ext_ids else [pb.display_id],
-            },
+            "about": about,
         }
         parts.append(part)
 
@@ -1611,9 +1666,8 @@ def render_paper_scorecard_page(
 ) -> str:
     """Render /papers/<kind>/<id>/index.html matching docs/mockups/paper-claims-scorecard.svg."""
     site_cfg = config if config is not None else make_site_config()
-    src = paper.paper_record["source"]
-    authors_str = ", ".join(src.get("authors", []))
-    year = src.get("year", "")
+    src = paper.paper_record.get("source") or {}
+    authors_str, year, title = _paper_heading(paper)
 
     id_links: list[str] = []
     if isinstance(src.get("doi"), str):
@@ -1635,32 +1689,26 @@ def render_paper_scorecard_page(
         )
         if _safe_external_href(href) is not None:
             id_links.append(f'<a href="{_e(href)}" target="_blank" rel="noopener">{_e(label)}</a>')
-    id_links.append(f'<a class="mono" href="{_e(base)}{_e(paper.api_url.lstrip("/"))}">JSON scorecard</a>')
+    json_label = "JSON scorecard" if paper.entry_kind == "scored" else "JSON entry"
+    id_links.append(f'<a class="mono" href="{_e(base)}{_e(paper.api_url.lstrip("/"))}">{json_label}</a>')
 
     credit_note = src.get("credit_note")
     note_html = f'<div class="meta-line">{_e(public_text(credit_note))}</div>' if isinstance(credit_note, str) and credit_note else ""
 
-    claims_html = "\n".join(_render_claim_card(c, dataset=dataset, base=base) for c in paper.claims)
-
-    body = f"""{_render_nav_chrome(base=base, active_nav="papers", active_q=None)}
-
-  <div class="meta-line" style="margin-bottom: 12px;">
-    <a href="{_e(base)}papers/index.html">&larr; All indexed papers</a>
-  </div>
-
-  <main>
-    <section class="paper-header-card">
-      <div>
-        <h2 class="paper-id-line">{_e(paper.display_id)} &middot; {_e(authors_str)} ({_e(year)})</h2>
-        <div class="paper-title">{_e(src["title"])}</div>
-        <p class="paper-sub">Identifier-indexed claims view (venue-neutral) &middot; Click any cell badge to jump to grid</p>
-        <div class="meta-line">{" &middot; ".join(id_links)}</div>
-        {note_html}
-      </div>
-      <div class="paper-counts">
-        {_render_paper_count_pills(paper.counts)}
-      </div>
-    </section>
+    cells_html = _render_supported_cells_html(paper, base=base)
+    cited = paper.entry_kind == "cited"
+    if cited:
+        counts_html = '<span class="pill pill-muted">Not yet scored</span>'
+        sub = "Cited in CertBounds records (venue-neutral) &middot; No extracted claims scorecard yet"
+        main_section = f"""    <section aria-label="Cells this paper supports">
+      <p class="empty-q-banner">This paper is cited in committed records but is <strong>not yet scored</strong>. The cells below are the ones it currently supports.</p>
+{cells_html}
+    </section>"""
+    else:
+        counts_html = _render_paper_count_pills(paper.counts)
+        sub = "Identifier-indexed claims view (venue-neutral) &middot; Click any cell badge to jump to grid"
+        claims_html = "\n".join(_render_claim_card(c, dataset=dataset, base=base) for c in paper.claims)
+        main_section = f"""    {cells_html}
 
     <div class="filter-controls" style="margin-bottom: 14px;" role="group" aria-label="Filter claims by status">
       <button type="button" class="filter-btn is-active" data-status-filter="all">All ({_e(paper.counts["total"])})</button>
@@ -1672,13 +1720,44 @@ def render_paper_scorecard_page(
 
     <section aria-label="Paper claim rows">
 {claims_html}
+    </section>"""
+
+    heading = _e(paper.display_id)
+    if authors_str:
+        heading += f" &middot; {_e(authors_str)}"
+    if year:
+        heading += f" ({_e(year)})"
+    title_html = f'<div class="paper-title">{_e(title)}</div>' if title else ""
+
+    body = f"""{_render_nav_chrome(base=base, active_nav="papers", active_q=None)}
+
+  <div class="meta-line" style="margin-bottom: 12px;">
+    <a href="{_e(base)}papers/index.html">&larr; All indexed papers</a>
+  </div>
+
+  <main>
+    <section class="paper-header-card">
+      <div>
+        <h2 class="paper-id-line">{heading}</h2>
+        {title_html}
+        <p class="paper-sub">{sub}</p>
+        <div class="meta-line">{" &middot; ".join(id_links)}</div>
+        {note_html}
+      </div>
+      <div class="paper-counts">
+        {counts_html}
+      </div>
     </section>
+
+{main_section}
   </main>
 
 {_render_footer(base=base, active_q=None)}"""
 
     canonical_url = site_cfg.abs_url(f"papers/{paper.paper_key}/")
-    page_title = f"{paper.display_id}: {src['title']} — Claims Scorecard — CertBounds"
+    page_kind = "Cited paper" if cited else "Claims Scorecard"
+    title_for_head = f"{title}: " if title else ""
+    page_title = f"{paper.display_id}: {title_for_head}{page_kind} — CertBounds"
     page_desc = _paper_scorecard_dataset_description(paper)
     paper_ld = _build_paper_json_ld(
         dataset=dataset,
@@ -1713,24 +1792,40 @@ def render_papers_index_page(
             totals[st] += pb.counts[st]
     total_claims = sum(totals.values())
 
+    n_scored = sum(1 for pb in dataset.papers if pb.entry_kind == "scored")
+    n_cited = sum(1 for pb in dataset.papers if pb.entry_kind == "cited")
     paper_cards: list[str] = []
     for pb in dataset.papers:
-        src = pb.paper_record["source"]
-        authors_str = ", ".join(src.get("authors", []))
+        authors_str, year, title = _paper_heading(pb)
         href = f"{base}{pb.html_url.lstrip('/')}"
         api_href = f"{base}{pb.api_url.lstrip('/')}"
+        heading = f'<a href="{_e(href)}">{_e(pb.display_id)}</a>'
+        if authors_str:
+            heading += f" &middot; {_e(authors_str)}"
+        if year:
+            heading += f" ({_e(year)})"
+        title_html = f'<div class="paper-title">{_e(title)}</div>' if title else ""
+        if pb.entry_kind == "cited":
+            counts_html = '<span class="pill pill-muted">Not yet scored</span>'
+            link_label = "Open cited entry (not yet scored)"
+            article_cls = "paper-summary-card paper-cited"
+        else:
+            counts_html = _render_paper_count_pills(pb.counts)
+            link_label = f"Open scorecard ({pb.counts['total']} claims)"
+            article_cls = "paper-summary-card paper-scored"
         paper_cards.append(
-            f"""    <article class="paper-summary-card">
+            f"""    <article class="{article_cls}" data-entry-kind="{_e(pb.entry_kind)}" data-paper-id="{_e(pb.display_id)}">
       <div>
-        <h2 class="paper-id-line"><a href="{_e(href)}">{_e(pb.display_id)}</a> &middot; {_e(authors_str)} ({_e(src["year"])})</h2>
-        <div class="paper-title">{_e(src["title"])}</div>
+        <h2 class="paper-id-line">{heading}</h2>
+        {title_html}
         <div class="meta-line">
-          <a href="{_e(href)}">Open scorecard ({_e(pb.counts["total"])} claims) &rarr;</a>
+          <a href="{_e(href)}">{_e(link_label)} &rarr;</a>
           &middot; <a class="mono" href="{_e(api_href)}">{_e(pb.api_url)}</a>
         </div>
+        {_render_supported_cells_html(pb, base=base)}
       </div>
       <div class="paper-counts">
-        {_render_paper_count_pills(pb.counts)}
+        {counts_html}
       </div>
     </article>"""
         )
@@ -1746,6 +1841,8 @@ def render_papers_index_page(
   <div class="stats-strip">
     <div class="stats-counts">
       <span>Indexed papers: <strong>{_e(len(dataset.papers))}</strong></span>
+      <span>Scored: <strong>{_e(n_scored)}</strong></span>
+      <span>Cited, not yet scored: <strong>{_e(n_cited)}</strong></span>
       <span>Total claims: <strong>{_e(total_claims)}</strong></span>
       <span>Identifier-indexed, venue-neutral</span>
     </div>

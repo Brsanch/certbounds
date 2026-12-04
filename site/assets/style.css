@@ -1071,3 +1071,33 @@ code,
   gap: 6px;
   margin-top: 6px;
 }
+
+
+.paper-cell-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.paper-cell-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--lumi-hairline);
+  background: var(--lumi-dim);
+  color: var(--lumi-ink);
+  font-family: var(--lumi-mono);
+  font-size: 11px;
+}
+
+a.paper-cell-chip:hover {
+  border-color: var(--lumi-primary);
+  text-decoration: none;
+}
+
+.paper-summary-card.paper-cited {
+  border-style: dashed;
+}

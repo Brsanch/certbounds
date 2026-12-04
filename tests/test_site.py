@@ -47,6 +47,7 @@ from certbounds.site import (
     create_preview_server,
     normalize_base_url,
 )
+from certbounds.site.citations import collect_citations
 from certbounds.site.data import load_site_dataset, weakest_trust_level
 from certbounds.site.left_to_solve import PROBLEM_STATUS_LABELS
 
@@ -75,8 +76,13 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
     expected_cells = len(list((REPO_ROOT / "cells").rglob("*.yaml")))
     expected_papers = len(list((REPO_ROOT / "claims").rglob("paper.yaml")))
     expected_claims = len(list((REPO_ROOT / "claims").rglob("*.yaml"))) - expected_papers
+    dataset = load_site_dataset(REPO_ROOT)
+    scored = sum(1 for pb in dataset.papers if pb.entry_kind == "scored")
+    cited = sum(1 for pb in dataset.papers if pb.entry_kind == "cited")
     assert result.cells_total == expected_cells >= 29
-    assert result.papers_total == expected_papers >= 2
+    assert scored == expected_papers >= 2
+    assert cited >= 2
+    assert result.papers_total == scored + cited == len(dataset.papers)
     assert result.claims_total == expected_claims >= 16
     assert result.literature_cited_total >= 7
 
@@ -221,7 +227,8 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     assert idx["totals"]["cells_with_certified_upper"] >= 15
     assert idx["totals"]["cells_exact_certified"] >= 11
     assert idx["totals"]["cells_claimed_only"] >= 2
-    assert idx["totals"]["papers_total"] == expected_papers >= 2
+    assert idx["totals"]["papers_total"] == len(load_site_dataset(REPO_ROOT).papers)
+    assert sum(1 for pb in load_site_dataset(REPO_ROOT).papers if pb.entry_kind == "scored") == expected_papers >= 2
     assert idx["totals"]["claims_total"] == expected_claims >= 16
     assert set(idx["by_q"].keys()) == {"2", "3", "4"}
     assert idx["by_q"]["2"]["cells_total"] >= 0
@@ -776,6 +783,54 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
     assert "Trust tiers:" not in home
     assert "The L0–L3 badge is the weakest recorded trust" in home
     assert "cells with records" in home
+
+
+def test_papers_page_lists_every_citation_in_the_data(tmp_path: Path) -> None:
+    """Every structured DOI / arXiv / ISBN in the committed data has a Papers page entry."""
+    dataset = load_site_dataset(REPO_ROOT)
+    scored_papers = [pb for pb in dataset.papers if pb.entry_kind == "scored"]
+    citations = collect_citations(
+        {cid: c.record for cid, c in dataset.cells_by_id.items() if c.record is not None},
+        [pb.paper_record for pb in scored_papers]
+        + [claim for pb in scored_papers for claim in pb.claims],
+    )
+    assert "arxiv:quant-ph/9703048" in citations
+    assert "arxiv:0801.3773" in citations
+    assert "doi:10.5281/zenodo.24603361" in citations
+    assert "doi:10.5281/zenodo.24613225" in citations
+    # Version archive DOIs mentioned only in credit-note prose are not separate papers.
+    assert "doi:10.5281/zenodo.24600109" not in citations
+    assert "doi:10.5281/zenodo.24615741" not in citations
+
+    out_dir = tmp_path / "site_build"
+    build_site(REPO_ROOT, out_dir=out_dir)
+    papers_html = (out_dir / "papers" / "index.html").read_text(encoding="utf-8")
+    index = json.loads((out_dir / "api" / "index.json").read_text(encoding="utf-8"))
+    index_ids = {row["display_id"] for row in index["papers"]}
+    index_keys = {row["paper_key"] for row in index["papers"]}
+
+    for citation in citations.values():
+        assert citation.display_id in papers_html, f"Papers page missing {citation.display_id}"
+        assert citation.display_id in index_ids
+        assert citation.paper_key in index_keys
+        api_path = out_dir / "api" / "papers" / f"{citation.paper_key}.json"
+        html_path = out_dir / "papers" / citation.paper_key / "index.html"
+        assert api_path.is_file(), f"missing {api_path}"
+        assert html_path.is_file(), f"missing {html_path}"
+        api = json.loads(api_path.read_text(encoding="utf-8"))
+        page = html_path.read_text(encoding="utf-8")
+        assert api["entry_kind"] in {"scored", "cited"}
+        for cell_id in citation.cell_ids:
+            assert cell_id in papers_html
+            assert cell_id in page
+        if api["entry_kind"] == "cited":
+            assert api["counts"]["total"] == 0
+            assert "Not yet scored" in papers_html
+            assert "not yet scored" in page
+            assert "Open scorecard (0 claims)" not in papers_html
+
+    assert any(pb.entry_kind == "cited" for pb in dataset.papers)
+    assert {pb.display_id for pb in dataset.papers} == index_ids
 
 
 def test_synthetic_fixture_exact_cell_and_all_four_claim_statuses(

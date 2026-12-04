@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import io
 from pathlib import Path
 import re
@@ -12,6 +12,7 @@ import subprocess
 from typing import Any, Sequence
 
 from certbounds.schemas import load_structured_file
+from certbounds.site.citations import bibliography_source, collect_citations, normalize_identifier
 from certbounds.site.left_to_solve import PROBLEM_STATUS_CLASSES, SlotProblem, compute_left_to_solve, status_counts
 
 SCHEMA_VERSION = "1.2"
@@ -417,6 +418,8 @@ class PaperBundle:
     counts: dict[str, int]
     api_url: str
     html_url: str
+    entry_kind: str = "scored"  # "scored" | "cited"
+    supported_cells: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -663,6 +666,8 @@ def load_site_dataset(repo_root: Path) -> SiteDataset:
     problems = compute_left_to_solve(
         {cid: c.record for cid, c in ordered_cells.items() if c.record is not None}, bound_claims)
 
+    papers_list = _attach_cited_papers(ordered_cells, papers_list)
+
     return SiteDataset(
         repo_root=repo_root,
         cells_by_id=ordered_cells,
@@ -673,6 +678,71 @@ def load_site_dataset(repo_root: Path) -> SiteDataset:
         latest_merged_prs=latest_merged_prs,
         left_to_solve=problems,
     )
+
+
+
+def _paper_matches_citation(paper: PaperBundle, kind: str, identifier: str) -> bool:
+    source = paper.paper_record.get("source") or {}
+    raw = source.get(kind)
+    return bool(raw) and normalize_identifier(kind, str(raw)) == identifier
+
+
+def _attach_cited_papers(
+    cells_by_id: dict[str, CellSummary],
+    papers_list: list[PaperBundle],
+) -> list[PaperBundle]:
+    """Add cited-but-unscored papers and attach the cells each paper supports."""
+    cell_records = {cid: c.record for cid, c in cells_by_id.items() if c.record is not None}
+    extra = [pb.paper_record for pb in papers_list]
+    extra.extend(claim for pb in papers_list for claim in pb.claims)
+    citations = collect_citations(cell_records, extra)
+
+    enriched: list[PaperBundle] = []
+    matched: set[str] = set()
+    for paper in papers_list:
+        cells: set[str] = set()
+        for key, citation in citations.items():
+            if _paper_matches_citation(paper, citation.kind, citation.identifier):
+                cells.update(citation.cell_ids)
+                matched.add(key)
+        for claim in paper.claims:
+            statement = claim.get("statement") or {}
+            cells.update(str(cid) for cid in statement.get("linked_cells", []))
+        enriched.append(replace(paper, entry_kind="scored", supported_cells=tuple(sorted(cells))))
+
+    cited: list[PaperBundle] = []
+    for key, citation in citations.items():
+        if key in matched:
+            continue
+        counts = {"total": 0}
+        for status in CLAIM_STATUSES:
+            counts[status] = 0
+        cited.append(
+            PaperBundle(
+                paper_key=citation.paper_key,
+                kind=citation.kind,
+                identifier=citation.identifier,
+                display_id=citation.display_id,
+                paper_record={
+                    "schema_version": SCHEMA_VERSION,
+                    "record_type": "paper_metadata",
+                    "source": bibliography_source(citation),
+                },
+                claims=(),
+                counts=counts,
+                api_url=f"/api/papers/{citation.paper_key}.json",
+                html_url=f"/papers/{citation.paper_key}/index.html",
+                entry_kind="cited",
+                supported_cells=tuple(sorted(citation.cell_ids)),
+            )
+        )
+
+    def _order(paper: PaperBundle) -> tuple[int, int, str]:
+        year = (paper.paper_record.get("source") or {}).get("year")
+        year_key = year if isinstance(year, int) else 99999
+        return (0 if paper.entry_kind == "scored" else 1, year_key, paper.paper_key)
+
+    return sorted(enriched + cited, key=_order)
 
 
 def _ratio(num: int, denom: int) -> float:
@@ -741,15 +811,17 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
     papers_index = [
         {
             "api_url": pb.api_url,
-            "authors": list(pb.paper_record["source"]["authors"]),
+            "authors": list(pb.paper_record.get("source", {}).get("authors") or []),
             "claim_counts": dict(pb.counts),
             "display_id": pb.display_id,
             "html_url": pb.html_url,
             "identifier": pb.identifier,
             "kind": pb.kind,
             "paper_key": pb.paper_key,
-            "title": pb.paper_record["source"]["title"],
-            "year": pb.paper_record["source"]["year"],
+            "title": pb.paper_record.get("source", {}).get("title") or "",
+            "year": pb.paper_record.get("source", {}).get("year"),
+            "entry_kind": pb.entry_kind,
+            "supported_cells": list(pb.supported_cells),
         }
         for pb in dataset.papers
     ]
@@ -993,6 +1065,8 @@ def build_paper_feed(paper: PaperBundle) -> dict[str, Any]:
         "paper": paper.paper_record,
         "counts": dict(paper.counts),
         "claims": list(paper.claims),
+        "entry_kind": paper.entry_kind,
+        "supported_cells": list(paper.supported_cells),
     }
 
 

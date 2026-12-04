@@ -176,8 +176,13 @@ def _validate_dataset_records(dataset: SiteDataset, schemas_dir: Path, repo_root
         errors.extend(d.format() for d in s_diags + sem_diags)
 
     for paper in dataset.papers:
-        p_diags = validate_record_schema(paper.paper_record, "paper", paper.paper_key, bundle)
-        errors.extend(d.format() for d in p_diags)
+        source = paper.paper_record.get("source") or {}
+        can_validate_paper = paper.entry_kind == "scored" or all(
+            source.get(key) for key in ("title", "authors", "year")
+        )
+        if can_validate_paper:
+            p_diags = validate_record_schema(paper.paper_record, "paper", paper.paper_key, bundle)
+            errors.extend(d.format() for d in p_diags)
         for claim in paper.claims:
             claim_id = str(claim.get("claim_id", paper.paper_key))
             c_diags = validate_record_schema(claim, "claim", claim_id, bundle)
