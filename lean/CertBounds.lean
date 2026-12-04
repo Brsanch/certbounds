@@ -27,3 +27,6 @@ import CertBounds.LinearPropagation
 import CertBounds.LinearReplayStep
 import CertBounds.LinearReplayQ4
 import CertBounds.HermitianLower
+import CertBounds.PauliBlock
+import CertBounds.PropagationExtra
+import CertBounds.LinearPropagationExtra

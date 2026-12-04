@@ -34,37 +34,73 @@ from typing import Any, Iterable, Mapping
 
 REPLAY_SOURCE = Path("lean/CertBounds/ReplayQ4.lean")
 LINEAR_REPLAY_SOURCE = Path("lean/CertBounds/LinearReplayQ4.lean")
+QUBIT_REPLAY_SOURCE = Path("lean/CertBounds/ReplayQ2.lean")
 REPLAY_DECL_PREFIX = "CertBounds.Replay."
 LINEAR_REPLAY_DECL_PREFIX = "CertBounds.LinearReplay."
 SEED_DECL_PREFIX = "CertBounds.Witnesses."
 
 # Statement kind -> (replay source, export namespace prefix).  ``additive`` is the
-# original replay (additive-family existence); ``f4_linear`` is the F4-linear refinement.
+# original q = 4 replay (additive-family existence); ``f4_linear`` is the F4-linear
+# refinement; ``additive_q2`` is the qubit replay (``Meta.HoldsAt 2 1``), whose exports
+# share the ``CertBounds.Replay`` namespace.
 REPLAY_SOURCES: dict[str, tuple[Path, str]] = {
     "additive": (REPLAY_SOURCE, REPLAY_DECL_PREFIX),
     "f4_linear": (LINEAR_REPLAY_SOURCE, LINEAR_REPLAY_DECL_PREFIX),
+    "additive_q2": (QUBIT_REPLAY_SOURCE, REPLAY_DECL_PREFIX),
+}
+# Field (p, m) each replay source must use for every node.
+REPLAY_SOURCE_FIELD: dict[str, tuple[int, int]] = {
+    "additive": (2, 2),
+    "f4_linear": (2, 2),
+    "additive_q2": (2, 1),
 }
 
+SINGLE_RULES = "lengthening|puncturing|subcode|shortening"
 _NODE = r"(q\d+_n\d+_k\d+)"
+# ``Holds`` is the q = 4 predicate (p = 2, m = 2); ``HoldsAt p m`` names the field explicitly.
+_HOLDS = r"\.(Holds|HoldsAt \d+ \d+)"
 _META_RE = re.compile(
     r"^def " + _NODE + r"_meta : Meta := ⟨(\d+),(\d+),(\d+),([^,]+),(true|false)⟩", re.M
 )
 _STEP_RE = re.compile(
-    r"^theorem " + _NODE + r"_step : checkStep \.(lengthening|puncturing|subcode) "
+    r"^theorem " + _NODE + r"_step : checkStep \.(" + SINGLE_RULES + r") "
     r"\(some " + _NODE + r"_meta\) " + _NODE + r"_meta = true",
     re.M,
 )
+_SUM_STEP_RE = re.compile(
+    r"^theorem " + _NODE + r"_step : checkSum " + _NODE + r"_meta " + _NODE + r"_meta "
+    + _NODE + r"_meta = true",
+    re.M,
+)
 _WITH_PURITY_STEP_RE = re.compile(
-    r"^theorem " + _NODE + r"_with_purity : " + _NODE + r"_meta\.Holds :=\s*"
-    r"step_sound \.(lengthening|puncturing|subcode) " + _NODE + r"_meta " + _NODE + r"_meta "
+    r"^theorem " + _NODE + r"_with_purity : " + _NODE + r"_meta" + _HOLDS + r" :=\s*"
+    r"step_sound(?:_at (\d+) (\d+))? \.(" + SINGLE_RULES + r") " + _NODE + r"_meta " + _NODE + r"_meta "
     + _NODE + r"_step " + _NODE + r"_with_purity",
     re.M,
 )
-_SEED_RE = re.compile(
-    r"^theorem " + _NODE + r"_with_purity : " + _NODE + r"_meta\.Holds :=\s*"
-    r"of_pure (Witnesses\." + _NODE + r"_(?:d_lower|f4_linear))",
+_WITH_PURITY_SUM_RE = re.compile(
+    r"^theorem " + _NODE + r"_with_purity : " + _NODE + r"_meta" + _HOLDS + r" :=\s*"
+    r"sum_sound(?:_at (\d+) (\d+))? " + _NODE + r"_meta " + _NODE + r"_meta " + _NODE + r"_meta "
+    + _NODE + r"_step " + _NODE + r"_with_purity " + _NODE + r"_with_purity",
     re.M,
 )
+_SEED_RE = re.compile(
+    r"^theorem " + _NODE + r"_with_purity : " + _NODE + r"_meta" + _HOLDS + r" :=\s*"
+    r"(of_pure|of_lower) (Witnesses\." + _NODE + r"_(?:d_lower|f4_linear))",
+    re.M,
+)
+
+
+def _field_q(field: tuple[int, int]) -> int:
+    return field[0] ** field[1]
+
+
+def _holds_field(holds: str) -> tuple[int, int]:
+    """(p, m) named by ``Holds`` (q = 4) or ``HoldsAt p m``."""
+    if holds == "Holds":
+        return (2, 2)
+    _, p, m = holds.split()
+    return (int(p), int(m))
 _EXPORT_RE = re.compile(
     r"^theorem (" + _NODE + r"_(?:d_lower|f4_linear)) :\s*(CertBounds\.(?:(?:Spec\.LowerBound|Pure\.PureLowerBound)"
     r"(?:\s+\d+){5}|F4Linear\.(?:LinearLowerBound|LinearPureLowerBound)(?:\s+\d+){3}))\s*:=",
@@ -89,9 +125,15 @@ class ReplayNode:
     purity: str
     pure_mode: bool
     rule: str | None = None  # None for seeds
-    parent: str | None = None  # node name of the Lean premise
+    parent: str | None = None  # node name of the Lean premise (first summand for direct_sum)
+    parent2: str | None = None  # second summand of a direct_sum step
     seed_decl: str | None = None
+    seed_lift: str | None = None  # of_pure / of_lower
     export_statement: str | None = None
+
+    @property
+    def parents(self) -> list[str]:
+        return [x for x in (self.parent, self.parent2) if x is not None]
 
 
 @dataclass
@@ -100,8 +142,17 @@ class ReplayGraph:
     problems: list[str] = field(default_factory=list)
 
 
-def parse_replay_source(text: str) -> ReplayGraph:
+def parse_replay_source(text: str, field: tuple[int, int] | None = None) -> ReplayGraph:
+    """Parse a replay source.  ``field`` = (p, m) every node's predicate must use, if given."""
     g = ReplayGraph()
+
+    def check_field(node: str, holds: str, sound_pm: tuple[str | None, str | None] = (None, None)) -> None:
+        pm = _holds_field(holds)
+        if field is not None and pm != field:
+            g.problems.append(f"{node}: predicate {holds} is over (p, m)={pm}, the source requires {field}")
+        if sound_pm != (None, None) and (int(sound_pm[0] or 0), int(sound_pm[1] or 0)) != pm:
+            g.problems.append(f"{node}: soundness lemma field {sound_pm} differs from predicate {holds}")
+
     for m in _META_RE.finditer(text):
         node = m.group(1)
         if node in g.nodes:
@@ -116,45 +167,78 @@ def parse_replay_source(text: str) -> ReplayGraph:
             purity=m.group(5).strip(),
             pure_mode=m.group(6) == "true",
         )
-    steps: dict[str, tuple[str, str, str]] = {}
+    steps: dict[str, tuple[str, str, str | None]] = {}
     for m in _STEP_RE.finditer(text):
         child, rule, parent, child2 = m.groups()
         if child != child2:
             g.problems.append(f"{child}: step theorem checks a different child node {child2}")
-        steps[child] = (rule, parent, child2)
-    proofs: dict[str, tuple[str, str]] = {}
+        if child in steps:
+            g.problems.append(f"{child}: duplicate step theorem")
+        steps[child] = (rule, parent, None)
+    for m in _SUM_STEP_RE.finditer(text):
+        child, first, second, child2 = m.groups()
+        if child != child2:
+            g.problems.append(f"{child}: step theorem checks a different child node {child2}")
+        if child in steps:
+            g.problems.append(f"{child}: duplicate step theorem")
+        steps[child] = ("direct_sum", first, second)
+    proofs: dict[str, tuple[str, str, str | None]] = {}
     for m in _WITH_PURITY_STEP_RE.finditer(text):
-        child, child_meta, rule, parent, child_arg, step_name, premise = m.groups()
+        child, child_meta, holds, sp, sm, rule, parent, child_arg, step_name, premise = m.groups()
         if not (child == child_meta == child_arg == step_name):
             g.problems.append(f"{child}: with_purity proof mixes nodes")
         if premise != parent:
             g.problems.append(f"{child}: with_purity proof uses premise {premise}, step names {parent}")
-        proofs[child] = (rule, parent)
-    seeds: dict[str, str] = {}
+        if (sp is None) != (holds == "Holds"):
+            g.problems.append(f"{child}: step_sound{'_at' if sp else ''} does not match predicate {holds}")
+        check_field(child, holds, (sp, sm) if sp is not None else (None, None))
+        proofs[child] = (rule, parent, None)
+    for m in _WITH_PURITY_SUM_RE.finditer(text):
+        (child, child_meta, holds, sp, sm, first, second, child_arg, step_name,
+         first_premise, second_premise) = m.groups()
+        if not (child == child_meta == child_arg == step_name):
+            g.problems.append(f"{child}: with_purity proof mixes nodes")
+        if (first_premise, second_premise) != (first, second):
+            g.problems.append(
+                f"{child}: with_purity proof uses premises {first_premise}, {second_premise}; "
+                f"step names {first}, {second}"
+            )
+        if (sp is None) != (holds == "Holds"):
+            g.problems.append(f"{child}: sum_sound{'_at' if sp else ''} does not match predicate {holds}")
+        check_field(child, holds, (sp, sm) if sp is not None else (None, None))
+        proofs[child] = ("direct_sum", first, second)
+    seeds: dict[str, tuple[str, str]] = {}
     for m in _SEED_RE.finditer(text):
-        child, child_meta, decl, seed_node = m.groups()
+        child, child_meta, holds, lift, decl, seed_node = m.groups()
         if child != child_meta or child != seed_node:
             g.problems.append(f"{child}: seed lift mixes nodes")
-        seeds[child] = SEED_DECL_PREFIX + decl.split(".", 1)[1]
-    for child, (rule, parent, _) in steps.items():
-        if child not in g.nodes or parent not in g.nodes:
+        check_field(child, holds)
+        seeds[child] = (SEED_DECL_PREFIX + decl.split(".", 1)[1], lift)
+    for child, (rule, parent, parent2) in steps.items():
+        if child not in g.nodes or parent not in g.nodes or (parent2 is not None and parent2 not in g.nodes):
             g.problems.append(f"{child}: step references an undefined node")
             continue
-        if proofs.get(child) != (rule, parent):
+        if proofs.get(child) != (rule, parent, parent2):
             g.problems.append(
-                f"{child}: checked step ({rule} <- {parent}) is not the step used by its with_purity proof "
-                f"({proofs.get(child)})"
+                f"{child}: checked step ({rule} <- {parent}{', ' + parent2 if parent2 else ''}) is not the "
+                f"step used by its with_purity proof ({proofs.get(child)})"
             )
         g.nodes[child].rule = rule
         g.nodes[child].parent = parent
-    for child, (rule, parent) in proofs.items():
+        g.nodes[child].parent2 = parent2
+    for child in proofs:
         if child not in steps:
             g.problems.append(f"{child}: with_purity proof has no checked step theorem")
-    for node, decl in seeds.items():
+    for node, (decl, lift) in seeds.items():
         if node in steps:
             g.problems.append(f"{node}: node is both a seed and a derived step")
         if node in g.nodes:
             g.nodes[node].seed_decl = decl
+            g.nodes[node].seed_lift = lift
+            rn = g.nodes[node]
+            expected_purity = str(rn.d) if lift == "of_pure" else "1"
+            if rn.purity != expected_purity:
+                g.problems.append(f"{node}: seed purity {rn.purity} differs from the {lift} lift ({expected_purity})")
     for m in _EXPORT_RE.finditer(text):
         decl, node, stmt = m.groups()
         if node in g.nodes:
@@ -165,8 +249,14 @@ def parse_replay_source(text: str) -> ReplayGraph:
     return g
 
 
-def recorded_lower_chain_step(cell: Mapping[str, Any]) -> tuple[str, str] | None:
-    """Return (rule, parent_cell_id) of the cell's recorded lower propagation step, if any.
+def _step_tuple(p: Mapping[str, Any]) -> tuple[str, str] | tuple[str, str, str]:
+    if p.get("rule") == "direct_sum":
+        return "direct_sum", str(p.get("parent_cell_id")), str(p.get("second_parent_cell_id"))
+    return str(p.get("rule")), str(p.get("parent_cell_id"))
+
+
+def recorded_lower_chain_step(cell: Mapping[str, Any]) -> tuple[str, ...] | None:
+    """Return (rule, parent_cell_id[, second_parent_cell_id]) of the recorded lower step, if any.
 
     Prefers the active bound; falls back to the most recent historical lower
     propagation_step (used when the active bound became a lean_theorem).
@@ -177,14 +267,14 @@ def recorded_lower_chain_step(cell: Mapping[str, Any]) -> tuple[str, str] | None
         if cert.get("certificate_kind") == "propagation_step":
             p = cert.get("propagation") or {}
             if p.get("direction") == "lower":
-                return str(p.get("rule")), str(p.get("parent_cell_id"))
+                return _step_tuple(p)
     hist = [h for h in cell.get("history") or [] if h.get("direction") == "lower"]
     for entry in reversed(hist):
         cert = (entry.get("bound") or {}).get("certificate") or {}
         if cert.get("certificate_kind") == "propagation_step":
             p = cert.get("propagation") or {}
             if p.get("direction") == "lower":
-                return str(p.get("rule")), str(p.get("parent_cell_id"))
+                return _step_tuple(p)
     return None
 
 
@@ -248,34 +338,34 @@ def check_replay_against_registry(
         if recorded is None:
             problems.append(f"{rn.cell_id}: Lean replay derives this node but the registry records no lower propagation step")
             continue
-        parent_node = graph.nodes.get(rn.parent or "")
-        lean_parent = parent_node.cell_id if parent_node else None
-        if recorded != (rn.rule, lean_parent):
+        lean_parents = tuple(
+            graph.nodes[x].cell_id if x in graph.nodes else None for x in rn.parents
+        )
+        if recorded != (rn.rule, *lean_parents):
             problems.append(
-                f"{rn.cell_id}: recorded step {recorded} differs from Lean replay step ({rn.rule}, {lean_parent})"
+                f"{rn.cell_id}: recorded step {recorded} differs from Lean replay step ({rn.rule}, "
+                f"{', '.join(str(x) for x in lean_parents)})"
             )
-    # Cycles / missing roots in the Lean graph.
+    # Cycles in the Lean graph (a node may not be its own ancestor).
     for node in graph.nodes:
-        seen: set[str] = set()
-        cur: str | None = node
-        while cur is not None:
-            if cur in seen:
-                problems.append(f"{node}: cycle in Lean replay graph")
-                break
-            seen.add(cur)
-            rn = graph.nodes.get(cur)
-            cur = rn.parent if rn is not None else None
+        if node in replay_ancestors(graph, node, include_self_cycle=True):
+            problems.append(f"{node}: cycle in Lean replay graph")
     return problems
 
 
-def replay_ancestors(graph: ReplayGraph, node: str) -> list[str]:
+def replay_ancestors(graph: ReplayGraph, node: str, *, include_self_cycle: bool = False) -> list[str]:
+    """All ancestors of ``node`` (both summands of direct sums), each listed once."""
     out: list[str] = []
-    seen = {node}
-    cur = graph.nodes[node].parent
-    while cur is not None and cur not in seen:
+    seen: set[str] = set() if include_self_cycle else {node}
+    stack = list(reversed(graph.nodes[node].parents)) if node in graph.nodes else []
+    while stack:
+        cur = stack.pop()
+        if cur in seen:
+            continue
         out.append(cur)
         seen.add(cur)
-        cur = graph.nodes[cur].parent if cur in graph.nodes else None
+        if cur in graph.nodes:
+            stack.extend(reversed(graph.nodes[cur].parents))
     return out
 
 
@@ -285,11 +375,18 @@ def derived_l3_replay_problems(
     *,
     decl_prefix: str = REPLAY_DECL_PREFIX,
     decl_suffix: str = "_d_lower",
+    q: int | None = None,
 ) -> list[str]:
-    """For every registry L3 lower bound proved by a Replay declaration, require L3 ancestors."""
+    """For every registry L3 lower bound proved by a Replay declaration, require L3 ancestors.
+
+    ``q`` restricts the check to cells of that dimension (the q = 2 and q = 4 additive
+    replays share the ``CertBounds.Replay`` namespace).
+    """
     problems: list[str] = []
     by_cell = {rn.cell_id: rn for rn in graph.nodes.values()}
     for cid, cell in sorted(cells.items()):
+        if q is not None and (cell.get("parameters") or {}).get("q") != q:
+            continue
         b = _lower(cell)
         if not b or b.get("trust_level") != "L3":
             continue
@@ -355,7 +452,7 @@ def graph_agreement_problems(additive: ReplayGraph, linear: ReplayGraph) -> list
         problems.append(f"linear replay node set differs (missing {missing}, extra {extra})")
     for node in sorted(set(additive.nodes) & set(linear.nodes)):
         a, b = additive.nodes[node], linear.nodes[node]
-        for attr in ("n", "k", "d", "purity", "pure_mode", "rule", "parent"):
+        for attr in ("n", "k", "d", "purity", "pure_mode", "rule", "parent", "parent2"):
             if getattr(a, attr) != getattr(b, attr):
                 problems.append(
                     f"{node}: linear replay {attr}={getattr(b, attr)!r} differs from additive replay {getattr(a, attr)!r}"
@@ -385,7 +482,7 @@ def replay_diagnostics(
         source = repo_root / rel
         if not source.is_file():
             continue
-        graph = parse_replay_source(source.read_text(encoding="utf-8"))
+        graph = parse_replay_source(source.read_text(encoding="utf-8"), REPLAY_SOURCE_FIELD.get(kind))
         graphs[kind] = graph
         problems = check_replay_against_registry(
             graph, plain, canonical_statement=statement_for_kind(kind, canonical_statement)
@@ -395,6 +492,7 @@ def replay_diagnostics(
             plain,
             decl_prefix=prefix,
             decl_suffix="_f4_linear" if kind == "f4_linear" else "_d_lower",
+            q=_field_q(REPLAY_SOURCE_FIELD[kind]),
         )
         out += [
             Diagnostic(path=str(rel), location="replay", code="lean_replay_mismatch", message=msg)

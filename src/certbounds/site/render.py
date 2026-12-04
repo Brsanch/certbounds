@@ -951,16 +951,19 @@ def render_cell_drawer_section(
                 parent_href = f"{base}q{pq}/n{pn}/k{pk}/"
             else:
                 parent_href = f"{base}cells/{quote(parent_id, safe='')}/index.html"
+            second_id = prop.get("second_parent_cell_id")
+            second_html = f' and {_cell_link(str(second_id), base)}' if second_id else ""
             details.append(
                 f'{_e(prop["rule"])} ({_e(prop["direction"])}) from '
-                f'<a href="{_e(parent_href)}">{_e(parent_id)}</a>'
+                f'<a href="{_e(parent_href)}">{_e(parent_id)}</a>{second_html}'
             )
             chain = _propagation_chain(dataset, parent_id, str(prop["direction"])) if dataset is not None else []
-            if chain:
-                chain = [(str(prop["rule"]), parent_id)] + chain
+            if chain or second_id:
+                chain = [(str(prop["rule"]), parent_id, str(second_id) if second_id else None)] + chain
                 steps = []
-                for rule_i, cid_i in chain:
-                    steps.append(f'{_e(rule_i)} &larr; {_cell_link(cid_i, base)}')
+                for rule_i, cid_i, second_i in chain:
+                    extra = f' + {_cell_link(second_i, base)}' if second_i else ""
+                    steps.append(f'{_e(rule_i)} &larr; {_cell_link(cid_i, base)}{extra}')
                 seed_id = chain[-1][1]
                 seed_kind = _seed_kind(dataset, seed_id, str(prop["direction"]))
                 details.append(
@@ -1413,9 +1416,15 @@ def _recorded_propagation(rec: Any, entry: Any, side_key: str) -> dict[str, Any]
     return None
 
 
-def _propagation_chain(dataset: "SiteDataset", parent_id: str, direction: str) -> list[tuple[str, str]]:
-    """Walk certified propagation parents from parent_id to the seed; returns [(rule, parent_cell_id)]."""
-    chain: list[tuple[str, str]] = []
+def _propagation_chain(
+    dataset: "SiteDataset", parent_id: str, direction: str
+) -> list[tuple[str, str, str | None]]:
+    """Walk certified propagation parents from parent_id to the seed.
+
+    Returns [(rule, parent_cell_id, second_parent_cell_id or None)]; a direct sum is
+    followed through its first summand.
+    """
+    chain: list[tuple[str, str, str | None]] = []
     seen = {parent_id}
     cur = parent_id
     while True:
@@ -1429,7 +1438,8 @@ def _propagation_chain(dataset: "SiteDataset", parent_id: str, direction: str) -
         if nxt in seen:
             break
         seen.add(nxt)
-        chain.append((str(prop.get("rule", "propagation")), nxt))
+        second = prop.get("second_parent_cell_id")
+        chain.append((str(prop.get("rule", "propagation")), nxt, str(second) if second else None))
         cur = nxt
     return chain
 
@@ -1576,7 +1586,8 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
                 bits.append(f'LRAT <code title="{_e(lsha)}">{_e(_short_hash(lsha))}</code>')
             if isinstance(cert_ptr.get("propagation"), dict):
                 prop = cert_ptr["propagation"]
-                bits.append(f'{_e(prop["rule"])} ({_e(prop["direction"])}) from {_e(prop["parent_cell_id"])}')
+                second = f' and {_e(prop["second_parent_cell_id"])}' if prop.get("second_parent_cell_id") else ""
+                bits.append(f'{_e(prop["rule"])} ({_e(prop["direction"])}) from {_e(prop["parent_cell_id"])}{second}')
             if isinstance(ver.get("rerun_spec"), dict):
                 rs = ver["rerun_spec"]
                 bits.append(f"rerun {_e(rs['compute_seconds'])} s &middot; <code>{_e(_short_hash(rs['output_sha256']))}</code>")

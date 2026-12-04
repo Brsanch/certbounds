@@ -27,7 +27,13 @@ STABILIZER_CONTRAPOSITIVE_FAMILIES: frozenset[str] = frozenset(
     {"additive_stabilizer", "fq_linear_stabilizer", "css"}
 )
 
-ALLOWED_RULES: frozenset[str] = frozenset({"lengthening", "puncturing", "subcode"})
+ALLOWED_RULES: frozenset[str] = frozenset({"lengthening", "puncturing", "subcode", "shortening"})
+
+# Two-premise rule (arXiv:quant-ph/9608006 section 4): the direct sum of [[n1, k1, d1]] and
+# [[n2, k2, d2]] stabilizer codes on disjoint coordinate blocks is [[n1+n2, k1+k2, min(d1, d2)]].
+# It is validated by ``validate_direct_sum_step``; the single-premise validator rejects it.
+DIRECT_SUM_RULE = "direct_sum"
+ALL_RULES: frozenset[str] = ALLOWED_RULES | {DIRECT_SUM_RULE}
 
 PURE_TO_INF = math.inf
 
@@ -54,12 +60,16 @@ def propagated_pure_to(
     """Carry stabilizer purity through a valid lower-direction v1 step."""
     if rule == "lengthening":
         return 1
-    if rule not in {"puncturing", "subcode"}:
+    if rule not in {"puncturing", "subcode", "shortening"}:
         raise ValueError(f"Unsupported propagation rule {rule!r}")
     if derived_params["k"] == derived_params["n"]:
         return PURE_TO_INF
     if rule == "puncturing":
         return max(1, premise_pure_to - 1)
+    if rule == "shortening":
+        # Every nonzero normalizer vector of the premise has weight >= d; the child's
+        # stabilizer vectors lift to such vectors with one more coordinate.
+        return premise_value - 1
     return min(premise_pure_to, premise_value)
 
 
@@ -85,6 +95,10 @@ def validate_single_propagation_step(
     """Validate one single-parent v1 propagation step against all §4.1.2 soundness rules."""
     reasons: list[str] = []
 
+    if rule == DIRECT_SUM_RULE:
+        return PropagationStepCheck(
+            False, ("direct_sum has two premises and is checked by validate_direct_sum_step",)
+        )
     if rule not in ALLOWED_RULES:
         return PropagationStepCheck(False, (f"Unsupported propagation rule {rule!r}",))
     if direction not in {"lower", "upper"}:
@@ -237,15 +251,24 @@ def validate_single_propagation_step(
             )
         if n_p < 2:
             reasons.append(f"puncturing (lower) requires premise n >= 2, got n={n_p}")
-        if k_p < 1:
-            reasons.append(f"puncturing (lower) requires k >= 1, got k={k_p}")
         if val_p < 2:
             reasons.append(f"puncturing (lower) requires premise d >= 2, got d={val_p}")
         if not ((prime_q and fam_p in STABILIZER_FAMILIES) or is_subfamily_of(fam_p, "fq_linear_stabilizer")):
             reasons.append(
                 f"puncturing (lower) requires prime q or fq_linear_stabilizer premise (got q={q_p}, family={fam_p!r})"
             )
-        if mode_d != "degenerate":
+        if k_p == 0:
+            # arXiv:quant-ph/9608006 Thm 6(d) at k = 0: symplectic reduction of a stabilizer
+            # state of pure distance d gives a state of pure distance >= d - 1.
+            if mode_p != "pure":
+                reasons.append(
+                    f"puncturing (lower) at k == 0 requires a pure premise, got distance_mode={mode_p!r}"
+                )
+            if mode_d != "pure":
+                reasons.append(
+                    f"puncturing (lower) at k == 0 requires derived distance_mode=='pure', got {mode_d!r}"
+                )
+        elif mode_d != "degenerate":
             reasons.append(
                 f"puncturing (lower) requires derived distance_mode=='degenerate', got {mode_d!r}"
             )
@@ -364,11 +387,151 @@ def validate_single_propagation_step(
                 f"subcode (upper) derived d_upper={val_d} cannot be tighter than premise d_upper={val_p}"
             )
 
+    # ------------------------------------------------------------------
+    # Rule 4: shortening (lower only; arXiv:quant-ph/9608006 Thm 6(b))
+    # ------------------------------------------------------------------
+    elif rule == "shortening" and direction == "lower":
+        if n_d != n_p - 1 or k_d != k_p + 1:
+            reasons.append(
+                f"shortening (lower) requires derived (n-1, k+1)=({n_p - 1}, {k_p + 1}), got ({n_d}, {k_d})"
+            )
+        if n_p < 2:
+            reasons.append(f"shortening (lower) requires premise n >= 2, got n={n_p}")
+        if k_p + 1 > n_p - 1:
+            reasons.append(f"shortening (lower) requires k + 1 <= n - 1, got (n={n_p}, k={k_p})")
+        if val_p < 2:
+            reasons.append(f"shortening (lower) requires premise d >= 2, got d={val_p}")
+        assert parent_pure_to is not None
+        if not parent_pure_to >= val_p:
+            reasons.append(
+                f"shortening (lower) requires a pure premise (pure_to >= d = {val_p}), got pure_to={parent_pure_to}"
+            )
+        if not ((prime_q and fam_p in STABILIZER_FAMILIES) or is_subfamily_of(fam_p, "fq_linear_stabilizer")):
+            reasons.append(
+                f"shortening (lower) requires prime q or fq_linear_stabilizer premise (got q={q_p}, family={fam_p!r})"
+            )
+        if mode_d != "degenerate":
+            reasons.append(
+                f"shortening (lower) requires derived distance_mode=='degenerate', got {mode_d!r}"
+            )
+        valid_derived_fam = fam_d in {"additive_stabilizer", "general_quantum"} or (
+            fam_d == "fq_linear_stabilizer" and is_subfamily_of(fam_p, "fq_linear_stabilizer")
+        )
+        if not valid_derived_fam:
+            reasons.append(
+                f"shortening (lower) cannot derive family {fam_d!r} from premise family {fam_p!r}"
+            )
+        if val_d > val_p - 1:
+            reasons.append(
+                f"shortening (lower) derived d_lower={val_d} cannot exceed premise d_lower - 1 = {val_p - 1}"
+            )
+
+    elif rule == "shortening":
+        reasons.append("shortening is a lower-direction rule only")
+
     pure_to = None
     if not reasons and direction == "lower":
         assert parent_pure_to is not None
         pure_to = propagated_pure_to(rule, parent_params, derived_params, parent_pure_to, val_p)
     return PropagationStepCheck(ok=not reasons, reasons=tuple(reasons), pure_to=pure_to)
+
+
+def validate_direct_sum_step(
+    *,
+    direction: str,
+    first_params: Mapping[str, Any],
+    first_bound: Mapping[str, Any],
+    second_params: Mapping[str, Any],
+    second_bound: Mapping[str, Any],
+    derived_params: Mapping[str, Any],
+    derived_bound: Mapping[str, Any],
+    first_pure_to: float | int | None = None,
+    second_pure_to: float | int | None = None,
+) -> PropagationStepCheck:
+    """Validate a two-premise direct sum step (arXiv:quant-ph/9608006 section 4).
+
+    Stabilizers on disjoint coordinate blocks: [[n1, k1, d1]] + [[n2, k2, d2]] gives
+    [[n1 + n2, k1 + k2, min(d1, d2)]].  Lower direction only.  Trust is the weaker premise,
+    the derived family must be implied by both premise families, and stabilizer purity is
+    the minimum of the premise purities.  ``k = 0`` premises count with their pure distance
+    (their normalizer is their stabilizer); the derived bound is pure exactly when k1 + k2 = 0.
+    """
+    reasons: list[str] = []
+    if direction != "lower":
+        return PropagationStepCheck(False, ("direct_sum is a lower-direction rule only",))
+    params = (first_params, second_params, derived_params)
+    keys = ("q", "n", "k")
+    if not all(_is_int(pp.get(x)) for pp in params for x in keys):
+        return PropagationStepCheck(False, ("Premise and derived parameters (q, n, k) must be integers",))
+    (q1, n1, k1), (q2, n2, k2), (qd, nd, kd) = (tuple(pp[x] for x in keys) for pp in params)
+    if not (q1 == q2 == qd):
+        reasons.append(f"Dimension mismatch: premises q={q1}, q={q2}, derived q={qd}")
+    if not is_prime_power(qd):
+        reasons.append(f"q={qd} is not a prime power")
+    for label, n_, k_ in (("first premise", n1, k1), ("second premise", n2, k2), ("derived", nd, kd)):
+        if n_ < 1 or not (0 <= k_ <= n_):
+            reasons.append(f"Invalid {label} parameters (n={n_}, k={k_}): require n >= 1 and 0 <= k <= n")
+    if nd != n1 + n2 or kd != k1 + k2:
+        reasons.append(
+            f"direct_sum requires derived (n1+n2, k1+k2)=({n1 + n2}, {k1 + k2}), got ({nd}, {kd})"
+        )
+
+    trusts = [b.get("trust_level") for b in (first_bound, second_bound, derived_bound)]
+    if any(t not in TRUST_RANK for t in trusts):
+        reasons.append(f"Premise and derived bounds must be certified (L2/L3), got {trusts!r}")
+    elif TRUST_RANK[trusts[2]] > min(TRUST_RANK[trusts[0]], TRUST_RANK[trusts[1]]):
+        reasons.append(
+            f"Trust monotonicity violated: derived {trusts[2]} > weaker premise "
+            f"{min(trusts[:2], key=lambda t: TRUST_RANK[t])}"
+        )
+
+    vals = [b.get("value") for b in (first_bound, second_bound, derived_bound)]
+    if not all(_is_int(v) and v >= 1 for v in vals):
+        reasons.append(f"Premise and derived values must be positive integers, got {vals!r}")
+        return PropagationStepCheck(False, tuple(reasons))
+    v1, v2, vd = vals
+    if vd > min(v1, v2):
+        reasons.append(f"direct_sum derived d_lower={vd} cannot exceed min(premise d_lower) = {min(v1, v2)}")
+    for label, n_, k_, v_ in (("first premise", n1, k1, v1), ("second premise", n2, k2, v2), ("derived", nd, kd, vd)):
+        if n_ >= 1 and 0 <= k_ <= n_ and v_ > n_ - k_ + 1:
+            reasons.append(f"{label} value {v_} exceeds n - k + 1 = {n_ - k_ + 1}")
+
+    scopes = [b.get("scope") for b in (first_bound, second_bound, derived_bound)]
+    if not all(isinstance(sc, Mapping) for sc in scopes):
+        return PropagationStepCheck(False, ("Premise and derived bounds must have scope objects",))
+    s1, s2, sd = scopes
+    for label, sc in (("First premise", s1), ("Second premise", s2), ("Derived", sd)):
+        if sc.get("assumptions"):
+            reasons.append(f"{label} bound must have assumptions == []")
+    if sd.get("subfamily") is not None:
+        reasons.append(f"direct_sum cannot claim arbitrary derived subfamily {sd.get('subfamily')!r}")
+    fam1, fam2, famd = s1.get("code_family"), s2.get("code_family"), sd.get("code_family")
+    for label, fam, k_ in (("first premise", fam1, k1), ("second premise", fam2, k2)):
+        if fam not in STABILIZER_FAMILIES:
+            reasons.append(f"direct_sum requires stabilizer premise families, got {label} {fam!r}")
+        elif fam == "graph_state" and k_ >= 1:
+            reasons.append(f"{label} code_family=='graph_state' is invalid when k={k_} >= 1")
+    valid_derived_fam = famd in {"additive_stabilizer", "general_quantum"} or (
+        famd == "fq_linear_stabilizer"
+        and isinstance(fam1, str) and isinstance(fam2, str)
+        and is_subfamily_of(fam1, "fq_linear_stabilizer")
+        and is_subfamily_of(fam2, "fq_linear_stabilizer")
+    )
+    if not valid_derived_fam:
+        reasons.append(f"direct_sum cannot derive family {famd!r} from premise families {fam1!r}, {fam2!r}")
+    mode1, mode2, moded = s1.get("distance_mode"), s2.get("distance_mode"), sd.get("distance_mode")
+    for label, mode, k_ in (("first premise", mode1, k1), ("second premise", mode2, k2)):
+        if k_ == 0 and mode != "pure":
+            reasons.append(f"direct_sum {label} at k == 0 must be pure, got distance_mode={mode!r}")
+    expected_mode = "pure" if kd == 0 else "degenerate"
+    if moded != expected_mode:
+        reasons.append(f"direct_sum requires derived distance_mode=={expected_mode!r}, got {moded!r}")
+
+    pt1 = seed_pure_to(first_params, first_bound) if first_pure_to is None else first_pure_to
+    pt2 = seed_pure_to(second_params, second_bound) if second_pure_to is None else second_pure_to
+    if reasons:
+        return PropagationStepCheck(False, tuple(reasons))
+    return PropagationStepCheck(True, (), min(pt1, pt2))
 
 
 def _iter_active_certified_bounds(
@@ -491,6 +654,12 @@ def validate_propagation_graph(
         prop = cert.get("propagation", {})
         if not isinstance(prop, Mapping) or prop.get("direction") != "lower":
             return None
+        if prop.get("rule") == DIRECT_SUM_RULE:
+            purity_visiting.add(key)
+            result = direct_sum_purity(cell_id, bound, prop, is_history)[0]
+            purity_visiting.remove(key)
+            purity_cache[key] = result
+            return result
         parent_id = prop.get("parent_cell_id")
         if not isinstance(parent_id, str) or parent_id not in cells or parent_id == cell_id:
             return None
@@ -511,6 +680,41 @@ def validate_propagation_graph(
         purity_visiting.remove(key)
         purity_cache[key] = result
         return result
+
+    def direct_sum_purity(
+        cell_id: str, bound: Mapping[str, Any], prop: Mapping[str, Any], is_history: bool,
+    ) -> tuple[float | int | None, list[str]]:
+        """Best purity over all valid premise pairs of a direct_sum step, plus failure details."""
+        ids = (prop.get("parent_cell_id"), prop.get("second_parent_cell_id"))
+        details: list[str] = []
+        if not all(isinstance(i, str) and i in cells and i != cell_id for i in ids):
+            return None, [f"direct_sum premises {ids!r} must be two existing cells other than {cell_id}"]
+        first_id, second_id = ids
+        first_cell, second_cell = cells[first_id][1], cells[second_id][1]
+        derived_params = cells[cell_id][1].get("parameters", {})
+        result: float | int | None = None
+        for p1, b1, h1 in premise_candidates(first_cell, "lower", is_history):
+            pt1 = chain_pure_to(first_id, p1, b1, h1)
+            if pt1 is None:
+                details.append(f"{first_id}{p1}: no valid lower propagation chain for pure_to")
+                continue
+            for p2, b2, h2 in premise_candidates(second_cell, "lower", is_history):
+                pt2 = chain_pure_to(second_id, p2, b2, h2)
+                if pt2 is None:
+                    details.append(f"{second_id}{p2}: no valid lower propagation chain for pure_to")
+                    continue
+                check = validate_direct_sum_step(
+                    direction="lower",
+                    first_params=first_cell.get("parameters", {}), first_bound=b1,
+                    second_params=second_cell.get("parameters", {}), second_bound=b2,
+                    derived_params=derived_params, derived_bound=bound,
+                    first_pure_to=pt1, second_pure_to=pt2,
+                )
+                if check.ok and check.pure_to is not None:
+                    result = check.pure_to if result is None else max(result, check.pure_to)
+                else:
+                    details.append(f"{first_id}{p1} + {second_id}{p2}: {'; '.join(check.reasons)}")
+        return result, details
 
     for cell_id in sorted(cells.keys()):
         display_path, cell = cells[cell_id]
@@ -573,12 +777,71 @@ def validate_propagation_graph(
                 )
                 continue
 
-            # Record edge for global cycle detection regardless of local rule check
-            src_node = (cell_id, direction)
-            dst_node = (parent_id, direction)
-            edges.setdefault(src_node, []).append((dst_node, display_path, ptr + "/certificate/propagation"))
+            second_id = prop.get("second_parent_cell_id")
+            if rule == DIRECT_SUM_RULE:
+                if not isinstance(second_id, str) or not second_id:
+                    diagnostics.append(
+                        Diagnostic(
+                            display_path,
+                            ptr + "/certificate/propagation/second_parent_cell_id",
+                            "missing_parent_cell_id",
+                            "direct_sum propagation_step must specify second_parent_cell_id",
+                        )
+                    )
+                    continue
+            elif second_id is not None:
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        ptr + "/certificate/propagation/second_parent_cell_id",
+                        "invalid_propagation_step",
+                        f"second_parent_cell_id is only allowed for rule {DIRECT_SUM_RULE!r}, got rule {rule!r}",
+                    )
+                )
+                continue
 
-            if parent_id == cell_id:
+            # Record edges for global cycle detection regardless of local rule check
+            src_node = (cell_id, direction)
+            premise_ids = [parent_id] + ([second_id] if rule == DIRECT_SUM_RULE else [])
+            for pid in premise_ids:
+                edges.setdefault(src_node, []).append(((pid, direction), display_path, ptr + "/certificate/propagation"))
+
+            if cell_id in premise_ids:
+                continue
+
+            if rule == DIRECT_SUM_RULE:
+                missing = [pid for pid in premise_ids if pid not in cells]
+                if missing:
+                    diagnostics.append(
+                        Diagnostic(
+                            display_path,
+                            ptr + "/certificate/propagation",
+                            "missing_parent_cell",
+                            f"Premise cell(s) {missing!r} not found in cell registry",
+                        )
+                    )
+                    continue
+                if direction != "lower":
+                    diagnostics.append(
+                        Diagnostic(
+                            display_path,
+                            ptr + "/certificate/propagation/direction",
+                            "invalid_propagation_step",
+                            "direct_sum is a lower-direction rule only",
+                        )
+                    )
+                    continue
+                purity, details = direct_sum_purity(cell_id, bound, prop, is_history)
+                if purity is None:
+                    diagnostics.append(
+                        Diagnostic(
+                            display_path,
+                            ptr + "/certificate/propagation",
+                            "invalid_propagation_step",
+                            f"Invalid direct_sum (lower) from {parent_id} + {second_id} to {cell_id}: "
+                            + (" | ".join(details) or "no certified lower premise bounds"),
+                        )
+                    )
                 continue
 
             parent_entry = cells.get(parent_id)

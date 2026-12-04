@@ -1,11 +1,13 @@
 """Seed-first propagation backfill (lower bounds).
 
 Starts from directly certified (non-propagation) L2/L3 bounds already recorded in
-``cells/`` and applies the v1 propagation rules checked by
+``cells/`` and applies the propagation rules checked by
 ``certbounds.propagation.validate_single_propagation_step`` (lengthening,
-puncturing, subcode).  Each accepted step becomes a ``propagation_step`` certified
-lower bound in the child cell YAML, so the child is checked by the same
-validator as hand-written propagation cells.  No generator matrix is re-checked.
+puncturing including the pure k = 0 case, subcode, shortening) and the two-premise
+``certbounds.propagation.validate_direct_sum_step`` (direct sum).  Each accepted step
+becomes a ``propagation_step`` certified lower bound in the child cell YAML, so the
+child is checked by the same validator as hand-written propagation cells.  No
+generator matrix is re-checked.
 
 Only lower bounds are written.  Upper-direction propagation from the recorded
 premises never beat the computed quantum Singleton bound in the pilot, so writing
@@ -18,19 +20,21 @@ import copy
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Collection, Mapping
 
 import yaml
 
 from certbounds.propagation import (
+    DIRECT_SUM_RULE,
     load_cells_from_directories,
     seed_pure_to,
+    validate_direct_sum_step,
     validate_propagation_graph,
     validate_single_propagation_step,
 )
 
-RULES = ("lengthening", "puncturing", "subcode")
-VERIFIED_AT = "2026-12-03T00:00:00Z"
+RULES = ("lengthening", "puncturing", "subcode", "shortening", DIRECT_SUM_RULE)
+VERIFIED_AT = "2026-12-04T00:00:00Z"
 # Prefer the narrowest derived family that the validator accepts, so later
 # puncturing/subcode steps at non-prime q (which need an fq_linear premise) stay available.
 _FAMILY_RANK = {"fq_linear_stabilizer": 3, "css": 3, "additive_stabilizer": 2, "general_quantum": 1}
@@ -61,6 +65,7 @@ class DerivedBound:
     parent_cell_id: str
     chain: list[tuple[str, str]]
     cell_exists: bool
+    second_parent_cell_id: str | None = None
 
 
 def _cid(q: int, n: int, k: int) -> str:
@@ -71,7 +76,22 @@ def cell_path(repo_root: Path, q: int, n: int, k: int) -> Path:
     return repo_root / "cells" / f"q={q:02d}" / f"n={n:04d}" / f"k={k:04d}.yaml"
 
 
-def compute_derived_lower_bounds(repo_root: Path, n_max: int = 30) -> list[DerivedBound]:
+def compute_derived_lower_bounds(
+    repo_root: Path,
+    n_max: int = 30,
+    *,
+    rules: "Collection[str] | None" = None,
+    q_values: "Collection[int] | None" = None,
+) -> list[DerivedBound]:
+    """Seed-first fixpoint of the lower propagation rules over the recorded registry.
+
+    ``rules`` restricts the rules applied (default: all of ``RULES``) and ``q_values``
+    the dimensions derived (default: all); both exist so a change can be staged.
+    """
+    active_rules = frozenset(RULES if rules is None else rules)
+    unknown = active_rules - set(RULES)
+    if unknown:
+        raise ValueError(f"unknown propagation rules {sorted(unknown)}")
     cells, diags = load_cells_from_directories([repo_root / "cells"], repo_root=repo_root)
     if diags:
         raise RuntimeError("; ".join(d.format() for d in diags))
@@ -100,17 +120,69 @@ def compute_derived_lower_bounds(repo_root: Path, n_max: int = 30) -> list[Deriv
 
     derived: dict[str, DerivedBound] = {}
     pending = deque(key for key in facts)
+
+    def consider(premise_cid: str, second_cid: str | None, rule: str, child: tuple[int, int, int],
+                 value: int, fam_d: str, mode_d: str, pure_to: float | int,
+                 chain: list[tuple[str, str]]) -> None:
+        q, dn, dk = child
+        child_cid = _cid(q, dn, dk)
+        new = _Fact(value, {"code_family": fam_d, "distance_mode": mode_d, "assumptions": []},
+                    "L2", child_cid, True, pure_to, chain)
+        if not add(child, new):
+            return
+        pending.append(child)
+        existing = cells.get(child_cid)
+        existing_lower = None
+        if existing is not None:
+            existing_lower = ((existing[1].get("certified") or {}).get("d_lower"))
+        if value <= 1:
+            # trivial d >= 1 is already a computed seed for every slot
+            return
+        # A candidate that does not beat the recorded certified.d_lower is simply
+        # skipped.  It must not discard a stronger candidate already recorded in
+        # ``derived`` (reachable once purity-distinct facts are kept separately).
+        if existing_lower is not None and existing_lower["value"] > value:
+            return
+        if (existing_lower is not None and existing_lower["value"] == value
+                and _FAMILY_RANK.get((existing_lower.get("scope") or {}).get("code_family"), 0)
+                >= _FAMILY_RANK.get(fam_d, 0)):
+            return
+        previous = derived.get(child_cid)
+        if previous is not None and (
+            previous.value > value
+            or (previous.value == value
+                and _FAMILY_RANK.get(previous.family, 0) >= _FAMILY_RANK.get(fam_d, 0))
+        ):
+            return
+        derived[child_cid] = DerivedBound(
+            child_cid, q, dn, dk, value, fam_d, mode_d, "L2", rule, premise_cid,
+            chain, existing is not None, second_cid)
+
+    def dominated(child: tuple[int, int, int], value: int, pure_to: float | int) -> bool:
+        """Cheap prefilter for direct sums: an existing fact is at least as good in every respect."""
+        if value <= 1:
+            return True
+        for g in facts.get(child, ()):
+            if (g.value >= value and g.pure_to >= pure_to
+                    and _FAMILY_RANK.get(g.scope.get("code_family"), 0) >= _FAMILY_RANK["fq_linear_stabilizer"]):
+                return True
+        return False
+
     while pending:
         key = pending.popleft()
         q, n, k = key
+        if q_values is not None and q not in q_values:
+            continue
         for premise in list(facts[key]):
+            premise_cid = _cid(q, n, k)
             for rule, dn, dk, value in (
                 ("lengthening", n + 1, k, premise.value),
                 ("puncturing", n - 1, k, premise.value - 1),
                 ("subcode", n, k - 1,
                  int(min(premise.pure_to, premise.value)) if k == 1 else premise.value),
+                ("shortening", n - 1, k + 1, premise.value - 1),
             ):
-                if not (1 <= dn <= n_max and 0 <= dk <= dn) or value < 1:
+                if rule not in active_rules or not (1 <= dn <= n_max and 0 <= dk <= dn) or value < 1:
                     continue
                 mode_d = "pure" if dk == 0 else "degenerate"
                 fam_p = premise.scope.get("code_family")
@@ -129,39 +201,44 @@ def compute_derived_lower_bounds(repo_root: Path, n_max: int = 30) -> list[Deriv
                     if not check.ok:
                         continue
                     assert check.pure_to is not None
-                    premise_cid = _cid(q, n, k)
-                    child_cid = _cid(q, dn, dk)
-                    new = _Fact(value, scope_d, "L2", child_cid, True, check.pure_to,
-                                premise.chain + [(rule, premise_cid)])
-                    if not add((q, dn, dk), new):
+                    consider(premise_cid, None, rule, (q, dn, dk), value, fam_d, mode_d, check.pure_to,
+                             premise.chain + [(rule, premise_cid)])
+            # Direct sums with every other recorded fact of the same q (both summand orders
+            # give the same child; the first summand is the smaller (n, k) key).
+            for other_key in ([kk for kk in list(facts) if kk[0] == q] if DIRECT_SUM_RULE in active_rules else []):
+                _, n2, k2 = other_key
+                dn, dk = n + n2, k + k2
+                if dn > n_max:
+                    continue
+                first_key, second_key = sorted([key, other_key], key=lambda t: (t[1], t[2]))
+                for other in list(facts.get(other_key, ())):
+                    a, b = (premise, other) if first_key == key else (other, premise)
+                    if other_key == key and other is not premise and id(a) > id(b):
                         continue
-                    pending.append((q, dn, dk))
-                    existing = cells.get(child_cid)
-                    existing_lower = None
-                    if existing is not None:
-                        existing_lower = ((existing[1].get("certified") or {}).get("d_lower"))
-                    if value <= 1:
-                        # trivial d >= 1 is already a computed seed for every slot
+                    value = min(a.value, b.value)
+                    pure_to = min(a.pure_to, b.pure_to)
+                    if dominated((q, dn, dk), value, pure_to):
                         continue
-                    # A candidate that does not beat the recorded certified.d_lower is simply
-                    # skipped.  It must not discard a stronger candidate already recorded in
-                    # ``derived`` (reachable once purity-distinct facts are kept separately).
-                    if existing_lower is not None and existing_lower["value"] > value:
-                        continue
-                    if (existing_lower is not None and existing_lower["value"] == value
-                            and _FAMILY_RANK.get((existing_lower.get("scope") or {}).get("code_family"), 0)
-                            >= _FAMILY_RANK.get(fam_d, 0)):
-                        continue
-                    previous = derived.get(child_cid)
-                    if previous is not None and (
-                        previous.value > value
-                        or (previous.value == value
-                            and _FAMILY_RANK.get(previous.family, 0) >= _FAMILY_RANK.get(fam_d, 0))
-                    ):
-                        continue
-                    derived[child_cid] = DerivedBound(
-                        child_cid, q, dn, dk, value, fam_d, mode_d, "L2", rule, premise_cid,
-                        new.chain, existing is not None)
+                    mode_d = "pure" if dk == 0 else "degenerate"
+                    for fam_d in ("fq_linear_stabilizer", "additive_stabilizer"):
+                        scope_d = {"code_family": fam_d, "distance_mode": mode_d, "assumptions": []}
+                        check = validate_direct_sum_step(
+                            direction="lower",
+                            first_params={"q": q, "n": first_key[1], "k": first_key[2]},
+                            first_bound={"value": a.value, "trust_level": a.trust, "scope": a.scope},
+                            second_params={"q": q, "n": second_key[1], "k": second_key[2]},
+                            second_bound={"value": b.value, "trust_level": b.trust, "scope": b.scope},
+                            derived_params={"q": q, "n": dn, "k": dk},
+                            derived_bound={"value": value, "trust_level": "L2", "scope": scope_d},
+                            first_pure_to=a.pure_to, second_pure_to=b.pure_to,
+                        )
+                        if not check.ok:
+                            continue
+                        assert check.pure_to is not None
+                        a_cid, b_cid = _cid(*first_key), _cid(*second_key)
+                        consider(a_cid, b_cid, DIRECT_SUM_RULE, (q, dn, dk), value, fam_d, mode_d,
+                                 check.pure_to, a.chain + [(DIRECT_SUM_RULE, f"{a_cid}+{b_cid}")])
+                        break
     # The BFS may reach a child through an alternative chain whose purity is higher than
     # the purity of the bound actually recorded in the premise cell (e.g. the recorded
     # premise is a lengthening, which poisons purity).  The written certificate names only
@@ -227,20 +304,33 @@ def _drop_proposals_rejected_by_graph(
     return kept
 
 
-_SHORT = {"lengthening": "lengthen", "puncturing": "puncture", "subcode": "subcode"}
+_SHORT = {"lengthening": "lengthen", "puncturing": "puncture", "subcode": "subcode",
+          "shortening": "shorten", DIRECT_SUM_RULE: "dsum"}
 
 
 def _bound_entry(d: DerivedBound) -> dict[str, Any]:
-    sym = "&ge;"
-    proves = (
-        f"Verified {d.rule} (lower) propagation from CI-certified premise cell {d.parent_cell_id} "
-        f"yields {d.mode} {d.family} [[{d.n}, {d.k}, >={d.value}]]_{d.q}; checked by the "
-        f"CertBounds propagation validator (spec 4.1.2)."
-    )
+    if d.second_parent_cell_id is not None:
+        proves = (
+            f"Verified direct_sum (lower) propagation from CI-certified premise cells {d.parent_cell_id} "
+            f"and {d.second_parent_cell_id} (stabilizers on disjoint coordinate blocks) yields {d.mode} "
+            f"{d.family} [[{d.n}, {d.k}, >={d.value}]]_{d.q}; checked by the CertBounds propagation "
+            f"validator (spec 4.1.2)."
+        )
+        vid = f"prop:{_SHORT[d.rule]}-{d.parent_cell_id}-and-{d.second_parent_cell_id}-to-{d.cell_id}"
+    else:
+        proves = (
+            f"Verified {d.rule} (lower) propagation from CI-certified premise cell {d.parent_cell_id} "
+            f"yields {d.mode} {d.family} [[{d.n}, {d.k}, >={d.value}]]_{d.q}; checked by the "
+            f"CertBounds propagation validator (spec 4.1.2)."
+        )
+        vid = f"prop:{_SHORT[d.rule]}-{d.parent_cell_id}-to-{d.cell_id}"
+    propagation: dict[str, Any] = {"rule": d.rule, "direction": "lower", "parent_cell_id": d.parent_cell_id}
+    if d.second_parent_cell_id is not None:
+        propagation["second_parent_cell_id"] = d.second_parent_cell_id
     return {
         "value": d.value,
         "trust_level": "L2",
-        "verification_id": f"prop:{_SHORT[d.rule]}-{d.parent_cell_id}-to-{d.cell_id}",
+        "verification_id": vid,
         "scope": {
             "code_family": d.family,
             "distance_mode": d.mode,
@@ -249,7 +339,7 @@ def _bound_entry(d: DerivedBound) -> dict[str, Any]:
         },
         "certificate": {
             "certificate_kind": "propagation_step",
-            "propagation": {"rule": d.rule, "direction": "lower", "parent_cell_id": d.parent_cell_id},
+            "propagation": propagation,
         },
         "credits": {"verification": [{"name": "CertBounds M3 Checker", "role": "system"}]},
         "verified_at": VERIFIED_AT,
@@ -320,6 +410,14 @@ def _insert_lower_into_existing(path: Path, d: "DerivedBound") -> None:
 
 def _supersede_lower(path: Path, d: "DerivedBound", old_lower: dict[str, Any]) -> None:
     """Replace a weaker certified.d_lower and move the old bound into history (textual edit)."""
+    supersede_lower_entry(path, _bound_entry(d), VERIFIED_AT)
+
+
+def supersede_lower_entry(path: Path, entry: dict[str, Any], superseded_at: str) -> None:
+    """Replace certified.d_lower by ``entry`` and append the old bound to history (textual edit).
+
+    Unrelated lines keep their original formatting.
+    """
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines(keepends=True)
     cidx = next(i for i, l in enumerate(lines) if l.rstrip("\n") == "certified:")
@@ -331,11 +429,11 @@ def _supersede_lower(path: Path, d: "DerivedBound", old_lower: dict[str, Any]) -
             break
         end += 1
     old_block = lines[start:end]
-    new_block_txt = _dump({"d_lower": _bound_entry(d)})
+    new_block_txt = _dump({"d_lower": entry})
     new_block = ["  " + l if l.strip() else l for l in new_block_txt.splitlines(keepends=True)]
     lines[start:end] = new_block
     # history entry
-    hist_txt = _dump([{"direction": "lower", "superseded_at": VERIFIED_AT,
+    hist_txt = _dump([{"direction": "lower", "superseded_at": superseded_at,
                        "bound": yaml.safe_load("".join(old_block))["d_lower"]}])
     hist_lines = ["  " + l if l.strip() else l for l in hist_txt.splitlines(keepends=True)]
     hidx = next((i for i, l in enumerate(lines) if l.rstrip("\n") == "history: []"), None)

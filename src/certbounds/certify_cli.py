@@ -90,13 +90,27 @@ def _compute_legal_lower_propagation_targets(
             }
         )
 
-    # Puncturing (lower): n >= 2, k >= 1, d >= 2, prime q or fq_linear_stabilizer
-    if n >= 2 and k >= 1 and d_lower >= 2 and (prime_q or fq_linear_ok):
+    # Puncturing (lower): n >= 2, d >= 2, prime q or fq_linear_stabilizer; k = 0 stays pure
+    if n >= 2 and k <= n - 1 and d_lower >= 2 and (prime_q or fq_linear_ok):
         targets.append(
             {
                 "rule": "puncturing",
                 "direction": "lower",
                 "target_cell_id": f"q{q}-n{n - 1}-k{k}",
+                "d_lower": d_lower - 1,
+                "distance_mode": "pure" if k == 0 else "degenerate",
+                "code_family": "fq_linear_stabilizer" if (not prime_q and fq_linear_ok) else "additive_stabilizer",
+            }
+        )
+
+    # Shortening (lower): pure premise, n >= 2, k + 1 <= n - 1, d >= 2 -> [[n-1, k+1, d-1]]
+    if (n >= 2 and k + 1 <= n - 1 and d_lower >= 2 and (k == 0 or distance_mode == "pure")
+            and (prime_q or fq_linear_ok)):
+        targets.append(
+            {
+                "rule": "shortening",
+                "direction": "lower",
+                "target_cell_id": f"q{q}-n{n - 1}-k{k + 1}",
                 "d_lower": d_lower - 1,
                 "distance_mode": "degenerate",
                 "code_family": "fq_linear_stabilizer" if (not prime_q and fq_linear_ok) else "additive_stabilizer",
@@ -369,26 +383,29 @@ def _extract_referenced_parent_cell_ids(data: dict[str, Any]) -> list[str]:
                 if isinstance(entry, dict) and isinstance(entry.get("certificate"), dict):
                     cert = entry["certificate"]
                     if cert.get("certificate_kind") == "propagation_step":
-                        pid = (cert.get("propagation") or {}).get("parent_cell_id")
-                        if isinstance(pid, str):
-                            out.append(pid)
+                        out.extend(_premise_ids(cert))
         for bucket in ("subfamily_bounds", "history"):
             for item in data.get(bucket, []):
                 if isinstance(item, dict) and isinstance(item.get("bound"), dict):
                     cert = item["bound"].get("certificate")
                     if isinstance(cert, dict) and cert.get("certificate_kind") == "propagation_step":
-                        pid = (cert.get("propagation") or {}).get("parent_cell_id")
-                        if isinstance(pid, str):
-                            out.append(pid)
+                        out.extend(_premise_ids(cert))
     elif rec_type == "paper_claim":
         for ver in data.get("verifications", []):
             if isinstance(ver, dict) and isinstance(ver.get("certificate"), dict):
                 cert = ver["certificate"]
                 if cert.get("certificate_kind") == "propagation_step":
-                    pid = (cert.get("propagation") or {}).get("parent_cell_id")
-                    if isinstance(pid, str):
-                        out.append(pid)
+                    out.extend(_premise_ids(cert))
     return out
+
+
+def _premise_ids(cert: dict[str, Any]) -> list[str]:
+    """Premise cell ids of a propagation_step pointer (two for a direct sum)."""
+    prop = cert.get("propagation") or {}
+    return [
+        pid for pid in (prop.get("parent_cell_id"), prop.get("second_parent_cell_id"))
+        if isinstance(pid, str)
+    ]
 
 
 def _resolve_referenced_cert_files(

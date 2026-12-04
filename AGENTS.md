@@ -34,7 +34,7 @@ Then (the first command is also `make test`):
 
 1. Package a bound: `./certify code --q <q> --generators <path> --d-target <d> --solve-lrat --propagate`
 2. Or verify a claim file: `./certify verify claims/<arxiv|doi>/<id>/<slug>.yaml`
-3. Include implied lengthened, punctured, or subcoded children in the same change: `./certify propagate`
+3. Include implied lengthened, punctured, subcoded, shortened, or direct-sum children in the same change: `./certify propagate --write-derived`
 4. Replay the full offline gate: `./certify verify-diff` (must exit 0)
 5. Commit with a venue-free conventional header, as in `llms.txt` and `CONTRIBUTING.md`
 

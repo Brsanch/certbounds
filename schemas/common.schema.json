@@ -116,7 +116,7 @@
       "type": "object",
       "required": ["rule", "direction", "parent_cell_id"],
       "properties": {
-        "rule": { "type": "string", "enum": ["lengthening", "puncturing", "subcode"] },
+        "rule": { "type": "string", "enum": ["lengthening", "puncturing", "subcode", "shortening", "direct_sum"] },
         "direction": {
           "type": "string",
           "enum": ["lower", "upper"],
@@ -124,9 +124,24 @@
         },
         "parent_cell_id": {
           "$ref": "#/$defs/CellId",
-          "description": "The already-certified premise cell whose bound implies the derived cell's bound."
+          "description": "The already-certified premise cell whose bound implies the derived cell's bound (the first summand for direct_sum)."
+        },
+        "second_parent_cell_id": {
+          "$ref": "#/$defs/CellId",
+          "description": "Second premise cell of a two-premise direct_sum step (the second summand); present exactly when rule is direct_sum."
         }
       },
+      "allOf": [
+        {
+          "if": { "properties": { "rule": { "const": "direct_sum" } }, "required": ["rule"] },
+          "then": { "required": ["second_parent_cell_id"], "properties": { "direction": { "const": "lower" } } },
+          "else": { "not": { "required": ["second_parent_cell_id"] } }
+        },
+        {
+          "if": { "properties": { "rule": { "const": "shortening" } }, "required": ["rule"] },
+          "then": { "properties": { "direction": { "const": "lower" } } }
+        }
+      ],
       "additionalProperties": false
     },
     "CertificatePointer": {

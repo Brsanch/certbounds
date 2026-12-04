@@ -323,6 +323,8 @@ def compute_left_to_solve(
         targets = (("lengthening", n + step, k, premise.value),
                    ("puncturing", n - step, k, premise.value - step),
                    ("subcode", n, k - step, premise.value))
+        if direction == "lower":
+            targets += (("shortening", n - 1, k + 1, premise.value - 1),)
         for rule, dn, dk, value in targets:
             if direction == "lower" and rule == "subcode" and dk == 0:
                 assert premise.pure_to is not None
