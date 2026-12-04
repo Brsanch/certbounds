@@ -27,6 +27,7 @@ from certbounds.site.data import (
     SiteDataset,
     cell_pretty_url_path,
     public_text,
+    public_proves_text,
     cell_yaml_relpath,
     claim_anchor_slug,
     parse_cell_id,
@@ -59,6 +60,15 @@ def _short_hash(value: str) -> str:
     if value.startswith("sha256:") and len(value) > 20:
         return f"{value[:15]}...{value[-4:]}"
     return value
+
+
+def lean_decl_is_redundant(verification_id: str, lean_decl: str) -> bool:
+    """True when the verification id already names this Lean declaration."""
+    shown = _short_hash(verification_id)
+    return lean_decl in {verification_id, shown} or verification_id in {lean_decl, f"lean:{lean_decl}"} or shown in {
+        lean_decl,
+        f"lean:{lean_decl}",
+    }
 
 
 def _cert_kind_short(cert: dict[str, Any] | None) -> str:
@@ -899,8 +909,9 @@ def render_cell_drawer_section(
                     '<span class="prov-chain">provenance: this cell &larr; ' + " &larr; ".join(steps)
                     + f' (seed {_cell_link(seed_id, base)}{", " + _e(seed_kind) if seed_kind else ""})</span>'
                 )
-        if isinstance(cert_ptr.get("lean_decl"), str):
-            details.append(f'<code>{_e(cert_ptr["lean_decl"])}</code>')
+        decl = cert_ptr.get("lean_decl")
+        if isinstance(decl, str) and decl and not lean_decl_is_redundant(vid, decl):
+            details.append(f'<code>{_e(decl)}</code>')
         return (
             f'<div class="bound-row">'
             f'<span class="bound-expr mono">{symbol} {_e(entry["value"])}</span>'
@@ -939,7 +950,7 @@ def render_cell_drawer_section(
                     f'distance_mode: <code>{_e(sc["distance_mode"])}</code> &middot; '
                     f"assumptions: <code>{_e(assump)}</code></div>"
                 )
-                scope_lines.append(f'<div class="meta-line"><strong>Proves:</strong> {_e(public_text(sc["proves"]))}</div>')
+                scope_lines.append(f'<div class="meta-line"><strong>Proves:</strong> {_e(public_proves_text(sc["proves"], q))}</div>')
 
         if isinstance(rec.get("claimed"), dict):
             side_cert_map = {
@@ -956,7 +967,7 @@ def render_cell_drawer_section(
                     scope_lines.append(
                         f'<div class="meta-line"><strong>Claimed {_e(side_key)} scope (uncertified):</strong> '
                         f'<code>{_e(sc["code_family"])}</code>{sub_part} &middot; '
-                        f'distance_mode: <code>{_e(sc["distance_mode"])}</code> &mdash; {_e(public_text(sc["proves"]))}</div>'
+                        f'distance_mode: <code>{_e(sc["distance_mode"])}</code> &mdash; {_e(public_proves_text(sc["proves"], q))}</div>'
                     )
 
         sub_bounds = rec.get("subfamily_bounds") or []
@@ -1430,6 +1441,7 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
     stmt = claim["statement"]
 
     params = stmt.get("parameters")
+    claim_q = params.get("q") if isinstance(params, dict) else None
     param_badge = ""
     if isinstance(params, dict):
         dl = params.get("d_lower")
@@ -1492,7 +1504,7 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
             v_items.append(
                 '<div class="verification-item">'
                 + f"<div>{' &middot; '.join(bits)}</div>"
-                + f'<div class="meta-line">{_e(public_text(ver["scope"]["proves"]))}</div>'
+                + f'<div class="meta-line">{_e(public_proves_text(ver["scope"]["proves"], claim_q))}</div>'
                 + (f'<div class="meta-line">{" &middot; ".join(credit_bits)}</div>' if credit_bits else "")
                 + "</div>"
             )
@@ -1547,7 +1559,7 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
         <code>{_e(cid)}</code> &middot; kind: <code>{_e(stmt["kind"])}</code> &middot;
         scope: <code>{_e(declared["code_family"])}</code>{sub_str} (<code>{_e(declared["distance_mode"])}</code>)
       </div>
-      <div class="meta-line">{_e(public_text(declared["proves"]))}</div>
+      <div class="meta-line">{_e(public_proves_text(declared["proves"], claim_q))}</div>
       {ver_html}
       {disputes_html}
     </article>"""

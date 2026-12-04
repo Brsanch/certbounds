@@ -17,6 +17,7 @@
   --lumi-warn: #8c650c;
   --lumi-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --lumi-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --lumi-sticky-shadow: 1px 0 0 var(--lumi-hairline), 8px 0 10px -6px rgba(0, 0, 0, 0.22);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,6 +35,7 @@
     --lumi-pos: #50e389;
     --lumi-warn-bg: #332607;
     --lumi-warn: #f5d77f;
+    --lumi-sticky-shadow: 1px 0 0 var(--lumi-hairline), 8px 0 12px -6px rgba(0, 0, 0, 0.7);
   }
 }
 
@@ -390,17 +392,35 @@ code,
   padding: 0;
 }
 
-.qec-grid tbody th {
+.qec-grid tbody th,
+.qec-grid thead th.corner-cell {
   position: sticky;
   left: 0;
-  z-index: 1;
-  background: var(--lumi-bright);
+  background-color: var(--lumi-bright); /* #fff in light mode, #18191b in dark */
   padding: 0;
+  box-shadow: var(--lumi-sticky-shadow);
+}
+
+.qec-grid tbody th {
+  z-index: 4;
 }
 
 .qec-grid thead th.corner-cell {
-  left: 0;
-  z-index: 3;
+  z-index: 5;
+}
+
+/* Cover the table's 6px border-spacing so scrolled cells cannot peek through the gap. */
+.qec-grid tbody th::before,
+.qec-grid thead th.corner-cell::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: -12px;
+  right: -6px;
+  background-color: var(--lumi-bright);
+  z-index: -1;
+  pointer-events: none;
 }
 
 .hdr-pill {

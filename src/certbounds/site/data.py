@@ -88,6 +88,23 @@ def public_text(text: str) -> str:
     return re.sub(r"[ \t]{2,}", " ", text)
 
 
+def local_system_word(q: int | None, *, plural: bool = False) -> str:
+    """Common name for a q-dimensional local system: qubit at q = 2, qudit otherwise."""
+    if q == 2:
+        return "qubits" if plural else "qubit"
+    return "qudits" if plural else "qudit"
+
+
+def public_proves_text(text: str, q: int | None = None) -> str:
+    """Public 'Proves:' wording, using qubit/qubits when the record is for q = 2."""
+    text = public_text(text)
+    if q == 2:
+        text = re.sub(r"\bQudits\b", "Qubits", text)
+        text = re.sub(r"\bqudits\b", "qubits", text)
+        text = re.sub(r"\bQudit\b", "Qubit", text)
+        text = re.sub(r"\bqudit\b", "qubit", text)
+    return text
+
 
 _CELL_ID_RE = re.compile(r"^q([2-9]|[1-9][0-9]+)-n([1-9][0-9]*)-k(0|[1-9][0-9]*)$")
 
