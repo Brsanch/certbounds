@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from typing import Any
+
 import csv
 import gzip
 import hashlib
@@ -1552,3 +1555,54 @@ def test_repo_metadata_keywords_and_launch_checklist_present() -> None:
     pages = yaml.safe_load((REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8"))
     assert pages[True]["workflow_run"]["workflows"] == ["Verify PR and Main"]
     assert pages["permissions"] == {"contents": "read"}
+
+
+def _walk_json_ld(node: Any, path: str = "$") -> Iterable[tuple[str, dict[str, Any]]]:
+    if isinstance(node, dict):
+        yield path, node
+        for key, value in node.items():
+            yield from _walk_json_ld(value, f"{path}.{key}")
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from _walk_json_ld(value, f"{path}[{index}]")
+
+
+def test_every_dataset_json_ld_node_has_name_description_and_license(tmp_path: Path) -> None:
+    """Search Console checks every node typed Dataset, including nested isPartOf/hasPart refs."""
+    out_dir = tmp_path / "site_build"
+    build_site(REPO_ROOT, out_dir=out_dir)
+    cc_by_4 = "https://creativecommons.org/licenses/by/4.0/"
+    dataset_nodes = 0
+    nested_nodes = 0
+    problems: list[str] = []
+    descriptions_by_id: dict[str, dict[str, list[str]]] = {}
+    for html_path in sorted(out_dir.rglob("*.html")):
+        for block in _extract_json_ld_blocks(html_path.read_text(encoding="utf-8")):
+            for path, node in _walk_json_ld(block):
+                node_type = node.get("@type")
+                types = node_type if isinstance(node_type, list) else [node_type]
+                if "Dataset" not in types:
+                    continue
+                dataset_nodes += 1
+                if path != "$":
+                    nested_nodes += 1
+                for key in ("name", "description", "license"):
+                    value = node.get(key)
+                    if not (isinstance(value, str) and value.strip()):
+                        problems.append(f"{html_path.relative_to(out_dir)} {path}: missing {key}")
+                if node.get("license") != cc_by_4:
+                    problems.append(
+                        f"{html_path.relative_to(out_dir)} {path}: license {node.get('license')!r}"
+                    )
+                node_id = node.get("@id")
+                if isinstance(node_id, str):
+                    descriptions_by_id.setdefault(node_id, {}).setdefault(
+                        str(node.get("description")), []
+                    ).append(f"{html_path.relative_to(out_dir)} {path}")
+    # Nodes that share an @id describe the same Dataset, so they must carry one description.
+    for node_id, by_desc in sorted(descriptions_by_id.items()):
+        if len(by_desc) > 1:
+            problems.append(f"{node_id}: {len(by_desc)} different descriptions across nodes")
+    assert not problems, "\n".join(problems[:20])
+    assert dataset_nodes > 0
+    assert nested_nodes > 0, "expected nested Dataset references (isPartOf/hasPart) in the site"

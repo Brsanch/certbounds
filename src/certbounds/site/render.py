@@ -311,6 +311,82 @@ def _collect_cell_identifiers(summary: CellSummary) -> list[str]:
     return ids
 
 
+def _nested_dataset_ref(
+    *, dataset_id: str, name: str, description: str, config: SiteConfig
+) -> dict[str, Any]:
+    """Typed nested Dataset reference (``isPartOf`` / ``hasPart``) that is complete on its own.
+
+    Search-engine Dataset validation checks every node typed ``Dataset``, including
+    nested references, so each one carries ``name``, ``description`` and the same
+    data ``license`` as the root node.
+    """
+    return {
+        "@type": "Dataset",
+        "@id": dataset_id,
+        "name": name,
+        "description": description,
+        "url": dataset_id,
+        "license": config.data_license_url,
+    }
+
+
+def _root_dataset_description() -> str:
+    return (
+        f"CertBounds is a CI-verified registry of machine-checked [[n, k, d]]_q quantum "
+        f"error-correcting code bounds (q in {{2, 3, 4}}, n <= {V1_N_MAX}) and identifier-indexed "
+        f"per-paper claims."
+    )
+
+
+def _q_grid_dataset_description(dataset: SiteDataset, q: int) -> str:
+    """Description of the /q<q>/ grid Dataset; shared by the grid page and nested references."""
+    populated: list[CellSummary] = []
+    for n in range(V1_N_MIN, V1_N_MAX + 1):
+        for k in range(0, n + 1):
+            cid = f"q{q}-n{n}-k{k}"
+            if cid in dataset.cells_by_id:
+                populated.append(dataset.cells_by_id[cid])
+    slots_total = sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))
+    n_cert_lower = sum(1 for c in populated if c.certified_d_lower is not None)
+    n_exact = sum(1 for c in populated if c.is_exact_certified and not c.has_gap)
+    dim_label = _Q_DIM_LABELS.get(q, f"q={q}")
+    return (
+        f"CertBounds v1 grid of [[n, k, d]]_{q} {dim_label} stabilizer code minimum distance bounds "
+        f"for n = {V1_N_MIN}..{V1_N_MAX}: {slots_total} slots with left-to-solve status, "
+        f"{n_cert_lower} L2/L3 certified lower bounds, {n_exact} exact L2/L3 cells. "
+    )
+
+
+def _papers_index_dataset_description(dataset: SiteDataset) -> str:
+    """Description of the /papers/ Dataset; shared by the index page and nested references."""
+    totals: dict[str, int] = {st: 0 for st in CLAIM_STATUSES}
+    for pb in dataset.papers:
+        for st in CLAIM_STATUSES:
+            totals[st] += pb.counts[st]
+    total_claims = sum(totals.values())
+    return (
+        f"Identifier-indexed, venue-neutral per-paper claims view on CertBounds: "
+        f"{len(dataset.papers)} indexed papers and {total_claims} atomic quantum code claims "
+        f"({totals['certified']} certified, {totals['reproduced']} reproduced, "
+        f"{totals['literature-cited']} literature-cited, "
+        f"{totals['could-not-reproduce']} could-not-reproduce)."
+    )
+
+
+def _paper_scorecard_dataset_description(paper: PaperBundle) -> str:
+    """Description of a /papers/<id>/ scorecard Dataset; shared by the page and nested hasPart."""
+    src = paper.paper_record["source"]
+    authors_str = ", ".join(src.get("authors", []))
+    year = src.get("year", "")
+    return (
+        f"CertBounds venue-neutral claims scorecard for {paper.display_id} ({authors_str}, {year}) — "
+        f"{src['title']}: {paper.counts['total']} claims "
+        f"({paper.counts['certified']} certified, {paper.counts['reproduced']} reproduced, "
+        f"{paper.counts['literature-cited']} literature-cited, "
+        f"{paper.counts['could-not-reproduce']} could-not-reproduce)."
+    )
+
+
 def _build_grid_json_ld(
     *,
     q: int,
@@ -376,12 +452,12 @@ def _build_grid_json_ld(
         "isAccessibleForFree": True,
         "creator": creator,
         "author": creator,
-        "isPartOf": {
-            "@type": "Dataset",
-            "@id": config.abs_url(""),
-            "name": config.site_name,
-            "url": config.abs_url(""),
-        },
+        "isPartOf": _nested_dataset_ref(
+            dataset_id=config.abs_url(""),
+            name=config.site_name,
+            description=_root_dataset_description(),
+            config=config,
+        ),
         "keywords": list(config.keywords) + [f"q={q}", dim_label],
         "distribution": distributions,
     }
@@ -389,6 +465,7 @@ def _build_grid_json_ld(
 
 def _build_cell_json_ld(
     *,
+    dataset: SiteDataset,
     summary: CellSummary,
     canonical_url: str,
     description: str,
@@ -454,12 +531,16 @@ def _build_cell_json_ld(
         "license": config.data_license_url,
         "isAccessibleForFree": True,
         "creator": creator,
-        "isPartOf": {
-            "@type": "Dataset",
-            "@id": parent_url,
-            "name": parent_name,
-            "url": parent_url,
-        },
+        "isPartOf": _nested_dataset_ref(
+            dataset_id=parent_url,
+            name=parent_name,
+            description=(
+                _q_grid_dataset_description(dataset, summary.q)
+                if summary.q in V1_Q_VALUES
+                else _root_dataset_description()
+            ),
+            config=config,
+        ),
         "keywords": list(config.keywords)
         + [summary.cell_id, f"[[{summary.n}, {summary.k}, d]]_{summary.q}", f"q={summary.q}"],
         "variableMeasured": measured,
@@ -469,6 +550,7 @@ def _build_cell_json_ld(
 
 def _build_paper_json_ld(
     *,
+    dataset: SiteDataset,
     paper: PaperBundle,
     canonical_url: str,
     description: str,
@@ -514,12 +596,12 @@ def _build_paper_json_ld(
             "@id": article_id,
             "name": src["title"],
         },
-        "isPartOf": {
-            "@type": "Dataset",
-            "@id": config.abs_url("papers/"),
-            "name": "CertBounds Per-Paper Claims",
-            "url": config.abs_url("papers/"),
-        },
+        "isPartOf": _nested_dataset_ref(
+            dataset_id=config.abs_url("papers/"),
+            name="CertBounds Per-Paper Claims",
+            description=_papers_index_dataset_description(dataset),
+            config=config,
+        ),
         "keywords": list(config.keywords) + [paper.display_id],
         "distribution": [
             _data_download_ld(
@@ -550,6 +632,7 @@ def _build_papers_index_json_ld(
             "@type": "Dataset",
             "@id": scorecard_url,
             "name": f"{pb.display_id} Claims Scorecard — CertBounds",
+            "description": _paper_scorecard_dataset_description(pb),
             "url": scorecard_url,
             "license": config.data_license_url,
             "about": {
@@ -573,12 +656,12 @@ def _build_papers_index_json_ld(
         "isAccessibleForFree": True,
         "creator": creator,
         "author": creator,
-        "isPartOf": {
-            "@type": "Dataset",
-            "@id": config.abs_url(""),
-            "name": config.site_name,
-            "url": config.abs_url(""),
-        },
+        "isPartOf": _nested_dataset_ref(
+            dataset_id=config.abs_url(""),
+            name=config.site_name,
+            description=_root_dataset_description(),
+            config=config,
+        ),
         "keywords": list(config.keywords),
         "hasPart": parts,
         "distribution": [
@@ -1167,19 +1250,11 @@ def render_grid_page(
     dim_label = _Q_DIM_LABELS.get(q, f"q={q}")
     if is_home:
         page_title = "CertBounds — Machine-Checked [[n, k, d]]_q Quantum Error-Correcting Code Bounds"
-        page_desc = (
-            f"CertBounds is a CI-verified registry of machine-checked [[n, k, d]]_q quantum "
-            f"error-correcting code bounds (q in {{2, 3, 4}}, n <= {V1_N_MAX}) and identifier-indexed "
-            f"per-paper claims."
-        )
+        page_desc = _root_dataset_description()
         canonical_url = site_cfg.abs_url("")
     else:
         page_title = f"q={q} ({dim_label}) [[n, k, d]]_{q} Quantum Code Bounds Grid (n <= {V1_N_MAX}) — CertBounds"
-        page_desc = (
-            f"CertBounds v1 grid of [[n, k, d]]_{q} {dim_label} stabilizer code minimum distance bounds "
-            f"for n = {V1_N_MIN}..{V1_N_MAX}: {slots_total} slots with left-to-solve status, "
-            f"{n_cert_lower} L2/L3 certified lower bounds, {n_exact} exact L2/L3 cells. "
-        )
+        page_desc = _q_grid_dataset_description(dataset, q)
         canonical_url = site_cfg.abs_url(f"q{q}/")
 
     grid_ld = _build_grid_json_ld(
@@ -1295,6 +1370,7 @@ def render_cell_page(
         f"claimed baseline {claimed_summary}; {official_clause}. "
     )
     cell_ld = _build_cell_json_ld(
+        dataset=dataset,
         summary=summary,
         canonical_url=canonical_url,
         description=page_desc,
@@ -1541,14 +1617,9 @@ def render_paper_scorecard_page(
 
     canonical_url = site_cfg.abs_url(f"papers/{paper.paper_key}/")
     page_title = f"{paper.display_id}: {src['title']} — Claims Scorecard — CertBounds"
-    page_desc = (
-        f"CertBounds venue-neutral claims scorecard for {paper.display_id} ({authors_str}, {year}) — "
-        f"{src['title']}: {paper.counts['total']} claims "
-        f"({paper.counts['certified']} certified, {paper.counts['reproduced']} reproduced, "
-        f"{paper.counts['literature-cited']} literature-cited, "
-        f"{paper.counts['could-not-reproduce']} could-not-reproduce)."
-    )
+    page_desc = _paper_scorecard_dataset_description(paper)
     paper_ld = _build_paper_json_ld(
+        dataset=dataset,
         paper=paper,
         canonical_url=canonical_url,
         description=page_desc,
@@ -1629,13 +1700,7 @@ def render_papers_index_page(
 
     canonical_url = site_cfg.abs_url("papers/")
     page_title = "Per-Paper Claims — Identifier-Indexed Quantum Code Verifications — CertBounds"
-    page_desc = (
-        f"Identifier-indexed, venue-neutral per-paper claims view on CertBounds: "
-        f"{len(dataset.papers)} indexed papers and {total_claims} atomic quantum code claims "
-        f"({totals['certified']} certified, {totals['reproduced']} reproduced, "
-        f"{totals['literature-cited']} literature-cited, "
-        f"{totals['could-not-reproduce']} could-not-reproduce)."
-    )
+    page_desc = _papers_index_dataset_description(dataset)
     index_ld = _build_papers_index_json_ld(
         dataset=dataset,
         canonical_url=canonical_url,
