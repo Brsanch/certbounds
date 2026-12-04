@@ -247,7 +247,10 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     gaps = _load_json(out_dir / "api" / "gaps.json")
     assert gaps["schema_version"] == "1.2"
     assert gaps["count"] == len(gaps["gaps"])
-    assert gaps["count"] == idx["totals"]["cells_with_gap"] >= 5
+    # Remaining claimed-better-than-certified gaps are the q=3 literature ceilings
+    # that are strictly tighter than the quantum Singleton bound.
+    assert gaps["count"] == idx["totals"]["cells_with_gap"] == 4
+    assert {g["cell_id"] for g in gaps["gaps"]} == {"q3-n11-k0", "q3-n11-k2", "q3-n14-k0", "q3-n15-k0"}
     sort_keys = []
     for entry in gaps["gaps"]:
         p = entry["parameters"]
@@ -731,7 +734,9 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
                 assert f"{label}: <strong>{counts[status]}</strong>" in summary
 
         # The eight raw status names are not the fill legend; only observed closed/gap shades appear.
-        assert "The L0–L3 badge is the weakest recorded trust" in grid_html
+        assert "The L0–L3 badge is the weakest recorded or certified trust" in grid_html
+        assert "A computed side is marked c and does not set the badge." in grid_html
+        assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in grid_html
         assert "Trust tiers:" not in grid_html
         assert f"Show {len(populated)} cells with records" in grid_html
         assert "populated cells" not in grid_html
@@ -781,8 +786,98 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
     # Home (q=4) also uses the badge legend rather than a home-only trust-tiers line.
     home = (out_dir / "index.html").read_text(encoding="utf-8")
     assert "Trust tiers:" not in home
-    assert "The L0–L3 badge is the weakest recorded trust" in home
+    assert "The L0–L3 badge is the weakest recorded or certified trust" in home
+    assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in home
     assert "cells with records" in home
+
+
+def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Path) -> None:
+    """Singleton-backed uppers do not show L0; every q page has the key; table precedes details."""
+    out_dir = tmp_path / "site_build"
+    build_site(REPO_ROOT, out_dir=out_dir)
+    dataset = load_site_dataset(REPO_ROOT)
+
+    for cid in ("q4-n6-k0", "q4-n6-k1", "q4-n7-k0"):
+        cell = dataset.cells_by_id[cid]
+        problem = dataset.left_to_solve[cid]
+        assert weakest_trust_level(cell, problem) == "L3", cid
+        assert cell.certified_d_lower_trust == "L3"
+        assert cell.certified_d_upper_trust == "L3"
+        assert (cell.record or {}).get("certified", {}).get("d_upper", {}).get("certificate", {}).get("bound_formula") == "quantum_singleton"
+
+    q4 = (out_dir / "q4" / "index.html").read_text(encoding="utf-8")
+    for cid in ("q4-n6-k0", "q4-n6-k1", "q4-n7-k0"):
+        m = re.search(rf'data-cell-id="{cid}"[^>]*>', q4)
+        assert m is not None, cid
+        assert 'data-trust-level="L3"' in m.group(0), cid
+
+    # No cell with an L3 lower and a theorem-backed upper shows L0.
+    for cell in dataset.cells_by_id.values():
+        if not cell.has_record or cell.certified_d_lower_trust != "L3":
+            continue
+        problem = dataset.left_to_solve[cell.cell_id]
+        cert = (cell.record or {}).get("certified") or {}
+        upper_cert = (cert.get("d_upper") or {})
+        formula = (upper_cert.get("certificate") or {}).get("bound_formula")
+        theorem_backed = (
+            cell.certified_d_upper_trust in {"L2", "L3"}
+            or formula == "quantum_singleton"
+        )
+        if not theorem_backed:
+            continue
+        badge = weakest_trust_level(cell, problem)
+        assert badge != "L0", f"{cell.cell_id} has L3 lower and a theorem-backed upper but badge {badge}"
+        assert badge in {"L2", "L3"}
+
+    for q in V1_Q_VALUES:
+        html = (out_dir / f"q{q}" / "index.html").read_text(encoding="utf-8")
+        assert 'class="tier-key-compact"' in html
+        assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in html
+        table_at = html.find("<table")
+        details_at = html.find("<details")
+        assert table_at != -1
+        assert table_at < details_at, f"q={q} <table> must precede <details> in the DOM"
+
+    # (a) q=3: L2 certified upper + computed trivial lower badges L2, not L0.
+    q3 = (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
+    for cid in ("q3-n8-k0", "q3-n12-k0", "q3-n13-k0"):
+        cell = dataset.cells_by_id[cid]
+        problem = dataset.left_to_solve[cid]
+        assert weakest_trust_level(cell, problem) == "L2", cid
+        assert problem.d_lower.kind == "computed" and problem.d_lower.value == 1
+        assert problem.d_upper.kind == "certified"
+        m = re.search(rf'data-cell-id="{cid}"[^>]*>', q3)
+        assert m is not None, cid
+        assert 'data-trust-level="L2"' in m.group(0), cid
+    for cid in ("q3-n11-k0", "q3-n14-k0"):
+        cell = dataset.cells_by_id[cid]
+        problem = dataset.left_to_solve[cid]
+        assert weakest_trust_level(cell, problem) == "L0", cid
+        assert problem.d_upper.kind == "literature"
+        m = re.search(rf'data-cell-id="{cid}"[^>]*>', q3)
+        assert m is not None, cid
+        assert 'data-trust-level="L0"' in m.group(0), cid
+
+    # (b) Certified lower meeting a literature upper is closed-in-literature, not Certified L2/L3.
+    for cid in ("q3-n11-k2", "q3-n15-k0"):
+        problem = dataset.left_to_solve[cid]
+        assert problem.problem_status == "closed_literature_needs_result", cid
+        assert PROBLEM_STATUS_LABELS[problem.problem_status] == "Closed in literature, needs result"
+
+    # (c) Singleton-tied literature ceilings are recorded and displayed as certified (no ^lit).
+    for n, k in (
+        (8, 2), (9, 2), (9, 3), (10, 3), (10, 4), (11, 5), (12, 4), (13, 3), (14, 2),
+        (11, 4), (12, 3), (13, 2),
+    ):
+        cid = f"q3-n{n}-k{k}"
+        problem = dataset.left_to_solve[cid]
+        assert problem.d_upper.kind == "certified", cid
+        assert problem.d_upper.value == (n - k) // 2 + 1
+        m = re.search(rf'data-cell-id="{cid}"[^>]*>.*?</a>', q3, re.S)
+        assert m is not None, cid
+        snippet = m.group(0)
+        assert "<sup>lit</sup>" not in snippet, cid
+        assert 'data-trust-level="L3"' in snippet
 
 
 def test_papers_page_lists_every_citation_in_the_data(tmp_path: Path) -> None:

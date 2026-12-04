@@ -119,6 +119,12 @@ def _compute_record(record: Mapping[str, Any], lit_sides: Mapping[str, list[Best
         if not improves:
             continue
         entry = (record.get("certified") or {}).get(side) or {}
+        cert_meta = entry.get("certificate") or {}
+        # Re-certifying a known closed form (e.g. the quantum Singleton bound)
+        # is never a new record, even when it is tighter than a published number.
+        if (cert_meta.get("certificate_kind") == "closed_form_bound"
+                and cert_meta.get("bound_formula") == "quantum_singleton"):
+            continue
         cand = {
             "record_side": side,
             "record_previous_published": pub.value,
@@ -357,10 +363,20 @@ def compute_left_to_solve(
         closed = upper is not None and lower.value == upper.value
         # "Closed in literature" only when an original-paper-derived bound is one of the
         # two meeting sides; a literature bound that lost the displayed tie does not count.
+        # A certified bound that merely meets an uncertified literature side is not
+        # "Certified L2/L3": the literature ceiling still needs a result.
         meeting_literature = (lower.kind == "literature" or
                               (upper is not None and upper.kind == "literature"))
-        if cert_lo is not None and cert_lo == cert_hi and not claimed_gap:
+        both_certified = cert_lo is not None and cert_hi is not None
+        if both_certified and cert_lo == cert_hi and not claimed_gap:
             status = "exact_certified"
+        elif (closed and meeting_literature and not both_certified
+              and (cert_lo is not None or cert_hi is not None)):
+            # A certified side that meets an uncertified literature side is not
+            # "Certified L2/L3"; the literature ceiling still needs a result.
+            # Uncertified literature closures fall through so runnable artifacts
+            # keep priority over closed_literature_needs_result.
+            status = "closed_literature_needs_result"
         elif cert_lo is not None or cert_hi is not None:
             status = "certified"
         elif any((cell_id, side) in runnable for side in ("d_lower", "d_upper")):

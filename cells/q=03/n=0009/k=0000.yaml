@@ -69,15 +69,39 @@ certified:
     source_claim_id: doi:10.5281/zenodo.24603361#thm-2-ame-9-3-existence
   d_upper:
     value: 5
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q3_n9_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: >-
+        Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[9, 0]]_3 gives pure d <= 5.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q3_n9_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+history:
+- direction: upper
+  superseded_at: '2026-12-04T20:30:00Z'
+  bound:
+    value: 5
     trust_level: L2
     verification_id: sha256:9026485c4112f4d7bc0c7effbfe34141acc068c9f94c87e510c2e44973bf53b0
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Exact-integer Farkas dual for the MacWilliams (self-dual) and shadow linear program of pure k=0 additive
-        stabilizer codes [[9, 0, 6]]_3, regenerated from the certificate parameters in CI (profile macwilliams_rains_shadow_selfdual_v1;
-        this dual uses MacWilliams rows only (no shadow row has nonzero weight)). The program is infeasible, so no pure additive stabilizer code of distance >= 6 exists, certifying d_upper = 5.
+      proves: Exact-integer Farkas dual for the MacWilliams (self-dual) and shadow linear program of pure
+        k=0 additive stabilizer codes [[9, 0, 6]]_3, regenerated from the certificate parameters in CI (profile
+        macwilliams_rains_shadow_selfdual_v1; this dual uses MacWilliams rows only (no shadow row has nonzero
+        weight)). The program is infeasible, so no pure additive stabilizer code of distance >= 6 exists,
+        certifying d_upper = 5.
     certificate:
       certificate_kind: lp_farkas_exact
       artifact_id: sha256:9026485c4112f4d7bc0c7effbfe34141acc068c9f94c87e510c2e44973bf53b0
@@ -90,5 +114,4 @@ certified:
       - name: CertBounds lp_farkas_exact checker
         role: system
     verified_at: '2026-12-02T18:45:00Z'
-history: []
 disputes: []

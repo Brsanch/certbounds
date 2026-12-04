@@ -285,3 +285,64 @@ select("all"); assert.strictEqual(visible().length, specs.length);
     result = subprocess.run([shutil.which("node"), "-e", script, str(ROOT / "site/assets/app.js"), str(payload_path)],
                             capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_certified_lower_meeting_literature_upper_is_closed_literature():
+    """A certified lower that meets an uncertified literature upper is not Certified L2/L3."""
+    cid = "q2-n5-k1"
+    records = {
+        cid: {
+            "cell_id": cid,
+            "parameters": {"q": 2, "n": 5, "k": 1},
+            "default_family": "additive_stabilizer",
+            "claimed": {
+                "d_upper": {
+                    "value": 3,
+                    "trust_level": "L0",
+                    "scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []},
+                    "sources": [ORIGINAL],
+                }
+            },
+            "certified": {
+                "d_lower": {
+                    "value": 3,
+                    "trust_level": "L2",
+                    "scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []},
+                }
+            },
+        }
+    }
+    slot = compute_left_to_solve(records, [], n_max=5)[cid]
+    assert slot.d_lower.kind == "certified" and slot.d_lower.value == 3
+    assert slot.d_upper.kind == "literature" and slot.d_upper.value == 3
+    assert slot.problem_status == "closed_literature_needs_result"
+
+
+def test_q3_literature_closure_and_singleton_tie_break():
+    dataset = load_site_dataset(ROOT)
+    for cid in ("q3-n11-k2", "q3-n15-k0"):
+        slot = dataset.left_to_solve[cid]
+        assert slot.problem_status == "closed_literature_needs_result", cid
+        assert slot.d_lower.kind == "certified"
+        assert slot.d_upper.kind == "literature"
+        assert slot.d_lower.value == slot.d_upper.value
+
+    # Reviewer list plus the three additional q=3 slots where a propagated
+    # literature upper equals the quantum Singleton bound.
+    singleton_ties = (
+        (8, 2), (9, 2), (9, 3), (10, 3), (10, 4), (11, 4), (11, 5),
+        (12, 3), (12, 4), (13, 2), (13, 3), (14, 2),
+    )
+    for n, k in singleton_ties:
+        cid = f"q3-n{n}-k{k}"
+        slot = dataset.left_to_solve[cid]
+        expected = (n - k) // 2 + 1
+        assert slot.d_upper is not None
+        assert slot.d_upper.value == expected
+        assert slot.d_upper.kind == "certified", cid
+        assert "closed_form" in slot.d_upper.basis or "Singleton" in slot.d_upper.basis or "L3" in slot.d_upper.basis
+
+    # No displayed literature upper should still sit at the Singleton ceiling.
+    for slot in dataset.left_to_solve.values():
+        if slot.d_upper and slot.d_upper.kind == "literature":
+            assert slot.d_upper.value != (slot.n - slot.k) // 2 + 1, slot.cell_id

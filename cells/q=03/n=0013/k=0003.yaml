@@ -1,0 +1,30 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q3-n13-k3
+parameters:
+  q: 3
+  n: 13
+  k: 3
+default_family: additive_stabilizer
+certified:
+  d_upper:
+    value: 6
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q3_n13_k3_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: >-
+        Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[13, 3]]_3 gives d <= 6.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q3_n13_k3_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+history: []
+disputes: []

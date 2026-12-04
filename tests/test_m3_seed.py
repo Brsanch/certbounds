@@ -135,6 +135,16 @@ def test_m3_cross_references_and_no_orphan_certificates() -> None:
 
     referenced_artifacts: set[str] = set()
 
+    def _collect_bound_refs(cid: str, entry: dict, loc: str) -> None:
+        src_claim = entry.get("source_claim_id")
+        if src_claim is not None:
+            assert src_claim in claims, f"{cid}.{loc} references missing claim {src_claim}"
+        cert = entry.get("certificate") or {}
+        if "artifact_id" in cert:
+            referenced_artifacts.add(cert["artifact_id"])
+        if "lrat_sha256" in cert:
+            referenced_artifacts.add(cert["lrat_sha256"])
+
     for cid, cell in cells.items():
         for section in ("claimed", "certified"):
             block = cell.get(section) or {}
@@ -142,14 +152,11 @@ def test_m3_cross_references_and_no_orphan_certificates() -> None:
                 entry = block.get(side)
                 if not isinstance(entry, dict):
                     continue
-                src_claim = entry.get("source_claim_id")
-                if src_claim is not None:
-                    assert src_claim in claims, f"{cid}.{section}.{side} references missing claim {src_claim}"
-                cert = entry.get("certificate") or {}
-                if "artifact_id" in cert:
-                    referenced_artifacts.add(cert["artifact_id"])
-                if "lrat_sha256" in cert:
-                    referenced_artifacts.add(cert["lrat_sha256"])
+                _collect_bound_refs(cid, entry, f"{section}.{side}")
+        for i, hist in enumerate(cell.get("history") or []):
+            bound = hist.get("bound") if isinstance(hist, dict) else None
+            if isinstance(bound, dict):
+                _collect_bound_refs(cid, bound, f"history/{i}/bound")
 
     for claim_id, claim in claims.items():
         for linked in claim["statement"]["linked_cells"]:
@@ -258,30 +265,50 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         "q2-n30-k30",
         "q3-n1-k0",
         "q3-n1-k1",
+        "q3-n2-k0",
         "q3-n2-k1",
         "q3-n2-k2",
+        "q3-n3-k0",
         "q3-n3-k2",
         "q3-n3-k3",
+        "q3-n4-k0",
         "q3-n4-k3",
         "q3-n4-k4",
+        "q3-n5-k0",
         "q3-n5-k4",
         "q3-n5-k5",
+        "q3-n6-k0",
         "q3-n6-k5",
         "q3-n6-k6",
+        "q3-n7-k0",
         "q3-n7-k6",
         "q3-n7-k7",
+        "q3-n8-k2",
         "q3-n8-k7",
         "q3-n8-k8",
+        "q3-n9-k0",
+        "q3-n9-k2",
+        "q3-n9-k3",
         "q3-n9-k8",
         "q3-n9-k9",
+        "q3-n10-k0",
+        "q3-n10-k3",
+        "q3-n10-k4",
         "q3-n10-k9",
         "q3-n10-k10",
+        "q3-n11-k4",
+        "q3-n11-k5",
         "q3-n11-k10",
         "q3-n11-k11",
+        "q3-n12-k3",
+        "q3-n12-k4",
         "q3-n12-k11",
         "q3-n12-k12",
+        "q3-n13-k2",
+        "q3-n13-k3",
         "q3-n13-k12",
         "q3-n13-k13",
+        "q3-n14-k2",
         "q3-n14-k13",
         "q3-n14-k14",
         "q3-n15-k14",
@@ -327,34 +354,50 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         "q4-n4-k4",
         "q4-n5-k4",
         "q4-n5-k5",
+        "q4-n6-k0",
+        "q4-n6-k1",
         "q4-n6-k4",
         "q4-n6-k5",
         "q4-n6-k6",
+        "q4-n7-k0",
+        "q4-n7-k1",
         "q4-n7-k3",
         "q4-n7-k4",
         "q4-n7-k6",
         "q4-n7-k7",
+        "q4-n8-k0",
         "q4-n8-k1",
         "q4-n8-k2",
         "q4-n8-k3",
+        "q4-n8-k4",
         "q4-n8-k7",
         "q4-n8-k8",
         "q4-n9-k0",
         "q4-n9-k1",
         "q4-n9-k2",
+        "q4-n9-k3",
+        "q4-n9-k4",
         "q4-n9-k8",
         "q4-n9-k9",
         "q4-n10-k0",
         "q4-n10-k1",
         "q4-n10-k2",
         "q4-n10-k3",
+        "q4-n10-k4",
+        "q4-n10-k5",
+        "q4-n10-k6",
         "q4-n10-k9",
         "q4-n10-k10",
+        "q4-n11-k0",
+        "q4-n11-k1",
         "q4-n11-k2",
         "q4-n11-k3",
+        "q4-n11-k4",
+        "q4-n11-k5",
         "q4-n11-k6",
         "q4-n11-k10",
         "q4-n11-k11",
+        "q4-n12-k1",
         "q4-n12-k2",
         "q4-n12-k3",
         "q4-n12-k4",
@@ -363,45 +406,199 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         "q4-n12-k11",
         "q4-n12-k12",
         "q4-n13-k1",
+        "q4-n13-k2",
+        "q4-n13-k3",
+        "q4-n13-k4",
+        "q4-n13-k5",
         "q4-n13-k6",
         "q4-n13-k12",
         "q4-n13-k13",
+        "q4-n14-k0",
+        "q4-n14-k1",
+        "q4-n14-k2",
+        "q4-n14-k3",
+        "q4-n14-k4",
+        "q4-n14-k5",
+        "q4-n14-k6",
+        "q4-n14-k7",
+        "q4-n14-k8",
+        "q4-n14-k9",
         "q4-n14-k13",
         "q4-n14-k14",
+        "q4-n15-k1",
+        "q4-n15-k2",
+        "q4-n15-k3",
+        "q4-n15-k4",
+        "q4-n15-k5",
+        "q4-n15-k6",
+        "q4-n15-k7",
+        "q4-n15-k8",
+        "q4-n15-k9",
         "q4-n15-k14",
         "q4-n15-k15",
+        "q4-n16-k1",
+        "q4-n16-k2",
+        "q4-n16-k3",
+        "q4-n16-k4",
+        "q4-n16-k5",
+        "q4-n16-k6",
+        "q4-n16-k7",
+        "q4-n16-k8",
         "q4-n16-k9",
         "q4-n16-k15",
         "q4-n16-k16",
+        "q4-n17-k1",
+        "q4-n17-k2",
+        "q4-n17-k3",
+        "q4-n17-k4",
+        "q4-n17-k5",
+        "q4-n17-k6",
+        "q4-n17-k7",
         "q4-n17-k8",
         "q4-n17-k9",
         "q4-n17-k16",
         "q4-n17-k17",
+        "q4-n18-k1",
+        "q4-n18-k2",
+        "q4-n18-k3",
+        "q4-n18-k4",
+        "q4-n18-k5",
+        "q4-n18-k6",
+        "q4-n18-k7",
+        "q4-n18-k8",
         "q4-n18-k9",
         "q4-n18-k17",
         "q4-n18-k18",
+        "q4-n19-k1",
+        "q4-n19-k2",
+        "q4-n19-k3",
+        "q4-n19-k4",
+        "q4-n19-k5",
+        "q4-n19-k6",
+        "q4-n19-k7",
+        "q4-n19-k8",
+        "q4-n19-k9",
         "q4-n19-k18",
         "q4-n19-k19",
+        "q4-n20-k1",
+        "q4-n20-k2",
+        "q4-n20-k3",
+        "q4-n20-k4",
+        "q4-n20-k5",
+        "q4-n20-k6",
+        "q4-n20-k7",
+        "q4-n20-k8",
+        "q4-n20-k9",
         "q4-n20-k19",
         "q4-n20-k20",
+        "q4-n21-k1",
+        "q4-n21-k2",
+        "q4-n21-k3",
+        "q4-n21-k4",
+        "q4-n21-k5",
+        "q4-n21-k6",
+        "q4-n21-k7",
+        "q4-n21-k8",
+        "q4-n21-k9",
         "q4-n21-k20",
         "q4-n21-k21",
+        "q4-n22-k1",
+        "q4-n22-k2",
+        "q4-n22-k3",
+        "q4-n22-k4",
+        "q4-n22-k5",
+        "q4-n22-k6",
+        "q4-n22-k7",
+        "q4-n22-k8",
+        "q4-n22-k9",
         "q4-n22-k21",
         "q4-n22-k22",
+        "q4-n23-k1",
+        "q4-n23-k2",
+        "q4-n23-k3",
+        "q4-n23-k4",
+        "q4-n23-k5",
+        "q4-n23-k6",
+        "q4-n23-k7",
+        "q4-n23-k8",
+        "q4-n23-k9",
         "q4-n23-k22",
         "q4-n23-k23",
+        "q4-n24-k1",
+        "q4-n24-k2",
+        "q4-n24-k3",
+        "q4-n24-k4",
+        "q4-n24-k5",
+        "q4-n24-k6",
+        "q4-n24-k7",
+        "q4-n24-k8",
+        "q4-n24-k9",
         "q4-n24-k23",
         "q4-n24-k24",
+        "q4-n25-k1",
+        "q4-n25-k2",
+        "q4-n25-k3",
+        "q4-n25-k4",
+        "q4-n25-k5",
+        "q4-n25-k6",
+        "q4-n25-k7",
+        "q4-n25-k8",
+        "q4-n25-k9",
         "q4-n25-k24",
         "q4-n25-k25",
+        "q4-n26-k1",
+        "q4-n26-k2",
+        "q4-n26-k3",
+        "q4-n26-k4",
+        "q4-n26-k5",
+        "q4-n26-k6",
+        "q4-n26-k7",
+        "q4-n26-k8",
+        "q4-n26-k9",
         "q4-n26-k25",
         "q4-n26-k26",
+        "q4-n27-k1",
+        "q4-n27-k2",
+        "q4-n27-k3",
+        "q4-n27-k4",
+        "q4-n27-k5",
+        "q4-n27-k6",
+        "q4-n27-k7",
+        "q4-n27-k8",
+        "q4-n27-k9",
         "q4-n27-k26",
         "q4-n27-k27",
+        "q4-n28-k1",
+        "q4-n28-k2",
+        "q4-n28-k3",
+        "q4-n28-k4",
+        "q4-n28-k5",
+        "q4-n28-k6",
+        "q4-n28-k7",
+        "q4-n28-k8",
+        "q4-n28-k9",
         "q4-n28-k27",
         "q4-n28-k28",
+        "q4-n29-k1",
+        "q4-n29-k2",
+        "q4-n29-k3",
+        "q4-n29-k4",
+        "q4-n29-k5",
+        "q4-n29-k6",
+        "q4-n29-k7",
+        "q4-n29-k8",
+        "q4-n29-k9",
         "q4-n29-k28",
         "q4-n29-k29",
+        "q4-n30-k1",
+        "q4-n30-k2",
+        "q4-n30-k3",
+        "q4-n30-k4",
+        "q4-n30-k5",
+        "q4-n30-k6",
+        "q4-n30-k7",
+        "q4-n30-k8",
+        "q4-n30-k9",
         "q4-n30-k29",
         "q4-n30-k30",
     }
@@ -569,20 +766,22 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         assert cell["certified"]["d_lower"]["trust_level"] == "L2"
         assert cell["certified"]["d_lower"]["scope"]["code_family"] == "graph_state"
         assert cell["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
-        if n_ex in (2, 3, 4, 5, 6, 7):
-            # L2 class_nonexistence_lrat for d >= floor(n/2)+2, so d_upper is tight.
-            assert cell["certified"]["d_upper"]["value"] == n_ex // 2 + 1
-            assert cell["certified"]["d_upper"]["trust_level"] == "L2"
-            assert cell["certified"]["d_upper"]["scope"]["code_family"] == "additive_stabilizer"
-            assert cell["certified"]["d_upper"]["scope"]["distance_mode"] == "pure"
-            assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "class_nonexistence_lrat"
-        else:
-            # n = 9, 10: exact-integer LP Farkas dual (lp_farkas_exact) makes d_upper tight.
-            assert cell["certified"]["d_upper"]["value"] == n_ex // 2 + 1
-            assert cell["certified"]["d_upper"]["trust_level"] == "L2"
-            assert cell["certified"]["d_upper"]["scope"]["code_family"] == "additive_stabilizer"
-            assert cell["certified"]["d_upper"]["scope"]["distance_mode"] == "pure"
-            assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
+        # Active upper is the L3 Lean Singleton closed form (same ceiling). The prior
+        # L2 certificate (class_nonexistence_lrat or lp_farkas_exact) stays in history.
+        assert cell["certified"]["d_upper"]["value"] == n_ex // 2 + 1
+        assert cell["certified"]["d_upper"]["trust_level"] == "L3"
+        assert cell["certified"]["d_upper"]["scope"]["code_family"] == "additive_stabilizer"
+        assert cell["certified"]["d_upper"]["scope"]["distance_mode"] == "pure"
+        assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "closed_form_bound"
+        assert cell["certified"]["d_upper"]["certificate"]["bound_formula"] == "quantum_singleton"
+        prior = [
+            e["bound"] for e in cell.get("history") or []
+            if e.get("direction") == "upper" and e["bound"]["trust_level"] == "L2"
+        ]
+        assert len(prior) == 1
+        expected_kind = "class_nonexistence_lrat" if n_ex in (2, 3, 4, 5, 6, 7) else "lp_farkas_exact"
+        assert prior[0]["certificate"]["certificate_kind"] == expected_kind
+        assert prior[0]["value"] == n_ex // 2 + 1
 
     # Nonexistence lengths settled by an L2 LP Farkas dual: certified d_upper only (no known d_lower).
     for n_lp, d_up in ((8, 4), (12, 6), (13, 6)):

@@ -1186,8 +1186,12 @@ def render_grid_page(
         for status, count in counts.items() if count)
     legend_note = (
         '  <p class="legend-note">'
-        "The L0–L3 badge is the weakest recorded trust across the displayed lower and upper. "
-        "Gap fill is darker for larger remaining gaps (1, 2, 3–4, 5+)."
+        "The L0–L3 badge is the weakest recorded or certified trust across the lower and upper. "
+        "A computed side is marked c and does not set the badge. "
+        '<span class="tier-key-compact" aria-label="Trust tier key">'
+        "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel"
+        "</span>"
+        " Gap fill is darker for larger remaining gaps (1, 2, 3–4, 5+)."
         "</p>\n"
     )
 
@@ -1315,8 +1319,6 @@ def render_grid_page(
     </div>
   </div>
 
-  {quick_jump_html}
-
   <main>
     <div class="grid-scroll">
       <table id="qec-grid" class="qec-grid" aria-label="Quantum error-correcting code bounds for q={_e(q)}, n={_e(V1_N_MIN)} to {_e(V1_N_MAX)}">
@@ -1331,6 +1333,8 @@ def render_grid_page(
         </tbody>
       </table>
     </div>
+
+    {quick_jump_html}
 
     <section id="cell-drawer-region" class="drawer-region" aria-live="polite">
       <div class="drawer-placeholder">

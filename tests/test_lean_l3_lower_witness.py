@@ -183,7 +183,11 @@ def test_lower_replay_k0_pure_accepted(
     decl = "CertBounds.LinearReplay.q4_n6_k0_f4_linear"
     stmt = "CertBounds.F4Linear.LinearPureLowerBound 6 0 2"
     assert lean_l3.linear_canonical_statement(6, 0, 2, "pure") == stmt
-    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_report(tmp_path, [(decl, stmt, "ok")])))
+    # The live q4-n6-k0 record now also has an L3 Singleton upper; the stub
+    # report must accept that obligation too.
+    upper_decl = "CertBounds.Cells.q4_n6_k0_d_upper"
+    upper_stmt = "CertBounds.Pure.PureUpperBound 2 2 6 4"
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(_report(tmp_path, [(decl, stmt, "ok"), (upper_decl, upper_stmt, "ok")])))
     assert _codes(_k0_cell("pure", decl), schema_bundle) == set()
 
 

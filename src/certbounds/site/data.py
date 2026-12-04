@@ -71,6 +71,19 @@ def public_record(record: Any) -> Any:
     return rec
 
 
+def public_grid_record(record: Any) -> Any:
+    """Public cell record for the compact grid shard, without history.
+
+    History is still on the cell page and in other feeds. Omitting it here keeps
+    /api/grid-q{q}.json under the protocol §1.1 40 KB gzipped cap after
+    Singleton L3 uppers are recorded across the q=4 grid.
+    """
+    rec = public_record(record)
+    if isinstance(rec, dict):
+        rec.pop("history", None)
+    return rec
+
+
 _PUBLIC_TEXT_RULES = (
     (re.compile(r"Quantum Singleton / CodeTables\.de \?q=\d+ ", re.I), "Quantum Singleton "),
     (re.compile(r"CodeTables\.de \?q=\d+ baseline ", re.I), "imported baseline "),
@@ -388,11 +401,17 @@ def bound_side_trust_level(side: str, cell: CellSummary, problem: SlotProblem) -
         return certified_trust if certified_trust in TRUST_RANK else "L2"
     if bound.kind == "literature":
         return claimed_trust if claimed_trust in TRUST_RANK else "L0"
-    return "L0"
+    # Computed presentation bounds (^c) are not recorded certificates and must
+    # not drag the badge down to L0. The cell text already marks them with c.
+    return None
 
 
 def weakest_trust_level(cell: CellSummary, problem: SlotProblem) -> str | None:
-    """Weakest L0-L3 trust across the displayed lower and upper; None if the cell has no record."""
+    """Weakest recorded or certified L0-L3 trust; None if there is no recorded bound.
+
+    Computed (^c) sides are ignored. Cells whose only bounds are trivial and
+    computed stay unbadged, including empty slots with no YAML record.
+    """
     if not cell.has_record:
         return None
     sides = [
@@ -401,7 +420,7 @@ def weakest_trust_level(cell: CellSummary, problem: SlotProblem) -> str | None:
     ]
     present = [level for level in sides if level is not None]
     if not present:
-        return "L0"
+        return None
     return min(present, key=lambda level: TRUST_RANK[level])
 
 
@@ -1031,7 +1050,7 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
                 for ref in linked_refs
             ]
             if summary.has_record:
-                entry["record"] = public_record(summary.record)
+                entry["record"] = public_grid_record(summary.record)
             else:
                 entry["claimed"] = None
                 entry["certified"] = None
