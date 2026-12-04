@@ -1,8 +1,10 @@
-# proofs-v4 Release asset (PLANNED, not yet uploaded)
+# proofs-v4 Release asset (UPLOADED 2026-12-03)
 
 Bryan approved (2026-12-03, t58u) pushing the `certify-three-table-codes` work and creating the
-GitHub release `proofs-v4` with two pinned xz LRAT assets. `proofs-v1`, `proofs-v2` and `proofs-v3`
-are not touched.
+GitHub release `proofs-v4` with two pinned xz LRAT assets. Release `proofs-v4` was created on commit
+69fafa8 and both assets were uploaded. Each downloaded asset's size and compressed SHA-256 match the
+table below and its certificate's `distance_unsat.lrat_asset`, and each decompressed LRAT SHA-256
+matches the certificate's `lrat_sha256`. `proofs-v1`, `proofs-v2` and `proofs-v3` are not touched.
 
 | Asset | Compression | Size (bytes) | Compressed SHA-256 | Decompressed lrat_sha256 | Cell |
 | --- | --- | --- | --- | --- | --- |
@@ -12,7 +14,7 @@ are not touched.
 Raw LRAT sizes: 13,439,205 bytes (q4-n13-k1-d6) and 16,529,109 bytes (q4-n14-k0-d7), both over the
 5 MB direct-git cap, so they are not stored under `certificates/`.
 
-Planned URLs:
+URLs:
 - `https://github.com/Brsanch/certbounds/releases/download/proofs-v4/q4-n13-k1-d6.lrat.xz`
 - `https://github.com/Brsanch/certbounds/releases/download/proofs-v4/q4-n14-k0-d7.lrat.xz`
 
