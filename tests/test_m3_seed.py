@@ -718,7 +718,15 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     # [[11, 2, 5]]_4 and its direct sums.
     cb18_q4 = {"q4-n8-k5", "q4-n22-k15", "q4-n22-k16", "q4-n25-k14", "q4-n28-k19"}
     assert not cb18_q4 & (l3_singleton_cells | set(c_q4))
-    assert seen_l3 == l3_singleton_cells | q2_lower | set(c_q4) | set(d_q3) | cb18_q4
+    # CB-19: L3 Singleton uppers on the 28 q = 4 cells recorded by the propagation fixpoint.
+    cb19_q4 = set((
+        "q4-n8-k6 q4-n9-k5 q4-n9-k6 q4-n11-k7 q4-n16-k12 q4-n17-k0 q4-n19-k13 q4-n20-k12 q4-n22-k17 "
+        "q4-n22-k18 q4-n23-k15 q4-n23-k16 q4-n23-k17 q4-n23-k18 q4-n24-k15 q4-n24-k16 q4-n24-k17 "
+        "q4-n24-k18 q4-n25-k16 q4-n25-k17 q4-n25-k18 q4-n25-k19 q4-n26-k18 q4-n27-k15 q4-n28-k20 "
+        "q4-n28-k21 q4-n30-k23 q4-n30-k24 "
+    ).split())
+    assert len(cb19_q4) == 28 and not cb19_q4 & (l3_singleton_cells | set(c_q4) | cb18_q4)
+    assert seen_l3 == l3_singleton_cells | q2_lower | set(c_q4) | set(d_q3) | cb18_q4 | cb19_q4
     # q = 2: the 268 nodes of the qubit replay (7 Lean seeds + 261 derived) are L3; the 60
     # trivial diagonal cells keep their L2 d >= 1 records.
     q2_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q2-")}
@@ -732,6 +740,8 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     # CB-18: q4-n9-k4 (already in c_l3) rises to d >= 3 and q4-n8-k5 d >= 2 is new; both are
     # F4-linear replay nodes whose chain starts at the Lean seed q4-n11-k3.
     c_l3 = c_l3 | {"q4-n8-k5"}
+    # CB-19: five propagation-fixpoint bounds whose whole chain is Lean-replayed.
+    c_l3 = c_l3 | {"q4-n9-k5", "q4-n8-k6", "q4-n9-k6", "q4-n11-k7", "q4-n17-k0"}
     # L3 lower bounds: the 64 nodes of the q = 4 F4-linear replay (5 seeds + 59 derived).
     assert seen_l3_lower - q2_l3_lower - c_l3 == {"q4-n2-k0", "q4-n3-k0", "q4-n3-k1", "q4-n4-k0", "q4-n4-k1", "q4-n5-k1", "q4-n6-k0", "q4-n6-k1", "q4-n7-k0", "q4-n7-k1", "q4-n8-k0", "q4-n8-k1", "q4-n9-k0", "q4-n9-k1", "q4-n9-k3", "q4-n10-k1", "q4-n10-k2", "q4-n10-k3", "q4-n11-k0", "q4-n11-k1", "q4-n11-k2", "q4-n11-k3", "q4-n12-k1", "q4-n12-k3", "q4-n13-k3", "q4-n14-k3", "q4-n15-k3", "q4-n16-k3", "q4-n17-k3", "q4-n18-k3", "q4-n19-k3", "q4-n20-k3", "q4-n21-k3", "q4-n22-k3", "q4-n23-k3", "q4-n24-k3", "q4-n25-k3", "q4-n26-k3", "q4-n27-k3", "q4-n28-k3", "q4-n29-k3", "q4-n30-k3"}
     for claim_id, claim in claims.items():

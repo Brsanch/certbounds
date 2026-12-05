@@ -519,6 +519,15 @@ def test_cells_module_is_generated_from_cells() -> None:
     cb18_q4 = {"q4-n8-k5", "q4-n22-k15", "q4-n22-k16", "q4-n25-k14", "q4-n28-k19"}
     assert not cb18_q4 & expected
     expected |= cb18_q4
+    # CB-19: the 28 q = 4 cells recorded by the propagation fixpoint.
+    cb19_q4 = set((
+        "q4-n8-k6 q4-n9-k5 q4-n9-k6 q4-n11-k7 q4-n16-k12 q4-n17-k0 q4-n19-k13 q4-n20-k12 q4-n22-k17 "
+        "q4-n22-k18 q4-n23-k15 q4-n23-k16 q4-n23-k17 q4-n23-k18 q4-n24-k15 q4-n24-k16 q4-n24-k17 "
+        "q4-n24-k18 q4-n25-k16 q4-n25-k17 q4-n25-k18 q4-n25-k19 q4-n26-k18 q4-n27-k15 q4-n28-k20 "
+        "q4-n28-k21 q4-n30-k23 q4-n30-k24 "
+    ).split())
+    assert len(cb19_q4) == 28 and not cb19_q4 & expected
+    expected |= cb19_q4
     assert {ob["cell_id"] for ob in obligations} == expected
     rendered = lean_l3.render_cells_module(obligations)
     assert (REPO_ROOT / lean_l3.CELLS_MODULE_REL).read_text(encoding="utf-8") == rendered

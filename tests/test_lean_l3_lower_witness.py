@@ -84,10 +84,11 @@ def test_lower_witness_obligation_is_collected_and_cells_module_unchanged() -> N
         "CertBounds.Pure.PureLowerBound 2 2 11 3 5",
     ) in got
     active = [g for g in got if g[1] == "/certified/d_lower"]
-    # 65 q = 4 replay nodes (q4-n8-k5 added in CB-18) plus the 268 nodes of the qubit replay (7 seeds + 261 derived).
-    assert len([g for g in active if g[0].startswith("q4-")]) == 65
+    # 70 q = 4 replay nodes (q4-n8-k5 added in CB-18; q4-n9-k5, q4-n8-k6, q4-n9-k6, q4-n11-k7 and
+    # q4-n17-k0 in CB-19) plus the 268 nodes of the qubit replay (7 seeds + 261 derived).
+    assert len([g for g in active if g[0].startswith("q4-")]) == 70
     assert len([g for g in active if g[0].startswith("q2-")]) == 268
-    assert len(active) == 333
+    assert len(active) == 338
     rendered = lean_l3.render_cells_module(obligations)
     assert (REPO_ROOT / lean_l3.CELLS_MODULE_REL).read_text(encoding="utf-8") == rendered
     assert DECL not in rendered

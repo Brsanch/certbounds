@@ -539,6 +539,9 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
             # CB-18: shortening chain of [[11, 2, 5]]_4 (L3 lower, L3 Singleton upper).
             "q4-n9-k4": 3,
             "q4-n8-k5": 2,
+            "q4-n9-k5": 3,
+            "q4-n8-k6": 2,
+            "q4-n9-k6": 2,
             "q4-n10-k0": 6,
             "q4-n10-k1": 5,
             "q4-n10-k3": 4,
