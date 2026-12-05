@@ -9,6 +9,12 @@ becomes a ``propagation_step`` certified lower bound in the child cell YAML, so 
 child is checked by the same validator as hand-written propagation cells.  No
 generator matrix is re-checked.
 
+The result is a fixpoint of what can be written: proposals are re-checked by the
+propagation graph validator against the registry as it would be written, a rejected
+candidate is blacklisted so the next-best candidate for that child is tried, a candidate
+whose purity the validator does not grant is re-ranked with the granted purity, and
+rounds repeat until nothing changes, so a second run proposes nothing.
+
 Only lower bounds are written.  Upper-direction propagation from the recorded
 premises never beat the computed quantum Singleton bound in the pilot, so writing
 it would only add weaker certified upper bounds.
@@ -17,6 +23,7 @@ it would only add weaker certified upper bounds.
 from __future__ import annotations
 
 import copy
+import math
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -50,6 +57,7 @@ class _Fact:
     is_propagation: bool
     pure_to: float | int
     chain: list[tuple[str, str]] = field(default_factory=list)  # (rule, premise cell)
+    seq: int = 0  # creation order inside one closure (deterministic tie-break)
 
 
 @dataclass
@@ -86,6 +94,47 @@ def cell_path(repo_root: Path, q: int, n: int, k: int) -> Path:
     return repo_root / "cells" / f"q={q:02d}" / f"n={n:04d}" / f"k={k:04d}.yaml"
 
 
+_RULE_RANK = {rule: i for i, rule in enumerate(RULES)}
+_REJECTION_CODES = frozenset({"invalid_propagation_step", "propagation_cycle", "missing_parent_cell"})
+# Iteration guards: a round applies at least one strictly better bound per cell (value,
+# then family, then purity) and a retry blacklists at least one new candidate, so both
+# loops terminate; the guards only turn a regression into an error instead of a hang.
+MAX_ROUNDS = 64
+MAX_RETRIES_PER_ROUND = 256
+
+def _cell_sort_key(cid: str) -> tuple[int, ...]:
+    return tuple(int(x[1:]) for x in cid.split("-"))
+
+
+def _candidate_key(d: "DerivedBound") -> tuple[Any, ...]:
+    """Total preference order on candidates for one child (smaller is better).
+
+    Higher value, then narrower family, then higher purity; ties are broken by the rule
+    order of ``RULES`` and the premise cell ids so that the choice never depends on the
+    order in which candidates were found.
+    """
+    return (-d.value, -_FAMILY_RANK.get(d.family, 0), -d.pure_to, _RULE_RANK[d.rule],
+            _cell_sort_key(d.parent_cell_id),
+            _cell_sort_key(d.second_parent_cell_id) if d.second_parent_cell_id else ())
+
+
+def _blacklist_key(d: "DerivedBound", cells: Mapping[str, tuple[str, dict[str, Any]]]) -> tuple[Any, ...]:
+    """(child, rule, premises, value, family, mode) plus the recorded lower bounds of the premises.
+
+    A rejection holds for the premise bounds it was checked against; when a premise cell
+    records a different bound in a later round the step is tried again.
+    """
+    def recorded(cid: str | None) -> tuple[Any, ...] | None:
+        if cid is None or cid not in cells:
+            return None
+        lower = (cells[cid][1].get("certified") or {}).get("d_lower") or {}
+        scope = lower.get("scope") or {}
+        return (lower.get("value"), scope.get("code_family"), scope.get("distance_mode"),
+                lower.get("verification_id"), lower.get("trust_level"))
+    return (d.cell_id, d.rule, d.parent_cell_id, d.second_parent_cell_id, d.value, d.family, d.mode,
+            recorded(d.parent_cell_id), recorded(d.second_parent_cell_id))
+
+
 def compute_derived_lower_bounds(
     repo_root: Path,
     n_max: int = 30,
@@ -93,7 +142,16 @@ def compute_derived_lower_bounds(
     rules: "Collection[str] | None" = None,
     q_values: "Collection[int] | None" = None,
 ) -> list[DerivedBound]:
-    """Seed-first fixpoint of the lower propagation rules over the recorded registry.
+    """Lower propagation backfill run to a fixpoint of what can be written and validated.
+
+    Each round runs the seed-first closure (``_closure``) over the registry as it would
+    be after writing the bounds accepted in earlier rounds (one recorded ``d_lower`` per
+    cell, with the purity the propagation graph validator grants it), then checks the
+    proposals with ``validate_propagation_graph``.  A rejected proposal is blacklisted
+    and the closure is recomputed, so the next-best candidate for that child (or for a
+    proposal whose step would break an already accepted bound) is tried instead of the
+    child being dropped with all its dependants.  Rounds repeat until no proposal is
+    left, so writing the result and re-running finds nothing more to do.
 
     ``rules`` restricts the rules applied (default: all of ``RULES``) and ``q_values``
     the dimensions derived (default: all); both exist so a change can be staged.
@@ -102,10 +160,147 @@ def compute_derived_lower_bounds(
     unknown = active_rules - set(RULES)
     if unknown:
         raise ValueError(f"unknown propagation rules {sorted(unknown)}")
-    cells, diags = load_cells_from_directories([repo_root / "cells"], repo_root=repo_root)
+    base, diags = load_cells_from_directories([repo_root / "cells"], repo_root=repo_root)
     if diags:
         raise RuntimeError("; ".join(d.format() for d in diags))
+    baseline = _rejection_keys(validate_propagation_graph(base))
+
+    final: dict[str, DerivedBound] = {}
+    blacklist: set[tuple[Any, ...]] = set()
+    purity_cap: dict[tuple[Any, ...], float | int] = {}
+    for _round in range(MAX_ROUNDS):
+        state, _labels = _merge_proposals(base, final)
+        for _retry in range(MAX_RETRIES_PER_ROUND):
+            proposals = _closure(state, n_max, active_rules, q_values, blacklist, purity_cap)
+            if not proposals:
+                break
+            merged, label_to_cid = _merge_proposals(base, {**final, **proposals})
+            # A candidate's purity comes from the in-memory premise fact; the written step
+            # gets the purity the graph validator grants against the recorded premise.  Cap
+            # an overclaiming candidate and recompute, so that it competes (and feeds its
+            # children) with the purity it will actually carry.
+            granted = _recorded_lower_purity(merged)
+            overclaims = {
+                _blacklist_key(d, state): granted[c]
+                for c, d in proposals.items()
+                if granted.get(c) is not None and granted[c] < d.pure_to
+                and purity_cap.get(_blacklist_key(d, state), math.inf) > granted[c]
+            }
+            if overclaims:
+                purity_cap.update(overclaims)
+                continue
+            rejected = [
+                (label_to_cid.get(diag.path), diag)
+                for diag in validate_propagation_graph(merged)
+                if diag.code in _REJECTION_CODES and (diag.path, diag.location, diag.code) not in baseline
+            ]
+            if not rejected:
+                break
+            blamed = {_blacklist_key(d, state) for d in _blame_rejections(rejected, proposals, merged, state)}
+            if not blamed - blacklist:
+                raise RuntimeError(
+                    "propagation backfill: graph rejections with no blameable proposal: "
+                    + "; ".join(diag.format() for _cid, diag in rejected))
+            blacklist |= blamed
+        else:
+            raise RuntimeError(f"propagation backfill: no valid proposal set after {MAX_RETRIES_PER_ROUND} retries")
+        if not proposals:
+            break
+        final.update(proposals)
+    else:
+        raise RuntimeError(f"propagation backfill did not reach a fixpoint within {MAX_ROUNDS} rounds")
+
+    # The bounds that will actually be written: compare against the registry on disk.
+    for cid, d in final.items():
+        existing = base.get(cid)
+        d.cell_exists = existing is not None
+        old = ((existing[1].get("certified") or {}).get("d_lower")) if existing is not None else None
+        d.purity_rewrite = bool(
+            old is not None and old.get("value") == d.value
+            and (old.get("scope") or {}).get("code_family") == d.family)
+    merged, _labels = _merge_proposals(base, final)
+    leftover = [diag for diag in validate_propagation_graph(merged)
+                if diag.code in _REJECTION_CODES and (diag.path, diag.location, diag.code) not in baseline]
+    if leftover:
+        raise RuntimeError("propagation backfill: final proposal set rejected: "
+                           + "; ".join(diag.format() for diag in leftover))
+    return [final[c] for c in sorted(final, key=_cell_sort_key)]
+
+
+def _rejection_keys(diags: "Collection[Any]") -> set[tuple[str, str, str]]:
+    return {(d.path, d.location, d.code) for d in diags if d.code in _REJECTION_CODES}
+
+
+def _lower_parents(cell: Mapping[str, Any]) -> list[str]:
+    entry = (cell.get("certified") or {}).get("d_lower") or {}
+    prop = (entry.get("certificate") or {}).get("propagation") or {}
+    return [p for p in (prop.get("parent_cell_id"), prop.get("second_parent_cell_id")) if isinstance(p, str)]
+
+
+def _blame_rejections(
+    rejected: list[tuple[str | None, Any]],
+    proposals: Mapping[str, DerivedBound],
+    merged: Mapping[str, tuple[str, dict[str, Any]]],
+    state: Mapping[str, tuple[str, dict[str, Any]]],
+) -> list[DerivedBound]:
+    """The proposals responsible for new graph rejections (to be blacklisted).
+
+    * A rejected proposal whose premises are not themselves rejected is blamed directly
+      (its step is invalid against the bounds that would be recorded in its premises).
+    * A rejected proposal with a rejected premise is a cascade and is left alone: it is
+      re-derived once the premise changes.
+    * A rejected bound that is not a proposal of this round (already recorded, or
+      accepted in an earlier round) blames the proposals that replace its premises.
+    * A cycle blames one proposal on it: the one with the smallest gain over the bound
+      it replaces (ties: the larger cell id), so the remaining proposals keep the cycle open.
+    """
+    import re
+
+    rejected_cells = {cid for cid, _diag in rejected if cid is not None}
+    blamed: dict[str, DerivedBound] = {}
+
+    def gain(d: DerivedBound) -> int:
+        old = ((state.get(d.cell_id, ("", {}))[1].get("certified") or {}).get("d_lower")) or {}
+        return d.value - int(old.get("value", 0))
+
+    for cid, diag in rejected:
+        if diag.code == "propagation_cycle":
+            members = sorted({c for c in re.findall(r"(q\d+-n\d+-k\d+)\(", diag.message) if c in proposals},
+                             key=lambda c: (gain(proposals[c]), [-x for x in _cell_sort_key(c)]))
+            if members:
+                blamed[members[0]] = proposals[members[0]]
+            continue
+        if cid is None:
+            continue
+        if cid in proposals:
+            d = proposals[cid]
+            premises = [p for p in (d.parent_cell_id, d.second_parent_cell_id) if p]
+            if not any(p in rejected_cells and p in proposals for p in premises):
+                blamed[cid] = d
+            continue
+        for p in _lower_parents(merged[cid][1]):
+            if p in proposals:
+                blamed[p] = proposals[p]
+    return [blamed[c] for c in sorted(blamed, key=_cell_sort_key)]
+
+
+def _closure(
+    cells: Mapping[str, tuple[str, dict[str, Any]]],
+    n_max: int,
+    active_rules: frozenset[str],
+    q_values: "Collection[int] | None",
+    blacklist: "Collection[tuple[Any, ...]]",
+    purity_cap: "Mapping[tuple[Any, ...], float | int] | None" = None,
+) -> dict[str, DerivedBound]:
+    """One seed-first closure of the lower rules over ``cells``: the best candidate per child.
+
+    Seeds are the recorded L2/L3 lower bounds with the purity the graph validator grants
+    them.  Blacklisted (child, rule, premises, value, family, mode) steps are neither
+    proposed nor used as in-memory facts; ``purity_cap`` lowers the purity of a step to
+    what the graph validator granted it against the recorded premise.
+    """
     facts: dict[tuple[int, int, int], list[_Fact]] = {}
+    seq = [0]
 
     def add(key: tuple[int, int, int], fact: _Fact) -> bool:
         lst = facts.setdefault(key, [])
@@ -117,35 +312,49 @@ def compute_derived_lower_bounds(
                     return False
                 lst.remove(g)
                 break
+        seq[0] += 1
+        fact.seq = seq[0]
         lst.append(fact)
         return True
 
-    # Purity the graph validator grants each recorded propagation_step lower bound.  A
-    # derived proposal with the same value but strictly higher purity may replace such a
-    # recorded step (directly certified bounds are never replaced), so that children that
-    # need the purer chain are recorded against a premise that actually carries it.
+    # Purity the graph validator grants each recorded lower bound.  A derived proposal
+    # with the same value but strictly higher purity may replace a recorded propagation
+    # step (directly certified bounds are never replaced), so that children that need the
+    # purer chain are recorded against a premise that actually carries it.
     recorded_purity = _recorded_lower_purity(cells)
-    for cid, (_path, cell) in cells.items():
+    for cid in sorted(cells, key=_cell_sort_key):
+        cell = cells[cid][1]
         q, n, k = (cell["parameters"][p] for p in ("q", "n", "k"))
         entry = (cell.get("certified") or {}).get("d_lower")
         if entry and entry.get("trust_level") in {"L2", "L3"}:
+            purity = recorded_purity.get(cid)
+            if purity is None:
+                continue  # no valid chain: not a usable premise
             kind = (entry.get("certificate") or {}).get("certificate_kind")
             add((q, n, k), _Fact(entry["value"], copy.deepcopy(entry["scope"]), entry["trust_level"],
-                                 cid, kind == "propagation_step", seed_pure_to(cell["parameters"], entry)))
+                                 cid, kind == "propagation_step", purity))
 
     derived: dict[str, DerivedBound] = {}
-    pending = deque(key for key in facts)
+    pending = deque(sorted(facts))
 
     def consider(premise_cid: str, second_cid: str | None, rule: str, child: tuple[int, int, int],
                  value: int, fam_d: str, mode_d: str, pure_to: float | int,
                  chain: list[tuple[str, str]]) -> None:
         q, dn, dk = child
         child_cid = _cid(q, dn, dk)
+        cand = DerivedBound(child_cid, q, dn, dk, value, fam_d, mode_d, "L2", rule, premise_cid,
+                            chain, child_cid in cells, second_cid, pure_to, False)
+        bkey = _blacklist_key(cand, cells)
+        if bkey in blacklist:
+            return
+        if purity_cap and bkey in purity_cap and purity_cap[bkey] < pure_to:
+            pure_to = cand.pure_to = purity_cap[bkey]
         new = _Fact(value, {"code_family": fam_d, "distance_mode": mode_d, "assumptions": []},
                     "L2", child_cid, True, pure_to, chain)
-        if not add(child, new):
-            return
-        pending.append(child)
+        if add(child, new):
+            pending.append(child)
+        # An equal fact found earlier by another route does not end the comparison: the
+        # candidate still competes for the proposal under the total order _candidate_key.
         existing = cells.get(child_cid)
         existing_lower = None
         if existing is not None:
@@ -173,17 +382,11 @@ def compute_derived_lower_bounds(
                 return
             if existing_lower.get("trust_level") != "L2":
                 return  # never trade an L3 bound for an L2 step of the same value
+        cand.purity_rewrite = purer
         previous = derived.get(child_cid)
-        if previous is not None and (
-            previous.value > value
-            or (previous.value == value
-                and (_FAMILY_RANK.get(previous.family, 0), previous.pure_to)
-                >= (_FAMILY_RANK.get(fam_d, 0), pure_to))
-        ):
+        if previous is not None and _candidate_key(previous) <= _candidate_key(cand):
             return
-        derived[child_cid] = DerivedBound(
-            child_cid, q, dn, dk, value, fam_d, mode_d, "L2", rule, premise_cid,
-            chain, existing is not None, second_cid, pure_to, purer)
+        derived[child_cid] = cand
 
     def dominated(child: tuple[int, int, int], value: int, pure_to: float | int) -> bool:
         """Cheap prefilter for direct sums: an existing fact is at least as good in every respect."""
@@ -230,9 +433,10 @@ def compute_derived_lower_bounds(
                     assert check.pure_to is not None
                     consider(premise_cid, None, rule, (q, dn, dk), value, fam_d, mode_d, check.pure_to,
                              premise.chain + [(rule, premise_cid)])
-            # Direct sums with every other recorded fact of the same q (both summand orders
-            # give the same child; the first summand is the smaller (n, k) key).
-            for other_key in ([kk for kk in list(facts) if kk[0] == q] if DIRECT_SUM_RULE in active_rules else []):
+            # Direct sums with every other fact of the same q (both summand orders give the
+            # same child; the first summand is the smaller (n, k) key).  Two facts of the same
+            # cell are paired once, from the one created first (creation order is deterministic).
+            for other_key in ([kk for kk in sorted(facts) if kk[0] == q] if DIRECT_SUM_RULE in active_rules else []):
                 _, n2, k2 = other_key
                 dn, dk = n + n2, k + k2
                 if dn > n_max:
@@ -240,7 +444,7 @@ def compute_derived_lower_bounds(
                 first_key, second_key = sorted([key, other_key], key=lambda t: (t[1], t[2]))
                 for other in list(facts.get(other_key, ())):
                     a, b = (premise, other) if first_key == key else (other, premise)
-                    if other_key == key and other is not premise and id(a) > id(b):
+                    if other_key == key and other.seq < premise.seq:
                         continue
                     value = min(a.value, b.value)
                     pure_to = min(a.pure_to, b.pure_to)
@@ -266,25 +470,53 @@ def compute_derived_lower_bounds(
                         consider(a_cid, b_cid, DIRECT_SUM_RULE, (q, dn, dk), value, fam_d, mode_d,
                                  check.pure_to, a.chain + [(DIRECT_SUM_RULE, f"{a_cid}+{b_cid}")])
                         break
-    # The BFS may reach a child through an alternative chain whose purity is higher than
-    # the purity of the bound actually recorded in the premise cell (e.g. the recorded
-    # premise is a lengthening, which poisons purity).  The written certificate names only
-    # the immediate premise cell, so keep a proposal only if the propagation graph
-    # validator accepts it against the recorded (and co-proposed) bounds.
     # Keep a same-value purity rewrite only when a real improvement depends on it.
     needed: set[str] = set()
-    stack = [c for c, d in derived.items() if not d.purity_rewrite]
+    stack = sorted(c for c, d in derived.items() if not d.purity_rewrite)
     while stack:
         d = derived[stack.pop()]
         for pid in (d.parent_cell_id, d.second_parent_cell_id):
             if pid in derived and derived[pid].purity_rewrite and pid not in needed:
                 needed.add(pid)
                 stack.append(pid)
-    derived = {c: d for c, d in derived.items() if not d.purity_rewrite or c in needed}
-    derived = _drop_proposals_rejected_by_graph(cells, derived)
-    return [derived[c] for c in sorted(derived, key=lambda c: tuple(
-        int(x[1:]) for x in c.split("-")))]
+    return {c: derived[c] for c in sorted(derived, key=_cell_sort_key)
+            if not derived[c].purity_rewrite or c in needed}
 
+
+def _merge_proposals(
+    cells: Mapping[str, tuple[str, dict[str, Any]]],
+    proposals: Mapping[str, DerivedBound],
+) -> tuple[dict[str, tuple[str, dict[str, Any]]], dict[str, str]]:
+    """The registry as it would be after writing ``proposals`` (old lower bound -> history)."""
+    merged: dict[str, tuple[str, dict[str, Any]]] = {
+        cid: (path, copy.deepcopy(cell)) for cid, (path, cell) in cells.items()
+    }
+    label_to_cid: dict[str, str] = {path: cid for cid, (path, _c) in cells.items()}
+    for cid in sorted(proposals, key=_cell_sort_key):
+        d = proposals[cid]
+        entry = merged.get(d.cell_id)
+        if entry is not None:
+            label, record = entry[0], entry[1]
+        else:
+            label = cell_path(Path("."), d.q, d.n, d.k).as_posix()
+            record = {
+                "schema_version": "1.2",
+                "record_type": "cell",
+                "cell_id": d.cell_id,
+                "parameters": {"q": d.q, "n": d.n, "k": d.k},
+            }
+        certified = record.setdefault("certified", {})
+        old = certified.get("d_lower")
+        if isinstance(old, Mapping):
+            history = record.get("history")
+            if not isinstance(history, list):
+                history = []
+                record["history"] = history
+            history.append({"direction": "lower", "superseded_at": VERIFIED_AT, "bound": old})
+        certified["d_lower"] = _bound_entry(d)
+        merged[d.cell_id] = (label, record)
+        label_to_cid[label] = d.cell_id
+    return merged, label_to_cid
 
 
 def _drop_proposals_rejected_by_graph(
@@ -301,33 +533,7 @@ def _drop_proposals_rejected_by_graph(
     """
     kept = dict(derived)
     while kept:
-        merged: dict[str, tuple[str, dict[str, Any]]] = {
-            cid: (path, copy.deepcopy(cell)) for cid, (path, cell) in cells.items()
-        }
-        label_to_cid: dict[str, str] = {path: cid for cid, (path, _c) in cells.items()}
-        for d in kept.values():
-            entry = merged.get(d.cell_id)
-            if entry is not None:
-                label, record = entry[0], entry[1]
-            else:
-                label = cell_path(Path("."), d.q, d.n, d.k).as_posix()
-                record = {
-                    "schema_version": "1.2",
-                    "record_type": "cell",
-                    "cell_id": d.cell_id,
-                    "parameters": {"q": d.q, "n": d.n, "k": d.k},
-                }
-            certified = record.setdefault("certified", {})
-            old = certified.get("d_lower")
-            if isinstance(old, Mapping):
-                history = record.get("history")
-                if not isinstance(history, list):
-                    history = []
-                    record["history"] = history
-                history.append({"direction": "lower", "superseded_at": VERIFIED_AT, "bound": old})
-            certified["d_lower"] = _bound_entry(d)
-            merged[d.cell_id] = (label, record)
-            label_to_cid[label] = d.cell_id
+        merged, label_to_cid = _merge_proposals(cells, kept)
         rejected = {
             label_to_cid[diag.path]
             for diag in validate_propagation_graph(merged)
