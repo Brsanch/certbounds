@@ -685,8 +685,11 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_l3_lower
     assert not any(cells[cid]["parameters"]["k"] >= cells[cid]["parameters"]["n"] - 1
                    and cells[cid]["parameters"]["n"] > 1 for cid in q2_l3_lower)
-    # L3 lower bounds: the 42 nodes of the q = 4 F4-linear replay (5 seeds + 37 derived).
-    assert seen_l3_lower - q2_l3_lower == {"q4-n2-k0", "q4-n3-k0", "q4-n3-k1", "q4-n4-k0", "q4-n4-k1", "q4-n5-k1", "q4-n6-k0", "q4-n6-k1", "q4-n7-k0", "q4-n7-k1", "q4-n8-k0", "q4-n8-k1", "q4-n9-k0", "q4-n9-k1", "q4-n9-k3", "q4-n10-k1", "q4-n10-k2", "q4-n10-k3", "q4-n11-k0", "q4-n11-k1", "q4-n11-k2", "q4-n11-k3", "q4-n12-k1", "q4-n12-k3", "q4-n13-k3", "q4-n14-k3", "q4-n15-k3", "q4-n16-k3", "q4-n17-k3", "q4-n18-k3", "q4-n19-k3", "q4-n20-k3", "q4-n21-k3", "q4-n22-k3", "q4-n23-k3", "q4-n24-k3", "q4-n25-k3", "q4-n26-k3", "q4-n27-k3", "q4-n28-k3", "q4-n29-k3", "q4-n30-k3"}
+    # Item C: 22 more q = 4 replay nodes whose whole chain is L3.
+    c_l3 = {"q4-n5-k0", "q4-n6-k2", "q4-n6-k3", "q4-n6-k4", "q4-n7-k2", "q4-n7-k3", "q4-n7-k4", "q4-n8-k2", "q4-n8-k3", "q4-n8-k4", "q4-n9-k2", "q4-n9-k4", "q4-n10-k4", "q4-n11-k4", "q4-n12-k7", "q4-n12-k8", "q4-n13-k7", "q4-n13-k8", "q4-n15-k0", "q4-n16-k0", "q4-n18-k0", "q4-n22-k0"}
+    assert len(c_l3) == 22
+    # L3 lower bounds: the 64 nodes of the q = 4 F4-linear replay (5 seeds + 59 derived).
+    assert seen_l3_lower - q2_l3_lower - c_l3 == {"q4-n2-k0", "q4-n3-k0", "q4-n3-k1", "q4-n4-k0", "q4-n4-k1", "q4-n5-k1", "q4-n6-k0", "q4-n6-k1", "q4-n7-k0", "q4-n7-k1", "q4-n8-k0", "q4-n8-k1", "q4-n9-k0", "q4-n9-k1", "q4-n9-k3", "q4-n10-k1", "q4-n10-k2", "q4-n10-k3", "q4-n11-k0", "q4-n11-k1", "q4-n11-k2", "q4-n11-k3", "q4-n12-k1", "q4-n12-k3", "q4-n13-k3", "q4-n14-k3", "q4-n15-k3", "q4-n16-k3", "q4-n17-k3", "q4-n18-k3", "q4-n19-k3", "q4-n20-k3", "q4-n21-k3", "q4-n22-k3", "q4-n23-k3", "q4-n24-k3", "q4-n25-k3", "q4-n26-k3", "q4-n27-k3", "q4-n28-k3", "q4-n29-k3", "q4-n30-k3"}
     for claim_id, claim in claims.items():
         assert claim["highest_trust_level"] in {"L0", "L1", "L2"}, f"{claim_id} unexpected trust level"
         if claim["status"] == "literature-cited":

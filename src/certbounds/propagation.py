@@ -651,6 +651,20 @@ def validate_propagation_graph(
         cert = bound.get("certificate", {})
         if not isinstance(cert, Mapping) or cert.get("certificate_kind") != "propagation_step":
             result = seed_pure_to(params, bound)
+            if isinstance(cert, Mapping) and cert.get("certificate_kind") == "lean_theorem":
+                # A propagation replay promoted to L3 keeps the purity of the recorded lower
+                # step it superseded (the Lean replay node carries the same purity in its
+                # Meta); otherwise promoting a premise would orphan its L2 children.
+                purity_visiting.add(key)
+                for h_dir, h_ptr, h_bound in _iter_history_certified_bounds(cells[cell_id][1]):
+                    h_cert = h_bound.get("certificate", {})
+                    if (h_dir == "lower" and isinstance(h_cert, Mapping)
+                            and h_cert.get("certificate_kind") == "propagation_step"
+                            and h_bound.get("value") == bound.get("value")):
+                        h_purity = chain_pure_to(cell_id, h_ptr, h_bound, True)
+                        if h_purity is not None:
+                            result = max(result, h_purity)
+                purity_visiting.remove(key)
             purity_cache[key] = result
             return result
 

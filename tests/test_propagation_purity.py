@@ -286,3 +286,27 @@ def test_backfill_drops_dependants_of_a_dropped_proposal(monkeypatch, tmp_path):
                          "q2-n6-k2", [], False)
     kept = _drop_proposals_rejected_by_graph(cells, {"q2-n6-k2": bad, "q2-n6-k1": child})
     assert kept == {}
+
+
+def test_promoted_replay_keeps_the_purity_of_its_superseded_step():
+    from certbounds.propagation import validate_propagation_graph
+
+    # q2-n6-k2 >= 2 was recorded as puncturing of the pure [[7, 2, 3]] seed (pure_to 2) and
+    # then promoted to an L3 lean_theorem; its L2 child by shortening needs pure_to >= 2.
+    punctured = bound(2, parent="q2-n7-k2", rule="puncturing")
+    promoted = {"value": 2, "trust_level": "L3",
+                "scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []},
+                "certificate": {"certificate_kind": "lean_theorem",
+                                "lean_decl": "CertBounds.Replay.q2_n6_k2_d_lower"}}
+    cells = {**cell(7, 2, bound(3, "pure")), **cell(6, 2, promoted),
+             **cell(5, 3, bound(1, parent="q2-n6-k2", rule="shortening"))}
+    cells["q2-n6-k2"][1]["history"] = [{"direction": "lower", "bound": punctured}]
+    purity = {}
+    diags = validate_propagation_graph(cells, lower_purity_out=purity)
+    assert [d for d in diags if d.code == "invalid_propagation_step"] == []
+    assert purity["q2-n6-k2"] == 2
+    # Without the superseded step the promoted bound only has its seed purity.
+    cells["q2-n6-k2"][1]["history"] = []
+    purity = {}
+    validate_propagation_graph(cells, lower_purity_out=purity)
+    assert purity["q2-n6-k2"] == 1
