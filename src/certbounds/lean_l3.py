@@ -193,6 +193,8 @@ def l3_obligation(
 LINEAR_STATEMENT_Q = 4
 F4_LINEAR_SCOPE_FAMILIES = frozenset({"fq_linear_stabilizer", "css", "graph_state"})
 HERMITIAN_SCOPE_FAMILIES = frozenset({"fq2_hermitian"})
+# A witness in a narrower family also belongs to every broader family.
+LOWER_STATEMENT_FAMILY_RANK = {"additive": 0, "f4_linear": 1, "hermitian": 2}
 
 
 def linear_canonical_statement(n: int, k: int, value: int, distance_mode: str = "degenerate") -> str:
@@ -312,6 +314,7 @@ def _lean_theorem_lower_obligation(
     if scope.get("assumptions"):
         raise L3Unsupported("scope.assumptions must be empty")
     decl = cert_ptr.get("lean_decl")
+    scope_kind = lower_statement_kind(scope, q)
     if superseded:
         # A superseded (history) L3 record is checked against the statement it was
         # certified with, which is named by its own declaration.  The active record is
@@ -323,13 +326,18 @@ def _lean_theorem_lower_obligation(
         else:
             kind = "additive"
     else:
-        kind = lower_statement_kind(scope, q)
+        kind = scope_kind
     expected = allowed_lower_decl_names(q, n, k, kind)
     if decl not in expected:
         raise L3Unsupported(
             f"lean_decl={decl!r} does not match a pinned {kind} lower-bound declaration for this cell "
             f"({', '.join(expected)}); the scope family {scope.get('code_family')!r} requires the "
             f"{kind} Lean statement"
+        )
+    if superseded and LOWER_STATEMENT_FAMILY_RANK[kind] < LOWER_STATEMENT_FAMILY_RANK[scope_kind]:
+        raise L3Unsupported(
+            f"superseded lean_decl={decl!r} proves the {kind} family, which does not imply "
+            f"the recorded scope family {scope.get('code_family')!r}"
         )
     checked_value = bound_value
     if (

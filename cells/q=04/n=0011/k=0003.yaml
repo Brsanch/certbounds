@@ -132,7 +132,7 @@ history:
       trust_level: L3
       verification_id: lean:CertBounds.Witnesses.q4_n11_k3_d_lower
       scope:
-        code_family: fq2_hermitian
+        code_family: additive_stabilizer
         distance_mode: pure
         assumptions: []
         proves: >-

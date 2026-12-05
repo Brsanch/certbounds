@@ -23,6 +23,8 @@ SUPERSEDED_DECL = "CertBounds.Witnesses.q4_n11_k3_d_lower"
 SUPERSEDED_STMT = "CertBounds.Pure.PureLowerBound 2 2 11 3 5"
 DEG_STMT = "CertBounds.Spec.LowerBound 2 2 11 3 5"
 UPPER = ("CertBounds.Cells.q4_n11_k3_d_upper", "CertBounds.Spec.UpperBound 2 2 11 3 5", "ok")
+REPLAY_DECL = "CertBounds.Replay.q4_n9_k4_d_lower"
+REPLAY_STMT = "CertBounds.Spec.LowerBound 2 2 9 4 3"
 
 
 def _cell() -> dict[str, Any]:
@@ -348,14 +350,22 @@ def test_superseded_history_l3_uses_its_own_statement() -> None:
         ("q4-n11-k3", SUPERSEDED_DECL, SUPERSEDED_STMT, 5),
         # Superseded L3 d >= 2 replay record: the regenerated replay export now states the
         # active value 3, which implies the recorded d >= 2.
-        ("q4-n9-k4", "CertBounds.Replay.q4_n9_k4_d_lower", "CertBounds.Spec.LowerBound 2 2 9 4 3", 2),
+        ("q4-n9-k4", REPLAY_DECL, REPLAY_STMT, 2),
     ]
 
 
-def _replay_obligation(decl: str, value: int, active: Any, *, superseded: bool = True) -> dict[str, Any]:
+def _replay_obligation(
+    decl: str,
+    value: int,
+    active: Any,
+    *,
+    superseded: bool = True,
+    family: str = "additive_stabilizer",
+    mode: str = "degenerate",
+) -> dict[str, Any]:
     return lean_l3.l3_obligation(
         cert_ptr={"certificate_kind": "lean_theorem", "lean_decl": decl},
-        scope={"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []},
+        scope={"code_family": family, "distance_mode": mode, "assumptions": []},
         bound_value=value,
         direction="lower",
         q=4,
@@ -367,14 +377,56 @@ def _replay_obligation(decl: str, value: int, active: Any, *, superseded: bool =
 
 
 def test_superseded_replay_export_is_checked_at_the_active_value() -> None:
-    replay = "CertBounds.Replay.q4_n9_k4_d_lower"
+    replay = REPLAY_DECL
     # A superseded replay-export record is checked against the regenerated (stronger) statement.
-    assert _replay_obligation(replay, 2, 3)["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 3"
+    assert _replay_obligation(replay, 2, 3)["statement"] == REPLAY_STMT
     # Never weaker than the recorded value, and unchanged without an active value.
-    assert _replay_obligation(replay, 3, 2)["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 3"
+    assert _replay_obligation(replay, 3, 2)["statement"] == REPLAY_STMT
     assert _replay_obligation(replay, 2, None)["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 2"
     assert _replay_obligation(replay, 2, "3")["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 2"
     # Active records and witness seeds are always checked at their own value.
     assert _replay_obligation(replay, 2, 3, superseded=False)["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 2"
     witness = "CertBounds.Witnesses.q4_n9_k4_d_lower"
     assert _replay_obligation(witness, 2, 3)["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 2"
+
+
+@pytest.mark.parametrize("family,mode", [("fq2_hermitian", "pure"), ("fq_linear_stabilizer", "degenerate")])
+def test_superseded_additive_replay_rejects_narrower_scope(family: str, mode: str) -> None:
+    with pytest.raises(lean_l3.L3Unsupported, match=f"proves the additive family.*{family!r}") as exc:
+        _replay_obligation(REPLAY_DECL, 2, 3, family=family, mode=mode)
+    assert REPLAY_DECL in str(exc.value)
+
+
+@pytest.mark.parametrize("decl,family,mode,statement", [
+    (
+        "CertBounds.LinearReplay.q4_n9_k4_f4_linear",
+        "additive_stabilizer", "degenerate", "CertBounds.F4Linear.LinearLowerBound 9 4 3",
+    ),
+    (
+        "CertBounds.Witnesses.q4_n9_k4_hermitian",
+        "fq_linear_stabilizer", "pure", "CertBounds.F4Linear.HermitianPureLowerBound 9 4 3",
+    ),
+])
+def test_superseded_declaration_can_prove_broader_scope(
+    decl: str, family: str, mode: str, statement: str
+) -> None:
+    assert _replay_obligation(decl, 3, 3, family=family, mode=mode)["statement"] == statement
+
+
+@pytest.mark.parametrize("value,mode", [(4, "degenerate"), (2, "pure")], ids=["above-active", "pure"])
+def test_superseded_replay_requires_matching_report_statement(
+    schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value: int, mode: str
+) -> None:
+    cell = yaml.safe_load((REPO_ROOT / "cells/q=04/n=0009/k=0004.yaml").read_text(encoding="utf-8"))
+    report = _report(tmp_path, [
+        (REPLAY_DECL, REPLAY_STMT, "ok"),
+        ("CertBounds.LinearReplay.q4_n9_k4_f4_linear", "CertBounds.F4Linear.LinearLowerBound 9 4 3", "ok"),
+        ("CertBounds.Cells.q4_n9_k4_d_upper", "CertBounds.Spec.UpperBound 2 2 9 4 3", "ok"),
+    ])
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(report))
+    assert _codes(cell, schema_bundle) == set()
+
+    history = next(h["bound"] for h in cell["history"] if h["bound"]["certificate"].get("lean_decl") == REPLAY_DECL)
+    history["value"] = value
+    history["scope"]["distance_mode"] = mode
+    assert "l3_comparator_not_passed" in _codes(cell, schema_bundle)
