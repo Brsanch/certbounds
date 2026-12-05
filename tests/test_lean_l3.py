@@ -454,6 +454,29 @@ def test_cells_module_is_generated_from_cells() -> None:
     assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_lower
     assert {cid for cid in expected if cid.startswith("q2-")} <= q2_lower
     expected |= q2_lower
+    # Item C: L3 Singleton uppers on the 137 q = 4 cells newly populated or improved by the
+    # backfill (direct sums, k = 0 puncturing, shortening, lengthening).
+    c_q4 = (
+        "q4-n5-k0 q4-n6-k2 q4-n6-k3 q4-n7-k2 q4-n12-k0 q4-n12-k7 q4-n12-k8 q4-n13-k0 q4-n13-k7 q4-n13-k8 "
+        "q4-n14-k10 q4-n14-k11 q4-n14-k12 q4-n15-k0 q4-n15-k10 q4-n15-k11 q4-n15-k12 q4-n16-k0 q4-n16-k10 "
+        "q4-n16-k11 q4-n17-k10 q4-n17-k11 q4-n17-k12 q4-n17-k13 q4-n18-k0 q4-n18-k10 q4-n18-k11 "
+        "q4-n18-k12 q4-n18-k13 q4-n19-k0 q4-n19-k10 q4-n19-k11 q4-n19-k12 q4-n20-k0 q4-n20-k10 q4-n20-k11 "
+        "q4-n20-k13 q4-n20-k14 q4-n20-k15 q4-n20-k16 q4-n21-k0 q4-n21-k10 q4-n21-k11 q4-n21-k12 "
+        "q4-n21-k13 q4-n21-k14 q4-n21-k15 q4-n21-k16 q4-n22-k0 q4-n22-k10 q4-n22-k11 q4-n22-k12 "
+        "q4-n22-k13 q4-n22-k14 q4-n23-k0 q4-n23-k10 q4-n23-k11 q4-n23-k12 q4-n23-k13 q4-n23-k14 q4-n24-k0 "
+        "q4-n24-k10 q4-n24-k11 q4-n24-k12 q4-n24-k13 q4-n24-k14 q4-n25-k0 q4-n25-k10 q4-n25-k11 "
+        "q4-n25-k12 q4-n25-k13 q4-n25-k15 q4-n26-k0 q4-n26-k10 q4-n26-k11 q4-n26-k12 q4-n26-k13 "
+        "q4-n26-k14 q4-n26-k15 q4-n26-k16 q4-n26-k17 q4-n26-k19 q4-n26-k20 q4-n27-k0 q4-n27-k10 "
+        "q4-n27-k11 q4-n27-k12 q4-n27-k13 q4-n27-k14 q4-n27-k16 q4-n27-k17 q4-n27-k18 q4-n27-k19 "
+        "q4-n27-k20 q4-n28-k0 q4-n28-k10 q4-n28-k11 q4-n28-k12 q4-n28-k13 q4-n28-k14 q4-n28-k15 "
+        "q4-n28-k16 q4-n28-k17 q4-n28-k18 q4-n28-k22 q4-n28-k23 q4-n28-k24 q4-n29-k0 q4-n29-k10 "
+        "q4-n29-k11 q4-n29-k12 q4-n29-k13 q4-n29-k14 q4-n29-k15 q4-n29-k16 q4-n29-k17 q4-n29-k18 "
+        "q4-n29-k19 q4-n29-k20 q4-n29-k21 q4-n29-k22 q4-n29-k23 q4-n29-k24 q4-n30-k0 q4-n30-k10 "
+        "q4-n30-k11 q4-n30-k12 q4-n30-k13 q4-n30-k14 q4-n30-k15 q4-n30-k16 q4-n30-k17 q4-n30-k18 "
+        "q4-n30-k19 q4-n30-k20 q4-n30-k21 q4-n30-k22 "
+    ).split()
+    assert len(c_q4) == 137 and not set(c_q4) & expected
+    expected |= set(c_q4)
     assert {ob["cell_id"] for ob in obligations} == expected
     rendered = lean_l3.render_cells_module(obligations)
     assert (REPO_ROOT / lean_l3.CELLS_MODULE_REL).read_text(encoding="utf-8") == rendered

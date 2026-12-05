@@ -325,7 +325,8 @@ def _drop_proposals_rejected_by_graph(
         rejected = {
             label_to_cid[diag.path]
             for diag in validate_propagation_graph(merged)
-            if diag.code in {"invalid_propagation_step", "propagation_cycle"}
+            # A dropped proposal takes its dependants with it (missing_parent_cell).
+            if diag.code in {"invalid_propagation_step", "propagation_cycle", "missing_parent_cell"}
             and label_to_cid.get(diag.path) in kept
         }
         if not rejected:

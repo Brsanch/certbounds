@@ -1,0 +1,53 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q4-n29-k23
+parameters:
+  q: 4
+  n: 29
+  k: 23
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 2
+    trust_level: L2
+    verification_id: prop:dsum-q4-n14-k12-and-q4-n15-k11-to-q4-n29-k23
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q4-n14-k12 and q4-n15-k11
+        (stabilizers on disjoint coordinate blocks) yields degenerate fq_linear_stabilizer [[29, 23, >=2]]_4;
+        checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: direct_sum
+        direction: lower
+        parent_cell_id: q4-n14-k12
+        second_parent_cell_id: q4-n15-k11
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-04T00:00:00Z'
+  d_upper:
+    value: 4
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n29_k23_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
+        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[29, 23]]_4 gives d <= 4.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n29_k23_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
+history: []
+disputes: []

@@ -172,7 +172,9 @@ jobs:
             CertBounds.Witnesses.Q4N11K2RawChecks3 \
             CertBounds.Witnesses.Q4N11K2 \
             CertBounds.Witnesses.Q4N9K1 \
-            CertBounds.ReplayQ2
+            CertBounds.ReplayQ2 \
+            CertBounds.ReplayQ4 \
+            CertBounds.LinearReplayQ4
           do
             lake build "$m"
           done

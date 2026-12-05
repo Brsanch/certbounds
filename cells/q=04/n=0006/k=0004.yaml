@@ -10,21 +10,24 @@ certified:
   d_lower:
     value: 2
     trust_level: L2
-    verification_id: sha256:707b67e9a85b9ae238ef550da8439c069067e737b67c3a08f10f8489d0856765
+    verification_id: prop:shorten-q4-n7-k3-to-q4-n6-k4
     scope:
-      code_family: additive_stabilizer
+      code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Explicit additive stabilizer over GF(4) obtained by stabilizer shortening (three times) of the CI-certified [[9, 1, 5]]_4 seed q4-n9-k1, checked by stabilizer validation and a cake_lpr-verified LRAT proof that no nontrivial logical operator has weight <= 1.
+      proves: Verified shortening (lower) propagation from CI-certified premise cell q4-n7-k3 yields degenerate
+        fq_linear_stabilizer [[6, 4, >=2]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:707b67e9a85b9ae238ef550da8439c069067e737b67c3a08f10f8489d0856765
-      lrat_sha256: sha256:51461f27436a0eb4dd8a2a38989fd9a4d057d2e9676be32377f9304f2e9ef7e4
+      certificate_kind: propagation_step
+      propagation:
+        rule: shortening
+        direction: lower
+        parent_cell_id: q4-n7-k3
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-04T00:00:00Z'
   d_upper:
     value: 2
     trust_level: L3
@@ -45,5 +48,27 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T00:00:00Z'
+    bound:
+      value: 2
+      trust_level: L2
+      verification_id: sha256:707b67e9a85b9ae238ef550da8439c069067e737b67c3a08f10f8489d0856765
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Explicit additive stabilizer over GF(4) obtained by stabilizer shortening (three times)
+          of the CI-certified [[9, 1, 5]]_4 seed q4-n9-k1, checked by stabilizer validation and a cake_lpr-verified
+          LRAT proof that no nontrivial logical operator has weight <= 1.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:707b67e9a85b9ae238ef550da8439c069067e737b67c3a08f10f8489d0856765
+        lrat_sha256: sha256:51461f27436a0eb4dd8a2a38989fd9a4d057d2e9676be32377f9304f2e9ef7e4
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

@@ -517,6 +517,10 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
             "q4-n3-k0": 2,
             "q4-n3-k1": 2,
             "q4-n4-k1": 2,
+            # Item C: backfill (direct sums, shortening, lengthening) meets the L3 Singleton upper.
+            "q4-n6-k3": 2, "q4-n7-k2": 3, "q4-n10-k4": 4, "q4-n11-k4": 4, "q4-n14-k11": 2,
+            "q4-n14-k12": 2, "q4-n15-k10": 3, "q4-n15-k11": 3, "q4-n15-k12": 2, "q4-n16-k10": 4,
+            "q4-n16-k11": 3, "q4-n17-k10": 4,
             "q4-n6-k4": 2,
             "q4-n7-k3": 3,
             "q4-n7-k4": 2,

@@ -272,3 +272,17 @@ def test_backfill_rewrites_recorded_step_only_when_a_child_needs_the_purer_chain
                         lambda *args, **kwargs: ({**cells, **cell(7, 0, bound(3, "pure"))}, []))
     derived = {d.cell_id: d for d in compute_derived_lower_bounds(tmp_path, n_max=7)}
     assert not any(d.purity_rewrite for d in derived.values())
+
+
+def test_backfill_drops_dependants_of_a_dropped_proposal(monkeypatch, tmp_path):
+    from certbounds.propagation_backfill import _drop_proposals_rejected_by_graph, DerivedBound
+
+    cells = {**cell(7, 2, bound(3, "pure"))}
+    # q2-n6-k2 is invalid (value 3 cannot follow from puncturing a d = 3 premise); its
+    # lengthened child q2-n7-k2... is not proposed, but q2-n6-k1 (subcode of q2-n6-k2) is.
+    bad = DerivedBound("q2-n6-k2", 2, 6, 2, 3, "additive_stabilizer", "degenerate", "L2", "puncturing",
+                       "q2-n7-k2", [], False)
+    child = DerivedBound("q2-n6-k1", 2, 6, 1, 3, "additive_stabilizer", "degenerate", "L2", "subcode",
+                         "q2-n6-k2", [], False)
+    kept = _drop_proposals_rejected_by_graph(cells, {"q2-n6-k2": bad, "q2-n6-k1": child})
+    assert kept == {}

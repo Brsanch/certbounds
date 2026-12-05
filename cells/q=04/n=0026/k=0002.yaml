@@ -8,27 +8,28 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L2
-    verification_id: prop:lengthen-q4-n25-k2-to-q4-n26-k2
+    verification_id: prop:dsum-q4-n13-k1-and-q4-n13-k1-to-q4-n26-k2
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n25-k2 yields
-        degenerate fq_linear_stabilizer [[26, 2, >=5]]_4; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q4-n13-k1 and q4-n13-k1
+        (stabilizers on disjoint coordinate blocks) yields degenerate fq_linear_stabilizer [[26, 2, >=6]]_4;
+        checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
-        rule: lengthening
+        rule: direct_sum
         direction: lower
-        parent_cell_id: q4-n25-k2
+        parent_cell_id: q4-n13-k1
+        second_parent_cell_id: q4-n13-k1
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-04T00:00:00Z'
   d_upper:
     value: 13
     trust_level: L3
@@ -47,5 +48,29 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T00:00:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:lengthen-q4-n25-k2-to-q4-n26-k2
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n25-k2 yields
+          degenerate fq_linear_stabilizer [[26, 2, >=5]]_4; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q4-n25-k2
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

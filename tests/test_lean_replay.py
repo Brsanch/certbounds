@@ -54,10 +54,10 @@ def _check(graph: lean_replay.ReplayGraph, cells: dict[str, Any]) -> list[str]:
 def test_replay_graph_matches_recorded_propagation_chains() -> None:
     graph = _graph()
     assert graph.problems == []
-    assert len(graph.nodes) == 42
+    assert len(graph.nodes) == 64
     derived = [n for n in graph.nodes.values() if n.rule is not None]
     seeds = [n for n in graph.nodes.values() if n.seed_decl is not None]
-    assert len(derived) == 37
+    assert len(derived) == 59
     assert {n.cell_id for n in seeds} == {"q4-n11-k3", "q4-n9-k1", "q4-n11-k2", "q4-n4-k0", "q4-n2-k0"}
     by_cell = {n.cell_id: n for n in graph.nodes.values()}
     # Item B: pure k = 0 puncturing and shortening of the Lean seed [[4, 0, 3]]_4.
