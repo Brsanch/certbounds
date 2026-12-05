@@ -240,6 +240,36 @@ theorem q4_n8_k4_f4_linear : CertBounds.F4Linear.LinearLowerBound 8 4 2 :=
   to_lowerBound q4_n8_k4_with_purity (by decide)
 #print axioms q4_n8_k4_f4_linear
 
+/-- F₄-linear existence replay of `q4-n11-k3` by puncturing. -/
+def q4_n10_k3_meta : Meta := ⟨10,3,4,4,false⟩
+theorem q4_n10_k3_step : checkStep .puncturing (some q4_n11_k3_meta) q4_n10_k3_meta = true := by decide +kernel
+theorem q4_n10_k3_with_purity : q4_n10_k3_meta.Holds :=
+  step_sound .puncturing q4_n11_k3_meta q4_n10_k3_meta q4_n10_k3_step q4_n11_k3_with_purity
+
+theorem q4_n10_k3_f4_linear : CertBounds.F4Linear.LinearLowerBound 10 3 4 :=
+  to_lowerBound q4_n10_k3_with_purity (by decide)
+#print axioms q4_n10_k3_f4_linear
+
+/-- F₄-linear existence replay of `q4-n10-k3` by shortening. -/
+def q4_n9_k4_meta : Meta := ⟨9,4,3,3,false⟩
+theorem q4_n9_k4_step : checkStep .shortening (some q4_n10_k3_meta) q4_n9_k4_meta = true := by decide +kernel
+theorem q4_n9_k4_with_purity : q4_n9_k4_meta.Holds :=
+  step_sound .shortening q4_n10_k3_meta q4_n9_k4_meta q4_n9_k4_step q4_n10_k3_with_purity
+
+theorem q4_n9_k4_f4_linear : CertBounds.F4Linear.LinearLowerBound 9 4 3 :=
+  to_lowerBound q4_n9_k4_with_purity (by decide)
+#print axioms q4_n9_k4_f4_linear
+
+/-- F₄-linear existence replay of `q4-n9-k4` by shortening. -/
+def q4_n8_k5_meta : Meta := ⟨8,5,2,2,false⟩
+theorem q4_n8_k5_step : checkStep .shortening (some q4_n9_k4_meta) q4_n8_k5_meta = true := by decide +kernel
+theorem q4_n8_k5_with_purity : q4_n8_k5_meta.Holds :=
+  step_sound .shortening q4_n9_k4_meta q4_n8_k5_meta q4_n8_k5_step q4_n9_k4_with_purity
+
+theorem q4_n8_k5_f4_linear : CertBounds.F4Linear.LinearLowerBound 8 5 2 :=
+  to_lowerBound q4_n8_k5_with_purity (by decide)
+#print axioms q4_n8_k5_f4_linear
+
 /-- F₄-linear existence replay of `q4-n9-k1` by subcode. -/
 def q4_n9_k0_meta : Meta := ⟨9,0,5,5,true⟩
 theorem q4_n9_k0_step : checkStep .subcode (some q4_n9_k1_meta) q4_n9_k0_meta = true := by decide +kernel
@@ -260,16 +290,6 @@ theorem q4_n9_k2_f4_linear : CertBounds.F4Linear.LinearLowerBound 9 2 4 :=
   to_lowerBound q4_n9_k2_with_purity (by decide)
 #print axioms q4_n9_k2_f4_linear
 
-/-- F₄-linear existence replay of `q4-n11-k3` by puncturing. -/
-def q4_n10_k3_meta : Meta := ⟨10,3,4,4,false⟩
-theorem q4_n10_k3_step : checkStep .puncturing (some q4_n11_k3_meta) q4_n10_k3_meta = true := by decide +kernel
-theorem q4_n10_k3_with_purity : q4_n10_k3_meta.Holds :=
-  step_sound .puncturing q4_n11_k3_meta q4_n10_k3_meta q4_n10_k3_step q4_n11_k3_with_purity
-
-theorem q4_n10_k3_f4_linear : CertBounds.F4Linear.LinearLowerBound 10 3 4 :=
-  to_lowerBound q4_n10_k3_with_purity (by decide)
-#print axioms q4_n10_k3_f4_linear
-
 /-- F₄-linear existence replay of `q4-n10-k3` by puncturing. -/
 def q4_n9_k3_meta : Meta := ⟨9,3,3,3,false⟩
 theorem q4_n9_k3_step : checkStep .puncturing (some q4_n10_k3_meta) q4_n9_k3_meta = true := by decide +kernel
@@ -279,16 +299,6 @@ theorem q4_n9_k3_with_purity : q4_n9_k3_meta.Holds :=
 theorem q4_n9_k3_f4_linear : CertBounds.F4Linear.LinearLowerBound 9 3 3 :=
   to_lowerBound q4_n9_k3_with_purity (by decide)
 #print axioms q4_n9_k3_f4_linear
-
-/-- F₄-linear existence replay of `q4-n8-k4` by lengthening. -/
-def q4_n9_k4_meta : Meta := ⟨9,4,2,1,false⟩
-theorem q4_n9_k4_step : checkStep .lengthening (some q4_n8_k4_meta) q4_n9_k4_meta = true := by decide +kernel
-theorem q4_n9_k4_with_purity : q4_n9_k4_meta.Holds :=
-  step_sound .lengthening q4_n8_k4_meta q4_n9_k4_meta q4_n9_k4_step q4_n8_k4_with_purity
-
-theorem q4_n9_k4_f4_linear : CertBounds.F4Linear.LinearLowerBound 9 4 2 :=
-  to_lowerBound q4_n9_k4_with_purity (by decide)
-#print axioms q4_n9_k4_f4_linear
 
 /-- F₄-linear existence replay of `q4-n9-k1` by lengthening. -/
 def q4_n10_k1_meta : Meta := ⟨10,1,5,1,false⟩
