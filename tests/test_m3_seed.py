@@ -652,8 +652,15 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert len(q2_lower) == 328
     assert {cid for cid in l3_singleton_cells if cid.startswith("q2-")} <= q2_lower
     assert seen_l3 == l3_singleton_cells | q2_lower
+    # q = 2: the 268 nodes of the qubit replay (7 Lean seeds + 261 derived) are L3; the 60
+    # trivial diagonal cells keep their L2 d >= 1 records.
+    q2_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q2-")}
+    assert len(q2_l3_lower) == 268
+    assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_l3_lower
+    assert not any(cells[cid]["parameters"]["k"] >= cells[cid]["parameters"]["n"] - 1
+                   and cells[cid]["parameters"]["n"] > 1 for cid in q2_l3_lower)
     # L3 lower bounds: the 36 nodes of the q = 4 F4-linear replay (3 seeds + 33 derived).
-    assert seen_l3_lower == {"q4-n6-k0", "q4-n6-k1", "q4-n7-k0", "q4-n7-k1", "q4-n8-k0", "q4-n8-k1", "q4-n9-k0", "q4-n9-k1", "q4-n9-k3", "q4-n10-k1", "q4-n10-k2", "q4-n10-k3", "q4-n11-k0", "q4-n11-k1", "q4-n11-k2", "q4-n11-k3", "q4-n12-k1", "q4-n12-k3", "q4-n13-k3", "q4-n14-k3", "q4-n15-k3", "q4-n16-k3", "q4-n17-k3", "q4-n18-k3", "q4-n19-k3", "q4-n20-k3", "q4-n21-k3", "q4-n22-k3", "q4-n23-k3", "q4-n24-k3", "q4-n25-k3", "q4-n26-k3", "q4-n27-k3", "q4-n28-k3", "q4-n29-k3", "q4-n30-k3"}
+    assert seen_l3_lower - q2_l3_lower == {"q4-n6-k0", "q4-n6-k1", "q4-n7-k0", "q4-n7-k1", "q4-n8-k0", "q4-n8-k1", "q4-n9-k0", "q4-n9-k1", "q4-n9-k3", "q4-n10-k1", "q4-n10-k2", "q4-n10-k3", "q4-n11-k0", "q4-n11-k1", "q4-n11-k2", "q4-n11-k3", "q4-n12-k1", "q4-n12-k3", "q4-n13-k3", "q4-n14-k3", "q4-n15-k3", "q4-n16-k3", "q4-n17-k3", "q4-n18-k3", "q4-n19-k3", "q4-n20-k3", "q4-n21-k3", "q4-n22-k3", "q4-n23-k3", "q4-n24-k3", "q4-n25-k3", "q4-n26-k3", "q4-n27-k3", "q4-n28-k3", "q4-n29-k3", "q4-n30-k3"}
     for claim_id, claim in claims.items():
         assert claim["highest_trust_level"] in {"L0", "L1", "L2"}, f"{claim_id} unexpected trust level"
         if claim["status"] == "literature-cited":

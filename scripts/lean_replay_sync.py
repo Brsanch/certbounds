@@ -343,7 +343,12 @@ def _chain_text(node: Node, nodes: dict[str, Node]) -> tuple[str, list[str]]:
             steps.append(f"{n.rule} {n.parents[0]} -> {n.cid}")
 
     walk(node)
-    return "; ".join(steps), seeds
+    # Name the final step only: the full DAG is the recorded propagation steps of the
+    # ancestors, and listing it in every cell overflows the grid feed size cap.
+    final = steps[-1]
+    if len(steps) > 1:
+        final += f" ({len(steps)} recorded steps in all)"
+    return final, seeds
 
 
 def _l3_entry(node: Node, nodes: dict[str, Node], lean_commit: str, old: dict[str, Any]) -> dict[str, Any]:
@@ -391,8 +396,8 @@ def _l3_entry(node: Node, nodes: dict[str, Node], lean_commit: str, old: dict[st
         prop = (f"every nonzero stabilizer element has weight >= {d}" if k == 0
                 else f"every element of N(S) \\ S has weight >= {d}")
         what = (f"Lean 4 kernel-checked {flavour[0]} {mode} lower bound d >= {d} for [[{n}, {k}]]_{q} "
-                f"({stmt}: there is {body}{prop}), by {flavour[1]} of the recorded propagation steps "
-                f"{chain}, starting from the Lean seed{'s' if len(seeds) > 1 else ''} {', '.join(seeds)}; "
+                f"({stmt}: there is {body}{prop}), by {flavour[1]} of the recorded propagation DAG "
+                f"ending in {chain}, starting from the Lean seed{'s' if len(seeds) > 1 else ''} {', '.join(seeds)}; "
                 f"{flavour[2]}; standard axioms only.")
     entry: dict[str, Any] = {
         "value": d,

@@ -30,26 +30,25 @@ claimed:
 certified:
   d_lower:
     value: 2
-    trust_level: L2
-    verification_id: sha256:588ae821ef16afe1dcbbb2f5d1f89c6db531c40b247ce12fe8b25d9c81f2d93c
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q2_n4_k2_d_lower
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Explicit qubit stabilizer generators of the [[4, 2, 2]]_2 code (stabilizer XXXX, ZZZZ),
-        checked by stabilizer validation and a cake_lpr-verified LRAT proof that no nonzero normalizer
-        element has weight <= 1.
+      proves: 'Lean 4 kernel-checked pure lower bound d >= 2 for [[4, 2]]_2 (CertBounds.Pure.PureLowerBound
+        2 1 4 2 2: every nonzero element of N(S) has weight >= 2), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate with explicit logical operators, checked by the qubit witness checker (CertBounds.QubitWitness)
+        in the kernel; standard axioms only.'
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:588ae821ef16afe1dcbbb2f5d1f89c6db531c40b247ce12fe8b25d9c81f2d93c
-      lrat_sha256: sha256:d9de5f1236067e40e7ef18905a1cb53f5af32a308e7bed6f35179ebe7a5a6ce2
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q2_n4_k2_d_lower
+      lean_commit: 042542c1300f3f2550013bd481277282af64dc11
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-      - name: CertBounds maintainers
-        role: human_and_agent
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-04T23:00:00Z'
   d_upper:
     value: 2
     trust_level: L3
@@ -69,5 +68,29 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T23:00:00Z'
+    bound:
+      value: 2
+      trust_level: L2
+      verification_id: sha256:588ae821ef16afe1dcbbb2f5d1f89c6db531c40b247ce12fe8b25d9c81f2d93c
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Explicit qubit stabilizer generators of the [[4, 2, 2]]_2 code (stabilizer XXXX, ZZZZ),
+          checked by stabilizer validation and a cake_lpr-verified LRAT proof that no nonzero normalizer
+          element has weight <= 1.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:588ae821ef16afe1dcbbb2f5d1f89c6db531c40b247ce12fe8b25d9c81f2d93c
+        lrat_sha256: sha256:d9de5f1236067e40e7ef18905a1cb53f5af32a308e7bed6f35179ebe7a5a6ce2
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+        - name: CertBounds maintainers
+          role: human_and_agent
+      verified_at: '2026-12-04T00:00:00Z'
 disputes: []

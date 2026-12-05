@@ -9,27 +9,26 @@ default_family: additive_stabilizer
 certified:
   d_lower:
     value: 2
-    trust_level: L2
-    verification_id: prop:dsum-q2-n4-k2-and-q2-n21-k9-to-q2-n25-k11
+    trust_level: L3
+    verification_id: lean:CertBounds.Replay.q2_n25_k11_d_lower
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q2-n4-k2 and q2-n21-k9
-        (stabilizers on disjoint coordinate blocks) yields degenerate additive_stabilizer [[25, 11, >=2]]_2;
-        checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 2 for [[25, 11]]_2 (CertBounds.Spec.LowerBound
+        2 1 25 11 2: there is an additive stabilizer code where every element of N(S) \ S has weight >=
+        2), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
+        q2-n4-k2 + q2-n21-k9 -> q2-n25-k11 (5 recorded steps in all), starting from the Lean seeds q2-n4-k2,
+        q2-n2-k0, q2-n8-k3; each step applies a kernel-checked rule lemma; standard axioms only.'
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: direct_sum
-        direction: lower
-        parent_cell_id: q2-n4-k2
-        second_parent_cell_id: q2-n21-k9
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Replay.q2_n25_k11_d_lower
+      lean_commit: 042542c1300f3f2550013bd481277282af64dc11
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-04T23:00:00Z'
   d_upper:
     value: 8
     trust_level: L3
@@ -49,5 +48,30 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T23:00:00Z'
+    bound:
+      value: 2
+      trust_level: L2
+      verification_id: prop:dsum-q2-n4-k2-and-q2-n21-k9-to-q2-n25-k11
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified direct_sum (lower) propagation from CI-certified premise cells q2-n4-k2 and q2-n21-k9
+          (stabilizers on disjoint coordinate blocks) yields degenerate additive_stabilizer [[25, 11, >=2]]_2;
+          checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: direct_sum
+          direction: lower
+          parent_cell_id: q2-n4-k2
+          second_parent_cell_id: q2-n21-k9
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-04T00:00:00Z'
 disputes: []

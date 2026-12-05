@@ -9,26 +9,25 @@ default_family: additive_stabilizer
 certified:
   d_lower:
     value: 3
-    trust_level: L2
-    verification_id: sha256:225b255acf0ad38bb247acabc675ed6c99981bde71222e78e0394a2c16051a9c
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q2_n9_k1_d_lower
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Explicit qubit stabilizer generators of the Shor nine-qubit code (stabilizer XXXXXXIII,
-        IIIXXXXXX and the six ZZ checks within each block of three), checked by stabilizer validation
-        and a cake_lpr-verified LRAT proof that no nontrivial logical operator has weight <= 2.
+      proves: 'Lean 4 kernel-checked degenerate lower bound d >= 3 for [[9, 1]]_2 (CertBounds.Spec.LowerBound
+        2 1 9 1 3: every element of N(S) \ S has weight >= 3), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate with explicit logical operators, checked by the qubit witness checker (CertBounds.QubitWitness)
+        in the kernel; standard axioms only.'
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:225b255acf0ad38bb247acabc675ed6c99981bde71222e78e0394a2c16051a9c
-      lrat_sha256: sha256:4c86e6eab671ec1569bcf3505b273a69e1d87a0f2b8621673cd62594374f6866
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q2_n9_k1_d_lower
+      lean_commit: 042542c1300f3f2550013bd481277282af64dc11
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-      - name: CertBounds maintainers
-        role: human_and_agent
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-04T23:00:00Z'
   d_upper:
     value: 5
     trust_level: L3
@@ -48,5 +47,29 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T23:00:00Z'
+    bound:
+      value: 3
+      trust_level: L2
+      verification_id: sha256:225b255acf0ad38bb247acabc675ed6c99981bde71222e78e0394a2c16051a9c
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Explicit qubit stabilizer generators of the Shor nine-qubit code (stabilizer XXXXXXIII,
+          IIIXXXXXX and the six ZZ checks within each block of three), checked by stabilizer validation
+          and a cake_lpr-verified LRAT proof that no nontrivial logical operator has weight <= 2.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:225b255acf0ad38bb247acabc675ed6c99981bde71222e78e0394a2c16051a9c
+        lrat_sha256: sha256:4c86e6eab671ec1569bcf3505b273a69e1d87a0f2b8621673cd62594374f6866
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+        - name: CertBounds maintainers
+          role: human_and_agent
+      verified_at: '2026-12-04T00:00:00Z'
 disputes: []

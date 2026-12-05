@@ -173,7 +173,7 @@ def test_derived_l3_requires_every_ancestor_l3() -> None:
     _promote(cells, "q4-n6-k0")
     for anc in ("q4-n6-k1", "q4-n7-k1", "q4-n8-k1", "q4-n9-k1"):
         _demote_to_l2(cells, anc)
-    problems = lean_replay.derived_l3_replay_problems(graph, cells)
+    problems = lean_replay.derived_l3_replay_problems(graph, cells, q=4)
     joined = "\n".join(problems)
     for anc in ("q4-n6-k1", "q4-n7-k1", "q4-n8-k1", "q4-n9-k1"):
         assert anc in joined
@@ -184,7 +184,7 @@ def test_derived_l3_accepts_fully_l3_chain() -> None:
     cells = _cells()
     for cid in ("q4-n10-k3", "q4-n12-k3"):
         _promote(cells, cid)
-    assert lean_replay.derived_l3_replay_problems(graph, cells) == []
+    assert lean_replay.derived_l3_replay_problems(graph, cells, q=4) == []
 
 
 def test_derived_l3_replay_decl_must_name_its_own_cell() -> None:
@@ -194,7 +194,7 @@ def test_derived_l3_replay_decl_must_name_its_own_cell() -> None:
     cells["q4-n10-k3"]["certified"]["d_lower"]["certificate"]["lean_decl"] = (
         "CertBounds.Replay.q4_n12_k3_d_lower"
     )
-    problems = lean_replay.derived_l3_replay_problems(graph, cells)
+    problems = lean_replay.derived_l3_replay_problems(graph, cells, q=4)
     assert any("does not name" in p for p in problems)
 
 
