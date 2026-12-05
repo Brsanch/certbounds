@@ -26,8 +26,8 @@ from certbounds.site.data import (
     PaperBundle,
     SiteDataset,
     cell_pretty_url_path,
-    gap_fill_bucket,
     grid_cell_fill_classes,
+    grid_fill,
     public_text,
     public_proves_text,
     cell_yaml_relpath,
@@ -1167,17 +1167,10 @@ def render_grid_page(
     fill_legend: list[tuple[str, str]] = []
     seen_fill: set[str] = set()
     for slot in q_slots:
-        bucket = gap_fill_bucket(slot.gap_size)
-        if bucket is None:
-            css = PROBLEM_STATUS_CLASSES[slot.problem_status]
-            label = PROBLEM_STATUS_LABELS[slot.problem_status]
-        else:
-            label, css = bucket
-            if css != "cell-closed":
-                css = f"cell-gap {css}"
-        if css not in seen_fill:
-            seen_fill.add(css)
-            fill_legend.append((css.split()[-1], label))
+        fill = grid_fill(slot)
+        if fill.swatch not in seen_fill:
+            seen_fill.add(fill.swatch)
+            fill_legend.append((fill.swatch, fill.label))
     # Stable visual order: closed, then gap shades lightest to deepest, then other statuses.
     fill_order = {"cell-closed": 0, "cell-gap-1": 1, "cell-gap-2": 2, "cell-gap-3-4": 3, "cell-gap-5plus": 4}
     fill_legend.sort(key=lambda item: (fill_order.get(item[0], 50), item[1]))

@@ -48,8 +48,8 @@ from certbounds.site import (
     normalize_base_url,
 )
 from certbounds.site.citations import collect_citations
-from certbounds.site.data import load_site_dataset, weakest_trust_level
-from certbounds.site.left_to_solve import PROBLEM_STATUS_LABELS
+from certbounds.site.data import grid_fill, load_site_dataset, weakest_trust_level
+from certbounds.site.left_to_solve import PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_GRID_SLOTS_PER_Q = sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))  # 495
@@ -792,25 +792,31 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
         assert f"Show {len(populated)} cells with records" in grid_html
         assert "populated cells" not in grid_html
 
-        observed_fills = set()
+        # Every slot's rendered class is the single-source grid_fill of its classifier status and
+        # gap; gap 0 is green only when exact; the legend lists exactly the swatches in use.
+        grid_feed = json.loads((out_dir / "api" / f"grid-q{q}.json").read_text(encoding="utf-8"))
+        feed_fill = {e["cell_id"]: (e["grid_fill"], e["problem_status"]) for e in grid_feed["cells"]}
+        rendered = {cid: cls for cls, cid in re.findall(
+            r'<a class="grid-cell ([^"]+)" href="[^"]*" data-cell-id="([^"]+)"', grid_html)}
+        assert len(rendered) == len(q_slots) == 495
+        used_swatches = {}
         for slot in q_slots:
-            if slot.gap_size is None:
-                continue
-            if slot.gap_size <= 0:
-                observed_fills.add("Closed")
-            elif slot.gap_size == 1:
-                observed_fills.add("Gap 1")
-            elif slot.gap_size == 2:
-                observed_fills.add("Gap 2")
-            elif slot.gap_size <= 4:
-                observed_fills.add("Gap 3-4")
+            fill = grid_fill(slot)
+            assert rendered[slot.cell_id] == fill.classes, slot.cell_id
+            assert feed_fill[slot.cell_id] == (fill.classes, slot.problem_status), slot.cell_id
+            status_attr = re.search(rf'data-cell-id="{slot.cell_id}"[^>]*data-problem-status="([a-z_]+)"', grid_html)
+            assert status_attr is not None and status_attr.group(1) == slot.problem_status
+            if slot.gap_size is not None and slot.gap_size >= 1:
+                assert fill.classes.startswith("cell-gap "), slot.cell_id
+            elif slot.gap_size == 0:
+                assert ("cell-exact" in fill.classes) == (slot.problem_status == "exact_certified"), slot.cell_id
             else:
-                observed_fills.add("Gap 5+")
-        for label in ("Closed", "Gap 1", "Gap 2", "Gap 3-4", "Gap 5+"):
-            if label in observed_fills:
-                assert label in legend, f"q={q} missing legend entry {label}"
-            else:
-                assert label not in legend, f"q={q} legend has unused fill {label}"
+                assert fill.classes == PROBLEM_STATUS_CLASSES[slot.problem_status]
+            used_swatches[fill.swatch] = fill.label
+        legend_swatches = dict(re.findall(
+            r'<span class="status-swatch ([^"]+)" aria-hidden="true"></span>([^<]+)</span>',
+            grid_html.split('aria-label="Grid legend"', 1)[1].split('class="stats-strip"', 1)[0]))
+        assert {k: html.unescape(v) for k, v in legend_swatches.items()} == used_swatches
 
         # Every populated cell has exactly one tier badge matching the weakest recorded trust.
         badges = re.findall(

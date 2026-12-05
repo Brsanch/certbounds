@@ -13,7 +13,7 @@ from typing import Any, Sequence
 
 from certbounds.schemas import load_structured_file
 from certbounds.site.citations import bibliography_source, collect_citations, normalize_identifier
-from certbounds.site.left_to_solve import PROBLEM_STATUS_CLASSES, SlotProblem, compute_left_to_solve, status_counts
+from certbounds.site.left_to_solve import PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, SlotProblem, compute_left_to_solve, status_counts
 
 SCHEMA_VERSION = "1.2"
 V1_Q_VALUES: tuple[int, ...] = (2, 3, 4)
@@ -366,21 +366,44 @@ def gap_fill_bucket(gap_size: int | None) -> tuple[str, str] | None:
     return ("Gap 5+", "cell-gap-5plus")
 
 
-def grid_cell_fill_classes(problem: SlotProblem) -> str:
-    """Fill classes: closed vs gap-size shade, with exact kept as a closed subclass.
+@dataclass(frozen=True)
+class GridFill:
+    """The one source of a slot's grid color: CSS classes, legend swatch class and label."""
 
-    'Certified L2/L3' is not a fill color. Those slots are numerically closed
-    (gap 0) or a gap (gap >= 1), so they share the closed/gap fills.
+    classes: str
+    swatch: str
+    label: str
+
+
+def grid_fill(problem: SlotProblem) -> GridFill:
+    """Grid color from the status classifier plus the displayed gap (single source of truth).
+
+    * Open numerical gaps (gap >= 1) keep the gap shade (1, 2, 3-4, 5+), whatever the
+      status ("Certified L2/L3" and "Open, gap" share the shade).
+    * Gap 0 is green "Closed" only for exact_certified; any other gap-0 status (closed in
+      literature, closed by a computed side, runnable, certified with an open claimed gap)
+      takes that status's own class and label, so a slot that still needs a result never
+      looks exact.
+    * An unknown upper takes the status class (nothing known / upper unknown / runnable).
+
+    The grid HTML, the legend, the grid feed (``grid_fill``) and therefore the app.js
+    filters (``data-problem-status``, written from the same classifier) all derive from
+    ``compute_left_to_solve`` at build time; nothing stores a color.
     """
     bucket = gap_fill_bucket(problem.gap_size)
-    if bucket is None:
-        return PROBLEM_STATUS_CLASSES[problem.problem_status]
-    _label, css = bucket
+    status = problem.problem_status
+    if bucket is None or (bucket[1] == "cell-closed" and status != "exact_certified"):
+        css = PROBLEM_STATUS_CLASSES[status]
+        return GridFill(css, css, PROBLEM_STATUS_LABELS[status])
+    label, css = bucket
     if css == "cell-closed":
-        if problem.problem_status == "exact_certified":
-            return "cell-closed cell-exact"
-        return "cell-closed"
-    return f"cell-gap {css}"
+        return GridFill("cell-closed cell-exact", "cell-closed", label)
+    return GridFill(f"cell-gap {css}", css, label)
+
+
+def grid_cell_fill_classes(problem: SlotProblem) -> str:
+    """CSS fill classes of a grid slot (see ``grid_fill``)."""
+    return grid_fill(problem).classes
 
 
 def bound_side_trust_level(side: str, cell: CellSummary, problem: SlotProblem) -> str | None:
@@ -1029,6 +1052,7 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
                 "display_claimed": summary.display_claimed,
                 "display_certified": summary.display_certified,
                 **dataset.left_to_solve[cell_id].to_dict(),
+                "grid_fill": grid_fill(dataset.left_to_solve[cell_id]).classes,
             }
             if summary.has_record:
                 assert summary.record is not None
