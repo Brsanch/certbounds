@@ -254,6 +254,36 @@ theorem q4_n8_k5_d_lower : CertBounds.Spec.LowerBound 2 2 8 5 2 :=
   to_lowerBound q4_n8_k5_with_purity (by decide)
 #print axioms q4_n8_k5_d_lower
 
+/-- Additive existence replay of `q4-n11-k3` by shortening. -/
+def q4_n10_k4_meta : Meta := ⟨10,4,4,4,false⟩
+theorem q4_n10_k4_step : checkStep .shortening (some q4_n11_k3_meta) q4_n10_k4_meta = true := by decide +kernel
+theorem q4_n10_k4_with_purity : q4_n10_k4_meta.Holds :=
+  step_sound .shortening q4_n11_k3_meta q4_n10_k4_meta q4_n10_k4_step q4_n11_k3_with_purity
+
+theorem q4_n10_k4_d_lower : CertBounds.Spec.LowerBound 2 2 10 4 4 :=
+  to_lowerBound q4_n10_k4_with_purity (by decide)
+#print axioms q4_n10_k4_d_lower
+
+/-- Additive existence replay of `q4-n10-k4` by shortening. -/
+def q4_n9_k5_meta : Meta := ⟨9,5,3,3,false⟩
+theorem q4_n9_k5_step : checkStep .shortening (some q4_n10_k4_meta) q4_n9_k5_meta = true := by decide +kernel
+theorem q4_n9_k5_with_purity : q4_n9_k5_meta.Holds :=
+  step_sound .shortening q4_n10_k4_meta q4_n9_k5_meta q4_n9_k5_step q4_n10_k4_with_purity
+
+theorem q4_n9_k5_d_lower : CertBounds.Spec.LowerBound 2 2 9 5 3 :=
+  to_lowerBound q4_n9_k5_with_purity (by decide)
+#print axioms q4_n9_k5_d_lower
+
+/-- Additive existence replay of `q4-n9-k5` by shortening. -/
+def q4_n8_k6_meta : Meta := ⟨8,6,2,2,false⟩
+theorem q4_n8_k6_step : checkStep .shortening (some q4_n9_k5_meta) q4_n8_k6_meta = true := by decide +kernel
+theorem q4_n8_k6_with_purity : q4_n8_k6_meta.Holds :=
+  step_sound .shortening q4_n9_k5_meta q4_n8_k6_meta q4_n8_k6_step q4_n9_k5_with_purity
+
+theorem q4_n8_k6_d_lower : CertBounds.Spec.LowerBound 2 2 8 6 2 :=
+  to_lowerBound q4_n8_k6_with_purity (by decide)
+#print axioms q4_n8_k6_d_lower
+
 /-- Additive existence replay of `q4-n9-k1` by subcode. -/
 def q4_n9_k0_meta : Meta := ⟨9,0,5,5,true⟩
 theorem q4_n9_k0_step : checkStep .subcode (some q4_n9_k1_meta) q4_n9_k0_meta = true := by decide +kernel
@@ -284,6 +314,16 @@ theorem q4_n9_k3_d_lower : CertBounds.Spec.LowerBound 2 2 9 3 3 :=
   to_lowerBound q4_n9_k3_with_purity (by decide)
 #print axioms q4_n9_k3_d_lower
 
+/-- Additive existence replay of `q4-n8-k6` by lengthening. -/
+def q4_n9_k6_meta : Meta := ⟨9,6,2,1,false⟩
+theorem q4_n9_k6_step : checkStep .lengthening (some q4_n8_k6_meta) q4_n9_k6_meta = true := by decide +kernel
+theorem q4_n9_k6_with_purity : q4_n9_k6_meta.Holds :=
+  step_sound .lengthening q4_n8_k6_meta q4_n9_k6_meta q4_n9_k6_step q4_n8_k6_with_purity
+
+theorem q4_n9_k6_d_lower : CertBounds.Spec.LowerBound 2 2 9 6 2 :=
+  to_lowerBound q4_n9_k6_with_purity (by decide)
+#print axioms q4_n9_k6_d_lower
+
 /-- Additive existence replay of `q4-n9-k1` by lengthening. -/
 def q4_n10_k1_meta : Meta := ⟨10,1,5,1,false⟩
 theorem q4_n10_k1_step : checkStep .lengthening (some q4_n9_k1_meta) q4_n10_k1_meta = true := by decide +kernel
@@ -303,16 +343,6 @@ theorem q4_n10_k2_with_purity : q4_n10_k2_meta.Holds :=
 theorem q4_n10_k2_d_lower : CertBounds.Spec.LowerBound 2 2 10 2 4 :=
   to_lowerBound q4_n10_k2_with_purity (by decide)
 #print axioms q4_n10_k2_d_lower
-
-/-- Additive existence replay of `q4-n11-k3` by shortening. -/
-def q4_n10_k4_meta : Meta := ⟨10,4,4,4,false⟩
-theorem q4_n10_k4_step : checkStep .shortening (some q4_n11_k3_meta) q4_n10_k4_meta = true := by decide +kernel
-theorem q4_n10_k4_with_purity : q4_n10_k4_meta.Holds :=
-  step_sound .shortening q4_n11_k3_meta q4_n10_k4_meta q4_n10_k4_step q4_n11_k3_with_purity
-
-theorem q4_n10_k4_d_lower : CertBounds.Spec.LowerBound 2 2 10 4 4 :=
-  to_lowerBound q4_n10_k4_with_purity (by decide)
-#print axioms q4_n10_k4_d_lower
 
 /-- Additive existence replay of `q4-n11-k2` by subcode. -/
 def q4_n11_k1_meta : Meta := ⟨11,1,5,5,false⟩
@@ -343,6 +373,16 @@ theorem q4_n11_k4_with_purity : q4_n11_k4_meta.Holds :=
 theorem q4_n11_k4_d_lower : CertBounds.Spec.LowerBound 2 2 11 4 4 :=
   to_lowerBound q4_n11_k4_with_purity (by decide)
 #print axioms q4_n11_k4_d_lower
+
+/-- Additive existence replay of `q4-n3-k1` + `q4-n8-k6` by direct sum. -/
+def q4_n11_k7_meta : Meta := ⟨11,7,2,2,false⟩
+theorem q4_n11_k7_step : checkSum q4_n3_k1_meta q4_n8_k6_meta q4_n11_k7_meta = true := by decide +kernel
+theorem q4_n11_k7_with_purity : q4_n11_k7_meta.Holds :=
+  sum_sound q4_n3_k1_meta q4_n8_k6_meta q4_n11_k7_meta q4_n11_k7_step q4_n3_k1_with_purity q4_n8_k6_with_purity
+
+theorem q4_n11_k7_d_lower : CertBounds.Spec.LowerBound 2 2 11 7 2 :=
+  to_lowerBound q4_n11_k7_with_purity (by decide)
+#print axioms q4_n11_k7_d_lower
 
 /-- Additive existence replay of `q4-n11-k1` by lengthening. -/
 def q4_n12_k1_meta : Meta := ⟨12,1,5,1,false⟩
@@ -464,16 +504,6 @@ theorem q4_n16_k3_d_lower : CertBounds.Spec.LowerBound 2 2 16 3 5 :=
   to_lowerBound q4_n16_k3_with_purity (by decide)
 #print axioms q4_n16_k3_d_lower
 
-/-- Additive existence replay of `q4-n16-k3` by lengthening. -/
-def q4_n17_k3_meta : Meta := ⟨17,3,5,1,false⟩
-theorem q4_n17_k3_step : checkStep .lengthening (some q4_n16_k3_meta) q4_n17_k3_meta = true := by decide +kernel
-theorem q4_n17_k3_with_purity : q4_n17_k3_meta.Holds :=
-  step_sound .lengthening q4_n16_k3_meta q4_n17_k3_meta q4_n17_k3_step q4_n16_k3_with_purity
-
-theorem q4_n17_k3_d_lower : CertBounds.Spec.LowerBound 2 2 17 3 5 :=
-  to_lowerBound q4_n17_k3_with_purity (by decide)
-#print axioms q4_n17_k3_d_lower
-
 /-- Additive existence replay of `q4-n9-k0` + `q4-n9-k0` by direct sum. -/
 def q4_n18_k0_meta : Meta := ⟨18,0,5,5,true⟩
 theorem q4_n18_k0_step : checkSum q4_n9_k0_meta q4_n9_k0_meta q4_n18_k0_meta = true := by decide +kernel
@@ -483,6 +513,26 @@ theorem q4_n18_k0_with_purity : q4_n18_k0_meta.Holds :=
 theorem q4_n18_k0_d_lower : CertBounds.Pure.PureLowerBound 2 2 18 0 5 :=
   to_pureLowerBound_zero q4_n18_k0_with_purity
 #print axioms q4_n18_k0_d_lower
+
+/-- Additive existence replay of `q4-n18-k0` by puncturing. -/
+def q4_n17_k0_meta : Meta := ⟨17,0,4,4,true⟩
+theorem q4_n17_k0_step : checkStep .puncturing (some q4_n18_k0_meta) q4_n17_k0_meta = true := by decide +kernel
+theorem q4_n17_k0_with_purity : q4_n17_k0_meta.Holds :=
+  step_sound .puncturing q4_n18_k0_meta q4_n17_k0_meta q4_n17_k0_step q4_n18_k0_with_purity
+
+theorem q4_n17_k0_d_lower : CertBounds.Pure.PureLowerBound 2 2 17 0 4 :=
+  to_pureLowerBound_zero q4_n17_k0_with_purity
+#print axioms q4_n17_k0_d_lower
+
+/-- Additive existence replay of `q4-n16-k3` by lengthening. -/
+def q4_n17_k3_meta : Meta := ⟨17,3,5,1,false⟩
+theorem q4_n17_k3_step : checkStep .lengthening (some q4_n16_k3_meta) q4_n17_k3_meta = true := by decide +kernel
+theorem q4_n17_k3_with_purity : q4_n17_k3_meta.Holds :=
+  step_sound .lengthening q4_n16_k3_meta q4_n17_k3_meta q4_n17_k3_step q4_n16_k3_with_purity
+
+theorem q4_n17_k3_d_lower : CertBounds.Spec.LowerBound 2 2 17 3 5 :=
+  to_lowerBound q4_n17_k3_with_purity (by decide)
+#print axioms q4_n17_k3_d_lower
 
 /-- Additive existence replay of `q4-n17-k3` by lengthening. -/
 def q4_n18_k3_meta : Meta := ⟨18,3,5,1,false⟩

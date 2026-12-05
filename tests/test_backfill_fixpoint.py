@@ -17,6 +17,9 @@ from certbounds.propagation_backfill import (
     compute_derived_lower_bounds,
 )
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
 def bound(value, mode="degenerate", *, trust="L2", family="additive_stabilizer", parent=None, rule=None,
           lean_decl=None):
     result = {"value": value, "trust_level": trust,
@@ -166,3 +169,7 @@ def test_write_derived_reaches_the_fixpoint_in_one_invocation(tmp_path):
     assert check_graph(tmp_path) == []
     assert compute_derived_lower_bounds(tmp_path, n_max=9) == []
 
+
+def test_recorded_registry_is_a_backfill_fixpoint():
+    # `./certify propagate --write-derived --dry-run` must have nothing to write.
+    assert summary(compute_derived_lower_bounds(REPO_ROOT)) == []
