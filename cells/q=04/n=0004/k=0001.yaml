@@ -9,26 +9,27 @@ default_family: additive_stabilizer
 certified:
   d_lower:
     value: 2
-    trust_level: L2
-    verification_id: prop:lengthen-q4-n3-k1-to-q4-n4-k1
+    trust_level: L3
+    verification_id: lean:CertBounds.LinearReplay.q4_n4_k1_f4_linear
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n3-k1 yields
-        degenerate fq_linear_stabilizer [[4, 1, >=2]]_4; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: 'Lean 4 kernel-checked F_4-linear degenerate lower bound d >= 2 for [[4, 1]]_4 (CertBounds.F4Linear.LinearLowerBound
+        4 1 2: there is an additive stabilizer code whose stabilizer is closed under multiplication by omega
+        in F_4 and every element of N(S) \ S has weight >= 2), by the F_4-linear replay (CertBounds.LinearReplay)
+        of the recorded propagation DAG ending in lengthening q4-n3-k1 -> q4-n4-k1 (2 recorded steps in
+        all), starting from the Lean seed q4-n4-k0; every rule is proved to preserve omega-closure; standard
+        axioms only.'
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q4-n3-k1
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.LinearReplay.q4_n4_k1_f4_linear
+      lean_commit: 8996548de48722b077cc98813a137948c9e4794e
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-04T23:00:00Z'
   d_upper:
     value: 2
     trust_level: L3
@@ -48,5 +49,29 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T23:00:00Z'
+    bound:
+      value: 2
+      trust_level: L2
+      verification_id: prop:lengthen-q4-n3-k1-to-q4-n4-k1
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n3-k1 yields
+          degenerate fq_linear_stabilizer [[4, 1, >=2]]_4; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q4-n3-k1
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-04T00:00:00Z'
 disputes: []

@@ -9,22 +9,26 @@ default_family: additive_stabilizer
 certified:
   d_lower:
     value: 3
-    trust_level: L2
-    verification_id: sha256:02c3ff5758c2a4e9f1d0d8e8b19fac4e2a0cb0327981f3b4d067502711e57408
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q4_n4_k0_hermitian
     scope:
       code_family: fq2_hermitian
       distance_mode: pure
       assumptions: []
-      proves: Hermitian self-dual stabilizer state from the repository test fixture tests/fixtures/m2/q4_n4_k0.generators.yaml, checked by stabilizer validation and a cake_lpr-verified LRAT proof that no nonzero stabilizer element has weight <= 2.
+      proves: 'Lean 4 kernel-checked Hermitian-family pure lower bound d >= 3 for [[4, 0]]_4 (CertBounds.F4Linear.HermitianPureLowerBound
+        4 0 3: the stabilizer is the psi-image of an F_16-linear Hermitian self-orthogonal subspace and
+        every nonzero element of N(S) has weight >= 3), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate, checked by the information-set Hermitian witness checker in the kernel; standard axioms
+        only.'
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:02c3ff5758c2a4e9f1d0d8e8b19fac4e2a0cb0327981f3b4d067502711e57408
-      lrat_sha256: sha256:d689e81f113b45ef2aa018685985263ed71b3b84eeddfe2a4cdc1d2607ec855c
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q4_n4_k0_hermitian
+      lean_commit: 8996548de48722b077cc98813a137948c9e4794e
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-04T23:00:00Z'
   d_upper:
     value: 3
     trust_level: L3
@@ -45,5 +49,27 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-04T23:00:00Z'
+    bound:
+      value: 3
+      trust_level: L2
+      verification_id: sha256:02c3ff5758c2a4e9f1d0d8e8b19fac4e2a0cb0327981f3b4d067502711e57408
+      scope:
+        code_family: fq2_hermitian
+        distance_mode: pure
+        assumptions: []
+        proves: Hermitian self-dual stabilizer state from the repository test fixture tests/fixtures/m2/q4_n4_k0.generators.yaml,
+          checked by stabilizer validation and a cake_lpr-verified LRAT proof that no nonzero stabilizer
+          element has weight <= 2.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:02c3ff5758c2a4e9f1d0d8e8b19fac4e2a0cb0327981f3b4d067502711e57408
+        lrat_sha256: sha256:d689e81f113b45ef2aa018685985263ed71b3b84eeddfe2a4cdc1d2607ec855c
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []
