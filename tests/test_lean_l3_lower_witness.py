@@ -344,6 +344,37 @@ def test_superseded_history_l3_uses_its_own_statement() -> None:
     obligations, errors = lean_l3.collect_cell_obligations(REPO_ROOT)
     assert errors == []
     hist = [o for o in obligations if o["pointer"].startswith("/history/") and o["direction"] == "lower"]
-    assert [(o["cell_id"], o["lean_decl"], o["statement"]) for o in hist] == [
-        ("q4-n11-k3", SUPERSEDED_DECL, SUPERSEDED_STMT)
+    assert sorted((o["cell_id"], o["lean_decl"], o["statement"], o["value"]) for o in hist) == [
+        ("q4-n11-k3", SUPERSEDED_DECL, SUPERSEDED_STMT, 5),
+        # Superseded L3 d >= 2 replay record: the regenerated replay export now states the
+        # active value 3, which implies the recorded d >= 2.
+        ("q4-n9-k4", "CertBounds.Replay.q4_n9_k4_d_lower", "CertBounds.Spec.LowerBound 2 2 9 4 3", 2),
     ]
+
+
+def _replay_obligation(decl: str, value: int, active: Any, *, superseded: bool = True) -> dict[str, Any]:
+    return lean_l3.l3_obligation(
+        cert_ptr={"certificate_kind": "lean_theorem", "lean_decl": decl},
+        scope={"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []},
+        bound_value=value,
+        direction="lower",
+        q=4,
+        n=9,
+        k=4,
+        superseded=superseded,
+        active_lower_value=active,
+    )
+
+
+def test_superseded_replay_export_is_checked_at_the_active_value() -> None:
+    replay = "CertBounds.Replay.q4_n9_k4_d_lower"
+    # A superseded replay-export record is checked against the regenerated (stronger) statement.
+    assert _replay_obligation(replay, 2, 3)["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 3"
+    # Never weaker than the recorded value, and unchanged without an active value.
+    assert _replay_obligation(replay, 3, 2)["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 3"
+    assert _replay_obligation(replay, 2, None)["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 2"
+    assert _replay_obligation(replay, 2, "3")["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 2"
+    # Active records and witness seeds are always checked at their own value.
+    assert _replay_obligation(replay, 2, 3, superseded=False)["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 2"
+    witness = "CertBounds.Witnesses.q4_n9_k4_d_lower"
+    assert _replay_obligation(witness, 2, 3)["statement"] == "CertBounds.Spec.LowerBound 2 2 9 4 2"

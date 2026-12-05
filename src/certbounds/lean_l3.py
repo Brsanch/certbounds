@@ -127,13 +127,18 @@ def l3_obligation(
     n: Any,
     k: Any,
     superseded: bool = False,
+    active_lower_value: Any = None,
 ) -> dict[str, Any]:
-    """Return the comparator obligation for an L3 pointer or raise L3Unsupported."""
+    """Return the comparator obligation for an L3 pointer or raise L3Unsupported.
+
+    ``active_lower_value`` is the cell's active ``certified.d_lower`` value; it is used only
+    for superseded replay-export records (see `_lean_theorem_lower_obligation`).
+    """
     kind = cert_ptr.get("certificate_kind")
     if kind == "lean_theorem":
         return _lean_theorem_lower_obligation(
             cert_ptr=cert_ptr, scope=scope, bound_value=bound_value, direction=direction, q=q, n=n, k=k,
-            superseded=superseded,
+            superseded=superseded, active_lower_value=active_lower_value,
         )
     if kind != "closed_form_bound":
         raise L3Unsupported(
@@ -251,6 +256,9 @@ def allowed_lower_decl_names(q: int, n: int, k: int, kind: str = "additive") -> 
     return (witness_decl_name(q, n, k), replay_decl_name(q, n, k))
 
 
+REPLAY_EXPORT_PREFIXES = ("CertBounds.Replay.", "CertBounds.LinearReplay.")
+
+
 def _lean_theorem_lower_obligation(
     *,
     cert_ptr: Mapping[str, Any],
@@ -261,6 +269,7 @@ def _lean_theorem_lower_obligation(
     n: Any,
     k: Any,
     superseded: bool = False,
+    active_lower_value: Any = None,
 ) -> dict[str, Any]:
     """Obligation for an L3 `lean_theorem` d_lower bound (fails closed otherwise).
 
@@ -322,12 +331,27 @@ def _lean_theorem_lower_obligation(
             f"({', '.join(expected)}); the scope family {scope.get('code_family')!r} requires the "
             f"{kind} Lean statement"
         )
+    checked_value = bound_value
+    if (
+        superseded
+        and isinstance(decl, str)
+        and decl.startswith(REPLAY_EXPORT_PREFIXES)
+        and _is_int(active_lower_value)
+        and active_lower_value > bound_value
+    ):
+        # The replay exports are regenerated from the registry, so a replay node states the
+        # cell's active d_lower value.  A superseded record that named the same export at a
+        # smaller value is checked against the current, stronger statement: every lower-bound
+        # statement says "every nonzero vector of the relevant set has weight >= d", which
+        # implies the same statement for any smaller d.  Witness seeds are never regenerated
+        # and are always checked at their recorded value.
+        checked_value = active_lower_value
     if kind == "hermitian":
-        statement = hermitian_canonical_statement(n, k, bound_value, mode)
+        statement = hermitian_canonical_statement(n, k, checked_value, mode)
     elif kind == "f4_linear":
-        statement = linear_canonical_statement(n, k, bound_value, mode)
+        statement = linear_canonical_statement(n, k, checked_value, mode)
     else:
-        statement = canonical_statement(q, n, k, "lower", bound_value, mode)
+        statement = canonical_statement(q, n, k, "lower", checked_value, mode)
     return {
         "lean_decl": decl,
         "statement": statement,
@@ -367,6 +391,7 @@ def collect_cell_obligations(repo_root: Path) -> tuple[list[dict[str, Any]], lis
         if not isinstance(cell, Mapping):
             continue
         params = cell.get("parameters") or {}
+        active_lower = ((cell.get("certified") or {}).get("d_lower") or {}).get("value")
         label = path.relative_to(repo_root).as_posix()
         for direction, pointer, bound in _bound_entries(cell):
             cert = bound.get("certificate")
@@ -382,6 +407,7 @@ def collect_cell_obligations(repo_root: Path) -> tuple[list[dict[str, Any]], lis
                     n=params.get("n"),
                     k=params.get("k"),
                     superseded=pointer.startswith("/history/"),
+                    active_lower_value=active_lower if direction == "lower" else None,
                 )
             except L3Unsupported as exc:
                 errors.append(f"{label}{pointer}: {exc}")

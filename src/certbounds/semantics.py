@@ -803,6 +803,7 @@ def _check_closed_form_and_l3_gate(
     entry_ptr: str,
     value_ptr: str,
     require_certificates: bool,
+    active_lower_value: Any = None,
 ) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
     cert_kind = cert_ptr.get("certificate_kind")
@@ -861,6 +862,7 @@ def _check_closed_form_and_l3_gate(
                 n=n,
                 k=k,
                 superseded=entry_ptr.startswith("/history/"),
+                active_lower_value=active_lower_value if direction == "lower" else None,
             )
         except lean_l3.L3Unsupported as exc:
             diagnostics.append(
@@ -1317,6 +1319,9 @@ def validate_cell_semantics(
                     entry_ptr=entry_ptr,
                     value_ptr=entry_ptr + "/value",
                     require_certificates=require_certificates,
+                    active_lower_value=(
+                        certified["d_lower"].get("value") if isinstance(certified.get("d_lower"), dict) else None
+                    ),
                 )
             )
         cert_kind = cert_ptr.get("certificate_kind")
