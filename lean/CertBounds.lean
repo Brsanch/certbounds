@@ -32,4 +32,5 @@ import CertBounds.PropagationExtra
 import CertBounds.LinearPropagationExtra
 import CertBounds.QubitWitness
 import CertBounds.Witnesses.Q2Seeds
+import CertBounds.Witnesses.Q4SmallHermitian
 import CertBounds.ReplayQ2

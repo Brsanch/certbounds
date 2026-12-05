@@ -498,6 +498,12 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
             "q4-n17-k9": 5,
             # Pure-distance Singleton (k = 0) and tight Singleton uppers wired at L3.
             "q4-n4-k0": 3,
+            # Item B: [[2,0,2]]_4 seed, pure k = 0 puncturing and shortening of [[4,0,3]]_4,
+            # and one lengthening, each meeting the L3 Singleton upper.
+            "q4-n2-k0": 2,
+            "q4-n3-k0": 2,
+            "q4-n3-k1": 2,
+            "q4-n4-k1": 2,
             "q4-n6-k4": 2,
             "q4-n7-k3": 3,
             "q4-n7-k4": 2,
