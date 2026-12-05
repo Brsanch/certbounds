@@ -15,7 +15,7 @@ from certbounds.site.data import (
     build_cells_csv, build_gaps_feed, build_grid_feed, build_left_to_solve_csv, build_records_feed, load_site_dataset,
 )
 from certbounds.site.left_to_solve import (
-    PROBLEM_STATUS_LABELS, PinnedAuthorArtifact, compute_left_to_solve,
+    PROBLEM_STATUS_LABELS, PinnedAuthorArtifact, compute_left_to_solve, status_counts,
 )
 from certbounds.site.render import render_cell_drawer_section
 
@@ -194,8 +194,12 @@ def test_runnable_requires_explicit_vetted_artifact_and_loses_to_certification()
                                     "python verify.py", "doi:10.5281/zenodo.24613225")
     slots = compute_left_to_solve(record(lower=3), [], runnable_artifacts=[artifact], n_max=5)
     assert slots[artifact.cell_id].problem_status == "runnable_unchecked"
-    slots = compute_left_to_solve(record(lower=3, certified=True), [], runnable_artifacts=[artifact], n_max=5)
+    slots = compute_left_to_solve(record(lower=2, certified=True), [], runnable_artifacts=[artifact], n_max=5)
     assert slots[artifact.cell_id].problem_status == "certified"
+    # A certified lower that meets the computed (unrecorded) Singleton upper 3 still needs
+    # the upper side recorded.
+    slots = compute_left_to_solve(record(lower=3, certified=True), [], runnable_artifacts=[artifact], n_max=5)
+    assert slots[artifact.cell_id].problem_status == "closed_computed_needs_result"
     with pytest.raises(ValueError):
         PinnedAuthorArtifact(artifact.cell_id, "d_lower", artifact.repo_url, "main", artifact.command, artifact.original_identifier)
 
@@ -351,3 +355,72 @@ def test_q3_literature_closure_and_singleton_tie_break():
     for slot in dataset.left_to_solve.values():
         if slot.d_upper and slot.d_upper.kind == "literature":
             assert slot.d_upper.value != (slot.n - slot.k) // 2 + 1, slot.cell_id
+
+
+def _bound(value, mode="degenerate", trust="L2"):
+    return {"value": value, "trust_level": trust,
+            "scope": {"code_family": "additive_stabilizer", "distance_mode": mode, "assumptions": []}}
+
+
+def test_certified_side_meeting_a_computed_side_is_closed_computed():
+    # q2-n5-k1 has a certified lower 2 and a certified upper 3; the computed shortening of a
+    # certified pure [[6, 0, 4]] lower beats the certified lower and meets the certified upper,
+    # so the gap is closed by a computed side and the slot needs a result.
+    records = {
+        "q2-n6-k0": {"cell_id": "q2-n6-k0", "parameters": {"q": 2, "n": 6, "k": 0},
+                     "certified": {"d_lower": _bound(4, "pure")}},
+        "q2-n5-k1": {"cell_id": "q2-n5-k1", "parameters": {"q": 2, "n": 5, "k": 1},
+                     "certified": {"d_lower": _bound(2), "d_upper": _bound(3, trust="L3")}},
+    }
+    slot = compute_left_to_solve(records, [], q_values=(2,), n_max=6)["q2-n5-k1"]
+    assert (slot.d_lower.value, slot.d_lower.kind) == (3, "computed")
+    assert (slot.d_upper.value, slot.d_upper.kind) == (3, "certified")
+    assert slot.problem_status == "closed_computed_needs_result"
+
+
+def test_literature_side_takes_precedence_when_both_certified_sides_exist():
+    # q3-n10-k2 shape: certified lower 4, certified upper 5, propagated literature upper 4.
+    records = {
+        "q2-n5-k1": {"cell_id": "q2-n5-k1", "parameters": {"q": 2, "n": 5, "k": 1},
+                     "certified": {"d_lower": _bound(2), "d_upper": _bound(3, trust="L3")},
+                     "claimed": {"d_upper": {**_bound(2, trust="L0"), "sources": [ORIGINAL]}}},
+    }
+    slot = compute_left_to_solve(records, [], q_values=(2,), n_max=5)["q2-n5-k1"]
+    assert (slot.d_upper.value, slot.d_upper.kind) == (2, "literature")
+    assert slot.problem_status == "closed_literature_needs_result"
+
+
+def test_trivial_computed_lower_wins_a_tie_against_a_literature_one():
+    records = {"q2-n5-k3": {"cell_id": "q2-n5-k3", "parameters": {"q": 2, "n": 5, "k": 3},
+                            "claimed": {"d_lower": {**_bound(1, trust="L0"), "sources": [ORIGINAL]},
+                                        "d_upper": {**_bound(2, trust="L0"), "sources": [ORIGINAL]}}}}
+    slot = compute_left_to_solve(records, [], q_values=(2,), n_max=5)["q2-n5-k3"]
+    assert (slot.d_lower.value, slot.d_lower.kind, slot.d_lower.basis) == (1, "computed", "trivial d >= 1")
+    # the literature upper keeps its citation
+    assert slot.d_upper.kind == "literature" and slot.literature_citations
+    records["q2-n5-k3"]["certified"] = {"d_lower": _bound(1)}
+    assert compute_left_to_solve(records, [], q_values=(2,), n_max=5)["q2-n5-k3"].d_lower.kind == "certified"
+
+
+def test_registry_status_counts_and_lower_kinds():
+    dataset = load_site_dataset(ROOT)
+    slots = dataset.left_to_solve
+    counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
+    assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
+        2: {"exact_certified": 70, "certified": 258, "open_gap": 167},
+        3: {"exact_certified": 86, "certified": 285, "closed_literature_needs_result": 3, "open_gap": 121},
+        4: {"exact_certified": 105, "certified": 327, "closed_computed_needs_result": 1, "open_gap": 62},
+    }
+    assert slots["q3-n10-k2"].problem_status == "closed_literature_needs_result"
+    # The one remaining computed lower > 1: q4-n10-k5 >= 3 by lengthening q4-n9-k5 cannot be
+    # recorded (q4-n10-k4's superseded subcode step names q4-n10-k5, so the graph would cycle).
+    assert [(s.cell_id, s.d_lower.value) for s in slots.values()
+            if s.d_lower.kind == "computed" and s.d_lower.value > 1] == [("q4-n10-k5", 3)]
+    assert slots["q4-n10-k5"].problem_status == "closed_computed_needs_result"
+    # 1^lit no longer shadows the trivial 1^c on the lower side.
+    tie_cells = ("q2-n3-k0 q2-n3-k1 q2-n5-k3 q2-n6-k3 q2-n6-k4 q2-n7-k5 q2-n8-k5 q2-n9-k5 q2-n10-k5 "
+                 "q3-n5-k3 q3-n7-k5 q3-n8-k5 q3-n9-k6").split()
+    for cid in tie_cells:
+        assert (slots[cid].d_lower.value, slots[cid].d_lower.kind) == (1, "computed"), cid
+        assert slots[cid].problem_status == "open_gap", cid
+    assert not [s.cell_id for s in slots.values() if s.d_lower.kind == "literature" and s.d_lower.value == 1]

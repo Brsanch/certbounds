@@ -348,9 +348,17 @@ def compute_left_to_solve(
     runnable = {(a.cell_id, a.side) for a in runnable_artifacts}
     result = {}
     rank = {"certified": 3, "literature": 2, "computed": 1}
+
+    def lower_rank(b: BestBound) -> float:
+        # The unconditional trivial d >= 1 wins a tie against a literature 1 (a citation adds
+        # nothing to d >= 1); certified still wins over both.
+        if b.kind == "computed" and b.value == 1 and b.basis == "trivial d >= 1":
+            return 2.5
+        return rank[b.kind]
+
     for (q, n, k), sides in sorted(by_slot.items()):
         cell_id = f"q{q}-n{n}-k{k}"
-        lower = max(sides["d_lower"], key=lambda b: (b.value, rank[b.kind]))
+        lower = max(sides["d_lower"], key=lambda b: (b.value, lower_rank(b)))
         upper = min(sides["d_upper"], key=lambda b: (b.value, -rank[b.kind])) if sides["d_upper"] else None
         if upper and lower.value > upper.value:
             raise ValueError(f"Inconsistent stand-behind bounds for {cell_id}: {lower.value} > {upper.value}")
@@ -369,16 +377,21 @@ def compute_left_to_solve(
         # "Certified L2/L3": the literature ceiling still needs a result.
         meeting_literature = (lower.kind == "literature" or
                               (upper is not None and upper.kind == "literature"))
+        meeting_computed = (lower.kind == "computed" or
+                            (upper is not None and upper.kind == "computed"))
         both_certified = cert_lo is not None and cert_hi is not None
         if both_certified and cert_lo == cert_hi and not claimed_gap:
             status = "exact_certified"
-        elif (closed and meeting_literature and not both_certified
+        elif (closed and (meeting_literature or meeting_computed)
               and (cert_lo is not None or cert_hi is not None)):
-            # A certified side that meets an uncertified literature side is not
-            # "Certified L2/L3"; the literature ceiling still needs a result.
-            # Uncertified literature closures fall through so runnable artifacts
-            # keep priority over closed_literature_needs_result.
-            status = "closed_literature_needs_result"
+            # A displayed side that is literature or computed (it beats every certified
+            # bound on its side) closes the gap, so the slot is not "Certified L2/L3"
+            # even when the other side, or a weaker bound on the same side, is
+            # certified: the uncertified side still needs a result.  Literature takes
+            # precedence when both kinds meet.  Uncertified closures fall through so
+            # runnable artifacts keep priority.
+            status = ("closed_literature_needs_result" if meeting_literature
+                      else "closed_computed_needs_result")
         elif cert_lo is not None or cert_hi is not None:
             status = "certified"
         elif any((cell_id, side) in runnable for side in ("d_lower", "d_upper")):
