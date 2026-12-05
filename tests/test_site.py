@@ -109,6 +109,9 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
         "api/grid-q2.json",
         "api/grid-q3.json",
         "api/grid-q4.json",
+        "api/records-q2.json",
+        "api/records-q3.json",
+        "api/records-q4.json",
         "api/papers/doi/10.5281/zenodo.24603361.json",
         "api/papers/doi/10.5281/zenodo.24613225.json",
         "q4/n11/k3/index.html",
@@ -130,6 +133,7 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
     for deferred_q in (5, 7, 8):
         assert not (out_dir / f"q{deferred_q}").exists()
         assert not (out_dir / "api" / f"grid-q{deferred_q}.json").exists()
+        assert not (out_dir / "api" / f"records-q{deferred_q}.json").exists()
 
     # llms.txt matches repo root verbatim, stays under official 1,500-token cap, and never uses legacy status name
     root_llms = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
@@ -284,9 +288,16 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
         )
     assert full_sort_keys == sorted(full_sort_keys)
 
-    # 4. /api/grid-q{2,3,4}.json coverage, embedded cell schema validation, CodeTables links & credit
+    # 4. /api/grid-q{2,3,4}.json coverage; full records in /api/records-q{q}.json validate
+    # against the cell schema, CodeTables links & credit
     for q in V1_Q_VALUES:
         grid = _load_json(out_dir / "api" / f"grid-q{q}.json")
+        records_feed = _load_json(out_dir / "api" / f"records-q{q}.json")
+        assert records_feed["schema_version"] == "1.2" and records_feed["q"] == q
+        records = records_feed["records"]
+        assert records_feed["count"] == len(records) == grid["summary"]["cells_populated"]
+        assert set(records) == {c["cell_id"] for c in grid["cells"] if c["has_record"]}
+        assert idx["endpoints"]["records"][str(q)] == f"/api/records-q{q}.json"
         assert grid["schema_version"] == "1.2"
         assert grid["q"] == q
         assert grid["n_min"] == V1_N_MIN
@@ -297,8 +308,10 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
         assert coords == expected_coords
         for c in grid["cells"]:
             assert "codetables_url" not in c and "codetables_credit" not in c
+            assert "record" not in c
             if c["has_record"]:
-                diags = validate_record_schema(c["record"], "cell", c["cell_id"], schema_bundle)
+                assert "history" not in records[c["cell_id"]]
+                diags = validate_record_schema(records[c["cell_id"]], "cell", c["cell_id"], schema_bundle)
                 assert diags == [], [d.format() for d in diags]
             else:
                 assert c["state"] == "empty"
@@ -312,7 +325,7 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
             assert all(c["has_record"] for c in grid["cells"] if c["k"] in (c["n"], c["n"] - 1))
             for c in grid["cells"]:
                 if c["has_record"]:
-                    assert "d_lower" in (c["record"].get("certified") or {}), c["cell_id"]
+                    assert "d_lower" in (records[c["cell_id"]].get("certified") or {}), c["cell_id"]
 
     # 5. /api/papers/<kind>/<id>.json schema validation for paper + claims
     for paper_rel in (

@@ -8,7 +8,7 @@
 - Certification gaps (smallest q^n first): /api/gaps.json, /api/gaps.csv; full-range left-to-solve queue in gaps.json and /api/left-to-solve.csv (gap size ascending, unknown last)
 - Literature-cited paper claims queue: /api/literature-cited-claims.json
 - Stable tabular CSV exports (UTF-8): /api/cells.csv (every v1 slot: 1,485, with problem_status and stand-behind best bounds), /api/claims.csv (all per-paper claims)
-- Per-dimension grids: /api/grid-q2.json, /api/grid-q3.json, /api/grid-q4.json
+- Per-dimension grids: /api/grid-q2.json, /api/grid-q3.json, /api/grid-q4.json; full cell records per q: /api/records-q<q>.json
 - Per-paper scorecards: /api/papers/<kind>/<id>.json (e.g., /api/papers/doi/10.5281/zenodo.24603361.json)
 - Crawl discovery: /sitemap.xml, /robots.txt
 - JSON Schemas (Draft 2020-12, v1.2): /schemas/common.schema.json, /schemas/cell.schema.json, /schemas/claim.schema.json, /schemas/certificate.schema.json, /schemas/paper.schema.json

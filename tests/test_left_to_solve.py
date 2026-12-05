@@ -12,7 +12,7 @@ import subprocess
 import pytest
 
 from certbounds.site.data import (
-    build_cells_csv, build_gaps_feed, build_grid_feed, build_left_to_solve_csv, load_site_dataset,
+    build_cells_csv, build_gaps_feed, build_grid_feed, build_left_to_solve_csv, build_records_feed, load_site_dataset,
 )
 from certbounds.site.left_to_solve import (
     PROBLEM_STATUS_LABELS, PinnedAuthorArtifact, compute_left_to_solve,
@@ -222,9 +222,13 @@ def test_empty_slot_server_drawer_includes_status_and_computations():
 def test_browser_filters_and_empty_drawer(tmp_path):
     dataset = load_site_dataset(ROOT)
     grid = build_grid_feed(dataset, 4)
-    # Real entries exercise empty slots and source-list suppression on a record.
+    records = build_records_feed(dataset, 4)["records"]
+    # Real entries exercise empty slots and source-list suppression on a record; the
+    # drawer joins the grid shard with the records feed (api/records-q4.json).
     payload = {"cells": [next(c for c in grid["cells"] if c["cell_id"] == cid)
-                         for cid in ("q4-n4-k1", "q4-n11-k3")]}
+                         for cid in ("q4-n4-k2", "q4-n11-k3")],
+               "records": {"q4-n11-k3": records["q4-n11-k3"]}}
+    assert not payload["cells"][0]["has_record"] and "record" not in payload["cells"][1]
     payload_path = tmp_path / "grid.json"
     payload_path.write_text(json.dumps(payload))
     script = r'''
@@ -256,7 +260,8 @@ const document = {body:node({"data-q":"4","data-base":"../"}),
   addEventListener: (event,fn) => ready = fn};
 const window = {location:{hash:""}, history:{replaceState(){}}, addEventListener(){}};
 vm.runInNewContext(fs.readFileSync(process.argv[1], "utf8"), {document,window,
-  fetch: async () => ({ok:true, json:async () => payload})});
+  fetch: async url => ({ok:true, json:async () => (/records-q4[.]json$/.test(url)
+    ? {records: payload.records} : {cells: payload.cells})})});
 ready();
 function select(mode) { buttons.find(b => b.attrs["data-grid-filter"] === mode).handlers.click(); }
 function visible() { return links.filter(a => !a.classes.has("is-hidden")).map(a => a.attrs["data-problem-status"]); }

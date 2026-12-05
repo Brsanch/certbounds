@@ -18,6 +18,7 @@ Following [Left to Solve (`lefttosolve2/open-math-agents`)](https://github.com/l
 | `/api/gaps.json` | Open certification targets where `claimed.d_lower > certified.d_lower` or `claimed.d_upper < certified.d_upper` | Sorted by ascending `(q^n, n, k)` so tractable small-`n` gaps surface first |
 | `/api/literature-cited-claims.json` | Transcribed `arXiv` / `DOI` claims still in `status: "literature-cited"` | Sorted by ascending `(q, n, d)`, then newest `year` |
 | `/api/grid-q<q>.json` | Complete `(n, k)` array of `claimed` and `certified` bounds for dimension `q` | One shard per `q` (`< 40 KB` gzipped) |
+| `/api/records-q<q>.json` | Full public cell record (scope, certificates, citations, credits; no history) of every populated slot of dimension `q`, keyed by `cell_id` | One file per `q`; loaded by the grid drawer next to the grid shard |
 | `/api/papers/<kind>/<id>.json` | Full per-paper claim scorecard including `verifications` and `disputes` | Keyed by normalized `arxiv` or `doi` path |
 
 ## **1.2 Zero-Infra De-Duplication Protocol**

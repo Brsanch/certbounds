@@ -72,11 +72,10 @@ def public_record(record: Any) -> Any:
 
 
 def public_grid_record(record: Any) -> Any:
-    """Public cell record for the compact grid shard, without history.
+    """Public cell record for the per-q records feed, without history.
 
-    History is still on the cell page and in other feeds. Omitting it here keeps
-    /api/grid-q{q}.json under the protocol §1.1 40 KB gzipped cap after
-    Singleton L3 uppers are recorded across the q=4 grid.
+    History is still on the cell page and in other feeds. Records were moved out of
+    /api/grid-q{q}.json (protocol §1.1 40 KB gzipped cap) into /api/records-q{q}.json.
     """
     rec = public_record(record)
     if isinstance(rec, dict):
@@ -869,6 +868,7 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
             "claims_csv": "/api/claims.csv",
             "literature_cited_claims": "/api/literature-cited-claims.json",
             "grids": {str(q): f"/api/grid-q{q}.json" for q in V1_Q_VALUES},
+            "records": {str(q): f"/api/records-q{q}.json" for q in V1_Q_VALUES},
             "schemas": {
                 "common": "/schemas/common.schema.json",
                 "cell": "/schemas/cell.schema.json",
@@ -983,6 +983,24 @@ def build_literature_cited_feed(dataset: SiteDataset) -> dict[str, Any]:
     }
 
 
+def build_records_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
+    """Build /api/records-q<q>.json: the full public cell record of every populated slot.
+
+    The grid shard carries the per-slot bounds, trust and status; the records (scope,
+    certificates, citations, credits; history stays on the cell pages) live in this
+    sibling feed so /api/grid-q{q}.json stays under the protocol 40 KB gzipped cap.
+    """
+    if q not in V1_Q_VALUES:
+        raise ValueError(f"q={q} is outside v1 grid scope {V1_Q_VALUES}")
+    records: dict[str, Any] = {}
+    for n in range(V1_N_MIN, V1_N_MAX + 1):
+        for k in range(0, n + 1):
+            summary = dataset.cells_by_id.get(f"q{q}-n{n}-k{k}")
+            if summary is not None and summary.has_record:
+                records[summary.cell_id] = public_grid_record(summary.record)
+    return {"schema_version": "1.2", "q": q, "count": len(records), "records": records}
+
+
 def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
     """Build /api/grid-q<q>.json for v1 scope (n = 1..30, 0 <= k <= n)."""
     if q not in V1_Q_VALUES:
@@ -1049,9 +1067,7 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
                 }
                 for ref in linked_refs
             ]
-            if summary.has_record:
-                entry["record"] = public_grid_record(summary.record)
-            else:
+            if not summary.has_record:
                 entry["claimed"] = None
                 entry["certified"] = None
             entries.append(entry)

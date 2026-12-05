@@ -29,6 +29,7 @@ from certbounds.site.data import (
     build_gaps_csv,
     build_gaps_feed,
     build_grid_feed,
+    build_records_feed,
     build_index_feed,
     build_literature_cited_feed,
     build_left_to_solve_csv,
@@ -286,6 +287,7 @@ def build_site(
         raw = (json.dumps(grid_feed, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
         grid_gzip_bytes[q] = len(gzip.compress(raw, mtime=0))
         _write_bytes(f"api/grid-q{q}.json", raw)
+        _write_bytes(f"api/records-q{q}.json", _dump_json_bytes(build_records_feed(dataset, q)))
 
     for paper in dataset.papers:
         paper_feed = build_paper_feed(paper)

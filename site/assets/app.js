@@ -454,14 +454,20 @@
 
     function loadGridData() {
       if (cellMap !== null) return Promise.resolve(cellMap);
-      return fetch(base + "api/grid-q" + q + ".json")
-        .then(function (resp) {
+      function getJson(url) {
+        return fetch(url).then(function (resp) {
           if (!resp.ok) throw new Error("HTTP " + resp.status);
           return resp.json();
-        })
-        .then(function (payload) {
+        });
+      }
+      // Full cell records live in api/records-q<q>.json so the grid shard stays small.
+      return Promise.all([getJson(base + "api/grid-q" + q + ".json"), getJson(base + "api/records-q" + q + ".json")])
+        .then(function (payloads) {
+          const payload = payloads[0];
+          const records = (payloads[1] && payloads[1].records) || {};
           const map = new Map();
           (payload.cells || []).forEach(function (entry) {
+            if (entry.has_record && records[entry.cell_id]) entry.record = records[entry.cell_id];
             map.set(entry.cell_id, entry);
           });
           cellMap = map;
