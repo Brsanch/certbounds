@@ -515,6 +515,10 @@ def test_cells_module_is_generated_from_cells() -> None:
     ).split()
     assert len(d_q3) == 287 and not set(d_q3) & expected
     expected |= set(d_q3)
+    # CB-18: five q = 4 cells from the shortening chain of [[11, 2, 5]]_4 and its direct sums.
+    cb18_q4 = {"q4-n8-k5", "q4-n22-k15", "q4-n22-k16", "q4-n25-k14", "q4-n28-k19"}
+    assert not cb18_q4 & expected
+    expected |= cb18_q4
     assert {ob["cell_id"] for ob in obligations} == expected
     rendered = lean_l3.render_cells_module(obligations)
     assert (REPO_ROOT / lean_l3.CELLS_MODULE_REL).read_text(encoding="utf-8") == rendered

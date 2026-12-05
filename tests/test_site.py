@@ -536,6 +536,9 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
             "q4-n8-k3": 3,
             "q4-n9-k0": 5,
             "q4-n9-k2": 4,
+            # CB-18: shortening chain of [[11, 2, 5]]_4 (L3 lower, L3 Singleton upper).
+            "q4-n9-k4": 3,
+            "q4-n8-k5": 2,
             "q4-n10-k0": 6,
             "q4-n10-k1": 5,
             "q4-n10-k3": 4,
@@ -855,6 +858,20 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         m = re.search(rf'data-cell-id="{cid}"[^>]*>', q4)
         assert m is not None, cid
         assert 'data-trust-level="L3"' in m.group(0), cid
+
+    # Propagated literature uppers set the badge: these q = 3 cells have certified L2 lowers but
+    # their upper is a literature value carried by lengthening/puncturing, so the weakest
+    # recorded trust is L0 and the upper is marked lit.
+    q3 = (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
+    for cid in ("q3-n10-k2", "q3-n11-k3", "q3-n12-k2"):
+        cell = dataset.cells_by_id[cid]
+        assert cell.certified_d_lower_trust == "L2", cid
+        assert weakest_trust_level(cell, dataset.left_to_solve[cid]) == "L0", cid
+        m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', q3)
+        assert m is not None, cid
+        assert 'data-trust-level="L0"' in m.group(0), cid
+        assert '<span class="tier-badge tier-L0"' in m.group(1), cid
+        assert "<sup>lit</sup>" in m.group(1), cid
 
     # No cell with an L3 lower and a theorem-backed upper shows L0.
     for cell in dataset.cells_by_id.values():

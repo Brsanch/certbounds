@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import pytest
+import yaml
 
 from certbounds.certify_cli import main as certify_main
 from certbounds.cli import check_file, collect_repo_files, main as gate_main
@@ -713,7 +714,11 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         "q3-n30-k15 q3-n30-k16 q3-n30-k17 q3-n30-k18 q3-n30-k19 q3-n30-k20 "
     ).split()
     assert len(d_q3) == 287 and not set(d_q3) & l3_singleton_cells
-    assert seen_l3 == l3_singleton_cells | q2_lower | set(c_q4) | set(d_q3)
+    # CB-18: L3 Singleton uppers on the five q = 4 cells populated by the shortening chain of
+    # [[11, 2, 5]]_4 and its direct sums.
+    cb18_q4 = {"q4-n8-k5", "q4-n22-k15", "q4-n22-k16", "q4-n25-k14", "q4-n28-k19"}
+    assert not cb18_q4 & (l3_singleton_cells | set(c_q4))
+    assert seen_l3 == l3_singleton_cells | q2_lower | set(c_q4) | set(d_q3) | cb18_q4
     # q = 2: the 268 nodes of the qubit replay (7 Lean seeds + 261 derived) are L3; the 60
     # trivial diagonal cells keep their L2 d >= 1 records.
     q2_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q2-")}
@@ -724,6 +729,9 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     # Item C: 22 more q = 4 replay nodes whose whole chain is L3.
     c_l3 = {"q4-n5-k0", "q4-n6-k2", "q4-n6-k3", "q4-n6-k4", "q4-n7-k2", "q4-n7-k3", "q4-n7-k4", "q4-n8-k2", "q4-n8-k3", "q4-n8-k4", "q4-n9-k2", "q4-n9-k4", "q4-n10-k4", "q4-n11-k4", "q4-n12-k7", "q4-n12-k8", "q4-n13-k7", "q4-n13-k8", "q4-n15-k0", "q4-n16-k0", "q4-n18-k0", "q4-n22-k0"}
     assert len(c_l3) == 22
+    # CB-18: q4-n9-k4 (already in c_l3) rises to d >= 3 and q4-n8-k5 d >= 2 is new; both are
+    # F4-linear replay nodes whose chain starts at the Lean seed q4-n11-k3.
+    c_l3 = c_l3 | {"q4-n8-k5"}
     # L3 lower bounds: the 64 nodes of the q = 4 F4-linear replay (5 seeds + 59 derived).
     assert seen_l3_lower - q2_l3_lower - c_l3 == {"q4-n2-k0", "q4-n3-k0", "q4-n3-k1", "q4-n4-k0", "q4-n4-k1", "q4-n5-k1", "q4-n6-k0", "q4-n6-k1", "q4-n7-k0", "q4-n7-k1", "q4-n8-k0", "q4-n8-k1", "q4-n9-k0", "q4-n9-k1", "q4-n9-k3", "q4-n10-k1", "q4-n10-k2", "q4-n10-k3", "q4-n11-k0", "q4-n11-k1", "q4-n11-k2", "q4-n11-k3", "q4-n12-k1", "q4-n12-k3", "q4-n13-k3", "q4-n14-k3", "q4-n15-k3", "q4-n16-k3", "q4-n17-k3", "q4-n18-k3", "q4-n19-k3", "q4-n20-k3", "q4-n21-k3", "q4-n22-k3", "q4-n23-k3", "q4-n24-k3", "q4-n25-k3", "q4-n26-k3", "q4-n27-k3", "q4-n28-k3", "q4-n29-k3", "q4-n30-k3"}
     for claim_id, claim in claims.items():
@@ -936,3 +944,29 @@ def test_m3_cli_script_smoke() -> None:
         check=False,
     )
     assert proc.returncode == 0, proc.stderr
+
+
+def _certified(cell_id: str) -> dict:
+    q, n, k = (int(x[1:]) for x in cell_id.split("-"))
+    path = CELLS_DIR / f"q={q:02d}" / f"n={n:04d}" / f"k={k:04d}.yaml"
+    return yaml.safe_load(path.read_text(encoding="utf-8"))["certified"]
+
+
+def test_q4_k1_row_and_small_k0_values_are_pinned() -> None:
+    """The q = 4 k = 1 row carries [[13, 1, 6]]_4 forward; the k = 0 puncturings and the small
+    Lean-seeded rows are pinned by value and trust (the seeds [[13, 1, 6]]_4 and [[14, 0, 7]]_4 are
+    L2 stabilizer + LRAT certificates, so their descendants stay L2)."""
+    seed = _certified("q4-n13-k1")["d_lower"]
+    assert (seed["value"], seed["trust_level"], seed["certificate"]["certificate_kind"]) == (6, "L2", "stabilizer_and_lrat")
+    for n in range(14, 31):
+        low = _certified(f"q4-n{n}-k1")["d_lower"]
+        assert (low["value"], low["trust_level"], low["certificate"]["certificate_kind"]) == (
+            6, "L2", "propagation_step"), n
+    for cid, value in (("q4-n13-k0", 6), ("q4-n12-k0", 5)):
+        low = _certified(cid)["d_lower"]
+        assert (low["value"], low["trust_level"], low["scope"]["distance_mode"]) == (value, "L2", "pure"), cid
+        assert low["certificate"]["propagation"]["rule"] == "puncturing", cid
+    for cid, value in (("q4-n2-k0", 2), ("q4-n3-k0", 2), ("q4-n3-k1", 2), ("q4-n4-k0", 3)):
+        cert = _certified(cid)
+        assert (cert["d_lower"]["value"], cert["d_lower"]["trust_level"]) == (value, "L3"), cid
+        assert (cert["d_upper"]["value"], cert["d_upper"]["trust_level"]) == (value, "L3"), cid

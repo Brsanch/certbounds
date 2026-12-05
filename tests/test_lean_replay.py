@@ -54,15 +54,19 @@ def _check(graph: lean_replay.ReplayGraph, cells: dict[str, Any]) -> list[str]:
 def test_replay_graph_matches_recorded_propagation_chains() -> None:
     graph = _graph()
     assert graph.problems == []
-    assert len(graph.nodes) == 64
+    assert len(graph.nodes) == 65
     derived = [n for n in graph.nodes.values() if n.rule is not None]
     seeds = [n for n in graph.nodes.values() if n.seed_decl is not None]
-    assert len(derived) == 59
+    assert len(derived) == 60
     assert {n.cell_id for n in seeds} == {"q4-n11-k3", "q4-n9-k1", "q4-n11-k2", "q4-n4-k0", "q4-n2-k0"}
     by_cell = {n.cell_id: n for n in graph.nodes.values()}
     # Item B: pure k = 0 puncturing and shortening of the Lean seed [[4, 0, 3]]_4.
     assert (by_cell["q4-n3-k0"].rule, by_cell["q4-n3-k0"].d) == ("puncturing", 2)
     assert (by_cell["q4-n3-k1"].rule, by_cell["q4-n3-k1"].d) == ("shortening", 2)
+    # CB-18: shortening of the pure-to-4 node [[10, 3, 4]]_4 (puncturing of [[11, 3, 5]]_4).
+    assert (by_cell["q4-n10-k3"].rule, by_cell["q4-n10-k3"].d) == ("puncturing", 4)
+    assert (by_cell["q4-n9-k4"].rule, by_cell["q4-n9-k4"].parent, by_cell["q4-n9-k4"].d) == ("shortening", "q4_n10_k3", 3)
+    assert (by_cell["q4-n8-k5"].rule, by_cell["q4-n8-k5"].parent, by_cell["q4-n8-k5"].d) == ("shortening", "q4_n9_k4", 2)
     assert _check(graph, _cells()) == []
 
 
