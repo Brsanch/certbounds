@@ -24,6 +24,7 @@ from typing import Any, Collection, Mapping
 
 import yaml
 
+from certbounds.semantics import is_subfamily_of
 from certbounds.propagation import (
     DIRECT_SUM_RULE,
     load_cells_from_directories,
@@ -159,14 +160,19 @@ def compute_derived_lower_bounds(
             return
         purer = False
         if existing_lower is not None and existing_lower["value"] == value:
-            old_rank = _FAMILY_RANK.get((existing_lower.get("scope") or {}).get("code_family"), 0)
-            new_rank = _FAMILY_RANK.get(fam_d, 0)
+            old_fam = (existing_lower.get("scope") or {}).get("code_family")
             old_purity = recorded_purity.get(child_cid)
-            purer = (old_purity is not None and pure_to > old_purity and new_rank >= old_rank
+            same_or_narrower = fam_d == old_fam or is_subfamily_of(fam_d, old_fam)
+            purer = (old_purity is not None and pure_to > old_purity and same_or_narrower
                      and existing_lower.get("trust_level") == "L2"
                      and (existing_lower.get("certificate") or {}).get("certificate_kind") == "propagation_step")
-            if old_rank >= new_rank and not purer:
+            # At equal value only a strictly narrower family (e.g. additive -> F_q-linear) or a
+            # needed purity rewrite replaces the recorded bound; an unrelated family label
+            # (e.g. graph_state seeds) is never replaced.
+            if not ((same_or_narrower and fam_d != old_fam) or purer):
                 return
+            if existing_lower.get("trust_level") != "L2":
+                return  # never trade an L3 bound for an L2 step of the same value
         previous = derived.get(child_cid)
         if previous is not None and (
             previous.value > value
@@ -417,11 +423,12 @@ def _insert_lower_into_existing(path: Path, d: "DerivedBound") -> None:
     data = yaml.safe_load(text)
     old_lower = (data.get("certified") or {}).get("d_lower")
     if old_lower is not None:
-        old_rank = _FAMILY_RANK.get((old_lower.get("scope") or {}).get("code_family"), 0)
-        new_rank = _FAMILY_RANK.get(d.family, 0)
-        weaker = old_lower["value"] < d.value or (old_lower["value"] == d.value and old_rank < new_rank)
+        old_fam = (old_lower.get("scope") or {}).get("code_family")
+        narrower = d.family != old_fam and is_subfamily_of(d.family, old_fam)
+        weaker = old_lower["value"] < d.value or (
+            old_lower["value"] == d.value and narrower and old_lower.get("trust_level") == "L2")
         # A same-value purity rewrite replaces only a recorded L2 propagation step.
-        rewrite = (d.purity_rewrite and old_lower["value"] == d.value and old_rank <= new_rank
+        rewrite = (d.purity_rewrite and old_lower["value"] == d.value and (narrower or d.family == old_fam)
                    and old_lower.get("trust_level") == "L2"
                    and (old_lower.get("certificate") or {}).get("certificate_kind") == "propagation_step")
         if not (weaker or rewrite):
@@ -480,9 +487,13 @@ def supersede_lower_entry(path: Path, entry: dict[str, Any], superseded_at: str)
         hidx = next((i for i, l in enumerate(lines) if l.rstrip("\n") == "history:"), None)
         if hidx is None:
             raise RuntimeError(f"{path}: no history key; refusing textual supersede")
-        # append after existing history items
+        # Append after the existing history items, matching their indentation (some
+        # files write the list items at column 0: "history:\n- direction: ...").
+        flush = hidx + 1 < len(lines) and lines[hidx + 1].startswith("- ")
+        if flush:
+            hist_lines = [l[2:] if l.startswith("  ") else l for l in hist_lines]
         j = hidx + 1
-        while j < len(lines) and lines[j].startswith("  "):
+        while j < len(lines) and (lines[j].startswith("  ") or (flush and lines[j].startswith("- "))):
             j += 1
         lines[j:j] = hist_lines
     path.write_text("".join(lines), encoding="utf-8")

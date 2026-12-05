@@ -230,7 +230,8 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     assert idx["totals"]["cells_with_certified_lower"] >= 20
     assert idx["totals"]["cells_with_certified_upper"] >= 15
     assert idx["totals"]["cells_exact_certified"] >= 11
-    assert idx["totals"]["cells_claimed_only"] >= 2
+    # The former claimed-only q=3 cells (q3-n11-k0, q3-n14-k0) now carry L2 propagated lowers.
+    assert idx["totals"]["cells_claimed_only"] == 0
     assert idx["totals"]["papers_total"] == len(load_site_dataset(REPO_ROOT).papers)
     assert sum(1 for pb in load_site_dataset(REPO_ROOT).papers if pb.entry_kind == "scored") == expected_papers >= 2
     assert idx["totals"]["claims_total"] == expected_claims >= 16
@@ -448,9 +449,10 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     assert "imported_baseline" not in drawer_12_4
     assert "quant-ph/9703048" in drawer_12_4
 
-    # q3-n11-k0: claimed-only with paper_claim provenance (no codetables_import source_type)
+    # q3-n11-k0: paper_claim provenance (no codetables_import source_type); its lower is now the
+    # L2 direct sum [[4,0,3]]_3 + [[7,0,4]]_3 and the literature upper stays uncertified.
     drawer_8_0 = (out_dir / "cells" / "q3-n11-k0" / "index.html").read_text(encoding="utf-8")
-    assert "UNCERTIFIED (CLAIMED L0 ONLY)" in drawer_8_0
+    assert "CERTIFIED d &ge; 3 (L2) &middot; UPPER UNCERTIFIED" in drawer_8_0
     assert "Left-to-solve status" in drawer_8_0
     assert "codetables_import" not in drawer_8_0
 
@@ -504,6 +506,11 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
             "q3-n7-k0": 4,
             "q3-n9-k0": 5,
             "q3-n10-k0": 6,
+            # Item D: L2 lowers propagated from the certified k = 0 anchors meet the L3 Singleton
+            # (or the L2 LP Farkas upper at q3-n8-k0).
+            "q3-n3-k1": 2, "q3-n4-k1": 2, "q3-n4-k2": 2, "q3-n5-k1": 3, "q3-n5-k2": 2, "q3-n6-k1": 3,
+            "q3-n6-k3": 2, "q3-n6-k4": 2, "q3-n7-k2": 3, "q3-n7-k3": 3, "q3-n7-k4": 2, "q3-n8-k0": 4,
+            "q3-n8-k1": 4, "q3-n8-k2": 4, "q3-n8-k3": 3, "q3-n9-k1": 5, "q3-n9-k2": 4, "q3-n10-k1": 5,
             "q4-n9-k1": 5,
             "q4-n11-k2": 5,
             "q4-n11-k3": 5,
@@ -876,20 +883,20 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         assert table_at != -1
         assert table_at < details_at, f"q={q} <table> must precede <details> in the DOM"
 
-    # (a) q=3: L2 certified upper.  With pure k = 0 puncturing the displayed lower is the
-    # literature value punctured from the next k = 0 claim (q3-n9-k0 5, q3-n13-k0 6 and
-    # q3-n14-k0 7 in the cited paper), so the weakest recorded side is that literature lower.
+    # (a) q=3: L2 certified upper; the lower is the L2 propagated bound from the certified
+    # k = 0 anchors (pure k = 0 puncturing of [[9,0,5]]_3 and [[14,0,>=6]]_3, and the direct
+    # sum [[6,0,4]]_3 + [[6,0,4]]_3), so the badge is L2.
     q3 = (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
-    for cid, lit_lower in (("q3-n8-k0", 4), ("q3-n12-k0", 4), ("q3-n13-k0", 5)):
+    for cid, lower in (("q3-n8-k0", 4), ("q3-n12-k0", 4), ("q3-n13-k0", 5)):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_solve[cid]
-        assert problem.d_lower.kind == "literature" and problem.d_lower.value == lit_lower, cid
-        assert "puncturing" in problem.d_lower.basis
+        assert problem.d_lower.kind == "certified" and problem.d_lower.value == lower, cid
+        assert cell.certified_d_lower_trust == "L2"
         assert problem.d_upper.kind == "certified"
-        assert weakest_trust_level(cell, problem) == "L0", cid
+        assert weakest_trust_level(cell, problem) == "L2", cid
         m = re.search(rf'data-cell-id="{cid}"[^>]*>', q3)
         assert m is not None, cid
-        assert 'data-trust-level="L0"' in m.group(0), cid
+        assert 'data-trust-level="L2"' in m.group(0), cid
     for cid in ("q3-n11-k0", "q3-n14-k0"):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_solve[cid]
@@ -922,8 +929,10 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         upper = re.search(r'<span class="cell-upper">(.*?)</span>', snippet)
         assert upper is not None, cid
         assert "<sup>lit</sup>" not in upper.group(1), cid
-        # A literature lower is recorded trust L0 and sets the badge; otherwise the L3 upper does.
-        expected_badge = "L0" if problem.d_lower.kind == "literature" else "L3"
+        # The weakest recorded side sets the badge: a literature lower (L0), a certified lower
+        # (its trust), else the L3 upper.
+        expected_badge = ("L0" if problem.d_lower.kind == "literature"
+                          else dataset.cells_by_id[cid].certified_d_lower_trust if problem.d_lower.kind == "certified" else "L3")
         assert f'data-trust-level="{expected_badge}"' in snippet, cid
 
 
@@ -1682,11 +1691,11 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(tmp_path: Path) -> 
     assert "official record claimed" not in cell_12_4_desc
     assert "official record certified 4 &lt;= d &lt;= 5" in cell_12_4_desc
 
-    # A still-uncertified claimed-only cell must never call L0 an official record
-    # q4-n14-k0 now has a certified L2 lower bound, so use q3-n11-k0 (claimed-only).
+    # An L0 claim is never called an official record. No claimed-only cell remains
+    # (q3-n11-k0 now has an L2 lower), so check its certified-lower description.
     cell_14_0_html = (out_dir / "q3" / "n11" / "k0" / "index.html").read_text(encoding="utf-8")
     cell_14_0_desc = _extract_meta(cell_14_0_html, "name", "description") or ""
-    assert "official record uncertified (no L2/L3 certificate)" in cell_14_0_desc
+    assert "official record certified d &gt;= 3 (L2), upper uncertified" in cell_14_0_desc
     assert "official record claimed" not in cell_14_0_desc
 
     # Propagation parent link in a derived cell page uses pretty URL (not legacy /cells/)

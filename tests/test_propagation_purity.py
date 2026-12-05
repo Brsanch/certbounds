@@ -310,3 +310,47 @@ def test_promoted_replay_keeps_the_purity_of_its_superseded_step():
     purity = {}
     validate_propagation_graph(cells, lower_purity_out=purity)
     assert purity["q2-n6-k2"] == 1
+
+
+def test_textual_supersede_appends_to_a_column_zero_history_list(tmp_path):
+    import yaml
+
+    from certbounds.propagation_backfill import supersede_lower_entry
+
+    lower = bound(2, parent="q2-n7-k2", rule="puncturing")
+    upper = {"value": 3, "trust_level": "L2",
+             "scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": [],
+                       "proves": "placeholder text for an upper bound entry"}}
+    text = yaml.safe_dump({"cell_id": "q2-n6-k2", "certified": {"d_lower": lower}}, sort_keys=False)
+    text += "history:\n- direction: upper\n  superseded_at: '2026-12-04T00:00:00Z'\n  bound:\n"
+    text += "".join("    " + line + "\n" for line in yaml.safe_dump(upper, sort_keys=False).splitlines())
+    text += "disputes: []\n"
+    path = tmp_path / "cell.yaml"
+    path.write_text(text, encoding="utf-8")
+    supersede_lower_entry(path, {**lower, "value": 3}, "2026-12-05T00:00:00Z")
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert data["certified"]["d_lower"]["value"] == 3
+    assert [(h["direction"], h["bound"]["value"]) for h in data["history"]] == [("upper", 3), ("lower", 2)]
+    assert data["disputes"] == []
+
+
+def test_backfill_never_replaces_a_seed_with_an_unrelated_family(monkeypatch, tmp_path):
+    # A graph_state seed of the same value as a derived fq_linear step stays (q3-n5-k1 is an
+    # unrelated L3 bystander).
+    graph_seed = {"value": 3, "trust_level": "L2",
+                  "scope": {"code_family": "graph_state", "distance_mode": "pure", "assumptions": []}}
+    l3 = {"value": 2, "trust_level": "L3",
+          "scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []},
+          "certificate": {"certificate_kind": "lean_theorem", "lean_decl": "CertBounds.Replay.q3_n5_k1_d_lower"}}
+    linear = {"value": 4, "trust_level": "L2",
+              "scope": {"code_family": "fq_linear_stabilizer", "distance_mode": "pure", "assumptions": []}}
+    cells = {"q3-n6-k0": ("q3-n6-k0.yaml", {"cell_id": "q3-n6-k0", "parameters": {"q": 3, "n": 6, "k": 0},
+                                             "certified": {"d_lower": linear}}),
+             "q3-n5-k0": ("q3-n5-k0.yaml", {"cell_id": "q3-n5-k0", "parameters": {"q": 3, "n": 5, "k": 0},
+                                             "certified": {"d_lower": graph_seed}}),
+             "q3-n5-k1": ("q3-n5-k1.yaml", {"cell_id": "q3-n5-k1", "parameters": {"q": 3, "n": 5, "k": 1},
+                                             "certified": {"d_lower": l3}})}
+    monkeypatch.setattr("certbounds.propagation_backfill.load_cells_from_directories",
+                        lambda *args, **kwargs: (cells, []))
+    derived = {d.cell_id: d for d in compute_derived_lower_bounds(tmp_path, n_max=6, rules=["puncturing"])}
+    assert "q3-n5-k0" not in derived  # pure k = 0 puncturing gives 3 = the graph_state seed

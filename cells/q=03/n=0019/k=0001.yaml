@@ -1,0 +1,52 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q3-n19-k1
+parameters:
+  q: 3
+  n: 19
+  k: 1
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 6
+    trust_level: L2
+    verification_id: prop:lengthen-q3-n18-k1-to-q3-n19-k1
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q3-n18-k1 yields
+        degenerate fq_linear_stabilizer [[19, 1, >=6]]_3; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q3-n18-k1
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-04T00:00:00Z'
+  d_upper:
+    value: 10
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q3_n19_k1_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
+        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[19, 1]]_3 gives d <= 10.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q3_n19_k1_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
+history: []
+disputes: []

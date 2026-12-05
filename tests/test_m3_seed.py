@@ -677,7 +677,43 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         "q4-n30-k19 q4-n30-k20 q4-n30-k21 q4-n30-k22 "
     ).split()
     assert len(c_q4) == 137 and not set(c_q4) & l3_singleton_cells
-    assert seen_l3 == l3_singleton_cells | q2_lower | set(c_q4)
+    # Item D: L3 Singleton uppers on the 287 q = 3 cells populated by the backfill.
+    d_q3 = (
+        "q3-n3-k1 q3-n4-k1 q3-n4-k2 q3-n5-k1 q3-n5-k2 q3-n6-k1 q3-n6-k2 q3-n6-k3 q3-n6-k4 q3-n7-k1 "
+        "q3-n7-k2 q3-n7-k3 q3-n7-k4 q3-n8-k1 q3-n8-k3 q3-n8-k4 q3-n9-k1 q3-n9-k4 q3-n9-k5 q3-n10-k1 "
+        "q3-n10-k2 q3-n10-k5 q3-n10-k6 q3-n11-k1 q3-n11-k3 q3-n11-k6 q3-n12-k1 q3-n12-k2 q3-n12-k5 "
+        "q3-n12-k6 q3-n12-k7 q3-n12-k8 q3-n13-k1 q3-n13-k4 q3-n13-k5 q3-n13-k6 q3-n13-k7 q3-n13-k8 "
+        "q3-n14-k1 q3-n14-k3 q3-n14-k4 q3-n14-k5 q3-n14-k6 q3-n14-k7 q3-n14-k8 q3-n15-k1 q3-n15-k2 "
+        "q3-n15-k3 q3-n15-k4 q3-n15-k5 q3-n15-k6 q3-n15-k7 q3-n15-k8 q3-n15-k9 q3-n16-k0 q3-n16-k1 "
+        "q3-n16-k2 q3-n16-k3 q3-n16-k4 q3-n16-k5 q3-n16-k6 q3-n16-k7 q3-n16-k8 q3-n16-k9 q3-n16-k10 "
+        "q3-n17-k0 q3-n17-k1 q3-n17-k2 q3-n17-k3 q3-n17-k4 q3-n17-k5 q3-n17-k6 q3-n17-k7 q3-n17-k8 "
+        "q3-n17-k9 q3-n17-k10 q3-n18-k0 q3-n18-k1 q3-n18-k2 q3-n18-k3 q3-n18-k4 q3-n18-k5 q3-n18-k6 "
+        "q3-n18-k7 q3-n18-k8 q3-n18-k9 q3-n18-k10 q3-n18-k11 q3-n18-k12 q3-n19-k0 q3-n19-k1 q3-n19-k2 "
+        "q3-n19-k3 q3-n19-k4 q3-n19-k5 q3-n19-k6 q3-n19-k7 q3-n19-k8 q3-n19-k9 q3-n19-k10 q3-n19-k11 "
+        "q3-n19-k12 q3-n20-k0 q3-n20-k1 q3-n20-k2 q3-n20-k3 q3-n20-k4 q3-n20-k5 q3-n20-k6 q3-n20-k7 "
+        "q3-n20-k8 q3-n20-k9 q3-n20-k10 q3-n20-k11 q3-n20-k12 q3-n21-k0 q3-n21-k1 q3-n21-k2 q3-n21-k3 "
+        "q3-n21-k4 q3-n21-k5 q3-n21-k6 q3-n21-k7 q3-n21-k8 q3-n21-k9 q3-n21-k10 q3-n21-k11 q3-n21-k12 "
+        "q3-n21-k13 q3-n22-k0 q3-n22-k1 q3-n22-k2 q3-n22-k3 q3-n22-k4 q3-n22-k5 q3-n22-k6 q3-n22-k7 "
+        "q3-n22-k8 q3-n22-k9 q3-n22-k10 q3-n22-k11 q3-n22-k12 q3-n22-k13 q3-n22-k14 q3-n23-k0 q3-n23-k1 "
+        "q3-n23-k2 q3-n23-k3 q3-n23-k4 q3-n23-k5 q3-n23-k6 q3-n23-k7 q3-n23-k8 q3-n23-k9 q3-n23-k10 "
+        "q3-n23-k11 q3-n23-k12 q3-n23-k13 q3-n23-k14 q3-n24-k0 q3-n24-k1 q3-n24-k2 q3-n24-k3 q3-n24-k4 "
+        "q3-n24-k5 q3-n24-k6 q3-n24-k7 q3-n24-k8 q3-n24-k9 q3-n24-k10 q3-n24-k11 q3-n24-k12 q3-n24-k13 "
+        "q3-n24-k14 q3-n24-k15 q3-n24-k16 q3-n25-k0 q3-n25-k1 q3-n25-k2 q3-n25-k3 q3-n25-k4 q3-n25-k5 "
+        "q3-n25-k6 q3-n25-k7 q3-n25-k8 q3-n25-k9 q3-n25-k10 q3-n25-k11 q3-n25-k12 q3-n25-k13 q3-n25-k14 "
+        "q3-n25-k15 q3-n25-k16 q3-n26-k0 q3-n26-k1 q3-n26-k2 q3-n26-k3 q3-n26-k4 q3-n26-k5 q3-n26-k6 "
+        "q3-n26-k7 q3-n26-k8 q3-n26-k9 q3-n26-k10 q3-n26-k11 q3-n26-k12 q3-n26-k13 q3-n26-k14 q3-n26-k15 "
+        "q3-n26-k16 q3-n27-k0 q3-n27-k1 q3-n27-k2 q3-n27-k3 q3-n27-k4 q3-n27-k5 q3-n27-k6 q3-n27-k7 "
+        "q3-n27-k8 q3-n27-k9 q3-n27-k10 q3-n27-k11 q3-n27-k12 q3-n27-k13 q3-n27-k14 q3-n27-k15 q3-n27-k16 "
+        "q3-n27-k17 q3-n28-k0 q3-n28-k1 q3-n28-k2 q3-n28-k3 q3-n28-k4 q3-n28-k5 q3-n28-k6 q3-n28-k7 "
+        "q3-n28-k8 q3-n28-k9 q3-n28-k10 q3-n28-k11 q3-n28-k12 q3-n28-k13 q3-n28-k14 q3-n28-k15 q3-n28-k16 "
+        "q3-n28-k17 q3-n28-k18 q3-n29-k0 q3-n29-k1 q3-n29-k2 q3-n29-k3 q3-n29-k4 q3-n29-k5 q3-n29-k6 "
+        "q3-n29-k7 q3-n29-k8 q3-n29-k9 q3-n29-k10 q3-n29-k11 q3-n29-k12 q3-n29-k13 q3-n29-k14 q3-n29-k15 "
+        "q3-n29-k16 q3-n29-k17 q3-n29-k18 q3-n30-k0 q3-n30-k1 q3-n30-k2 q3-n30-k3 q3-n30-k4 q3-n30-k5 "
+        "q3-n30-k6 q3-n30-k7 q3-n30-k8 q3-n30-k9 q3-n30-k10 q3-n30-k11 q3-n30-k12 q3-n30-k13 q3-n30-k14 "
+        "q3-n30-k15 q3-n30-k16 q3-n30-k17 q3-n30-k18 q3-n30-k19 q3-n30-k20 "
+    ).split()
+    assert len(d_q3) == 287 and not set(d_q3) & l3_singleton_cells
+    assert seen_l3 == l3_singleton_cells | q2_lower | set(c_q4) | set(d_q3)
     # q = 2: the 268 nodes of the qubit replay (7 Lean seeds + 261 derived) are L3; the 60
     # trivial diagonal cells keep their L2 d >= 1 records.
     q2_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q2-")}
@@ -826,17 +862,25 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         assert prior[0]["value"] == n_ex // 2 + 1
 
     # Nonexistence lengths settled by an L2 LP Farkas dual: certified d_upper only (no known d_lower).
-    for n_lp, d_up in ((8, 4), (12, 6), (13, 6)):
+    # Item D adds L2 propagated lowers from the certified k = 0 anchors (pure k = 0
+    # puncturing / direct sum): q3-n8-k0 >= 4 (exact), q3-n12-k0 >= 4, q3-n13-k0 >= 5.
+    for n_lp, d_up, d_lo, rule in ((8, 4, 4, "puncturing"), (12, 6, 4, "direct_sum"), (13, 6, 5, "puncturing")):
         cell = cells[f"q3-n{n_lp}-k0"]
-        assert set(cell["certified"]) == {"d_upper"}
+        assert set(cell["certified"]) == {"d_lower", "d_upper"}
+        lower = cell["certified"]["d_lower"]
+        assert (lower["value"], lower["trust_level"], lower["scope"]["distance_mode"]) == (d_lo, "L2", "pure")
+        assert lower["certificate"]["propagation"]["rule"] == rule
         assert cell["certified"]["d_upper"]["value"] == d_up
         assert cell["certified"]["d_upper"]["trust_level"] == "L2"
         assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
         assert cell["claimed"]["d_upper"]["value"] == d_up
-    # Not settled by the LP: still claimed only.
-    for n_no, d_up in ((11, 5), (14, 7)):
+    # Not settled by the LP: the upper is still claimed only (no Singleton upper is recorded,
+    # the literature ceiling is tighter); Item D gives them L2 propagated lowers.
+    for n_no, d_up, d_lo in ((11, 5, 3), (14, 7, 6)):
         cell = cells[f"q3-n{n_no}-k0"]
-        assert "certified" not in cell
+        assert set(cell["certified"]) == {"d_lower"}
+        assert cell["certified"]["d_lower"]["value"] == d_lo
+        assert cell["certified"]["d_lower"]["trust_level"] == "L2"
         assert cell["claimed"]["d_upper"]["value"] == d_up
         assert cell["claimed"]["d_upper"]["scope"]["distance_mode"] == "pure"
     # n=15 has certified d_lower but the AME(15, 3) upper bound remains uncertified

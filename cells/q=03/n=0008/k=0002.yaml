@@ -7,6 +7,27 @@ parameters:
   k: 2
 default_family: additive_stabilizer
 certified:
+  d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: prop:shorten-q3-n9-k1-to-q3-n8-k2
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified shortening (lower) propagation from CI-certified premise cell q3-n9-k1 yields degenerate
+        fq_linear_stabilizer [[8, 2, >=4]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: shortening
+        direction: lower
+        parent_cell_id: q3-n9-k1
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-04T00:00:00Z'
   d_upper:
     value: 4
     trust_level: L3
