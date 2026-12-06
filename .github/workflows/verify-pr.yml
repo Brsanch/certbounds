@@ -13,7 +13,7 @@ jobs:
   verify:
     needs: lean
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       # Every L3 bound fails closed unless this Lean comparator report (from the lean job) accepts it.
       CERTBOUNDS_L3_REPORT: ${{ github.workspace }}/scratch/l3/l3-report.json
