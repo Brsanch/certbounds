@@ -12,10 +12,51 @@ claimed:
     trust_level: L0
     source_type: paper_claim
     sources:
+    - arxiv: quant-ph/9703048
+      title: Nonbinary quantum codes
+      authors:
+      - Eric M. Rains
+      year: 1997
+      accessed: '2026-12-05'
+      credit_note: Theorem 13; ((6, 1, 4))_alpha for all alpha > 1
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over
+        F_9)
+    - arxiv: '1306.2879'
+      title: Absolutely Maximally Entangled Qudit Graph States
+      authors:
+      - Wolfram Helwig
+      year: 2013
+      accessed: '2026-12-05'
+      credit_note: Section 4.1 (qubit AME graph states of Fig. 2 are AME for any prime dimension) and
+        Section 4.3 (tensor products for composite dimension)
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Section VI-B (from Hermitian self-dual [6, 3, 4]_9)
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Table 2, family n+k=6 (lower entry); construction credited in the table to an earlier
+        source
     - doi: 10.5281/zenodo.24603361
       repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
       commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
-      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME States
+      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME
+        States
       authors:
       - Bryan Sanchez
       year: 2026
@@ -24,7 +65,8 @@ claimed:
     scope:
       code_family: graph_state
       distance_mode: pure
-      proves: Stabilizer AME(6, 3) = [[6, 0, 4]]_3 loopless qutrit graph state.
+      proves: Stabilizer AME(6, 3) = [[6, 0, 4]]_3 loopless qutrit graph state. Also stated in arXiv:quant-ph/9703048,
+        arXiv:0801.3773, arXiv:1306.2879, arXiv:1502.05267, arXiv:1907.07733 (literature-cited, not certified).
   d_upper:
     value: 4
     trust_level: L0
@@ -36,7 +78,8 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies
+        2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure
@@ -50,8 +93,9 @@ certified:
       code_family: graph_state
       distance_mode: pure
       assumptions: []
-      proves: Explicit loopless F_3 graph-state stabilizer [I_6 | Gamma] of F_3-rank 6 (k=0, pure) with pinned qecc-dist-cnf-v1.2
-        CNF and cake_lpr-verified LRAT proof that no nonzero stabilizer operator has weight <= 3, certifying AME(6, 3).
+      proves: Explicit loopless F_3 graph-state stabilizer [I_6 | Gamma] of F_3-rank 6 (k=0, pure) with
+        pinned qecc-dist-cnf-v1.2 CNF and cake_lpr-verified LRAT proof that no nonzero stabilizer operator
+        has weight <= 3, certifying AME(6, 3).
     certificate:
       certificate_kind: stabilizer_and_lrat
       artifact_id: sha256:269a3a56c36467e5a9e63825be94c503e439c24922c6f629dc54638e0d3bfc13
@@ -73,8 +117,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: >-
-        Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[6, 0]]_3 gives pure d <= 4.
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[6, 0]]_3
+        gives pure d <= 4.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -96,8 +141,8 @@ history:
       distance_mode: pure
       assumptions: []
       proves: CI-regenerated graph_state_selfdual_v1 class-existence CNF for [[6, 0, 5]]_3 plus a cake_lpr-verified
-        UNSAT LRAT proof, so no additive stabilizer (equivalently, no graph-state) code of distance >= 5 exists,
-        certifying d_upper = 4.
+        UNSAT LRAT proof, so no additive stabilizer (equivalently, no graph-state) code of distance >=
+        5 exists, certifying d_upper = 4.
     certificate:
       certificate_kind: class_nonexistence_lrat
       artifact_id: sha256:98f48f972d716a2f41b848f92e053030299e503849c4293c644d8028a1add339

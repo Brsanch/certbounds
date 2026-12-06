@@ -1,0 +1,32 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q2-n30-k24
+parameters:
+  q: 2
+  n: 30
+  k: 24
+default_family: additive_stabilizer
+claimed:
+  d_upper:
+    value: 2
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:0901.1968#theorem-1-upper-bounds
+    sources:
+    - arxiv: '0901.1968'
+      title: All the stabilizer codes of distance 3
+      authors:
+      - Sixia Yu
+      - Juergen Bierbrauer
+      - Ying Dong
+      - Qing Chen
+      - C. H. Oh
+      year: 2009
+      accessed: '2026-12-05'
+      credit_note: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no
+        [[30,24,3]] stabilizer code
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited upper bound d <= 2 for [[30, 24]]_2 as stated in arXiv:0901.1968; not certified
+        (L0, not rechecked).

@@ -1,0 +1,12 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/0508070
+  title: Nonbinary stabilizer codes over finite fields
+  authors:
+  - Avanti Ketkar
+  - Andreas Klappenecker
+  - Santosh Kumar
+  - Pradeep Kiran Sarvepalli
+  year: 2005
+  accessed: '2026-12-05'

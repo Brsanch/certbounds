@@ -7,6 +7,25 @@ parameters:
   k: 0
 default_family: additive_stabilizer
 claimed:
+  d_lower:
+    value: 5
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:0801.3773#table-6-lower-bounds
+    sources:
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over
+        F_16); F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited lower bound d >= 5 for [[9, 0]]_4 as stated in arXiv:0801.3773; not certified
+        (L0, not rechecked).
   d_upper:
     value: 5
     trust_level: L0
@@ -18,7 +37,8 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies
+        2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure
@@ -32,13 +52,11 @@ certified:
       code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: >-
-        Lean 4 kernel-checked F_4-linear pure lower bound d >= 5 for [[9, 0]]_4
-        (CertBounds.F4Linear.LinearPureLowerBound 9 0 5: there is an additive stabilizer code whose stabilizer is closed
-        under multiplication by omega in F_4 and every nonzero element of N(S) has weight >= 5), by the F_4-linear
-        replay (CertBounds.LinearReplay) of the recorded chain subcode q4-n9-k1 -> q4-n9-k0, starting from the
-        F_4-linear seed q4-n9-k1. Lengthening, puncturing, and subcode are proved to preserve omega-closure; standard
-        axioms only.
+      proves: 'Lean 4 kernel-checked F_4-linear pure lower bound d >= 5 for [[9, 0]]_4 (CertBounds.F4Linear.LinearPureLowerBound
+        9 0 5: there is an additive stabilizer code whose stabilizer is closed under multiplication by
+        omega in F_4 and every nonzero element of N(S) has weight >= 5), by the F_4-linear replay (CertBounds.LinearReplay)
+        of the recorded chain subcode q4-n9-k1 -> q4-n9-k0, starting from the F_4-linear seed q4-n9-k1.
+        Lengthening, puncturing, and subcode are proved to preserve omega-closure; standard axioms only.'
     certificate:
       certificate_kind: lean_theorem
       lean_decl: CertBounds.LinearReplay.q4_n9_k0_f4_linear
@@ -56,9 +74,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive
-        stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only)
-        instantiated at [[9, 0]]_4 gives pure d <= 5.
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[9, 0]]_4
+        gives pure d <= 5.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -69,28 +87,27 @@ certified:
         role: system
     verified_at: '2026-12-03T00:00:00Z'
 history:
-  - direction: lower
-    superseded_at: '2026-12-04T15:30:00Z'
-    bound:
-      value: 5
-      trust_level: L2
-      verification_id: prop:subcode-q4-n9-k1-to-q4-n9-k0
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: pure
-        assumptions: []
-        proves: >-
-          Pure k=1 to k=0 subcode propagation from CI-certified pure F_4-linear [[9, 1, 5]]_4 premise cell q4-n9-k1
-          yields pure F_4-linear [[9, 0, >=5]]_4 (AME(9, 4)).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: subcode
-          direction: lower
-          parent_cell_id: q4-n9-k1
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-01T22:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-04T15:30:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:subcode-q4-n9-k1-to-q4-n9-k0
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Pure k=1 to k=0 subcode propagation from CI-certified pure F_4-linear [[9, 1, 5]]_4 premise
+        cell q4-n9-k1 yields pure F_4-linear [[9, 0, >=5]]_4 (AME(9, 4)).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q4-n9-k1
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
 disputes: []

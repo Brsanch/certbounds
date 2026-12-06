@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1708.06298#section-vi-upper-bounds
+source:
+  arxiv: '1708.06298'
+  title: Bounds on absolutely maximally entangled states from shadow inequalities, and the quantum MacWilliams
+    identity
+  authors:
+  - Felix Huber
+  - Christopher Eltschka
+  - Jens Siewert
+  - Otfried Gühne
+  year: 2017
+  accessed: '2026-12-05'
+  locator: Section VI (see per-cell locators)
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q3-n8-k0
+  - q3-n12-k0
+  - q3-n13-k0
+  - q3-n14-k0
+  - q3-n16-k0
+  - q3-n17-k0
+  - q3-n19-k0
+  - q3-n21-k0
+  - q3-n23-k0
+  - q4-n12-k0
+  - q4-n16-k0
+  - q4-n20-k0
+  - q4-n24-k0
+  - q4-n25-k0
+  - q4-n26-k0
+  - q4-n28-k0
+  - q4-n29-k0
+  - q4-n30-k0
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: 'As stated in Section VI of arXiv:1708.06298: no code exceeds the listed d (d_upper) for each
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Section VI: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 18 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

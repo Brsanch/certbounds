@@ -1,0 +1,63 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q2-n16-k11
+parameters:
+  q: 2
+  n: 16
+  k: 11
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 2
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-lower-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=16, column k=11
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited lower bound d >= 2 for [[16, 11]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).
+  d_upper:
+    value: 2
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-upper-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=16, column k=11
+    - arxiv: '0901.1968'
+      title: All the stabilizer codes of distance 3
+      authors:
+      - Sixia Yu
+      - Juergen Bierbrauer
+      - Ying Dong
+      - Qing Chen
+      - C. H. Oh
+      year: 2009
+      accessed: '2026-12-05'
+      credit_note: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no
+        [[16,11,3]] stabilizer code
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited upper bound d <= 2 for [[16, 11]]_2 as stated in arXiv:quant-ph/9608006,
+        arXiv:0901.1968; not certified (L0, not rechecked).

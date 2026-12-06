@@ -12,10 +12,35 @@ claimed:
     trust_level: L0
     source_type: paper_claim
     sources:
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over
+        F_9)
+    - arxiv: '1306.2879'
+      title: Absolutely Maximally Entangled Qudit Graph States
+      authors:
+      - Wolfram Helwig
+      year: 2013
+      accessed: '2026-12-05'
+      credit_note: Section 4.1 (qubit AME graph states of Fig. 2 are AME for any prime dimension) and
+        Section 4.3 (tensor products for composite dimension)
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Theorem 12 ([[n, n-2, 2]]_q for all n >= 2 when q is odd or divisible by 4)
     - doi: 10.5281/zenodo.24603361
       repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
       commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
-      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME States
+      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME
+        States
       authors:
       - Bryan Sanchez
       year: 2026
@@ -24,7 +49,8 @@ claimed:
     scope:
       code_family: graph_state
       distance_mode: pure
-      proves: Stabilizer AME(2, 3) = [[2, 0, 2]]_3 loopless qutrit graph state.
+      proves: Stabilizer AME(2, 3) = [[2, 0, 2]]_3 loopless qutrit graph state. Also stated in arXiv:0801.3773,
+        arXiv:1306.2879, arXiv:1502.05267 (literature-cited, not certified).
   d_upper:
     value: 2
     trust_level: L0
@@ -36,7 +62,8 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies
+        2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure
@@ -50,8 +77,9 @@ certified:
       code_family: graph_state
       distance_mode: pure
       assumptions: []
-      proves: Explicit loopless F_3 graph-state stabilizer [I_2 | Gamma] of F_3-rank 2 (k=0, pure) with pinned qecc-dist-cnf-v1.2
-        CNF and cake_lpr-verified LRAT proof that no nonzero stabilizer operator has weight <= 1, certifying AME(2, 3).
+      proves: Explicit loopless F_3 graph-state stabilizer [I_2 | Gamma] of F_3-rank 2 (k=0, pure) with
+        pinned qecc-dist-cnf-v1.2 CNF and cake_lpr-verified LRAT proof that no nonzero stabilizer operator
+        has weight <= 1, certifying AME(2, 3).
     certificate:
       certificate_kind: stabilizer_and_lrat
       artifact_id: sha256:9b5eedbbf021b122ad3d9fa305183375cb8032739b04a3078f9de37365acea3c
@@ -73,8 +101,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: >-
-        Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[2, 0]]_3 gives pure d <= 2.
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[2, 0]]_3
+        gives pure d <= 2.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -96,8 +125,8 @@ history:
       distance_mode: pure
       assumptions: []
       proves: CI-regenerated graph_state_selfdual_v1 class-existence CNF for [[2, 0, 3]]_3 plus a cake_lpr-verified
-        UNSAT LRAT proof, so no additive stabilizer (equivalently, no graph-state) code of distance >= 3 exists,
-        certifying d_upper = 2.
+        UNSAT LRAT proof, so no additive stabilizer (equivalently, no graph-state) code of distance >=
+        3 exists, certifying d_upper = 2.
     certificate:
       certificate_kind: class_nonexistence_lrat
       artifact_id: sha256:2a6d5b9eb9fb725b6b952afbe583e8a8e27fe0f7080b390704a028be2c7d3881

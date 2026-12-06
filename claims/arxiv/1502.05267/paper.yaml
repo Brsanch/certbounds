@@ -1,0 +1,10 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '1502.05267'
+  title: Quantum MDS Codes over Small Fields
+  authors:
+  - Markus Grassl
+  - Martin Roetteler
+  year: 2015
+  accessed: '2026-12-05'

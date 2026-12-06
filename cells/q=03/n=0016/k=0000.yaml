@@ -6,6 +6,58 @@ parameters:
   n: 16
   k: 0
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 6
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:0801.3773#table-6-lower-bounds
+    sources:
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over
+        F_9)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited lower bound d >= 6 for [[16, 0]]_3 as stated in arXiv:0801.3773; not certified
+        (L0, not rechecked).
+  d_upper:
+    value: 8
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:1708.06298#section-vi-upper-bounds
+    sources:
+    - arxiv: '1708.06298'
+      title: Bounds on absolutely maximally entangled states from shadow inequalities, and the quantum
+        MacWilliams identity
+      authors:
+      - Felix Huber
+      - Christopher Eltschka
+      - Jens Siewert
+      - Otfried Gühne
+      year: 2017
+      accessed: '2026-12-05'
+      credit_note: 'Section VI (AME states), Fig. 2 and concluding list: no three-level AME states for
+        n = 8, 12, 13, 14, 16, 17, 19, 21, 23'
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Table 2, family n+k=16 (upper entry [[11,5,4]]_3; higher QMDS members excluded by Corollary
+        11); valid for general codes ((n, D^k, d))_D
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited upper bound d <= 8 for [[16, 0]]_3 as stated in arXiv:1708.06298, arXiv:1907.07733;
+        not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 4

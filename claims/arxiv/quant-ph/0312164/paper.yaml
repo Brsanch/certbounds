@@ -1,0 +1,11 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/0312164
+  title: On optimal quantum codes
+  authors:
+  - Markus Grassl
+  - Thomas Beth
+  - Martin Roetteler
+  year: 2003
+  accessed: '2026-12-05'

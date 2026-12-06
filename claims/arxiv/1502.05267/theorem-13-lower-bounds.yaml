@@ -1,0 +1,30 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1502.05267#theorem-13-lower-bounds
+source:
+  arxiv: '1502.05267'
+  title: Quantum MDS Codes over Small Fields
+  authors:
+  - Markus Grassl
+  - Martin Roetteler
+  year: 2015
+  accessed: '2026-12-05'
+  locator: Theorem 13 (see per-cell locators)
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q3-n10-k6
+  - q4-n17-k13
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: 'As stated in Theorem 13 of arXiv:1502.05267: codes with the listed d exist (d_lower) for
+      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Theorem 13: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 2 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

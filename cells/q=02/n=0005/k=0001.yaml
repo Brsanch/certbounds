@@ -12,16 +12,6 @@ claimed:
     trust_level: L0
     source_type: paper_claim
     sources:
-    - arxiv: quant-ph/9602019
-      title: Perfect Quantum Error Correction Code
-      authors:
-      - Raymond Laflamme
-      - Cesar Miquel
-      - Juan Pablo Paz
-      - Wojciech Hubert Zurek
-      year: 1996
-      accessed: '2026-12-04'
-      credit_note: Five-qubit code correcting a general one-qubit error, the minimal length
     - arxiv: quant-ph/9604024
       title: Mixed State Entanglement and Quantum Error Correction
       authors:
@@ -32,10 +22,65 @@ claimed:
       year: 1996
       accessed: '2026-12-04'
       credit_note: Independent five-qubit single-error-correcting quantum block code
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=5, column k=1; lower-bound construction note 'h' (see Notes on Table
+        III)
+    - arxiv: quant-ph/9602019
+      title: Perfect Quantum Error Correction Code
+      authors:
+      - Raymond Laflamme
+      - Cesar Miquel
+      - Juan Pablo Paz
+      - Wojciech Hubert Zurek
+      year: 1996
+      accessed: '2026-12-04'
+      credit_note: Five-qubit code correcting a general one-qubit error, the minimal length
+    - arxiv: '0901.1968'
+      title: All the stabilizer codes of distance 3
+      authors:
+      - Sixia Yu
+      - Juergen Bierbrauer
+      - Ying Dong
+      - Qing Chen
+      - C. H. Oh
+      year: 2009
+      accessed: '2026-12-05'
+      credit_note: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=4
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
-      proves: Original construction of the five-qubit code [[5, 1, 3]]_2.
+      proves: Original construction of the five-qubit code [[5, 1, 3]]_2. Also stated in arXiv:quant-ph/9608006,
+        arXiv:0901.1968 (literature-cited, not certified).
+  d_upper:
+    value: 3
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-upper-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=5, column k=1; lower-bound construction note 'h' (see Notes on Table
+        III)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited upper bound d <= 3 for [[5, 1]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 3
@@ -66,8 +111,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
-        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[5, 1]]_2 gives d <= 3.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[5, 1]]_2 gives d
+        <= 3.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -78,28 +124,28 @@ certified:
         role: system
     verified_at: '2026-12-04T23:00:00Z'
 history:
-  - direction: lower
-    superseded_at: '2026-12-04T23:00:00Z'
-    bound:
-      value: 3
-      trust_level: L2
-      verification_id: sha256:84c3ccb4c626788e6124d09440c9d8ed10ff7e5372a8e46abc8bb84d86531e98
-      scope:
-        code_family: additive_stabilizer
-        distance_mode: pure
-        assumptions: []
-        proves: Explicit qubit stabilizer generators of the five-qubit code (stabilizer generators XZZXI
-          and its cyclic shifts), checked by stabilizer validation and a cake_lpr-verified LRAT proof that
-          no nonzero normalizer element has weight <= 2.
-      certificate:
-        certificate_kind: stabilizer_and_lrat
-        artifact_id: sha256:84c3ccb4c626788e6124d09440c9d8ed10ff7e5372a8e46abc8bb84d86531e98
-        lrat_sha256: sha256:e2d16480fcf7fbedb4ba9330c2b33655e7f76478526328b27f58f95eaafa4a19
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-        - name: CertBounds maintainers
-          role: human_and_agent
-      verified_at: '2026-12-04T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-04T23:00:00Z'
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:84c3ccb4c626788e6124d09440c9d8ed10ff7e5372a8e46abc8bb84d86531e98
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit qubit stabilizer generators of the five-qubit code (stabilizer generators XZZXI
+        and its cyclic shifts), checked by stabilizer validation and a cake_lpr-verified LRAT proof that
+        no nonzero normalizer element has weight <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:84c3ccb4c626788e6124d09440c9d8ed10ff7e5372a8e46abc8bb84d86531e98
+      lrat_sha256: sha256:e2d16480fcf7fbedb4ba9330c2b33655e7f76478526328b27f58f95eaafa4a19
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+      - name: CertBounds maintainers
+        role: human_and_agent
+    verified_at: '2026-12-04T00:00:00Z'
 disputes: []

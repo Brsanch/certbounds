@@ -6,6 +6,27 @@ parameters:
   n: 12
   k: 4
 default_family: additive_stabilizer
+claimed:
+  d_upper:
+    value: 4
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:1907.07733#table-2-upper-bounds
+    sources:
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Table 2, family n+k=16 (upper entry [[11,5,4]]_3; higher QMDS members excluded by Corollary
+        11); valid for general codes ((n, D^k, d))_D
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited upper bound d <= 4 for [[12, 4]]_3 as stated in arXiv:1907.07733; not certified
+        (L0, not rechecked).
 certified:
   d_lower:
     value: 3
@@ -38,8 +59,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: >-
-        Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[12, 4]]_3 gives d <= 5.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[12, 4]]_3 gives d
+        <= 5.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton

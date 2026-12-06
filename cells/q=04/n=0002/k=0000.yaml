@@ -6,6 +6,43 @@ parameters:
   n: 2
   k: 0
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 2
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:0801.3773#table-6-lower-bounds
+    sources:
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over
+        F_16); F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+    - arxiv: '1306.2879'
+      title: Absolutely Maximally Entangled Qudit Graph States
+      authors:
+      - Wolfram Helwig
+      year: 2013
+      accessed: '2026-12-05'
+      credit_note: Section 4.1 (qubit AME graph states of Fig. 2 are AME for any prime dimension) and
+        Section 4.3 (tensor products for composite dimension); q=4 via the tensor-product construction
+        (F_2-additive)
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Theorem 12 ([[n, n-2, 2]]_q for all n >= 2 when q is odd or divisible by 4)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited lower bound d >= 2 for [[2, 0]]_4 as stated in arXiv:0801.3773, arXiv:1306.2879,
+        arXiv:1502.05267; not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 2
@@ -18,8 +55,8 @@ certified:
       proves: 'Lean 4 kernel-checked Hermitian-family pure lower bound d >= 2 for [[2, 0]]_4 (CertBounds.F4Linear.HermitianPureLowerBound
         2 0 2: the stabilizer is the psi-image of an F_16-linear Hermitian self-orthogonal subspace and
         every nonzero element of N(S) has weight >= 2), from the stabilizer of the L2 stabilizer_and_lrat
-        certificate, checked by the information-set Hermitian witness checker in the kernel; standard axioms
-        only.'
+        certificate, checked by the information-set Hermitian witness checker in the kernel; standard
+        axioms only.'
     certificate:
       certificate_kind: lean_theorem
       lean_decl: CertBounds.Witnesses.q4_n2_k0_hermitian
@@ -50,28 +87,28 @@ certified:
         role: system
     verified_at: '2026-12-04T23:00:00Z'
 history:
-  - direction: lower
-    superseded_at: '2026-12-04T23:00:00Z'
-    bound:
-      value: 2
-      trust_level: L2
-      verification_id: sha256:3124f3ed1bbbafd0e5142cb51fa1b9627a9e70be2412183afd07bf13b9949af4
-      scope:
-        code_family: fq2_hermitian
-        distance_mode: pure
-        assumptions: []
-        proves: Hermitian self-dual stabilizer state (F_16-span of (1, 1)) [[2, 0, 2]]_4, checked by stabilizer
-          validation and a cake_lpr-verified LRAT proof that no nonzero stabilizer element has weight <=
-          1.
-      certificate:
-        certificate_kind: stabilizer_and_lrat
-        artifact_id: sha256:3124f3ed1bbbafd0e5142cb51fa1b9627a9e70be2412183afd07bf13b9949af4
-        lrat_sha256: sha256:b239507f80b0f4df2bbcc57a25591f1081cbf4064a0ae1db0f3d9b1866005db0
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-        - name: CertBounds maintainers
-          role: human_and_agent
-      verified_at: '2026-12-04T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-04T23:00:00Z'
+  bound:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:3124f3ed1bbbafd0e5142cb51fa1b9627a9e70be2412183afd07bf13b9949af4
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Hermitian self-dual stabilizer state (F_16-span of (1, 1)) [[2, 0, 2]]_4, checked by stabilizer
+        validation and a cake_lpr-verified LRAT proof that no nonzero stabilizer element has weight <=
+        1.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:3124f3ed1bbbafd0e5142cb51fa1b9627a9e70be2412183afd07bf13b9949af4
+      lrat_sha256: sha256:b239507f80b0f4df2bbcc57a25591f1081cbf4064a0ae1db0f3d9b1866005db0
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+      - name: CertBounds maintainers
+        role: human_and_agent
+    verified_at: '2026-12-04T00:00:00Z'
 disputes: []

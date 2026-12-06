@@ -1,0 +1,51 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q2-n29-k17
+parameters:
+  q: 2
+  n: 29
+  k: 17
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 4
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-lower-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=29, column k=17
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited lower bound d >= 4 for [[29, 17]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).
+  d_upper:
+    value: 4
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-upper-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=29, column k=17
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited upper bound d <= 4 for [[29, 17]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).

@@ -6,6 +6,49 @@ parameters:
   n: 12
   k: 12
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 1
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-lower-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=12, column k=12
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited lower bound d >= 1 for [[12, 12]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).
+  d_upper:
+    value: 1
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-upper-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=12, column k=12
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited upper bound d <= 1 for [[12, 12]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 1
@@ -15,8 +58,9 @@ certified:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: >-
-        Trivial [[12, 12, 1]]_2 code: the zero stabilizer (no generators, the full space is encoded), which is F_2-linear. Every nonzero Pauli operator has qudit weight at least 1, so d >= 1. Checked by stabilizer validation and a cake_lpr-verified binary LRAT proof of the distance-1 UNSAT instance.
+      proves: 'Trivial [[12, 12, 1]]_2 code: the zero stabilizer (no generators, the full space is encoded),
+        which is F_2-linear. Every nonzero Pauli operator has qudit weight at least 1, so d >= 1. Checked
+        by stabilizer validation and a cake_lpr-verified binary LRAT proof of the distance-1 UNSAT instance.'
     certificate:
       certificate_kind: stabilizer_and_lrat
       artifact_id: sha256:c985f47c624e26c776ecc51b88af0820836684b6177c5d1e4283b80a954e1726
@@ -34,8 +78,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: >-
-        Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[12, 12]]_2 gives d <= 1.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[12, 12]]_2 gives
+        d <= 1.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton

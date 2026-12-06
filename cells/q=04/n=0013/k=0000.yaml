@@ -6,6 +6,26 @@ parameters:
   n: 13
   k: 0
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 6
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:0801.3773#table-6-lower-bounds
+    sources:
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over
+        F_16); F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited lower bound d >= 6 for [[13, 0]]_4 as stated in arXiv:0801.3773; not certified
+        (L0, not rechecked).
 certified:
   d_lower:
     value: 6

@@ -6,6 +6,26 @@ parameters:
   n: 8
   k: 2
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 4
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:1502.05267#section-vi-b-lower-bounds
+    sources:
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Section VI-B (Corollary 4 shortening of [[10, 0, 6]]_3)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited lower bound d >= 4 for [[8, 2]]_3 as stated in arXiv:1502.05267; not certified
+        (L0, not rechecked).
 certified:
   d_lower:
     value: 4
@@ -36,8 +56,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: >-
-        Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[8, 2]]_3 gives d <= 4.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[8, 2]]_3 gives d
+        <= 4.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton

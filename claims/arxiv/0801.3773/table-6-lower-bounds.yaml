@@ -1,0 +1,67 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:0801.3773#table-6-lower-bounds
+source:
+  arxiv: '0801.3773'
+  title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+  authors:
+  - Lars Eirik Danielsen
+  year: 2008
+  accessed: '2026-12-05'
+  locator: Table 6 (see per-cell locators)
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q3-n2-k0
+  - q3-n3-k0
+  - q3-n4-k0
+  - q3-n5-k0
+  - q3-n6-k0
+  - q3-n7-k0
+  - q3-n8-k0
+  - q3-n9-k0
+  - q3-n10-k0
+  - q3-n11-k0
+  - q3-n12-k0
+  - q3-n13-k0
+  - q3-n14-k0
+  - q3-n15-k0
+  - q3-n16-k0
+  - q3-n17-k0
+  - q3-n18-k0
+  - q3-n19-k0
+  - q3-n20-k0
+  - q3-n21-k0
+  - q3-n22-k0
+  - q3-n23-k0
+  - q3-n24-k0
+  - q4-n2-k0
+  - q4-n3-k0
+  - q4-n4-k0
+  - q4-n5-k0
+  - q4-n6-k0
+  - q4-n7-k0
+  - q4-n8-k0
+  - q4-n9-k0
+  - q4-n10-k0
+  - q4-n11-k0
+  - q4-n12-k0
+  - q4-n13-k0
+  - q4-n14-k0
+  - q4-n15-k0
+  - q4-n16-k0
+  - q4-n17-k0
+  - q4-n18-k0
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: 'As stated in Table 6 of arXiv:0801.3773: codes with the listed d exist (d_lower) for each
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Table 6: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 40 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

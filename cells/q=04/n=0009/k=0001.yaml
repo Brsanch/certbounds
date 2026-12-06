@@ -13,6 +13,14 @@ claimed:
     source_type: paper_claim
     source_claim_id: doi:10.5281/zenodo.24613225#thm-2-non-f16-witness-9-1-5
     sources:
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Section VI-C (from the same length-10 code via Corollary 4)
     - doi: 10.5281/zenodo.24613225
       repo_url: https://github.com/Brsanch/ququad-qmds-classification
       commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
@@ -25,7 +33,8 @@ claimed:
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: pure
-      proves: Explicit strictly non-F_16-linear F_4-linear [[9, 1, 5]]_4 pure stabilizer code.
+      proves: Explicit strictly non-F_16-linear F_4-linear [[9, 1, 5]]_4 pure stabilizer code. Also stated
+        in arXiv:1502.05267 (literature-cited, not certified).
   d_upper:
     value: 5
     trust_level: L0
@@ -37,7 +46,8 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): an ((n, K, d))_alpha quantum code with K > 1 satisfies K <= alpha^(n-2d+2), i.e. d <= floor((n-k)/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): an ((n, K, d))_alpha quantum code with K > 1
+        satisfies K <= alpha^(n-2d+2), i.e. d <= floor((n-k)/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: degenerate
@@ -51,12 +61,11 @@ certified:
       code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: >-
-        Lean 4 kernel-checked F_4-linear pure lower bound d >= 5 for [[9, 1]]_4
-        (CertBounds.F4Linear.LinearPureLowerBound 9 1 5: there is an additive stabilizer code whose stabilizer is closed
-        under multiplication by omega in F_4 and every nonzero element of N(S) has weight >= 5), from the archived
-        stabilizer of the L2 stabilizer_and_lrat certificate, with the omega-closure of each generator pair checked in
-        the kernel; standard axioms only.
+      proves: 'Lean 4 kernel-checked F_4-linear pure lower bound d >= 5 for [[9, 1]]_4 (CertBounds.F4Linear.LinearPureLowerBound
+        9 1 5: there is an additive stabilizer code whose stabilizer is closed under multiplication by
+        omega in F_4 and every nonzero element of N(S) has weight >= 5), from the archived stabilizer
+        of the L2 stabilizer_and_lrat certificate, with the omega-closure of each generator pair checked
+        in the kernel; standard axioms only.'
     certificate:
       certificate_kind: lean_theorem
       lean_decl: CertBounds.Witnesses.q4_n9_k1_f4_linear
@@ -79,8 +88,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton,
-        standard axioms only) instantiated at [[9, 1]]_4 gives d <= 5.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[9, 1]]_4 gives d
+        <= 5.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -91,35 +101,34 @@ certified:
         role: system
     verified_at: '2026-12-02T04:13:00Z'
 history:
-  - direction: lower
-    superseded_at: '2026-12-04T15:30:00Z'
-    bound:
-      value: 5
-      trust_level: L2
-      verification_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: pure
-        assumptions: []
-        proves: >-
-          Explicit 8x18 F_4-linear symplectic self-orthogonal stabilizer (strictly non-F_16-linear witness from
-          results/f4_rigidity_theorem.json, F_2-rank 16, k=1) with pinned qecc-dist-cnf-v1.2 pure-mode CNF and
-          cake_lpr-verified binary LRAT proof for d_target=5.
-      certificate:
-        certificate_kind: stabilizer_and_lrat
-        artifact_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
-        lrat_sha256: sha256:23d350cf46963801c50874bcdd663f8793e6debb7ec93aa73e00cfcd82ed185a
-      credits:
-        construction:
-        - name: Bryan Sanchez
-          github: Brsanch
-          orcid: 0009-0000-6080-5407
-        verification:
-        - name: Bryan Sanchez
-          github: Brsanch
-          orcid: 0009-0000-6080-5407
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-01T22:00:00Z'
-      source_claim_id: doi:10.5281/zenodo.24613225#thm-2-non-f16-witness-9-1-5
+- direction: lower
+  superseded_at: '2026-12-04T15:30:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit 8x18 F_4-linear symplectic self-orthogonal stabilizer (strictly non-F_16-linear
+        witness from results/f4_rigidity_theorem.json, F_2-rank 16, k=1) with pinned qecc-dist-cnf-v1.2
+        pure-mode CNF and cake_lpr-verified binary LRAT proof for d_target=5.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:1124654808882f09cdece5b37e3dadc58b2e630214cdccb4c5603e75d7159887
+      lrat_sha256: sha256:23d350cf46963801c50874bcdd663f8793e6debb7ec93aa73e00cfcd82ed185a
+    credits:
+      construction:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      verification:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+    source_claim_id: doi:10.5281/zenodo.24613225#thm-2-non-f16-witness-9-1-5
 disputes: []

@@ -6,6 +6,45 @@ parameters:
   n: 8
   k: 4
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 3
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/0312164#table-1-lower-bounds
+    sources:
+    - arxiv: quant-ph/0312164
+      title: On optimal quantum codes
+      authors:
+      - Markus Grassl
+      - Thomas Beth
+      - Martin Roetteler
+      year: 2003
+      accessed: '2026-12-05'
+      credit_note: Table 1 (P(C) of [[9, 5, 3]]_3 has weights 4-9) with Theorem 11 (shortening); Theorem
+        11 gives [[r, k', d']] with k' >= r-4, d' >= 3
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Section VI-B (QMDS [[n, n-4, 3]]_3 for n = 4,...,10)
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Table 2, family n+k=12 (lower entry); construction credited in the table to an earlier
+        source
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited lower bound d >= 3 for [[8, 4]]_3 as stated in arXiv:quant-ph/0312164,
+        arXiv:1502.05267, arXiv:1907.07733; not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 2
@@ -38,8 +77,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
-        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[8, 4]]_3 gives d <= 3.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[8, 4]]_3 gives d
+        <= 3.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton

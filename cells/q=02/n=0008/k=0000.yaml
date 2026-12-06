@@ -6,6 +6,51 @@ parameters:
   n: 8
   k: 0
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 4
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-lower-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=8, column k=0; lower-bound construction note 'b' (see Notes on Table
+        III)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited lower bound d >= 4 for [[8, 0]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).
+  d_upper:
+    value: 4
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-upper-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=8, column k=0; lower-bound construction note 'b' (see Notes on Table
+        III)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited upper bound d <= 4 for [[8, 0]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 3
@@ -50,27 +95,27 @@ certified:
         role: system
     verified_at: '2026-12-04T23:00:00Z'
 history:
-  - direction: lower
-    superseded_at: '2026-12-04T23:00:00Z'
-    bound:
-      value: 3
-      trust_level: L2
-      verification_id: prop:subcode-q2-n8-k1-to-q2-n8-k0
-      scope:
-        code_family: additive_stabilizer
-        distance_mode: pure
-        assumptions: []
-        proves: Verified subcode (lower) propagation from CI-certified premise cell q2-n8-k1 yields pure
-          additive_stabilizer [[8, 0, >=3]]_2; checked by the CertBounds propagation validator (spec 4.1.2).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: subcode
-          direction: lower
-          parent_cell_id: q2-n8-k1
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-04T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-04T23:00:00Z'
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: prop:subcode-q2-n8-k1-to-q2-n8-k0
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q2-n8-k1 yields pure
+        additive_stabilizer [[8, 0, >=3]]_2; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q2-n8-k1
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-04T00:00:00Z'
 disputes: []

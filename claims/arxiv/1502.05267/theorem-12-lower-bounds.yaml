@@ -1,0 +1,86 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1502.05267#theorem-12-lower-bounds
+source:
+  arxiv: '1502.05267'
+  title: Quantum MDS Codes over Small Fields
+  authors:
+  - Markus Grassl
+  - Martin Roetteler
+  year: 2015
+  accessed: '2026-12-05'
+  locator: Theorem 12 ([[n, n-2, 2]]_q for all n >= 2 when q is odd or divisible by 4)
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q3-n2-k0
+  - q3-n3-k1
+  - q3-n4-k2
+  - q3-n5-k3
+  - q3-n6-k4
+  - q3-n7-k5
+  - q3-n8-k6
+  - q3-n9-k7
+  - q3-n10-k8
+  - q3-n11-k9
+  - q3-n12-k10
+  - q3-n13-k11
+  - q3-n14-k12
+  - q3-n15-k13
+  - q3-n16-k14
+  - q3-n17-k15
+  - q3-n18-k16
+  - q3-n19-k17
+  - q3-n20-k18
+  - q3-n21-k19
+  - q3-n22-k20
+  - q3-n23-k21
+  - q3-n24-k22
+  - q3-n25-k23
+  - q3-n26-k24
+  - q3-n27-k25
+  - q3-n28-k26
+  - q3-n29-k27
+  - q3-n30-k28
+  - q4-n2-k0
+  - q4-n3-k1
+  - q4-n4-k2
+  - q4-n5-k3
+  - q4-n6-k4
+  - q4-n7-k5
+  - q4-n8-k6
+  - q4-n9-k7
+  - q4-n10-k8
+  - q4-n11-k9
+  - q4-n12-k10
+  - q4-n13-k11
+  - q4-n14-k12
+  - q4-n15-k13
+  - q4-n16-k14
+  - q4-n17-k15
+  - q4-n18-k16
+  - q4-n19-k17
+  - q4-n20-k18
+  - q4-n21-k19
+  - q4-n22-k20
+  - q4-n23-k21
+  - q4-n24-k22
+  - q4-n25-k23
+  - q4-n26-k24
+  - q4-n27-k25
+  - q4-n28-k26
+  - q4-n29-k27
+  - q4-n30-k28
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: 'As stated in Theorem 12 of arXiv:1502.05267: codes with the listed d exist (d_lower) for
+      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Theorem 12: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 58 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

@@ -12,10 +12,19 @@ claimed:
     trust_level: L0
     source_type: paper_claim
     sources:
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Section 6 text (four (9, 3^9, 5) codes found by extending the 77 (8, 3^8, 4) codes)
+        and Table 3
     - doi: 10.5281/zenodo.24603361
       repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
       commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
-      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME States
+      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME
+        States
       authors:
       - Bryan Sanchez
       year: 2026
@@ -24,7 +33,8 @@ claimed:
     scope:
       code_family: graph_state
       distance_mode: pure
-      proves: Stabilizer AME(9, 3) = [[9, 0, 5]]_3 loopless qutrit graph state.
+      proves: Stabilizer AME(9, 3) = [[9, 0, 5]]_3 loopless qutrit graph state. Also stated in arXiv:0801.3773
+        (literature-cited, not certified).
     source_claim_id: doi:10.5281/zenodo.24603361#thm-2-ame-9-3-existence
   d_upper:
     value: 5
@@ -37,7 +47,8 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies
+        2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure
@@ -51,8 +62,9 @@ certified:
       code_family: graph_state
       distance_mode: pure
       assumptions: []
-      proves: Explicit loopless F_3 graph-state stabilizer [I_9 | Gamma] of F_3-rank 9 (k=0, pure) with pinned qecc-dist-cnf-v1.2
-        CNF and cake_lpr-verified LRAT proof that no nonzero stabilizer operator has weight <= 4, certifying AME(9, 3).
+      proves: Explicit loopless F_3 graph-state stabilizer [I_9 | Gamma] of F_3-rank 9 (k=0, pure) with
+        pinned qecc-dist-cnf-v1.2 CNF and cake_lpr-verified LRAT proof that no nonzero stabilizer operator
+        has weight <= 4, certifying AME(9, 3).
     certificate:
       certificate_kind: stabilizer_and_lrat
       artifact_id: sha256:4c906f2c9259e94e2b30b0fb2fb8556d5c4bfb8b19ce39c0872716f55dad9100
@@ -75,8 +87,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: >-
-        Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[9, 0]]_3 gives pure d <= 5.
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[9, 0]]_3
+        gives pure d <= 5.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -98,10 +111,10 @@ history:
       distance_mode: pure
       assumptions: []
       proves: Exact-integer Farkas dual for the MacWilliams (self-dual) and shadow linear program of pure
-        k=0 additive stabilizer codes [[9, 0, 6]]_3, regenerated from the certificate parameters in CI (profile
-        macwilliams_rains_shadow_selfdual_v1; this dual uses MacWilliams rows only (no shadow row has nonzero
-        weight)). The program is infeasible, so no pure additive stabilizer code of distance >= 6 exists,
-        certifying d_upper = 5.
+        k=0 additive stabilizer codes [[9, 0, 6]]_3, regenerated from the certificate parameters in CI
+        (profile macwilliams_rains_shadow_selfdual_v1; this dual uses MacWilliams rows only (no shadow
+        row has nonzero weight)). The program is infeasible, so no pure additive stabilizer code of distance
+        >= 6 exists, certifying d_upper = 5.
     certificate:
       certificate_kind: lp_farkas_exact
       artifact_id: sha256:9026485c4112f4d7bc0c7effbfe34141acc068c9f94c87e510c2e44973bf53b0

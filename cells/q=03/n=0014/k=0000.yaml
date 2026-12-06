@@ -7,16 +7,57 @@ parameters:
   k: 0
 default_family: additive_stabilizer
 claimed:
+  d_lower:
+    value: 6
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:0801.3773#table-6-lower-bounds
+    sources:
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over
+        F_9)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited lower bound d >= 6 for [[14, 0]]_3 as stated in arXiv:0801.3773; not certified
+        (L0, not rechecked).
   d_upper:
     value: 7
     trust_level: L0
     source_type: paper_claim
     source_claim_id: doi:10.5281/zenodo.24603361#thm-2-ame-classification-q3
     sources:
+    - arxiv: '1708.06298'
+      title: Bounds on absolutely maximally entangled states from shadow inequalities, and the quantum
+        MacWilliams identity
+      authors:
+      - Felix Huber
+      - Christopher Eltschka
+      - Jens Siewert
+      - Otfried Gühne
+      year: 2017
+      accessed: '2026-12-05'
+      credit_note: 'Section VI (AME states), Fig. 2 and concluding list: no three-level AME states for
+        n = 8, 12, 13, 14, 16, 17, 19, 21, 23'
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Table 2, family n+k=14 (upper entry [[11,3,5]]_3; higher QMDS members excluded by Corollary
+        11); valid for general codes ((n, D^k, d))_D
     - doi: 10.5281/zenodo.24603361
       repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
       commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
-      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME States
+      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME
+        States
       authors:
       - Bryan Sanchez
       year: 2026
@@ -25,7 +66,9 @@ claimed:
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
-      proves: No stabilizer AME(14, 3) = [[14, 0, 8]]_3 state exists (prior result summarized in Theorem 2; not CI-rechecked).
+      proves: No stabilizer AME(14, 3) = [[14, 0, 8]]_3 state exists (prior result summarized in Theorem
+        2; not CI-rechecked). Also stated in arXiv:1708.06298, arXiv:1907.07733 (literature-cited, not
+        certified).
 certified:
   d_lower:
     value: 6
@@ -35,8 +78,9 @@ certified:
       code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Verified puncturing (lower) propagation from CI-certified premise cell q3-n15-k0 yields pure
-        fq_linear_stabilizer [[14, 0, >=6]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Verified puncturing (lower) propagation from CI-certified premise cell q3-n15-k0 yields
+        pure fq_linear_stabilizer [[14, 0, >=6]]_3; checked by the CertBounds propagation validator (spec
+        4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:

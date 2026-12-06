@@ -6,6 +6,26 @@ parameters:
   n: 25
   k: 0
 default_family: additive_stabilizer
+claimed:
+  d_upper:
+    value: 12
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/0310137#section-iv-a-upper-bounds
+    sources:
+    - arxiv: quant-ph/0310137
+      title: Multipartite entanglement, quantum-error-correcting codes, and entangling power of quantum
+        evolutions
+      authors:
+      - A. J. Scott
+      year: 2003
+      accessed: '2026-12-05'
+      credit_note: Section IV.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited upper bound d <= 12 for [[25, 0]]_3 as stated in arXiv:quant-ph/0310137;
+        not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 6

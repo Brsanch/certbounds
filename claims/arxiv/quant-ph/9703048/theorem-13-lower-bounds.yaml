@@ -1,0 +1,31 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9703048#theorem-13-lower-bounds
+source:
+  arxiv: quant-ph/9703048
+  title: Nonbinary quantum codes
+  authors:
+  - Eric M. Rains
+  year: 1997
+  accessed: '2026-12-05'
+  locator: Theorem 13
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q3-n5-k1
+  - q3-n6-k0
+  - q4-n5-k1
+  - q4-n6-k0
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: 'As stated in Theorem 13 of arXiv:quant-ph/9703048: codes with the listed d exist (d_lower)
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Theorem 13: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 4 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

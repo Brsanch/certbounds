@@ -13,11 +13,27 @@ claimed:
     source_type: paper_claim
     source_claim_id: doi:10.5281/zenodo.24613225#thm-3-grs-17-9-5
     sources:
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Section VI-C and Theorem 13
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Table 3, family n+k=26 (lower entry); construction credited in the table to an earlier
+        source
     - doi: 10.5281/zenodo.24613225
       repo_url: https://github.com/Brsanch/ququad-qmds-classification
       commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
-      title: Existence and Sporadic Non-GRS Construction of F16- and F4-Linear Ququart Quantum
-        MDS Codes
+      title: Existence and Sporadic Non-GRS Construction of F16- and F4-Linear Ququart Quantum MDS Codes
       authors:
       - Bryan Sanchez
       year: 2026
@@ -26,9 +42,9 @@ claimed:
     scope:
       code_family: fq2_hermitian
       distance_mode: pure
-      proves: Unique GRS Hermitian self-orthogonal [17, 4, 14]_16 code yields pure [[17, 9,
-        5]]_4. claimed.d_upper is the Quantum Singleton bound; the same numerical bound is
-        certified at L3 for additive stabilizer codes.
+      proves: Unique GRS Hermitian self-orthogonal [17, 4, 14]_16 code yields pure [[17, 9, 5]]_4. claimed.d_upper
+        is the Quantum Singleton bound; the same numerical bound is certified at L3 for additive stabilizer
+        codes. Also stated in arXiv:1502.05267, arXiv:1907.07733 (literature-cited, not certified).
   d_upper:
     value: 5
     trust_level: L0
@@ -40,12 +56,13 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): an ((n, K, d))_alpha quantum code with K > 1 satisfies K <= alpha^(n-2d+2), i.e. d <= floor((n-k)/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): an ((n, K, d))_alpha quantum code with K > 1
+        satisfies K <= alpha^(n-2d+2), i.e. d <= floor((n-k)/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: degenerate
-      proves: Quantum Singleton upper bound d <= 5 for [[17, 9]]_4 (certified at L3 for
-        additive stabilizer codes).
+      proves: Quantum Singleton upper bound d <= 5 for [[17, 9]]_4 (certified at L3 for additive stabilizer
+        codes).
 history: []
 disputes: []
 certified:
@@ -57,10 +74,10 @@ certified:
       code_family: fq2_hermitian
       distance_mode: pure
       assumptions: []
-      proves: Explicit F_16-linear Hermitian self-orthogonal generator matrix of the unique
-        GRS [17, 4, 14]_16 code, with pinned qecc-dist-cnf-v1.2 CNF regenerated in CI and
-        cake_lpr-verified binary LRAT (Release asset proofs-v1, sha256-pinned) that no nonzero
-        operator in N(S) has weight <= 4, certifying d >= 5.
+      proves: Explicit F_16-linear Hermitian self-orthogonal generator matrix of the unique GRS [17, 4,
+        14]_16 code, with pinned qecc-dist-cnf-v1.2 CNF regenerated in CI and cake_lpr-verified binary
+        LRAT (Release asset proofs-v1, sha256-pinned) that no nonzero operator in N(S) has weight <= 4,
+        certifying d >= 5.
     certificate:
       certificate_kind: stabilizer_and_lrat
       artifact_id: sha256:819d819a2e99cbdefa6fee80f79f6de3e80e34fdd5626ebedba454e509fea9a2
@@ -83,8 +100,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton,
-        standard axioms only) instantiated at [[17, 9]]_4 gives d <= 5.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[17, 9]]_4 gives d
+        <= 5.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton

@@ -1,0 +1,13 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '1708.06298'
+  title: Bounds on absolutely maximally entangled states from shadow inequalities, and the quantum MacWilliams
+    identity
+  authors:
+  - Felix Huber
+  - Christopher Eltschka
+  - Jens Siewert
+  - Otfried Gühne
+  year: 2017
+  accessed: '2026-12-05'

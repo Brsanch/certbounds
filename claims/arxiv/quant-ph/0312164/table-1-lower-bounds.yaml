@@ -1,0 +1,53 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/0312164#table-1-lower-bounds
+source:
+  arxiv: quant-ph/0312164
+  title: On optimal quantum codes
+  authors:
+  - Markus Grassl
+  - Thomas Beth
+  - Martin Roetteler
+  year: 2003
+  accessed: '2026-12-05'
+  locator: Table 1 (see per-cell locators)
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q3-n4-k0
+  - q3-n5-k1
+  - q3-n6-k2
+  - q3-n7-k3
+  - q3-n8-k4
+  - q3-n9-k5
+  - q4-n4-k0
+  - q4-n5-k1
+  - q4-n6-k2
+  - q4-n7-k3
+  - q4-n8-k2
+  - q4-n8-k4
+  - q4-n9-k5
+  - q4-n10-k4
+  - q4-n10-k6
+  - q4-n11-k7
+  - q4-n12-k6
+  - q4-n12-k8
+  - q4-n13-k9
+  - q4-n14-k8
+  - q4-n14-k10
+  - q4-n15-k11
+  - q4-n16-k10
+  - q4-n16-k12
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: 'As stated in Table 1 of arXiv:quant-ph/0312164: codes with the listed d exist (d_lower) for
+      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Table 1: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 24 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

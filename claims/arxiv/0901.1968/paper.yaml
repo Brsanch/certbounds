@@ -1,0 +1,13 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '0901.1968'
+  title: All the stabilizer codes of distance 3
+  authors:
+  - Sixia Yu
+  - Juergen Bierbrauer
+  - Ying Dong
+  - Qing Chen
+  - C. H. Oh
+  year: 2009
+  accessed: '2026-12-05'

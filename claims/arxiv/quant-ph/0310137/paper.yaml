@@ -1,0 +1,9 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/0310137
+  title: Multipartite entanglement, quantum-error-correcting codes, and entangling power of quantum evolutions
+  authors:
+  - A. J. Scott
+  year: 2003
+  accessed: '2026-12-05'

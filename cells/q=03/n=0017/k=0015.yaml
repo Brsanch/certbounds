@@ -1,0 +1,28 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q3-n17-k15
+parameters:
+  q: 3
+  n: 17
+  k: 15
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 2
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:1502.05267#theorem-12-lower-bounds
+    sources:
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Theorem 12 ([[n, n-2, 2]]_q for all n >= 2 when q is odd or divisible by 4)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited lower bound d >= 2 for [[17, 15]]_3 as stated in arXiv:1502.05267; not
+        certified (L0, not rechecked).

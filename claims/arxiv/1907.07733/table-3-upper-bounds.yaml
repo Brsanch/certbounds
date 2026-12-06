@@ -1,0 +1,55 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1907.07733#table-3-upper-bounds
+source:
+  arxiv: '1907.07733'
+  title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+  authors:
+  - Felix Huber
+  - Markus Grassl
+  year: 2019
+  accessed: '2026-12-05'
+  locator: Table 3 (see per-cell locators)
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q4-n11-k1
+  - q4-n12-k0
+  - q4-n14-k2
+  - q4-n15-k1
+  - q4-n16-k0
+  - q4-n17-k3
+  - q4-n18-k2
+  - q4-n19-k1
+  - q4-n20-k0
+  - q4-n20-k4
+  - q4-n21-k3
+  - q4-n22-k2
+  - q4-n23-k1
+  - q4-n23-k5
+  - q4-n24-k0
+  - q4-n24-k2
+  - q4-n24-k4
+  - q4-n25-k1
+  - q4-n25-k3
+  - q4-n26-k0
+  - q4-n26-k2
+  - q4-n27-k1
+  - q4-n27-k3
+  - q4-n28-k0
+  - q4-n28-k2
+  - q4-n29-k1
+  - q4-n30-k0
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: 'As stated in Table 3 of arXiv:1907.07733: no code exceeds the listed d (d_upper) for each
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Table 3: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 27 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

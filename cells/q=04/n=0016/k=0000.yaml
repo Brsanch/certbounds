@@ -6,6 +6,58 @@ parameters:
   n: 16
   k: 0
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 8
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:0801.3773#table-6-lower-bounds
+    sources:
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over
+        F_16); F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited lower bound d >= 8 for [[16, 0]]_4 as stated in arXiv:0801.3773; not certified
+        (L0, not rechecked).
+  d_upper:
+    value: 8
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:1708.06298#section-vi-upper-bounds
+    sources:
+    - arxiv: '1708.06298'
+      title: Bounds on absolutely maximally entangled states from shadow inequalities, and the quantum
+        MacWilliams identity
+      authors:
+      - Felix Huber
+      - Christopher Eltschka
+      - Jens Siewert
+      - Otfried Gühne
+      year: 2017
+      accessed: '2026-12-05'
+      credit_note: 'Section VI (AME states), Fig. 2 and concluding list: no four-level AME states for
+        n = 12, 16, 20, 24, 25, 26, 28, 29, 30, ...'
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Table 3, family n+k=16 (upper entry [[13,3,6]]_4; higher QMDS members excluded by Corollary
+        11); valid for general codes ((n, D^k, d))_D
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited upper bound d <= 8 for [[16, 0]]_4 as stated in arXiv:1708.06298, arXiv:1907.07733;
+        not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 4
@@ -51,29 +103,29 @@ certified:
         role: system
     verified_at: '2026-12-04T23:00:00Z'
 history:
-  - direction: lower
-    superseded_at: '2026-12-04T23:00:00Z'
-    bound:
-      value: 4
-      trust_level: L2
-      verification_id: prop:dsum-q4-n8-k0-and-q4-n8-k0-to-q4-n16-k0
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: pure
-        assumptions: []
-        proves: Verified direct_sum (lower) propagation from CI-certified premise cells q4-n8-k0 and q4-n8-k0
-          (stabilizers on disjoint coordinate blocks) yields pure fq_linear_stabilizer [[16, 0, >=4]]_4;
-          checked by the CertBounds propagation validator (spec 4.1.2).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: direct_sum
-          direction: lower
-          parent_cell_id: q4-n8-k0
-          second_parent_cell_id: q4-n8-k0
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-04T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-04T23:00:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: prop:dsum-q4-n8-k0-and-q4-n8-k0-to-q4-n16-k0
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q4-n8-k0 and q4-n8-k0
+        (stabilizers on disjoint coordinate blocks) yields pure fq_linear_stabilizer [[16, 0, >=4]]_4;
+        checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: direct_sum
+        direction: lower
+        parent_cell_id: q4-n8-k0
+        second_parent_cell_id: q4-n8-k0
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-04T00:00:00Z'
 disputes: []

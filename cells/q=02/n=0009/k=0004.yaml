@@ -6,6 +6,61 @@ parameters:
   n: 9
   k: 4
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 2
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-lower-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=9, column k=4
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited lower bound d >= 2 for [[9, 4]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).
+  d_upper:
+    value: 2
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-upper-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=9, column k=4
+    - arxiv: '0901.1968'
+      title: All the stabilizer codes of distance 3
+      authors:
+      - Sixia Yu
+      - Juergen Bierbrauer
+      - Ying Dong
+      - Qing Chen
+      - C. H. Oh
+      year: 2009
+      accessed: '2026-12-05'
+      credit_note: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no
+        [[9,4,3]] stabilizer code
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited upper bound d <= 2 for [[9, 4]]_2 as stated in arXiv:quant-ph/9608006,
+        arXiv:0901.1968; not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 2
@@ -16,8 +71,8 @@ certified:
       distance_mode: degenerate
       assumptions: []
       proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 2 for [[9, 4]]_2 (CertBounds.Spec.LowerBound
-        2 1 9 4 2: there is an additive stabilizer code where every element of N(S) \ S has weight >= 2),
-        by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
+        2 1 9 4 2: there is an additive stabilizer code where every element of N(S) \ S has weight >=
+        2), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
         q2-n4-k2 + q2-n5-k2 -> q2-n9-k4 (2 recorded steps in all), starting from the Lean seed q2-n4-k2;
         each step applies a kernel-checked rule lemma; standard axioms only.'
     certificate:
@@ -37,8 +92,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
-        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[9, 4]]_2 gives d <= 3.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[9, 4]]_2 gives d
+        <= 3.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -49,29 +105,29 @@ certified:
         role: system
     verified_at: '2026-12-04T23:00:00Z'
 history:
-  - direction: lower
-    superseded_at: '2026-12-04T23:00:00Z'
-    bound:
-      value: 2
-      trust_level: L2
-      verification_id: prop:dsum-q2-n4-k2-and-q2-n5-k2-to-q2-n9-k4
-      scope:
-        code_family: additive_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: Verified direct_sum (lower) propagation from CI-certified premise cells q2-n4-k2 and q2-n5-k2
-          (stabilizers on disjoint coordinate blocks) yields degenerate additive_stabilizer [[9, 4, >=2]]_2;
-          checked by the CertBounds propagation validator (spec 4.1.2).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: direct_sum
-          direction: lower
-          parent_cell_id: q2-n4-k2
-          second_parent_cell_id: q2-n5-k2
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-04T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-04T23:00:00Z'
+  bound:
+    value: 2
+    trust_level: L2
+    verification_id: prop:dsum-q2-n4-k2-and-q2-n5-k2-to-q2-n9-k4
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q2-n4-k2 and q2-n5-k2
+        (stabilizers on disjoint coordinate blocks) yields degenerate additive_stabilizer [[9, 4, >=2]]_2;
+        checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: direct_sum
+        direction: lower
+        parent_cell_id: q2-n4-k2
+        second_parent_cell_id: q2-n5-k2
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-04T00:00:00Z'
 disputes: []

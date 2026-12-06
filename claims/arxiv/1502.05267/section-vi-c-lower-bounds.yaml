@@ -1,0 +1,54 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1502.05267#section-vi-c-lower-bounds
+source:
+  arxiv: '1502.05267'
+  title: Quantum MDS Codes over Small Fields
+  authors:
+  - Markus Grassl
+  - Martin Roetteler
+  year: 2015
+  accessed: '2026-12-05'
+  locator: Section VI-C (see per-cell locators)
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q4-n4-k0
+  - q4-n5-k1
+  - q4-n6-k0
+  - q4-n6-k2
+  - q4-n7-k3
+  - q4-n8-k2
+  - q4-n8-k4
+  - q4-n9-k1
+  - q4-n9-k3
+  - q4-n9-k5
+  - q4-n10-k0
+  - q4-n10-k4
+  - q4-n10-k6
+  - q4-n11-k5
+  - q4-n11-k7
+  - q4-n12-k6
+  - q4-n12-k8
+  - q4-n13-k9
+  - q4-n14-k8
+  - q4-n14-k10
+  - q4-n15-k11
+  - q4-n16-k10
+  - q4-n16-k12
+  - q4-n17-k9
+  - q4-n17-k13
+  - q4-n18-k12
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: 'As stated in Section VI-C of arXiv:1502.05267: codes with the listed d exist (d_lower) for
+      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Section VI-C: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 26 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

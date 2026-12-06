@@ -6,6 +6,60 @@ parameters:
   n: 4
   k: 0
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 3
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/0312164#theorem-14-lower-bounds
+    sources:
+    - arxiv: quant-ph/0312164
+      title: On optimal quantum codes
+      authors:
+      - Markus Grassl
+      - Thomas Beth
+      - Martin Roetteler
+      year: 2003
+      accessed: '2026-12-05'
+      credit_note: Theorem 14 (QMDS [[n, n-2d+2, d]]_q for 3 <= n <= q, 1 <= d <= n/2+1)
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over
+        F_16); F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+    - arxiv: '1306.2879'
+      title: Absolutely Maximally Entangled Qudit Graph States
+      authors:
+      - Wolfram Helwig
+      year: 2013
+      accessed: '2026-12-05'
+      credit_note: Fig. 7 (AME(4, 4) graph state from eight qubits grouped in pairs); F_2-additive ququart
+        state
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Table 3, family n+k=4 (lower entry); construction credited in the table to an earlier
+        source
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited lower bound d >= 3 for [[4, 0]]_4 as stated in arXiv:quant-ph/0312164,
+        arXiv:0801.3773, arXiv:1306.2879, arXiv:1502.05267, arXiv:1907.07733; not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 3
@@ -18,8 +72,8 @@ certified:
       proves: 'Lean 4 kernel-checked Hermitian-family pure lower bound d >= 3 for [[4, 0]]_4 (CertBounds.F4Linear.HermitianPureLowerBound
         4 0 3: the stabilizer is the psi-image of an F_16-linear Hermitian self-orthogonal subspace and
         every nonzero element of N(S) has weight >= 3), from the stabilizer of the L2 stabilizer_and_lrat
-        certificate, checked by the information-set Hermitian witness checker in the kernel; standard axioms
-        only.'
+        certificate, checked by the information-set Hermitian witness checker in the kernel; standard
+        axioms only.'
     certificate:
       certificate_kind: lean_theorem
       lean_decl: CertBounds.Witnesses.q4_n4_k0_hermitian
@@ -37,9 +91,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive
-        stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only)
-        instantiated at [[4, 0]]_4 gives pure d <= 3.
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[4, 0]]_4
+        gives pure d <= 3.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -50,26 +104,26 @@ certified:
         role: system
     verified_at: '2026-12-03T00:00:00Z'
 history:
-  - direction: lower
-    superseded_at: '2026-12-04T23:00:00Z'
-    bound:
-      value: 3
-      trust_level: L2
-      verification_id: sha256:02c3ff5758c2a4e9f1d0d8e8b19fac4e2a0cb0327981f3b4d067502711e57408
-      scope:
-        code_family: fq2_hermitian
-        distance_mode: pure
-        assumptions: []
-        proves: Hermitian self-dual stabilizer state from the repository test fixture tests/fixtures/m2/q4_n4_k0.generators.yaml,
-          checked by stabilizer validation and a cake_lpr-verified LRAT proof that no nonzero stabilizer
-          element has weight <= 2.
-      certificate:
-        certificate_kind: stabilizer_and_lrat
-        artifact_id: sha256:02c3ff5758c2a4e9f1d0d8e8b19fac4e2a0cb0327981f3b4d067502711e57408
-        lrat_sha256: sha256:d689e81f113b45ef2aa018685985263ed71b3b84eeddfe2a4cdc1d2607ec855c
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-03T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-04T23:00:00Z'
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:02c3ff5758c2a4e9f1d0d8e8b19fac4e2a0cb0327981f3b4d067502711e57408
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Hermitian self-dual stabilizer state from the repository test fixture tests/fixtures/m2/q4_n4_k0.generators.yaml,
+        checked by stabilizer validation and a cake_lpr-verified LRAT proof that no nonzero stabilizer
+        element has weight <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:02c3ff5758c2a4e9f1d0d8e8b19fac4e2a0cb0327981f3b4d067502711e57408
+      lrat_sha256: sha256:d689e81f113b45ef2aa018685985263ed71b3b84eeddfe2a4cdc1d2607ec855c
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
 disputes: []

@@ -1,0 +1,260 @@
+schema: certbounds-literature-papers-v1
+accessed: '2026-12-05'
+papers:
+- key: CRSS1998
+  arxiv: quant-ph/9608006
+  title: Quantum Error Correction via Codes over GF(4)
+  authors:
+  - A. R. Calderbank
+  - E. M. Rains
+  - P. W. Shor
+  - N. J. A. Sloane
+  year: 1996
+  claims:
+  - slug: table-iii-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Table III (see per-cell locators)
+    summary: 'Table III: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 462 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Table III of arXiv:quant-ph/9608006: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: table-iii-upper-bounds
+    direction: upper
+    kind: general_bound_theorem
+    locator: Table III (see per-cell locators)
+    summary: 'Table III: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 462 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Table III of arXiv:quant-ph/9608006: no code exceeds the listed d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+- key: Rains1997nb
+  arxiv: quant-ph/9703048
+  title: Nonbinary quantum codes
+  authors:
+  - Eric M. Rains
+  year: 1997
+  claims:
+  - slug: theorem-13-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Theorem 13
+    summary: 'Theorem 13: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 4 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Theorem 13 of arXiv:quant-ph/9703048: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+- key: Feng2002
+  arxiv: null
+  title: Quantum codes [[6, 2, 3]]_p and [[7, 3, 3]]_p (p >= 3) exist
+  authors:
+  - K. Feng
+  year: 2002
+  claims: []
+- key: GBR2003
+  arxiv: quant-ph/0312164
+  title: On optimal quantum codes
+  authors:
+  - Markus Grassl
+  - Thomas Beth
+  - Martin Roetteler
+  year: 2003
+  claims:
+  - slug: table-1-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Table 1 (see per-cell locators)
+    summary: 'Table 1: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 24 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Table 1 of arXiv:quant-ph/0312164: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: theorem-14-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Theorem 14 (QMDS [[n, n-2d+2, d]]_q for 3 <= n <= q, 1 <= d <= n/2+1)
+    summary: 'Theorem 14: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 4 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Theorem 14 of arXiv:quant-ph/0312164: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+- key: Scott2003
+  arxiv: quant-ph/0310137
+  title: Multipartite entanglement, quantum-error-correcting codes, and entangling power of quantum evolutions
+  authors:
+  - A. J. Scott
+  year: 2003
+  claims:
+  - slug: section-iv-a-upper-bounds
+    direction: upper
+    kind: general_bound_theorem
+    locator: Section IV.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+    summary: 'Section IV.A: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 10 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Section IV.A of arXiv:quant-ph/0310137: no code exceeds the listed d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+- key: KKKS2005
+  arxiv: quant-ph/0508070
+  title: Nonbinary stabilizer codes over finite fields
+  authors:
+  - Avanti Ketkar
+  - Andreas Klappenecker
+  - Santosh Kumar
+  - Pradeep Kiran Sarvepalli
+  year: 2005
+  claims:
+  - slug: theorem-63-upper-bounds
+    direction: upper
+    kind: general_bound_theorem
+    locator: Theorem 63 (nontrivial MDS stabilizer codes satisfy n <= q^2 + d - 2)
+    summary: 'Theorem 63: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 168 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Theorem 63 of arXiv:quant-ph/0508070: no code exceeds the listed d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+- key: Danielsen2008
+  arxiv: '0801.3773'
+  title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+  authors:
+  - Lars Eirik Danielsen
+  year: 2008
+  claims:
+  - slug: section-6-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Section 6 (see per-cell locators)
+    summary: 'Section 6: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 2 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Section 6 of arXiv:0801.3773: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: table-3-upper-bounds
+    direction: upper
+    kind: family_classification
+    locator: Table 3 (complete classification of self-dual additive codes over F_9 up to length 8; highest distance)
+    summary: 'Table 3: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 7 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Table 3 of arXiv:0801.3773: no code exceeds the listed d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: table-6-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Table 6 (see per-cell locators)
+    summary: 'Table 6: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 40 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Table 6 of arXiv:0801.3773: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+- key: Yu2009
+  arxiv: '0901.1968'
+  title: All the stabilizer codes of distance 3
+  authors:
+  - Sixia Yu
+  - Juergen Bierbrauer
+  - Ying Dong
+  - Qing Chen
+  - C. H. Oh
+  year: 2009
+  claims:
+  - slug: theorem-1-lower-bounds
+    direction: lower
+    kind: family_classification
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n)
+    summary: 'Theorem 1: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 26 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Theorem 1 of arXiv:0901.1968: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: theorem-1-upper-bounds
+    direction: upper
+    kind: family_classification
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold)
+    summary: 'Theorem 1: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 26 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Theorem 1 of arXiv:0901.1968: no code exceeds the listed d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+- key: Helwig2013
+  arxiv: '1306.2879'
+  title: Absolutely Maximally Entangled Qudit Graph States
+  authors:
+  - Wolfram Helwig
+  year: 2013
+  claims:
+  - slug: fig-3-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Fig. 3 (AME(4, 3) graph states; AME for every prime p >= 3)
+    summary: 'Fig. 3: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 1 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Fig. 3 of arXiv:1306.2879: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: fig-4-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Fig. 4 (AME(7, 3) graph state found by computer search)
+    summary: 'Fig. 4: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 1 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Fig. 4 of arXiv:1306.2879: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: fig-7-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Fig. 7 (AME(4, 4) graph state from eight qubits grouped in pairs)
+    summary: 'Fig. 7: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 1 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Fig. 7 of arXiv:1306.2879: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: section-4-1-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Section 4.1 (qubit AME graph states of Fig. 2 are AME for any prime dimension) and Section 4.3 (tensor products for composite dimension)
+    summary: 'Section 4.1: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 8 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Section 4.1 of arXiv:1306.2879: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+- key: GR2015
+  arxiv: '1502.05267'
+  title: Quantum MDS Codes over Small Fields
+  authors:
+  - Markus Grassl
+  - Martin Roetteler
+  year: 2015
+  claims:
+  - slug: section-vi-b-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Section VI-B (see per-cell locators)
+    summary: 'Section VI-B: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 12 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Section VI-B of arXiv:1502.05267: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: section-vi-c-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Section VI-C (see per-cell locators)
+    summary: 'Section VI-C: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 26 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Section VI-C of arXiv:1502.05267: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: theorem-12-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Theorem 12 ([[n, n-2, 2]]_q for all n >= 2 when q is odd or divisible by 4)
+    summary: 'Theorem 12: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 58 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Theorem 12 of arXiv:1502.05267: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: theorem-13-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Theorem 13 (see per-cell locators)
+    summary: 'Theorem 13: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 2 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Theorem 13 of arXiv:1502.05267: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+- key: HESG2017
+  arxiv: '1708.06298'
+  title: Bounds on absolutely maximally entangled states from shadow inequalities, and the quantum MacWilliams identity
+  authors:
+  - Felix Huber
+  - Christopher Eltschka
+  - Jens Siewert
+  - Otfried Gühne
+  year: 2017
+  claims:
+  - slug: section-vi-upper-bounds
+    direction: upper
+    kind: general_bound_theorem
+    locator: Section VI (see per-cell locators)
+    summary: 'Section VI: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 18 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Section VI of arXiv:1708.06298: no code exceeds the listed d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+- key: HG2019
+  arxiv: '1907.07733'
+  title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+  authors:
+  - Felix Huber
+  - Markus Grassl
+  year: 2019
+  claims:
+  - slug: table-2-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Table 2 (see per-cell locators)
+    summary: 'Table 2: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 7 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Table 2 of arXiv:1907.07733: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: table-2-upper-bounds
+    direction: upper
+    kind: general_bound_theorem
+    locator: Table 2 (see per-cell locators)
+    summary: 'Table 2: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 14 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Table 2 of arXiv:1907.07733: no code exceeds the listed d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: table-3-lower-bounds
+    direction: lower
+    kind: general_bound_theorem
+    locator: Table 3 (see per-cell locators)
+    summary: 'Table 3: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 14 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Table 3 of arXiv:1907.07733: codes with the listed d exist (d_lower) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: table-3-upper-bounds
+    direction: upper
+    kind: general_bound_theorem
+    locator: Table 3 (see per-cell locators)
+    summary: 'Table 3: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 27 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Table 3 of arXiv:1907.07733: no code exceeds the listed d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'
+  - slug: theorem-10-upper-bounds
+    direction: upper
+    kind: general_bound_theorem
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1))
+    summary: 'Theorem 10: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 259 cell(s), cited at L0 (not rechecked).'
+    proves: 'As stated in Theorem 10 of arXiv:1907.07733: no code exceeds the listed d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited only, never counted as certified.'

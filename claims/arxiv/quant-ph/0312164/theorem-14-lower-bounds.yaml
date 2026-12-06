@@ -1,0 +1,33 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/0312164#theorem-14-lower-bounds
+source:
+  arxiv: quant-ph/0312164
+  title: On optimal quantum codes
+  authors:
+  - Markus Grassl
+  - Thomas Beth
+  - Martin Roetteler
+  year: 2003
+  accessed: '2026-12-05'
+  locator: Theorem 14 (QMDS [[n, n-2d+2, d]]_q for 3 <= n <= q, 1 <= d <= n/2+1)
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q3-n3-k1
+  - q4-n3-k1
+  - q4-n4-k0
+  - q4-n4-k2
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: 'As stated in Theorem 14 of arXiv:quant-ph/0312164: codes with the listed d exist (d_lower)
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Theorem 14: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 4 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

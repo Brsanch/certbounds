@@ -17,13 +17,14 @@ claimed:
       authors:
       - Lars Eirik Danielsen
       year: 2008
-      accessed: '2026-12-03'
-      credit_note: Table 6, row n = 14, column m = 4, highest found minimum distance 7 (exhaustive circulant graph-code
-        search; no generator printed for this entry)
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over
+        F_16); F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
-      proves: Self-dual additive code of length 14 over F_16 with minimum distance 7, i.e. a stabilizer state [[14, 0, 7]]_4.
+      proves: Self-dual additive code of length 14 over F_16 with minimum distance 7, i.e. a stabilizer
+        state [[14, 0, 7]]_4. Also stated in arXiv:0801.3773 (literature-cited, not certified).
   d_upper:
     value: 8
     trust_level: L0
@@ -35,11 +36,14 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies
+        2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure
-      proves: Quantum Singleton upper bound d <= 8 for [[14, 0]]_4; F_16- and F_4-linear AME(14, 4) nonexistence d <= 7 is in linked claim doi:10.5281/zenodo.24613225#thm-3-nonexistence-ame-14-4 while F_2-additive d = 8 remains open.
+      proves: Quantum Singleton upper bound d <= 8 for [[14, 0]]_4; F_16- and F_4-linear AME(14, 4) nonexistence
+        d <= 7 is in linked claim doi:10.5281/zenodo.24613225#thm-3-nonexistence-ame-14-4 while F_2-additive
+        d = 8 remains open.
 certified:
   d_lower:
     value: 7
@@ -50,8 +54,9 @@ certified:
       distance_mode: pure
       assumptions: []
       proves: Explicit F_4-linear self-dual stabilizer with 14 generators over F_4 (k = 0), a quasi-cyclic
-        stabilizer; its generator matrix was obtained from a public table and verified independently. Checked by stabilizer
-        validation and a cake_lpr-verified binary LRAT proof that no nonzero stabilizer operator has weight <= 6.
+        stabilizer; its generator matrix was obtained from a public table and verified independently.
+        Checked by stabilizer validation and a cake_lpr-verified binary LRAT proof that no nonzero stabilizer
+        operator has weight <= 6.
     certificate:
       certificate_kind: stabilizer_and_lrat
       artifact_id: sha256:e2f9f05038160b3a82753f5799eedae2eb65e84c2c3f9afd2d337f709f2cc252
@@ -69,9 +74,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive
-        stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only)
-        instantiated at [[14, 0]]_4 gives pure d <= 8.
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[14, 0]]_4
+        gives pure d <= 8.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton

@@ -12,10 +12,37 @@ claimed:
     trust_level: L0
     source_type: paper_claim
     sources:
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Section 6 text (a single (10, 3^10, 6) code) and Section 7 (circulant generator (w012111210))
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Section VI-B (from Hermitian self-dual [10, 5, 6]_9 of their Ref. [9]); classical code
+        credited by arXiv:1907.07733 Table 2 to Glynn (1986), the non-classical 10-arc of PG(4, 9) [classical
+        source not read]
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Table 2, family n+k=10 (lower entry); construction credited in the table to an earlier
+        source
     - doi: 10.5281/zenodo.24603361
       repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
       commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
-      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME States
+      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME
+        States
       authors:
       - Bryan Sanchez
       year: 2026
@@ -24,7 +51,8 @@ claimed:
     scope:
       code_family: graph_state
       distance_mode: pure
-      proves: Stabilizer AME(10, 3) = [[10, 0, 6]]_3 loopless qutrit graph state.
+      proves: Stabilizer AME(10, 3) = [[10, 0, 6]]_3 loopless qutrit graph state. Also stated in arXiv:0801.3773,
+        arXiv:1502.05267, arXiv:1907.07733 (literature-cited, not certified).
     source_claim_id: doi:10.5281/zenodo.24603361#thm-2-ame-10-3-existence
   d_upper:
     value: 6
@@ -37,7 +65,8 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies
+        2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure
@@ -51,8 +80,9 @@ certified:
       code_family: graph_state
       distance_mode: pure
       assumptions: []
-      proves: Explicit loopless F_3 graph-state stabilizer [I_10 | Gamma] of F_3-rank 10 (k=0, pure) with pinned qecc-dist-cnf-v1.2
-        CNF and cake_lpr-verified LRAT proof that no nonzero stabilizer operator has weight <= 5, certifying AME(10, 3).
+      proves: Explicit loopless F_3 graph-state stabilizer [I_10 | Gamma] of F_3-rank 10 (k=0, pure) with
+        pinned qecc-dist-cnf-v1.2 CNF and cake_lpr-verified LRAT proof that no nonzero stabilizer operator
+        has weight <= 5, certifying AME(10, 3).
     certificate:
       certificate_kind: stabilizer_and_lrat
       artifact_id: sha256:a4576b9e75d068bdf37d90e019f00bb72544f85a9bc925dd369aff6448ae4bff
@@ -75,8 +105,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: >-
-        Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[10, 0]]_3 gives pure d <= 6.
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[10, 0]]_3
+        gives pure d <= 6.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -98,9 +129,10 @@ history:
       distance_mode: pure
       assumptions: []
       proves: Exact-integer Farkas dual for the MacWilliams (self-dual) and shadow linear program of pure
-        k=0 additive stabilizer codes [[10, 0, 7]]_3, regenerated from the certificate parameters in CI (profile
-        macwilliams_rains_shadow_selfdual_v1; this dual uses one shadow inequality row). The program is infeasible,
-        so no pure additive stabilizer code of distance >= 7 exists, certifying d_upper = 6.
+        k=0 additive stabilizer codes [[10, 0, 7]]_3, regenerated from the certificate parameters in CI
+        (profile macwilliams_rains_shadow_selfdual_v1; this dual uses one shadow inequality row). The
+        program is infeasible, so no pure additive stabilizer code of distance >= 7 exists, certifying
+        d_upper = 6.
     certificate:
       certificate_kind: lp_farkas_exact
       artifact_id: sha256:35fe9a0e21b719411bc67ea33012d9f2985d7e4180a21dfb1cb8a9de46a24bde

@@ -1,0 +1,35 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:0801.3773#table-3-upper-bounds
+source:
+  arxiv: '0801.3773'
+  title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+  authors:
+  - Lars Eirik Danielsen
+  year: 2008
+  accessed: '2026-12-05'
+  locator: Table 3 (complete classification of self-dual additive codes over F_9 up to length 8; highest
+    distance)
+statement:
+  kind: family_classification
+  linked_cells:
+  - q3-n2-k0
+  - q3-n3-k0
+  - q3-n4-k0
+  - q3-n5-k0
+  - q3-n6-k0
+  - q3-n7-k0
+  - q3-n8-k0
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: 'As stated in Table 3 of arXiv:0801.3773: no code exceeds the listed d (d_upper) for each
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Table 3: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 7 cell(s), cited
+    at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

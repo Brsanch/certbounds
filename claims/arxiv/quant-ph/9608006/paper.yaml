@@ -1,0 +1,12 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/9608006
+  title: Quantum Error Correction via Codes over GF(4)
+  authors:
+  - A. R. Calderbank
+  - E. M. Rains
+  - P. W. Shor
+  - N. J. A. Sloane
+  year: 1996
+  accessed: '2026-12-05'

@@ -1,0 +1,10 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '1907.07733'
+  title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+  authors:
+  - Felix Huber
+  - Markus Grassl
+  year: 2019
+  accessed: '2026-12-05'

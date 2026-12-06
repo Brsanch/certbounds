@@ -13,6 +13,32 @@ claimed:
     source_type: paper_claim
     source_claim_id: doi:10.5281/zenodo.24613225#thm-3-ame-10-4
     sources:
+    - arxiv: '0801.3773'
+      title: Graph-Based Classification of Self-Dual Additive Codes over Finite Fields
+      authors:
+      - Lars Eirik Danielsen
+      year: 2008
+      accessed: '2026-12-05'
+      credit_note: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over
+        F_16); F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+    - arxiv: '1502.05267'
+      title: Quantum MDS Codes over Small Fields
+      authors:
+      - Markus Grassl
+      - Martin Roetteler
+      year: 2015
+      accessed: '2026-12-05'
+      credit_note: Section VI-C (from the Hermitian self-dual MDS code of length 10 of their Ref. [8]);
+        classical code credited by arXiv:1907.07733 Table 3 to Gulliver, Kim and Lee (2008) [not read]
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Table 3, family n+k=10 (lower entry); construction credited in the table to an earlier
+        source
     - doi: 10.5281/zenodo.24613225
       repo_url: https://github.com/Brsanch/ququad-qmds-classification
       commit: 7fe94519df903b802b6a7f4a86b720f3c9390155
@@ -25,7 +51,9 @@ claimed:
     scope:
       code_family: fq2_hermitian
       distance_mode: pure
-      proves: F_16-linear Hermitian self-dual [10, 5, 6]_16 MDS code yielding pure [[10, 0, 6]]_4 = AME(10, 4).
+      proves: F_16-linear Hermitian self-dual [10, 5, 6]_16 MDS code yielding pure [[10, 0, 6]]_4 = AME(10,
+        4). Also stated in arXiv:0801.3773, arXiv:1502.05267, arXiv:1907.07733 (literature-cited, not
+        certified).
   d_upper:
     value: 6
     trust_level: L0
@@ -37,7 +65,8 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies 2d <= n+2, i.e. d <= floor(n/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): a pure ((n, 1, d))_alpha quantum code satisfies
+        2d <= n+2, i.e. d <= floor(n/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: pure
@@ -52,7 +81,8 @@ certified:
       distance_mode: pure
       assumptions: []
       proves: Explicit F_16-linear Hermitian self-dual [10, 5]_16 generator matrix from results/certify_f16_direct_sanity.json
-        (F_2-rank 20, k=0, pure) with pinned qecc-dist-cnf-v1.2 CNF and cake_lpr-verified binary LRAT proof for d_target=6.
+        (F_2-rank 20, k=0, pure) with pinned qecc-dist-cnf-v1.2 CNF and cake_lpr-verified binary LRAT
+        proof for d_target=6.
     certificate:
       certificate_kind: stabilizer_and_lrat
       artifact_id: sha256:7ce5e88707ce61c8f2d0de13025f60355aee5fa4e3b377e775d7e61a3247388e
@@ -75,9 +105,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive
-        stabilizer states (CertBounds.Pure.pure_quantum_singleton, standard axioms only)
-        instantiated at [[10, 0]]_4 gives pure d <= 6.
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[10, 0]]_4
+        gives pure d <= 6.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton

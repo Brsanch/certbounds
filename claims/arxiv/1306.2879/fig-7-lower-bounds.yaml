@@ -1,0 +1,28 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1306.2879#fig-7-lower-bounds
+source:
+  arxiv: '1306.2879'
+  title: Absolutely Maximally Entangled Qudit Graph States
+  authors:
+  - Wolfram Helwig
+  year: 2013
+  accessed: '2026-12-05'
+  locator: Fig. 7 (AME(4, 4) graph state from eight qubits grouped in pairs)
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q4-n4-k0
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: 'As stated in Fig. 7 of arXiv:1306.2879: codes with the listed d exist (d_lower) for each
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Fig. 7: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 1 cell(s), cited
+    at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

@@ -20,13 +20,36 @@ claimed:
       - P. W. Shor
       - N. J. A. Sloane
       year: 1996
-      accessed: '2026-12-04'
-      credit_note: 'Theorem 24: a pure code meeting the quantum Singleton bound with these parameters
-        is the unique [[6, 0, 4]] code, the additive form of the hexacode'
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=6, column k=0; lower-bound construction note 'a' (see Notes on Table
+        III)
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
       proves: Original construction of the hexacode stabilizer state in graph-state form [[6, 0, 4]]_2.
+        Also stated in arXiv:quant-ph/9608006 (literature-cited, not certified).
+  d_upper:
+    value: 4
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#table-iii-upper-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Table III, row n=6, column k=0; lower-bound construction note 'a' (see Notes on Table
+        III)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      proves: Literature-cited upper bound d <= 4 for [[6, 0]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).
 certified:
   d_lower:
     value: 4
@@ -70,28 +93,28 @@ certified:
         role: system
     verified_at: '2026-12-04T23:00:00Z'
 history:
-  - direction: lower
-    superseded_at: '2026-12-04T23:00:00Z'
-    bound:
-      value: 4
-      trust_level: L2
-      verification_id: sha256:6700c847ddf7f3f34ab5504c576842d18572eab65331156511207e9bb1726b70
-      scope:
-        code_family: additive_stabilizer
-        distance_mode: pure
-        assumptions: []
-        proves: Explicit qubit stabilizer generators of the hexacode stabilizer state in graph-state form
-          (generators X_i Z_N(i)), checked by stabilizer validation and a cake_lpr-verified LRAT proof that
-          no nonzero stabilizer element has weight <= 3.
-      certificate:
-        certificate_kind: stabilizer_and_lrat
-        artifact_id: sha256:6700c847ddf7f3f34ab5504c576842d18572eab65331156511207e9bb1726b70
-        lrat_sha256: sha256:4e40963c7ef3e04d7539c1a23ad435cbcd5da1a0dfcf1fbc28f20bd8b2a42986
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-        - name: CertBounds maintainers
-          role: human_and_agent
-      verified_at: '2026-12-04T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-04T23:00:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:6700c847ddf7f3f34ab5504c576842d18572eab65331156511207e9bb1726b70
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit qubit stabilizer generators of the hexacode stabilizer state in graph-state form
+        (generators X_i Z_N(i)), checked by stabilizer validation and a cake_lpr-verified LRAT proof that
+        no nonzero stabilizer element has weight <= 3.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:6700c847ddf7f3f34ab5504c576842d18572eab65331156511207e9bb1726b70
+      lrat_sha256: sha256:4e40963c7ef3e04d7539c1a23ad435cbcd5da1a0dfcf1fbc28f20bd8b2a42986
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+      - name: CertBounds maintainers
+        role: human_and_agent
+    verified_at: '2026-12-04T00:00:00Z'
 disputes: []

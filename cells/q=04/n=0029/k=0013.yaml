@@ -6,6 +6,26 @@ parameters:
   n: 29
   k: 13
 default_family: additive_stabilizer
+claimed:
+  d_upper:
+    value: 8
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:1907.07733#theorem-10-upper-bounds
+    sources:
+    - arxiv: '1907.07733'
+      title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
+      authors:
+      - Felix Huber
+      - Markus Grassl
+      year: 2019
+      accessed: '2026-12-05'
+      credit_note: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited upper bound d <= 8 for [[29, 13]]_4 as stated in arXiv:1907.07733; not
+        certified (L0, not rechecked).
 certified:
   d_lower:
     value: 4
@@ -38,8 +58,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
-        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[29, 13]]_4 gives d <= 9.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[29, 13]]_4 gives
+        d <= 9.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
