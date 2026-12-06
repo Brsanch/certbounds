@@ -440,7 +440,7 @@
         citation.title, citation.year].filter(Boolean).join(" · ");
       return renderSourceList([citation]) + '<div class="meta-line">' + esc(bibliography) + "</div>";
     }).join("");
-    return '<section class="card-dim left-to-solve-status"><div class="card-label">Left-to-solve status</div>' +
+    return '<section class="card-dim left-to-certify-status"><div class="card-label">Left-to-certify status</div>' +
       '<div class="bound-big">' + esc(entry.problem_status_label) + "</div>" + rows +
       '<div class="meta-line"><strong>Gap size:</strong> ' + esc(entry.gap_size ?? "unknown") + "</div>" +
       '<div class="meta-line">' + esc(entry.source_status) + "</div>" + citations + "</section>";
@@ -554,7 +554,7 @@
           const kVal = a.getAttribute("data-k");
           let cellMatch = false;
           if (mode === "all") cellMatch = true;
-          else if (mode === "left-to-solve") cellMatch = status !== "exact_certified";
+          else if (mode === "left-to-certify") cellMatch = status !== "exact_certified";
           else if (mode === "open") cellMatch = status.startsWith("open_");
           else if (mode === "closed") cellMatch = status.startsWith("closed_");
           else if (mode === "certified") cellMatch = status === "certified" || status === "exact_certified";

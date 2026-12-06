@@ -13,7 +13,7 @@ from typing import Any, Sequence
 
 from certbounds.schemas import load_structured_file
 from certbounds.site.citations import bibliography_source, collect_citations, normalize_identifier
-from certbounds.site.left_to_solve import BestBound, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, SlotProblem, compute_left_to_solve, status_counts
+from certbounds.site.left_to_certify import BestBound, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, SlotProblem, compute_left_to_certify, status_counts
 
 SCHEMA_VERSION = "1.2"
 V1_Q_VALUES: tuple[int, ...] = (2, 3, 4)
@@ -405,7 +405,7 @@ def grid_fill(problem: SlotProblem) -> GridFill:
 
     The grid HTML, the legend, the grid feed (``grid_fill``) and therefore the app.js
     filters (``data-problem-status``, written from the same classifier) all derive from
-    ``compute_left_to_solve`` at build time; nothing stores a color.
+    ``compute_left_to_certify`` at build time; nothing stores a color.
     """
     lower_class = _side_class(problem.d_lower)
     upper_class = _side_class(problem.d_upper)
@@ -563,7 +563,7 @@ class SiteDataset:
     linked_claims_by_cell: dict[str, tuple[LinkedClaimRef, ...]]
     recent_commits: tuple[dict[str, str], ...]
     latest_merged_prs: tuple[dict[str, str], ...]
-    left_to_solve: dict[str, SlotProblem]
+    left_to_certify: dict[str, SlotProblem]
 
 
 def claim_anchor_slug(claim_id: str) -> str:
@@ -777,7 +777,7 @@ def load_site_dataset(repo_root: Path) -> SiteDataset:
             if any(source.get(key) and source.get(key) == paper_source.get(key) for key in ("doi", "arxiv")):
                 source = {**paper_source, **source}
             bound_claims.append({**claim, "source": source})
-    problems = compute_left_to_solve(
+    problems = compute_left_to_certify(
         {cid: c.record for cid, c in ordered_cells.items() if c.record is not None}, bound_claims)
 
     papers_list = _attach_cited_papers(ordered_cells, papers_list)
@@ -790,7 +790,7 @@ def load_site_dataset(repo_root: Path) -> SiteDataset:
         linked_claims_by_cell=linked_claims_by_cell,
         recent_commits=recent_commits,
         latest_merged_prs=latest_merged_prs,
-        left_to_solve=problems,
+        left_to_certify=problems,
     )
 
 
@@ -959,7 +959,7 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
             "index": "/api/index.json",
             "gaps": "/api/gaps.json",
             "gaps_csv": "/api/gaps.csv",
-            "left_to_solve_csv": "/api/left-to-solve.csv",
+            "left_to_certify_csv": "/api/left-to-certify.csv",
             "cells_csv": "/api/cells.csv",
             "claims_csv": "/api/claims.csv",
             "literature_cited_claims": "/api/literature-cited-claims.json",
@@ -1008,14 +1008,14 @@ def build_gaps_feed(dataset: SiteDataset) -> dict[str, Any]:
         "sort_order": "ascending (q^n, n, k)",
         "count": len(items),
         "gaps": items,
-        "left_to_solve": build_left_to_solve_rows(dataset),
-        "left_to_solve_count": sum(s.problem_status != "exact_certified" for s in dataset.left_to_solve.values()),
-        "counts_by_problem_status": status_counts(list(dataset.left_to_solve.values())),
+        "left_to_certify": build_left_to_certify_rows(dataset),
+        "left_to_certify_count": sum(s.problem_status != "exact_certified" for s in dataset.left_to_certify.values()),
+        "counts_by_problem_status": status_counts(list(dataset.left_to_certify.values())),
     }
 
 
-def build_left_to_solve_rows(dataset: SiteDataset) -> list[dict[str, Any]]:
-    slots = [s for s in dataset.left_to_solve.values() if s.problem_status != "exact_certified"]
+def build_left_to_certify_rows(dataset: SiteDataset) -> list[dict[str, Any]]:
+    slots = [s for s in dataset.left_to_certify.values() if s.problem_status != "exact_certified"]
     slots.sort(key=lambda s: (s.gap_size is None, s.gap_size or 0, s.q, s.n, s.k))
     return [{"cell_id": s.cell_id, "parameters": {"q": s.q, "n": s.n, "k": s.k},
              **s.to_dict(), "grid_anchor_url": f"/q{s.q}/index.html#cell={s.cell_id}"} for s in slots]
@@ -1124,8 +1124,8 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
                 "gap_sides": list(summary.gap_sides),
                 "display_claimed": summary.display_claimed,
                 "display_certified": summary.display_certified,
-                **dataset.left_to_solve[cell_id].to_dict(),
-                "grid_fill": asdict(grid_fill(dataset.left_to_solve[cell_id])),
+                **dataset.left_to_certify[cell_id].to_dict(),
+                "grid_fill": asdict(grid_fill(dataset.left_to_certify[cell_id])),
             }
             if summary.has_record:
                 assert summary.record is not None
@@ -1172,7 +1172,7 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
     stats = _cell_stats_for_subset(populated_summaries)
     stats["grid_slots"] = len(entries)
     stats["cells_populated"] = len(populated_summaries)
-    stats["counts_by_problem_status"] = status_counts([s for s in dataset.left_to_solve.values() if s.q == q])
+    stats["counts_by_problem_status"] = status_counts([s for s in dataset.left_to_certify.values() if s.q == q])
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -1291,7 +1291,7 @@ def build_cells_csv(dataset: SiteDataset) -> str:
     buf = io.StringIO()
     writer = csv.writer(buf, lineterminator="\n")
     writer.writerow(CELLS_CSV_COLUMNS)
-    for slot in dataset.left_to_solve.values():
+    for slot in dataset.left_to_certify.values():
         c = dataset.cells_by_id.get(slot.cell_id) or summarize_cell(slot.q, slot.n, slot.k, None)
         writer.writerow(
             [
@@ -1333,15 +1333,15 @@ def citation_ids(citations: Sequence[dict[str, Any]]) -> str:
     return ";".join(f"{key}:{c[key]}" for c in citations for key in ("doi", "arxiv") if c.get(key))
 
 
-def build_left_to_solve_csv(dataset: SiteDataset) -> str:
-    """Export the solve queue in the same order as gaps.json.left_to_solve."""
+def build_left_to_certify_csv(dataset: SiteDataset) -> str:
+    """Export the left-to-certify queue in the same order as gaps.json.left_to_certify."""
     buf = io.StringIO()
     columns = ("cell_id", "q", "n", "k", "problem_status", "gap_size", "best_d_lower",
                "best_d_lower_kind", "best_d_upper", "best_d_upper_kind", "literature_citations", "grid_anchor_url",
                "record_improvement", "record_date", "discovered_at")
     writer = csv.writer(buf, lineterminator="\n")
     writer.writerow(columns)
-    for row in build_left_to_solve_rows(dataset):
+    for row in build_left_to_certify_rows(dataset):
         lo, hi = row["best_bounds"]["d_lower"], row["best_bounds"]["d_upper"]
         writer.writerow([row["cell_id"], *(row["parameters"][p] for p in ("q", "n", "k")),
                          row["problem_status"], _csv_val(row["gap_size"]), lo["value"], lo["kind"],

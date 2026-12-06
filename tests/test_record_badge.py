@@ -1,6 +1,6 @@
 from datetime import date
 
-from certbounds.site.left_to_solve import NEW_RECORD_WINDOW_DAYS, record_badge_active
+from certbounds.site.left_to_certify import NEW_RECORD_WINDOW_DAYS, record_badge_active
 
 
 def test_window_is_183_days():

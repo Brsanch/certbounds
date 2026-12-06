@@ -14,7 +14,7 @@ from certbounds.propagation import (
     validate_single_propagation_step,
 )
 from certbounds.propagation_backfill import compute_derived_lower_bounds
-from certbounds.site.left_to_solve import compute_left_to_solve
+from certbounds.site.left_to_certify import compute_left_to_certify
 
 
 def params(n=7, k=1):
@@ -246,7 +246,7 @@ def test_display_bfs_preserves_purity_and_provenance(kind):
             record["claimed"] = record.pop("certified")
             record["claimed"]["d_lower"]["sources"] = [{"arxiv": "quant-ph/9703048"}]
     original = deepcopy(records)
-    slots = compute_left_to_solve(records, [], q_values=(2,), n_max=8)
+    slots = compute_left_to_certify(records, [], q_values=(2,), n_max=8)
     assert slots["q2-n7-k0"].d_lower.value == 3
     assert slots["q2-n6-k0"].d_lower.value == 2
     assert slots["q2-n8-k0"].d_lower.value == 1

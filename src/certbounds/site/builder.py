@@ -32,7 +32,7 @@ from certbounds.site.data import (
     build_records_feed,
     build_index_feed,
     build_literature_cited_feed,
-    build_left_to_solve_csv,
+    build_left_to_certify_csv,
     build_paper_feed,
     cell_legacy_relpath,
     cell_pretty_relpath,
@@ -277,7 +277,7 @@ def build_site(
     _write_text("api/cells.csv", build_cells_csv(dataset))
     _write_text("api/claims.csv", build_claims_csv(dataset))
     _write_text("api/gaps.csv", build_gaps_csv(dataset))
-    _write_text("api/left-to-solve.csv", build_left_to_solve_csv(dataset))
+    _write_text("api/left-to-certify.csv", build_left_to_certify_csv(dataset))
 
     grid_gzip_bytes: dict[int, int] = {}
     for q in V1_Q_VALUES:

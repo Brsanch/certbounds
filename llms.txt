@@ -5,7 +5,7 @@
 ## Machine-Readable Feeds (Do Not Scrape HTML)
 - Base URL: https://brsanch.github.io/certbounds/ (all paths below are relative to it, e.g. /api/index.json -> https://brsanch.github.io/certbounds/api/index.json)
 - Site index & coverage summary: /api/index.json
-- Certification gaps (smallest q^n first): /api/gaps.json, /api/gaps.csv; full-range left-to-solve queue in gaps.json and /api/left-to-solve.csv (gap size ascending, unknown last)
+- Certification gaps (smallest q^n first): /api/gaps.json, /api/gaps.csv; full-range left-to-certify queue in gaps.json and /api/left-to-certify.csv (gap size ascending, unknown last)
 - Literature-cited paper claims queue: /api/literature-cited-claims.json
 - Stable tabular CSV exports (UTF-8): /api/cells.csv (every v1 slot: 1,485, with problem_status and stand-behind best bounds), /api/claims.csv (all per-paper claims)
 - Per-dimension grids: /api/grid-q2.json, /api/grid-q3.json, /api/grid-q4.json; full cell records per q: /api/records-q<q>.json

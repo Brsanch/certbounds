@@ -10,7 +10,7 @@ from urllib.parse import quote
 from xml.sax.saxutils import escape as xml_escape
 
 from certbounds.site.config import SiteConfig, make_site_config
-from certbounds.site.left_to_solve import (
+from certbounds.site.left_to_certify import (
     BestBound, SlotProblem, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, status_counts,
 )
 from certbounds.site.data import (
@@ -219,7 +219,7 @@ def _render_footer(*, base: str, active_q: int | None) -> str:
       <a href="{_e(base)}api/cells.csv">api/cells.csv</a>
       <a href="{_e(base)}api/claims.csv">api/claims.csv</a>
       <a href="{_e(base)}api/gaps.csv">api/gaps.csv</a>
-      <a href="{_e(base)}api/left-to-solve.csv">api/left-to-solve.csv</a>
+      <a href="{_e(base)}api/left-to-certify.csv">api/left-to-certify.csv</a>
       {grid_feed_link}
       <a href="{_e(base)}schemas/cell.schema.json">schemas/</a>
       <a href="{_e(base)}sitemap.xml">sitemap.xml</a>
@@ -365,7 +365,7 @@ def _q_grid_dataset_description(dataset: SiteDataset, q: int) -> str:
     dim_label = _Q_DIM_LABELS.get(q, f"q={q}")
     return (
         f"CertBounds v1 grid of [[n, k, d]]_{q} {dim_label} stabilizer code minimum distance bounds "
-        f"for n = {V1_N_MIN}..{V1_N_MAX}: {slots_total} slots with left-to-solve status, "
+        f"for n = {V1_N_MIN}..{V1_N_MAX}: {slots_total} slots with left-to-certify status, "
         f"{n_cert_lower} L2/L3 certified lower bounds, {n_exact} exact L2/L3 cells. "
     )
 
@@ -466,7 +466,7 @@ def _build_grid_json_ld(
             _data_download_ld("Cells Table CSV", "text/csv", config.abs_url("api/cells.csv")),
             _data_download_ld("Paper Claims CSV", "text/csv", config.abs_url("api/claims.csv")),
             _data_download_ld("Open Certification Gaps CSV", "text/csv", config.abs_url("api/gaps.csv")),
-            _data_download_ld("Left-to-solve CSV", "text/csv", config.abs_url("api/left-to-solve.csv")),
+            _data_download_ld("Left-to-certify CSV", "text/csv", config.abs_url("api/left-to-certify.csv")),
         ]
         return {
             "@context": "https://schema.org",
@@ -821,7 +821,7 @@ def _citation_text(c: dict[str, Any]) -> str:
 def _record_badge_html(problem: "SlotProblem", base: str) -> str:
     """New-record badge: certified bound strictly beats the best published bound with an
     original citation. Shown only within NEW_RECORD_WINDOW_DAYS of the certification date."""
-    from certbounds.site.left_to_solve import record_badge_active
+    from certbounds.site.left_to_certify import record_badge_active
 
     if problem is None or not getattr(problem, "record_improvement", False):
         return ""
@@ -1126,8 +1126,8 @@ def _render_problem_status(problem: SlotProblem) -> str:
         bibliography = " · ".join(str(citation[key]) if key != "authors" else ", ".join(citation[key])
                                   for key in ("authors", "title", "year") if citation.get(key))
         citations.append(_render_sources_html([citation]) + f'<div class="meta-line">{_e(bibliography)}</div>')
-    return (f'<section class="card-dim left-to-solve-status">'
-            f'<div class="card-label">Left-to-solve status</div><div class="bound-big">{_e(problem.label)}</div>'
+    return (f'<section class="card-dim left-to-certify-status">'
+            f'<div class="card-label">Left-to-certify status</div><div class="bound-big">{_e(problem.label)}</div>'
             + "".join(rows) + f'<div class="meta-line"><strong>Gap size:</strong> {_e(problem.gap_size if problem.gap_size is not None else "unknown")}</div>'
             + f'<div class="meta-line">{_e(problem.source_status)}</div>' + "".join(citations) + '</section>')
 
@@ -1162,7 +1162,7 @@ def render_grid_page(
     slots_total = sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))
     n_cert_lower = sum(1 for c in populated if c.certified_d_lower is not None)
     n_exact = sum(1 for c in populated if c.is_exact_certified and not c.has_gap)
-    q_slots = [s for s in dataset.left_to_solve.values() if s.q == q]
+    q_slots = [s for s in dataset.left_to_certify.values() if s.q == q]
     counts = status_counts(q_slots)
     # Fixed numerical key: canonical categories in order, then observed pairs, then the accent bar.
     fill_legend: list[tuple[str, str]] = list(grid_legend_key())
@@ -1206,7 +1206,7 @@ def render_grid_page(
                 continue
             cid = f"q{q}-n{n}-k{k}"
             summary = dataset.cells_by_id.get(cid) or summarize_cell(q, n, k, None)
-            problem = dataset.left_to_solve[cid]
+            problem = dataset.left_to_certify[cid]
             href = f"{base}q{q}/n{n}/k{k}/" if summary.has_record else f"#cell={cid}"
             title_parts = [f"Cell [[{n}, {k}, d]]_{q} ({cid})"]
             title_parts.append(problem.label)
@@ -1252,16 +1252,16 @@ def render_grid_page(
     if populated:
         def chip(c: CellSummary, hidden: bool) -> str:
             return (
-                f'<a class="quick-chip {_e(grid_fill(dataset.left_to_solve[c.cell_id]).swatch)}" '
+                f'<a class="quick-chip {_e(grid_fill(dataset.left_to_certify[c.cell_id]).swatch)}" '
                 f'href="{_e(base)}q{_e(c.q)}/n{_e(c.n)}/k{_e(c.k)}/" '
                 f'data-cell-id="{_e(c.cell_id)}"{" data-chip-extra=\"true\"" if hidden else ""}>{_e(c.cell_id)} '
-                f'({_e(dataset.left_to_solve[c.cell_id].label)})</a>'
+                f'({_e(dataset.left_to_certify[c.cell_id].label)})</a>'
             )
 
         def is_default_chip(c: CellSummary) -> bool:
             # Candidate inline chips: seed witnesses (a direct stabilizer_and_lrat
             # certificate on either side) and cells that are exact-certified.
-            problem = dataset.left_to_solve.get(c.cell_id)
+            problem = dataset.left_to_certify.get(c.cell_id)
             if problem is not None and problem.problem_status == "exact_certified":
                 return True
             certified = (c.record or {}).get("certified") or {}
@@ -1291,7 +1291,7 @@ def render_grid_page(
         quick_jump_html = (
             f'<div class="empty-q-banner">'
             f"No YAML cell records are seeded yet for <strong>q={_e(q)}</strong> (n = {_e(V1_N_MIN)}..{_e(V1_N_MAX)}). "
-            f"Every slot below shows stand-behind computed bounds and what is left to solve."
+            f"Every slot below shows stand-behind computed bounds and what is left to certify."
             f"</div>"
         )
 
@@ -1310,7 +1310,7 @@ def render_grid_page(
     </div>
     <div class="filter-controls" role="group" aria-label="Grid row and column filter">
       <button type="button" class="filter-btn is-active" data-grid-filter="all">All v1 (n &le; {_e(V1_N_MAX)})</button>
-      <button type="button" class="filter-btn" data-grid-filter="left-to-solve">Left to solve</button>
+      <button type="button" class="filter-btn" data-grid-filter="left-to-certify">Left to certify</button>
       <button type="button" class="filter-btn" data-grid-filter="open">Open</button>
       <button type="button" class="filter-btn" data-grid-filter="closed">Closed, needs result</button>
       <button type="button" class="filter-btn" data-grid-filter="certified">Certified/Exact</button>
@@ -1341,7 +1341,7 @@ def render_grid_page(
 
     <section id="cell-drawer-region" class="drawer-region" aria-live="polite">
       <div class="drawer-placeholder">
-        Click any slot to see its left-to-solve status, best bounds, original-paper citations,
+        Click any slot to see its left-to-certify status, best bounds, original-paper citations,
         official L2/L3 records, scope, and linked claims.
       </div>
     </section>
@@ -1472,7 +1472,7 @@ def render_cell_page(
   </div>
 
   <main>
-{render_cell_drawer_section(summary, linked_claims=linked, base=base, problem=dataset.left_to_solve[summary.cell_id], include_standalone_link=False, dataset=dataset)}
+{render_cell_drawer_section(summary, linked_claims=linked, base=base, problem=dataset.left_to_certify[summary.cell_id], include_standalone_link=False, dataset=dataset)}
   </main>
 
 {_render_footer(base=base, active_q=active_q)}"""

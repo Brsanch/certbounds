@@ -217,7 +217,7 @@ def status_counts(slots: Sequence[SlotProblem]) -> dict[str, int]:
     return {status: counts[status] for status in PROBLEM_STATUS_LABELS}
 
 
-def compute_left_to_solve(
+def compute_left_to_certify(
     records: Mapping[str, dict[str, Any]],
     claims: Sequence[dict[str, Any]],
     *,

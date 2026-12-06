@@ -12,10 +12,10 @@ import subprocess
 import pytest
 
 from certbounds.site.data import (
-    build_cells_csv, build_gaps_feed, build_grid_feed, build_left_to_solve_csv, build_records_feed, load_site_dataset,
+    build_cells_csv, build_gaps_feed, build_grid_feed, build_left_to_certify_csv, build_records_feed, load_site_dataset,
 )
-from certbounds.site.left_to_solve import (
-    PROBLEM_STATUS_LABELS, PinnedAuthorArtifact, compute_left_to_solve, status_counts,
+from certbounds.site.left_to_certify import (
+    PROBLEM_STATUS_LABELS, PinnedAuthorArtifact, compute_left_to_certify, status_counts,
 )
 from certbounds.site.render import render_cell_drawer_section
 
@@ -84,28 +84,28 @@ def test_full_range_feed_and_csv_bounds_agree():
                 assert csv_row["state"] == "empty"
                 assert csv_row["yaml_path"] == csv_row["cell_html_url"] == ""
     # q4-n9-k0 and q4-n10-k0 now carry a certified L3 pure-distance Singleton upper bound.
-    assert {s.cell_id for s in dataset.left_to_solve.values() if s.d_lower.value > 1 and s.d_upper is None} == set()
-    assert dataset.left_to_solve["q4-n10-k0"].problem_status == "exact_certified"
+    assert {s.cell_id for s in dataset.left_to_certify.values() if s.d_lower.value > 1 and s.d_upper is None} == set()
+    assert dataset.left_to_certify["q4-n10-k0"].problem_status == "exact_certified"
 
 
-def test_solve_queue_preserves_legacy_gaps_and_orders_nulls_last():
+def test_certify_queue_preserves_legacy_gaps_and_orders_nulls_last():
     dataset = load_site_dataset(ROOT)
     feed = build_gaps_feed(dataset)
     assert {g["cell_id"] for g in feed["gaps"]} == {c.cell_id for c in dataset.cells_by_id.values() if c.has_gap}
-    rows = feed["left_to_solve"]
-    assert feed["left_to_solve_count"] == len(rows) == 1485 - feed["counts_by_problem_status"]["exact_certified"]
+    rows = feed["left_to_certify"]
+    assert feed["left_to_certify_count"] == len(rows) == 1485 - feed["counts_by_problem_status"]["exact_certified"]
     assert all(r["problem_status"] != "exact_certified" for r in rows)
     keys = [(r["gap_size"] is None, r["gap_size"] or 0, *(r["parameters"][p] for p in ("q", "n", "k"))) for r in rows]
     assert keys == sorted(keys)
     for row in rows:
         assert row["grid_anchor_url"] == f'/q{row["parameters"]["q"]}/index.html#cell={row["cell_id"]}'
-    csv_rows = list(csv.DictReader(io.StringIO(build_left_to_solve_csv(dataset))))
+    csv_rows = list(csv.DictReader(io.StringIO(build_left_to_certify_csv(dataset))))
     assert [r["cell_id"] for r in csv_rows] == [r["cell_id"] for r in rows]
     assert [r["gap_size"] for r in csv_rows] == [str(r["gap_size"]) if r["gap_size"] is not None else "" for r in rows]
 
 
 def test_empty_slots_use_trivial_lower_and_singleton_upper_including_pure_k0():
-    slots = compute_left_to_solve({}, [], q_values=(2,), n_max=8)
+    slots = compute_left_to_certify({}, [], q_values=(2,), n_max=8)
     for s in slots.values():
         assert s.d_lower.value == 1
         assert not s.literature_citations
@@ -126,7 +126,7 @@ def test_empty_slots_use_trivial_lower_and_singleton_upper_including_pure_k0():
 
 def test_codetables_only_is_not_a_stand_behind_bound_or_citation():
     records = record(lower=3, upper=3, sources=[{"codetables_url": "https://www.codetables.de/QECC.php?q=4&n=5&k=1"}])
-    slot = compute_left_to_solve(records, [], n_max=5)["q2-n5-k1"]
+    slot = compute_left_to_certify(records, [], n_max=5)["q2-n5-k1"]
     assert (slot.d_lower.value, slot.d_upper.value, slot.gap_size) == (1, 3, 2)
     assert slot.problem_status == "open_gap"
     assert slot.literature_citations == ()
@@ -134,7 +134,7 @@ def test_codetables_only_is_not_a_stand_behind_bound_or_citation():
 
 
 def test_original_paper_closure_and_citation_survive_propagation():
-    slots = compute_left_to_solve(record(lower=3), [], n_max=6)
+    slots = compute_left_to_certify(record(lower=3), [], n_max=6)
     parent = slots["q2-n5-k1"]
     assert parent.problem_status == "closed_literature_needs_result"
     child = slots["q2-n6-k1"]
@@ -144,7 +144,7 @@ def test_original_paper_closure_and_citation_survive_propagation():
 
 
 def test_certified_propagation_does_not_certify_children():
-    slots = compute_left_to_solve(record(lower=3, upper=3, certified=True), [], n_max=7)
+    slots = compute_left_to_certify(record(lower=3, upper=3, certified=True), [], n_max=7)
     assert slots["q2-n5-k1"].problem_status == "exact_certified"
     assert slots["q2-n6-k1"].d_lower.value == 3
     assert slots["q2-n6-k1"].d_lower.kind == "computed"
@@ -155,7 +155,7 @@ def test_certified_propagation_does_not_certify_children():
 
 @pytest.mark.parametrize("certified", [False, True])
 def test_narrow_and_pure_upper_bounds_do_not_cover_additive(certified):
-    slots = compute_left_to_solve(record(lower=3, upper=3, certified=certified,
+    slots = compute_left_to_certify(record(lower=3, upper=3, certified=certified,
                                          family="fq2_hermitian", mode="pure"), [], n_max=6)
     assert slots["q2-n5-k1"].d_lower.value == 3
     assert slots["q2-n5-k1"].d_upper.kind == "computed"
@@ -167,7 +167,7 @@ def test_equal_value_pure_linear_premise_is_retained_for_q4_rules():
     claim = {"claim_id": "doi:10.5281/zenodo.24613225#pure", "source": ORIGINAL,
              "statement": {"linked_cells": ["q4-n9-k1"], "parameters": {"q": 4, "n": 9, "k": 1, "d_lower": 5},
                            "declared_scope": {"code_family": "fq2_hermitian", "distance_mode": "pure"}}}
-    slots = compute_left_to_solve(records, [claim], n_max=10)
+    slots = compute_left_to_certify(records, [claim], n_max=10)
     assert slots["q4-n9-k1"].d_lower.kind == "certified"
     assert slots["q4-n8-k1"].d_lower.value == 4
     assert slots["q4-n8-k1"].d_lower.kind == "literature"
@@ -182,23 +182,23 @@ def test_linked_claim_requires_matching_explicit_parameters_and_covering_scope()
     claim = {"claim_id": "doi:10.5281/zenodo.24613225#bound", "source": ORIGINAL,
              "statement": {"linked_cells": ["q2-n5-k1"], "parameters": {"q": 2, "n": 5, "k": 1, "d_lower": 3},
                            "declared_scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate"}}}
-    assert compute_left_to_solve({}, [claim], n_max=5)["q2-n5-k1"].problem_status == "closed_literature_needs_result"
+    assert compute_left_to_certify({}, [claim], n_max=5)["q2-n5-k1"].problem_status == "closed_literature_needs_result"
     claim["statement"]["linked_cells"] = ["q2-n4-k1"]
-    assert compute_left_to_solve({}, [claim], n_max=5)["q2-n5-k1"].d_lower.value == 1
+    assert compute_left_to_certify({}, [claim], n_max=5)["q2-n5-k1"].d_lower.value == 1
     claim["statement"]["parameters"].pop("k")
-    assert compute_left_to_solve({}, [claim], n_max=5)["q2-n4-k1"].d_lower.value == 1
+    assert compute_left_to_certify({}, [claim], n_max=5)["q2-n4-k1"].d_lower.value == 1
 
 
 def test_runnable_requires_explicit_vetted_artifact_and_loses_to_certification():
     artifact = PinnedAuthorArtifact("q2-n5-k1", "d_lower", "https://example.org/original", "a" * 40,
                                     "python verify.py", "doi:10.5281/zenodo.24613225")
-    slots = compute_left_to_solve(record(lower=3), [], runnable_artifacts=[artifact], n_max=5)
+    slots = compute_left_to_certify(record(lower=3), [], runnable_artifacts=[artifact], n_max=5)
     assert slots[artifact.cell_id].problem_status == "runnable_unchecked"
-    slots = compute_left_to_solve(record(lower=2, certified=True), [], runnable_artifacts=[artifact], n_max=5)
+    slots = compute_left_to_certify(record(lower=2, certified=True), [], runnable_artifacts=[artifact], n_max=5)
     assert slots[artifact.cell_id].problem_status == "certified"
     # A certified lower that meets the computed (unrecorded) Singleton upper 3 still needs
     # the upper side recorded.
-    slots = compute_left_to_solve(record(lower=3, certified=True), [], runnable_artifacts=[artifact], n_max=5)
+    slots = compute_left_to_certify(record(lower=3, certified=True), [], runnable_artifacts=[artifact], n_max=5)
     assert slots[artifact.cell_id].problem_status == "closed_computed_needs_result"
     with pytest.raises(ValueError):
         PinnedAuthorArtifact(artifact.cell_id, "d_lower", artifact.repo_url, "main", artifact.command, artifact.original_identifier)
@@ -206,7 +206,7 @@ def test_runnable_requires_explicit_vetted_artifact_and_loses_to_certification()
 
 def test_contradictory_original_bounds_fail_closed():
     with pytest.raises(ValueError, match="Inconsistent stand-behind bounds"):
-        compute_left_to_solve(record(lower=4), [], n_max=5)
+        compute_left_to_certify(record(lower=4), [], n_max=5)
 
 
 def test_empty_slot_server_drawer_includes_status_and_computations():
@@ -216,15 +216,15 @@ def test_empty_slot_server_drawer_includes_status_and_computations():
     # Every remaining unpopulated open_gap slot in the registry has d_lower >= 2 from
     # literature propagation alongside a computed quantum Singleton ceiling; exercise the
     # trivial d >= 1 computed floor on an empty synthetic slot as well.
-    empty = [s for s in dataset.left_to_solve.values()
+    empty = [s for s in dataset.left_to_certify.values()
              if s.cell_id not in dataset.cells_by_id and s.problem_status == "open_gap"]
     assert empty and not [s for s in empty if s.d_lower.basis == "trivial d >= 1"]
-    trivial = compute_left_to_solve({}, [], q_values=(2,), n_max=5)["q2-n5-k1"]
+    trivial = compute_left_to_certify({}, [], q_values=(2,), n_max=5)["q2-n5-k1"]
     singleton = next(s for s in empty if s.d_upper.basis == "quantum Singleton")
     for slot, computed in ((trivial, "trivial d &gt;= 1"), (singleton, "quantum Singleton")):
         cell = summarize_cell(slot.q, slot.n, slot.k, None)
         html = render_cell_drawer_section(cell, linked_claims=(), base="../", problem=slot)
-        assert "Left-to-solve status" in html, slot.cell_id
+        assert "Left-to-certify status" in html, slot.cell_id
         assert f"Open, gap = {slot.d_upper.value - slot.d_lower.value}" in html, slot.cell_id
         assert computed in html, slot.cell_id
         assert "codetables.de/QECC.php" not in html
@@ -268,7 +268,7 @@ const headers = tds.map(td => node(td.attrs));
 const table = node(); table.querySelectorAll = s => s.startsWith("tbody") ? [row] : headers;
 table.querySelector = () => null;
 const drawer = node(), gapSelect = node();
-const buttons = ["all","left-to-solve","open","closed","certified"].map(s => node({"data-grid-filter":s}));
+const buttons = ["all","left-to-certify","open","closed","certified"].map(s => node({"data-grid-filter":s}));
 let ready;
 const document = {body:node({"data-q":"4","data-base":"../"}),
   getElementById: id => ({"qec-grid":table,"cell-drawer-region":drawer,"gap-size-filter":gapSelect})[id],
@@ -285,7 +285,7 @@ select("open"); assert.deepStrictEqual(visible(), ["open_gap","open_nothing_know
 gapSelect.value="2"; gapSelect.handlers.change(); assert.deepStrictEqual(visible(), ["open_gap"]);
 select("certified"); assert.deepStrictEqual(visible(), ["certified"]);
 gapSelect.value="0"; gapSelect.handlers.change(); assert.deepStrictEqual(visible(), ["exact_certified"]);
-select("left-to-solve"); assert.deepStrictEqual(visible(), ["closed_computed_needs_result","closed_literature_needs_result"]);
+select("left-to-certify"); assert.deepStrictEqual(visible(), ["closed_computed_needs_result","closed_literature_needs_result"]);
 gapSelect.value="any"; gapSelect.handlers.change();
 select("closed"); assert.deepStrictEqual(visible(), ["closed_computed_needs_result","closed_literature_needs_result"]);
 select("all"); assert.strictEqual(visible().length, specs.length);
@@ -294,7 +294,7 @@ select("all"); assert.strictEqual(visible().length, specs.length);
     const link = node({"data-cell-id":entry.cell_id});
     table.handlers.click({target:{closest:()=>link}, preventDefault(){}});
     await new Promise(resolve => setImmediate(resolve));
-    assert(drawer.innerHTML.includes("Left-to-solve status"));
+    assert(drawer.innerHTML.includes("Left-to-certify status"));
     assert(drawer.innerHTML.includes(entry.problem_status_label));
     assert(drawer.innerHTML.includes("Best lower"));
     assert(!drawer.innerHTML.includes("codetables-bar"));
@@ -333,7 +333,7 @@ def test_certified_lower_meeting_literature_upper_is_closed_literature():
             },
         }
     }
-    slot = compute_left_to_solve(records, [], n_max=7)[cid]
+    slot = compute_left_to_certify(records, [], n_max=7)[cid]
     assert slot.d_lower.kind == "certified" and slot.d_lower.value == 3
     assert slot.d_upper.kind == "literature" and slot.d_upper.value == 3
     assert slot.problem_status == "closed_literature_needs_result"
@@ -342,7 +342,7 @@ def test_certified_lower_meeting_literature_upper_is_closed_literature():
 def test_q3_literature_closure_and_singleton_tie_break():
     dataset = load_site_dataset(ROOT)
     for cid in ("q3-n11-k2", "q3-n15-k0"):
-        slot = dataset.left_to_solve[cid]
+        slot = dataset.left_to_certify[cid]
         assert slot.problem_status == "closed_literature_needs_result", cid
         assert slot.d_lower.kind == "certified"
         assert slot.d_upper.kind == "literature"
@@ -364,13 +364,13 @@ def test_q3_literature_closure_and_singleton_tie_break():
         (14, 2): (6, "certified"),
     }
     for (n, k), (value, status) in tighter_literature_upper.items():
-        slot = dataset.left_to_solve[f"q3-n{n}-k{k}"]
+        slot = dataset.left_to_certify[f"q3-n{n}-k{k}"]
         assert value < (n - k) // 2 + 1, slot.cell_id
         assert (slot.d_upper.value, slot.d_upper.kind, slot.d_upper.basis) == (value, "literature", "original paper")
         assert slot.problem_status == status, slot.cell_id
     for n, k in singleton_ties:
         cid = f"q3-n{n}-k{k}"
-        slot = dataset.left_to_solve[cid]
+        slot = dataset.left_to_certify[cid]
         expected = (n - k) // 2 + 1
         assert slot.d_upper is not None
         assert slot.d_upper.value == expected
@@ -379,7 +379,7 @@ def test_q3_literature_closure_and_singleton_tie_break():
 
     # Neither literature ceiling >= Singleton nor literature floor <= 1 may ever be
     # displayed: equal-value ties follow certified (L3 > L2) > computed (c) > literature (lit).
-    for slot in dataset.left_to_solve.values():
+    for slot in dataset.left_to_certify.values():
         singleton = slot.n // 2 + 1 if slot.k == 0 else (slot.n - slot.k) // 2 + 1
         if slot.d_upper and slot.d_upper.kind == "literature":
             assert slot.d_upper.value < singleton, slot.cell_id
@@ -402,7 +402,7 @@ def test_certified_side_meeting_a_computed_side_is_closed_computed():
         "q2-n5-k1": {"cell_id": "q2-n5-k1", "parameters": {"q": 2, "n": 5, "k": 1},
                      "certified": {"d_lower": _bound(2), "d_upper": _bound(3, trust="L3")}},
     }
-    slot = compute_left_to_solve(records, [], q_values=(2,), n_max=6)["q2-n5-k1"]
+    slot = compute_left_to_certify(records, [], q_values=(2,), n_max=6)["q2-n5-k1"]
     assert (slot.d_lower.value, slot.d_lower.kind) == (3, "computed")
     assert (slot.d_upper.value, slot.d_upper.kind) == (3, "certified")
     assert slot.problem_status == "closed_computed_needs_result"
@@ -415,7 +415,7 @@ def test_literature_side_takes_precedence_when_both_certified_sides_exist():
                      "certified": {"d_lower": _bound(2), "d_upper": _bound(3, trust="L3")},
                      "claimed": {"d_upper": {**_bound(2, trust="L0"), "sources": [ORIGINAL]}}},
     }
-    slot = compute_left_to_solve(records, [], q_values=(2,), n_max=5)["q2-n5-k1"]
+    slot = compute_left_to_certify(records, [], q_values=(2,), n_max=5)["q2-n5-k1"]
     assert (slot.d_upper.value, slot.d_upper.kind) == (2, "literature")
     assert slot.problem_status == "closed_literature_needs_result"
 
@@ -424,7 +424,7 @@ def test_trivial_computed_lower_wins_a_tie_against_a_literature_one():
     records = {"q2-n5-k3": {"cell_id": "q2-n5-k3", "parameters": {"q": 2, "n": 5, "k": 3},
                             "claimed": {"d_lower": {**_bound(1, trust="L0"), "sources": [ORIGINAL]},
                                         "d_upper": {**_bound(2, trust="L0"), "sources": [ORIGINAL]}}}}
-    slot = compute_left_to_solve(records, [], q_values=(2,), n_max=5)["q2-n5-k3"]
+    slot = compute_left_to_certify(records, [], q_values=(2,), n_max=5)["q2-n5-k3"]
     assert (slot.d_lower.value, slot.d_lower.kind, slot.d_lower.basis) == (1, "computed", "trivial d >= 1")
     # Singleton on (5, 3) is also 2, so computed quantum Singleton wins the equal-value upper tie too;
     # source_status still notes the recorded original source on claimed.
@@ -432,11 +432,11 @@ def test_trivial_computed_lower_wins_a_tie_against_a_literature_one():
     assert slot.source_status == "original source identified"
     # A strictly tighter literature upper (1 < Singleton 2) is displayed as literature with its citation.
     records["q2-n5-k3"]["claimed"]["d_upper"]["value"] = 1
-    tighter = compute_left_to_solve(records, [], q_values=(2,), n_max=5)["q2-n5-k3"]
+    tighter = compute_left_to_certify(records, [], q_values=(2,), n_max=5)["q2-n5-k3"]
     assert (tighter.d_upper.value, tighter.d_upper.kind) == (1, "literature")
     assert tighter.literature_citations == (ORIGINAL,)
     records["q2-n5-k3"]["certified"] = {"d_lower": _bound(1)}
-    assert compute_left_to_solve(records, [], q_values=(2,), n_max=5)["q2-n5-k3"].d_lower.kind == "certified"
+    assert compute_left_to_certify(records, [], q_values=(2,), n_max=5)["q2-n5-k3"].d_lower.kind == "certified"
 
 
 def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
@@ -455,7 +455,7 @@ def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
             "claimed": {"d_lower": {**_bound(3, trust="L0"), "sources": [ORIGINAL]}},
         },
     }
-    slots = compute_left_to_solve(records, [], q_values=(4,), n_max=10)
+    slots = compute_left_to_certify(records, [], q_values=(4,), n_max=10)
     s = slots["q4-n10-k5"]
     assert (s.d_lower.value, s.d_lower.kind, s.d_lower.basis) == (
         3, "computed", "propagation lengthening from q4-n9-k5"
@@ -465,7 +465,7 @@ def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
 
     # Symmetric d_upper equal-value hierarchy on (8, 2) where Singleton = 4, and on (8, 3) where Singleton = 3:
     # 1) literature direct > literature propagated at d_upper = 2 (< Singleton 4)
-    up_lit = compute_left_to_solve(
+    up_lit = compute_left_to_certify(
         {
             "q2-n8-k1": {"cell_id": "q2-n8-k1", "parameters": {"q": 2, "n": 8, "k": 1},
                          "claimed": {"d_upper": {**_bound(2, trust="L0"), "sources": [ORIGINAL]}}},
@@ -477,7 +477,7 @@ def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
     assert (up_lit.d_upper.value, up_lit.d_upper.kind, up_lit.d_upper.basis) == (2, "literature", "original paper")
 
     # 2) computed propagated (from certified q2-n8-k1 d_upper = 2) > literature direct at d_upper = 2
-    up_cmp_prop = compute_left_to_solve(
+    up_cmp_prop = compute_left_to_certify(
         {
             "q2-n8-k1": {"cell_id": "q2-n8-k1", "parameters": {"q": 2, "n": 8, "k": 1},
                          "certified": {"d_upper": _bound(2, trust="L2")}},
@@ -491,7 +491,7 @@ def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
     )
 
     # 3) computed direct (quantum Singleton = 3 on (8, 3)) > computed propagated at d_upper = 3
-    up_cmp_dir = compute_left_to_solve(
+    up_cmp_dir = compute_left_to_certify(
         {
             "q2-n8-k2": {"cell_id": "q2-n8-k2", "parameters": {"q": 2, "n": 8, "k": 2},
                          "certified": {"d_upper": _bound(3, trust="L2")}},
@@ -503,7 +503,7 @@ def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
     )
 
     # 4) certified L3 > certified L2 > computed direct at d_upper = 3 on (8, 3)
-    up_cert = compute_left_to_solve(
+    up_cert = compute_left_to_certify(
         {
             "q2-n8-k3": {"cell_id": "q2-n8-k3", "parameters": {"q": 2, "n": 8, "k": 3},
                          "certified": {"d_upper": _bound(3, trust="L3")}},
@@ -513,7 +513,7 @@ def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
     assert (up_cert.d_upper.value, up_cert.d_upper.kind, up_cert.d_upper.trust_level) == (3, "certified", "L3")
 
     # 5) source_status edge cases: tied linked claim, scope-rejected claimed, sources=None, and empty claimed dict.
-    linked_tied = compute_left_to_solve(
+    linked_tied = compute_left_to_certify(
         {},
         [{
             "claim_id": "doi:10.5281/zenodo.24613225#tied-singleton",
@@ -528,7 +528,7 @@ def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
     )["q2-n5-k3"]
     assert linked_tied.d_upper.kind == "computed" and linked_tied.source_status == "original source identified"
 
-    rejected = compute_left_to_solve(
+    rejected = compute_left_to_certify(
         {
             "q2-n5-k1": {
                 "cell_id": "q2-n5-k1",
@@ -558,7 +558,7 @@ def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
 
 def test_registry_status_counts_and_lower_kinds():
     dataset = load_site_dataset(ROOT)
-    slots = dataset.left_to_solve
+    slots = dataset.left_to_certify
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
     # Post literature import (/tmp/cblit/CONTRACT.md): L0 literature never counts as certified,
     # so exact_certified is unchanged from df2f7c3 (70/86/105); the other statuses follow the

@@ -49,7 +49,7 @@ from certbounds.site import (
 )
 from certbounds.site.citations import collect_citations
 from certbounds.site.data import grid_fill, load_site_dataset, summarize_cell, weakest_trust_level
-from certbounds.site.left_to_solve import PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS
+from certbounds.site.left_to_certify import PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_GRID_SLOTS_PER_Q = sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))  # 495
@@ -111,7 +111,7 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
         "api/cells.csv",
         "api/claims.csv",
         "api/gaps.csv",
-        "api/left-to-solve.csv",
+        "api/left-to-certify.csv",
         "api/grid-q2.json",
         "api/grid-q3.json",
         "api/grid-q4.json",
@@ -148,6 +148,7 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
     assert "/api/literature-cited-claims.json" in built_llms
     assert "/api/cells.csv" in built_llms
     assert "/api/claims.csv" in built_llms
+    assert "/api/left-to-certify.csv" in built_llms
     assert "/q<q>/n<n>/k<k>/" in built_llms
     assert "unchecked" not in built_llms.lower()
     # Enforce the official < 1,500 token cap from the agent-protocol spec
@@ -479,7 +480,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     assert "Claimed d_lower scope (uncertified):" not in drawer_11_3
     # Literature-import contract, rule 9: catalog-credit phrases, not the author name.
     assert "codetables" not in drawer_11_3.lower() and not CATALOG_CREDIT_RE.search(drawer_11_3)
-    assert "Left-to-solve status" in drawer_11_3
+    assert "Left-to-certify status" in drawer_11_3
     assert "lean:CertBounds.Witnesses.q4_n11_k3_hermitian &middot; CertBounds.Witnesses.q4_n11_k3_hermitian" not in drawer_11_3
     assert "lean:CertBounds.Cells.q4_n11_k3_d_upper &middot; CertBounds.Cells.q4_n11_k3_d_upper" not in drawer_11_3
 
@@ -503,7 +504,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     # L2 direct sum [[4,0,3]]_3 + [[7,0,4]]_3 and the literature upper stays uncertified.
     drawer_8_0 = (out_dir / "cells" / "q3-n11-k0" / "index.html").read_text(encoding="utf-8")
     assert "CERTIFIED d &ge; 3 (L2) &middot; UPPER UNCERTIFIED" in drawer_8_0
-    assert "Left-to-solve status" in drawer_8_0
+    assert "Left-to-certify status" in drawer_8_0
     assert "codetables_import" not in drawer_8_0
 
     # q4-n10-k2: genuine codetables_import provenance on d_lower; d_upper=5 now L3 Singleton (not Exact: d_lower=4)
@@ -523,6 +524,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
         assert "data-codetables-url" not in grid_html
         assert 'class="grid-cell cell-empty"' not in grid_html
         assert "Cell format: best lower–upper · basis" in grid_html
+        assert 'data-grid-filter="left-to-certify">Left to certify</button>' in grid_html
         assert 'id="gap-size-filter"' in grid_html
         assert len(re.findall('data-problem-status=', grid_html)) == EXPECTED_GRID_SLOTS_PER_Q
         if q in (3, 4):
@@ -821,7 +823,7 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
 
     for q in V1_Q_VALUES:
         grid_html = (out_dir / f"q{q}" / "index.html").read_text(encoding="utf-8")
-        q_slots = [s for s in dataset.left_to_solve.values() if s.q == q]
+        q_slots = [s for s in dataset.left_to_certify.values() if s.q == q]
         populated = [c for c in dataset.cells_by_id.values() if c.q == q]
         counts = {status: sum(1 for s in q_slots if s.problem_status == status) for status in PROBLEM_STATUS_LABELS}
 
@@ -943,7 +945,7 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
 def test_computed_only_slots_stay_unbadged_and_l1_claims_preserve_l1() -> None:
     """Synthetic dataset exercising None badges on purely computed slots and L1 on reproduced claims."""
     from dataclasses import replace as dc_replace
-    from certbounds.site.left_to_solve import compute_left_to_solve
+    from certbounds.site.left_to_certify import compute_left_to_certify
     from certbounds.site.render import render_grid_page
 
     base_ds = load_site_dataset(REPO_ROOT)
@@ -979,9 +981,9 @@ def test_computed_only_slots_stay_unbadged_and_l1_claims_preserve_l1() -> None:
             "declared_scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []},
         },
     }
-    slots = compute_left_to_solve({"q2-n5-k3": rec_tied}, [claim_l1], q_values=(2,), n_max=30)
+    slots = compute_left_to_certify({"q2-n5-k3": rec_tied}, [claim_l1], q_values=(2,), n_max=30)
     cells_by_id = {"q2-n5-k3": summarize_cell(2, 5, 3, rec_tied)}
-    syn_ds = dc_replace(base_ds, cells_by_id=cells_by_id, left_to_solve=slots)
+    syn_ds = dc_replace(base_ds, cells_by_id=cells_by_id, left_to_certify=slots)
     html_q2 = render_grid_page(syn_ds, 2, base="../")
 
     # Populated tied cell q2-n5-k3 and unpopulated purely-computed cell q2-n10-k4 must both be unbadged.
@@ -1014,7 +1016,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
     expected_badge: dict[str, str] = {}
     for cid in ("q4-n6-k0", "q4-n6-k1", "q4-n7-k0"):
         cell = dataset.cells_by_id[cid]
-        problem = dataset.left_to_solve[cid]
+        problem = dataset.left_to_certify[cid]
         assert cell.certified_d_lower_trust == "L3"
         assert cell.certified_d_upper_trust == "L3"
         assert (cell.record or {}).get("certified", {}).get("d_upper", {}).get("certificate", {}).get("bound_formula") == "quantum_singleton"
@@ -1043,7 +1045,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
     for cid in ("q3-n10-k2", "q3-n11-k3", "q3-n12-k2"):
         cell = dataset.cells_by_id[cid]
         assert cell.certified_d_lower_trust == "L2", cid
-        assert weakest_trust_level(cell, dataset.left_to_solve[cid]) == "L0", cid
+        assert weakest_trust_level(cell, dataset.left_to_certify[cid]) == "L0", cid
         m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', q3)
         assert m is not None, cid
         assert 'data-trust-level="L0"' in m.group(0), cid
@@ -1054,7 +1056,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
     for cell in dataset.cells_by_id.values():
         if not cell.has_record or cell.certified_d_lower_trust != "L3":
             continue
-        problem = dataset.left_to_solve[cell.cell_id]
+        problem = dataset.left_to_certify[cell.cell_id]
         cert = (cell.record or {}).get("certified") or {}
         upper_cert = (cert.get("d_upper") or {})
         formula = (upper_cert.get("certificate") or {}).get("bound_formula")
@@ -1100,7 +1102,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
     # lower itself is unchanged.
     for cid, lower in (("q3-n8-k0", 4), ("q3-n12-k0", 4), ("q3-n13-k0", 5)):
         cell = dataset.cells_by_id[cid]
-        problem = dataset.left_to_solve[cid]
+        problem = dataset.left_to_certify[cid]
         assert cell.certified_d_lower == lower, cid
         assert cell.certified_d_lower_trust == "L2"
         assert problem.d_upper.kind == "certified"
@@ -1114,10 +1116,10 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         m = re.search(rf'data-cell-id="{cid}"[^>]*>', q3)
         assert m is not None, cid
         assert f'data-trust-level="{expected}"' in m.group(0), cid
-    assert weakest_trust_level(dataset.cells_by_id["q3-n8-k0"], dataset.left_to_solve["q3-n8-k0"]) == "L2"
+    assert weakest_trust_level(dataset.cells_by_id["q3-n8-k0"], dataset.left_to_certify["q3-n8-k0"]) == "L2"
     for cid in ("q3-n11-k0", "q3-n14-k0"):
         cell = dataset.cells_by_id[cid]
-        problem = dataset.left_to_solve[cid]
+        problem = dataset.left_to_certify[cid]
         assert weakest_trust_level(cell, problem) == "L0", cid
         assert problem.d_upper.kind == "literature"
         m = re.search(rf'data-cell-id="{cid}"[^>]*>', q3)
@@ -1126,7 +1128,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
 
     # (b) Certified lower meeting a literature upper is closed-in-literature, not Certified L2/L3.
     for cid in ("q3-n11-k2", "q3-n15-k0"):
-        problem = dataset.left_to_solve[cid]
+        problem = dataset.left_to_certify[cid]
         assert problem.problem_status == "closed_literature_needs_result", cid
         assert PROBLEM_STATUS_LABELS[problem.problem_status] == "Closed in literature, needs result"
 
@@ -1136,7 +1138,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         (11, 4), (12, 3), (13, 2),
     ):
         cid = f"q3-n{n}-k{k}"
-        problem = dataset.left_to_solve[cid]
+        problem = dataset.left_to_certify[cid]
         # The certified upper stays the Singleton value. After the literature import
         # (/tmp/cblit/CONTRACT.md) an imported L0 upper strictly below Singleton is displayed
         # instead, marked lit; otherwise the displayed upper is the certified one, without lit.
@@ -1882,6 +1884,7 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(tmp_path: Path) -> 
     assert f"{DEFAULT_SITE_BASE_URL}api/cells.csv" in dist_urls
     assert f"{DEFAULT_SITE_BASE_URL}api/claims.csv" in dist_urls
     assert f"{DEFAULT_SITE_BASE_URL}api/gaps.csv" in dist_urls
+    assert f"{DEFAULT_SITE_BASE_URL}api/left-to-certify.csv" in dist_urls
 
     # Check honest cell JSON-LD on q4-n11-k3 (L2 lower + L3 Singleton upper -> Exact) and q3-n6-k0 (Exact L2)
     cell_11_3_html = (out_dir / "q4" / "n11" / "k3" / "index.html").read_text(encoding="utf-8")
@@ -1974,6 +1977,7 @@ def test_pretty_cell_urls_legacy_compatibility_and_csv_exports(tmp_path: Path) -
     assert idx["endpoints"]["cells_csv"] == "/api/cells.csv"
     assert idx["endpoints"]["claims_csv"] == "/api/claims.csv"
     assert idx["endpoints"]["gaps_csv"] == "/api/gaps.csv"
+    assert idx["endpoints"]["left_to_certify_csv"] == "/api/left-to-certify.csv"
     assert idx["endpoints"]["sitemap_xml"] == "/sitemap.xml"
     assert idx["endpoints"]["robots_txt"] == "/robots.txt"
 

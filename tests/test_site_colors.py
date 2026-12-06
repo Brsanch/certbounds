@@ -12,7 +12,7 @@ import re
 import pytest
 
 from certbounds.site.data import grid_fill, load_site_dataset
-from certbounds.site.left_to_solve import BestBound, SlotProblem
+from certbounds.site.left_to_certify import BestBound, SlotProblem
 from certbounds.site.render import render_grid_page
 from test_site import EXPECTED_GRID_SLOTS_PER_Q, REPO_ROOT, _load_json, build_site
 
@@ -360,10 +360,10 @@ def test_rendered_computed_upper_is_neutral_next_to_checked_lower():
     # checked-lower case moved to q4-n30-k3 (certified lower and upper, gap 9).
     cell_id = "q4-n30-k3"
     dataset = load_site_dataset(REPO_ROOT)
-    original = dataset.left_to_solve[cell_id]
+    original = dataset.left_to_certify[cell_id]
     assert original.d_lower.kind == "certified" and original.d_upper.value - original.d_lower.value >= 5
     slot = replace(original, d_upper=BestBound(original.d_upper.value, "computed", "test upper"))
-    source = render_grid_page(replace(dataset, left_to_solve={**dataset.left_to_solve, cell_id: slot}), 4, base="../")
+    source = render_grid_page(replace(dataset, left_to_certify={**dataset.left_to_certify, cell_id: slot}), 4, base="../")
     _assert_open_markup(source, _GridMarkup(source), cell_id, "cell-gap cell-gap-5plus", "side-chk", "side-cmp", ["c"])
 
 
