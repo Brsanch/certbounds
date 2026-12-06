@@ -26,8 +26,8 @@ from certbounds.site.data import (
     PaperBundle,
     SiteDataset,
     cell_pretty_url_path,
-    grid_cell_fill_classes,
     grid_fill,
+    grid_legend_key,
     public_text,
     public_proves_text,
     cell_yaml_relpath,
@@ -1164,16 +1164,16 @@ def render_grid_page(
     n_exact = sum(1 for c in populated if c.is_exact_certified and not c.has_gap)
     q_slots = [s for s in dataset.left_to_solve.values() if s.q == q]
     counts = status_counts(q_slots)
-    fill_legend: list[tuple[str, str]] = []
-    seen_fill: set[str] = set()
+    # Fixed numerical key: canonical categories in order, then observed pairs, then the accent bar.
+    fill_legend: list[tuple[str, str]] = list(grid_legend_key())
+    seen_fill: set[tuple[str, str]] = set(fill_legend)
     for slot in q_slots:
         fill = grid_fill(slot)
-        if fill.swatch not in seen_fill:
-            seen_fill.add(fill.swatch)
-            fill_legend.append((fill.swatch, fill.label))
-    # Stable visual order: closed, then gap shades lightest to deepest, then other statuses.
-    fill_order = {"cell-closed": 0, "cell-gap-1": 1, "cell-gap-2": 2, "cell-gap-3-4": 3, "cell-gap-5plus": 4}
-    fill_legend.sort(key=lambda item: (fill_order.get(item[0], 50), item[1]))
+        pair = (fill.swatch, fill.label)
+        if pair not in seen_fill:
+            seen_fill.add(pair)
+            fill_legend.append(pair)
+    fill_legend.append(("side-accent-swatch", "Dark green bar and bold: side is machine-checked (L2/L3)"))
     legend_html = "".join(
         f'<span class="status-key"><span class="status-swatch {css}" aria-hidden="true"></span>{_e(label)}</span>'
         for css, label in fill_legend)
@@ -1212,7 +1212,12 @@ def render_grid_page(
             title_parts.append(problem.label)
             for label, bound in (("lower", problem.d_lower), ("upper", problem.d_upper)):
                 title_parts.append(f"{label}: {bound.value} ({bound.kind}; {bound.basis})" if bound else f"{label}: unknown")
-            cell_cls = f"grid-cell {grid_cell_fill_classes(problem)}"
+            fill = grid_fill(problem)
+            cell_cls = f"grid-cell {fill.classes}"
+            lower_kind = problem.d_lower.kind if problem.d_lower is not None else ""
+            upper_kind = problem.d_upper.kind if problem.d_upper is not None else ""
+            lower_cls = f"cell-lower {fill.lower_class}".rstrip()
+            upper_cls = f"cell-upper {fill.upper_class}".rstrip()
             badge = weakest_trust_level(summary, problem)
             badge_html = (
                 f'<span class="tier-badge tier-{_e(badge)}" '
@@ -1227,12 +1232,13 @@ def render_grid_page(
                 f'data-state="{_e(summary.state)}" '
                 f'data-has-certified="{"true" if summary.has_any_certified else "false"}" '
                 f'data-problem-status="{_e(problem.problem_status)}" data-gap-size="{_e(problem.gap_size)}"'
+                f' data-lower-kind="{_e(lower_kind)}" data-upper-kind="{_e(upper_kind)}"'
                 f'{badge_attr} '
                 f'title="{_e(" | ".join(title_parts))}">'
                 f'{badge_html}'
-                f'<span class="cell-lower">{_grid_bound_html(problem.d_lower)}</span>'
+                f'<span class="{_e(lower_cls)}">{_grid_bound_html(problem.d_lower)}</span>'
                 f'<span class="cell-div" aria-hidden="true">-</span>'
-                f'<span class="cell-upper">{_grid_bound_html(problem.d_upper)}</span>'
+                f'<span class="{_e(upper_cls)}">{_grid_bound_html(problem.d_upper)}</span>'
                 f"</a></td>"
             )
         body_rows.append(
@@ -1246,7 +1252,8 @@ def render_grid_page(
     if populated:
         def chip(c: CellSummary, hidden: bool) -> str:
             return (
-                f'<a class="quick-chip state-{_e(c.state)}" href="{_e(base)}q{_e(c.q)}/n{_e(c.n)}/k{_e(c.k)}/" '
+                f'<a class="quick-chip {_e(grid_fill(dataset.left_to_solve[c.cell_id]).swatch)}" '
+                f'href="{_e(base)}q{_e(c.q)}/n{_e(c.n)}/k{_e(c.k)}/" '
                 f'data-cell-id="{_e(c.cell_id)}"{" data-chip-extra=\"true\"" if hidden else ""}>{_e(c.cell_id)} '
                 f'({_e(dataset.left_to_solve[c.cell_id].label)})</a>'
             )

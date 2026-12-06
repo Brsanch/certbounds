@@ -23,6 +23,18 @@
   --gap-3-fg: #1a1200;
   --gap-5-bg: #8a4d00;
   --gap-5-fg: #fff6dc;
+  --green-chk-bg: #075338;
+  --green-chk-fg: #fffdfa;
+  --green-pale-bg: #e3f5e6;
+  --green-pale-fg: #153220;
+  --green-pale-outline: #619674;
+  --green-accent: #0a5035;
+  --mint-chip-bg: #bceecb;
+  --mint-chip-fg: #123020;
+  --green-accent-gap-1: #0a5035;
+  --green-accent-gap-2: #0a5035;
+  --green-accent-gap-3: #073d28;
+  --green-accent-gap-5: #b5efc8;
   --lumi-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --lumi-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   --lumi-sticky-shadow: 1px 0 0 var(--lumi-hairline), 8px 0 10px -6px rgba(0, 0, 0, 0.22);
@@ -51,6 +63,18 @@
     --gap-3-fg: #ffecc2;
     --gap-5-bg: #c99020;
     --gap-5-fg: #1a1200;
+    --green-chk-bg: #064b32;
+    --green-chk-fg: #fffdfa;
+    --green-pale-bg: #c3ebce;
+    --green-pale-fg: #153220;
+    --green-pale-outline: #548969;
+    --green-accent: #0a5035;
+    --mint-chip-bg: #bceecb;
+    --mint-chip-fg: #123020;
+    --green-accent-gap-1: #a8edbd;
+    --green-accent-gap-2: #a8edbd;
+    --green-accent-gap-3: #a8edbd;
+    --green-accent-gap-5: #073d28;
     --lumi-sticky-shadow: 1px 0 0 var(--lumi-hairline), 8px 0 12px -6px rgba(0, 0, 0, 0.7);
   }
 }
@@ -354,18 +378,54 @@ code,
   border: 1px solid transparent;
 }
 
-.quick-chip.state-exact {
-  background: var(--lumi-pos-bg);
-  color: var(--lumi-pos);
+.quick-chip.cell-closed {
+  background: var(--green-chk-bg);
+  color: var(--green-chk-fg);
 }
 
-.quick-chip.state-gap {
+.quick-chip.cell-closed-literature,
+.quick-chip.cell-closed-computed {
+  background: var(--green-pale-bg);
+  color: var(--green-pale-fg);
+}
+
+.quick-chip.cell-gap-1 {
+  background: var(--gap-1-bg);
+  color: var(--gap-1-fg);
+}
+
+.quick-chip.cell-gap-2 {
+  background: var(--gap-2-bg);
+  color: var(--gap-2-fg);
+}
+
+.quick-chip.cell-gap-3-4 {
+  background: var(--gap-3-bg);
+  color: var(--gap-3-fg);
+}
+
+.quick-chip.cell-gap-5plus {
+  background: var(--gap-5-bg);
+  color: var(--gap-5-fg);
+}
+
+.quick-chip.cell-unknown {
+  background: var(--lumi-bright);
+  color: var(--lumi-ink);
+}
+
+.quick-chip.cell-upper-unknown {
   background: var(--lumi-warn-bg);
-  color: var(--lumi-warn);
+  color: var(--lumi-ink);
 }
 
-.quick-chip.state-open {
-  background: var(--lumi-container);
+.quick-chip.cell-runnable {
+  background: var(--lumi-accent-bg);
+  color: var(--lumi-ink);
+}
+
+.quick-chip.cell-open {
+  background: var(--lumi-dim);
   color: var(--lumi-ink);
 }
 
@@ -494,6 +554,12 @@ code,
   color: var(--lumi-ink);
 }
 
+/* Exact (machine-checked) cells wear the opaque soft-mint trust chip. */
+.cell-exact .tier-badge {
+  background: var(--mint-chip-bg);
+  color: var(--mint-chip-fg);
+}
+
 .grid-cell:hover {
   border-color: var(--lumi-outline);
   text-decoration: none;
@@ -546,13 +612,17 @@ code,
 }
 
 .cell-closed-literature {
-  background: var(--lumi-bright);
-  border: 1.5px solid var(--lumi-primary);
+  --side-accent: var(--green-accent);
+  background: var(--green-pale-bg);
+  color: var(--green-pale-fg);
+  border: 1.5px solid var(--green-pale-outline);
 }
 
 .cell-closed-computed {
-  background: var(--lumi-bright);
-  border: 1.5px dotted var(--lumi-outline);
+  --side-accent: var(--green-accent);
+  background: var(--green-pale-bg);
+  color: var(--green-pale-fg);
+  border: 1.5px dotted var(--green-pale-outline);
 }
 
 .cell-runnable {
@@ -564,76 +634,60 @@ code,
   background: var(--lumi-dim);
 }
 
-.cell-open .cell-upper {
-  color: var(--lumi-ink);
-}
-
-.cell-closed,
-.cell-exact {
-  background: var(--lumi-pos-bg);
-  color: var(--lumi-pos);
-}
-
-.cell-closed .cell-upper,
-.cell-exact .cell-upper {
-  color: var(--lumi-pos);
-  font-weight: 600;
+/* .cell-exact alone supplies no fill; the checked surface comes from .cell-closed. */
+.cell-closed {
+  background: var(--green-chk-bg);
+  color: var(--green-chk-fg);
+  border: 1.5px solid var(--green-chk-bg);
 }
 
 .cell-gap {
+  --side-accent: var(--green-accent);
   background: var(--lumi-warn-bg);
   color: var(--lumi-warn);
 }
 
-.cell-gap .cell-upper {
-  color: var(--lumi-warn);
-  font-weight: 500;
+.cell-gap .side-chk,
+.cell-closed-literature .side-chk,
+.cell-closed-computed .side-chk {
+  border-left: 3px solid var(--side-accent);
+  font-weight: 700;
+  color: inherit;
+}
+
+.side-lit,
+.side-cmp {
+  font-weight: 400;
+  color: inherit;
 }
 
 .cell-gap-1 {
+  --side-accent: var(--green-accent-gap-1);
   background: var(--gap-1-bg);
   color: var(--gap-1-fg);
 }
 
-.cell-gap-1 .cell-upper {
-  color: var(--gap-1-fg);
-  font-weight: 500;
-}
-
 .cell-gap-2 {
+  --side-accent: var(--green-accent-gap-2);
   background: var(--gap-2-bg);
   color: var(--gap-2-fg);
 }
 
-.cell-gap-2 .cell-upper {
-  color: var(--gap-2-fg);
-  font-weight: 500;
-}
-
 .cell-gap-3-4 {
+  --side-accent: var(--green-accent-gap-3);
   background: var(--gap-3-bg);
   color: var(--gap-3-fg);
 }
 
-.cell-gap-3-4 .cell-upper {
-  color: var(--gap-3-fg);
-  font-weight: 500;
-}
-
 .cell-gap-5plus {
+  --side-accent: var(--green-accent-gap-5);
   background: var(--gap-5-bg);
   color: var(--gap-5-fg);
 }
 
-.cell-gap-5plus .cell-upper {
-  color: var(--gap-5-fg);
-  font-weight: 500;
-}
-
-.status-swatch.cell-closed,
-.status-swatch.cell-exact {
-  background: var(--lumi-pos-bg);
-  border: 1px solid var(--lumi-pos);
+.status-swatch.side-accent-swatch {
+  border-left: 3px solid var(--green-accent);
+  background: var(--green-pale-bg);
 }
 
 .status-swatch.cell-gap-1 {
@@ -657,13 +711,26 @@ code,
 }
 
 .grid-cell.cell-selected {
-  background: var(--lumi-accent-bg);
-  border-color: var(--lumi-primary);
+  outline: 2px solid var(--lumi-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--lumi-bright);
 }
 
-.grid-cell.cell-selected .cell-upper {
-  color: var(--lumi-primary);
-  font-weight: 600;
+.grid-cell:focus-visible {
+  outline: 3px solid var(--lumi-primary);
+  outline-offset: 2px;
+}
+
+.grid-cell.cell-selected:focus-visible {
+  outline: 4px double var(--lumi-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--lumi-bright);
+}
+
+/* Clearance so the selection and focus rings in the first data column are not masked by the sticky row header. */
+.qec-grid td[data-k="0"],
+.qec-grid thead th[data-k="0"] {
+  padding-left: 8px;
 }
 
 .cell-na {

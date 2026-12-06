@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import csv
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 import io
 from pathlib import Path
 import re
@@ -13,7 +13,7 @@ from typing import Any, Sequence
 
 from certbounds.schemas import load_structured_file
 from certbounds.site.citations import bibliography_source, collect_citations, normalize_identifier
-from certbounds.site.left_to_solve import PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, SlotProblem, compute_left_to_solve, status_counts
+from certbounds.site.left_to_solve import BestBound, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, SlotProblem, compute_left_to_solve, status_counts
 
 SCHEMA_VERSION = "1.2"
 V1_Q_VALUES: tuple[int, ...] = (2, 3, 4)
@@ -368,42 +368,107 @@ def gap_fill_bucket(gap_size: int | None) -> tuple[str, str] | None:
 
 @dataclass(frozen=True)
 class GridFill:
-    """The one source of a slot's grid color: CSS classes, legend swatch class and label."""
+    """The one source of a slot's grid color: CSS classes, legend swatch class, label,
+    and the side-mark classes of the displayed lower/upper bound kinds."""
 
     classes: str
     swatch: str
     label: str
+    lower_class: str
+    upper_class: str
+
+
+_SIDE_CLASS_BY_KIND = {"certified": "side-chk", "literature": "side-lit", "computed": "side-cmp"}
+
+
+def _side_class(bound) -> str:
+    if bound is None:
+        return ""
+    return _SIDE_CLASS_BY_KIND.get(bound.kind, "")
 
 
 def grid_fill(problem: SlotProblem) -> GridFill:
-    """Grid color from the status classifier plus the displayed gap (single source of truth).
+    """Grid color from the status classifier plus the displayed gap, and the side-mark
+    classes of the displayed bound kinds (single source of truth).
 
     * Open numerical gaps (gap >= 1) keep the gap shade (1, 2, 3-4, 5+), whatever the
       status ("Certified L2/L3" and "Open, gap" share the shade).
-    * Gap 0 is green "Closed" only for exact_certified; any other gap-0 status (closed in
-      literature, closed by a computed side, runnable, certified with an open claimed gap)
-      takes that status's own class and label, so a slot that still needs a result never
-      looks exact.
+    * An inverted interval (gap < 0) takes the status class with the unknown swatch.
+    * Gap 0 is green "Closed" only for exact_certified that displays certified bounds on
+      both sides; the closed-in-literature and closed-computed statuses take their own
+      class; any other gap-0 status takes the pale dotted computed class with that status's
+      label, so a slot that still needs a result never looks exact.
     * An unknown upper takes the status class (nothing known / upper unknown / runnable).
 
     The grid HTML, the legend, the grid feed (``grid_fill``) and therefore the app.js
     filters (``data-problem-status``, written from the same classifier) all derive from
     ``compute_left_to_solve`` at build time; nothing stores a color.
     """
-    bucket = gap_fill_bucket(problem.gap_size)
+    lower_class = _side_class(problem.d_lower)
+    upper_class = _side_class(problem.d_upper)
     status = problem.problem_status
-    if bucket is None or (bucket[1] == "cell-closed" and status != "exact_certified"):
+    gap = problem.gap_size
+    if gap is None:
         css = PROBLEM_STATUS_CLASSES[status]
-        return GridFill(css, css, PROBLEM_STATUS_LABELS[status])
-    label, css = bucket
-    if css == "cell-closed":
-        return GridFill("cell-closed cell-exact", "cell-closed", label)
-    return GridFill(f"cell-gap {css}", css, label)
+        return GridFill(css, css, PROBLEM_STATUS_LABELS[status], lower_class, upper_class)
+    if gap < 0:
+        return GridFill("cell-unknown", "cell-unknown", PROBLEM_STATUS_LABELS[status], lower_class, upper_class)
+    if gap >= 1:
+        label, css = gap_fill_bucket(gap)
+        return GridFill(f"cell-gap {css}", css, label, lower_class, upper_class)
+    if (
+        status == "exact_certified"
+        and problem.d_lower is not None
+        and problem.d_upper is not None
+        and problem.d_lower.kind == "certified"
+        and problem.d_upper.kind == "certified"
+    ):
+        return GridFill("cell-closed cell-exact", "cell-closed", "Exact, machine-checked (L2/L3)", lower_class, upper_class)
+    if status == "closed_literature_needs_result":
+        return GridFill("cell-closed-literature", "cell-closed-literature", "Closed in literature only, needs result", lower_class, upper_class)
+    if status == "closed_computed_needs_result":
+        return GridFill("cell-closed-computed", "cell-closed-computed", "Closed (computed), needs result", lower_class, upper_class)
+    # Any other closed (gap 0) slot that is not exact gets the pale dotted treatment with its
+    # own status label; it is never dark green.
+    return GridFill("cell-closed-computed", "cell-closed-computed", PROBLEM_STATUS_LABELS[status], lower_class, upper_class)
 
 
 def grid_cell_fill_classes(problem: SlotProblem) -> str:
     """CSS fill classes of a grid slot (see ``grid_fill``)."""
     return grid_fill(problem).classes
+
+
+def grid_legend_key() -> list[tuple[str, str]]:
+    """Canonical grid legend key ``(swatch, label)`` pairs, generated by ``grid_fill``.
+
+    Representative synthetic slots drive the classifier itself, so the legend can never
+    drift from the colors the grid actually paints. Nothing is de-duplicated: one entry
+    per canonical category, in display order.
+    """
+    def slot(problem_status: str, lower: BestBound, upper: BestBound) -> SlotProblem:
+        return SlotProblem(
+            cell_id="legend-key",
+            q=2,
+            n=5,
+            k=2,
+            problem_status=problem_status,
+            d_lower=lower,
+            d_upper=upper,
+            literature_citations=(),
+            source_status="legend key",
+        )
+
+    certified = BestBound(2, "certified", "legend key")
+    slots = [
+        slot("exact_certified", certified, BestBound(2, "certified", "legend key")),
+        slot("closed_literature_needs_result", certified, BestBound(2, "literature", "legend key")),
+        slot("closed_computed_needs_result", BestBound(2, "computed", "legend key"), certified),
+        slot("open_gap", certified, BestBound(3, "certified", "legend key")),
+        slot("open_gap", certified, BestBound(4, "certified", "legend key")),
+        slot("open_gap", certified, BestBound(5, "certified", "legend key")),
+        slot("open_gap", certified, BestBound(7, "certified", "legend key")),
+    ]
+    return [(grid_fill(s).swatch, grid_fill(s).label) for s in slots]
 
 
 def bound_side_trust_level(side: str, cell: CellSummary, problem: SlotProblem) -> str | None:
@@ -1052,7 +1117,7 @@ def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
                 "display_claimed": summary.display_claimed,
                 "display_certified": summary.display_certified,
                 **dataset.left_to_solve[cell_id].to_dict(),
-                "grid_fill": grid_fill(dataset.left_to_solve[cell_id]).classes,
+                "grid_fill": asdict(grid_fill(dataset.left_to_solve[cell_id])),
             }
             if summary.has_record:
                 assert summary.record is not None

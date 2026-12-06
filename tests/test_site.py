@@ -774,17 +774,16 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
         populated = [c for c in dataset.cells_by_id.values() if c.q == q]
         counts = {status: sum(1 for s in q_slots if s.problem_status == status) for status in PROBLEM_STATUS_LABELS}
 
-        # No zero-count status labels in the legend or the summary strip.
+        # No zero-count status labels in the summary strip (the legend shows a fixed key).
         legend = html.unescape(grid_html.split('aria-label="Grid legend"', 1)[1].split('class="stats-strip"', 1)[0])
         summary = html.unescape(grid_html.split('class="stats-strip"', 1)[1].split("</div>", 1)[0])
         for status, label in PROBLEM_STATUS_LABELS.items():
             if counts[status] == 0:
                 assert f"{label}:" not in summary, f"q={q} summary still shows zero {label}"
-                assert label not in legend, f"q={q} legend still shows zero-count {label}"
             else:
                 assert f"{label}: <strong>{counts[status]}</strong>" in summary
 
-        # The eight raw status names are not the fill legend; only observed closed/gap shades appear.
+        # The legend is a fixed canonical key plus any other observed (swatch, label) pairs and the accent entry.
         assert "The L0–L3 badge is the weakest recorded or certified trust" in grid_html
         assert "A computed side is marked c and does not set the badge." in grid_html
         assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in grid_html
@@ -796,6 +795,12 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
         # gap; gap 0 is green only when exact; the legend lists exactly the swatches in use.
         grid_feed = json.loads((out_dir / "api" / f"grid-q{q}.json").read_text(encoding="utf-8"))
         feed_fill = {e["cell_id"]: (e["grid_fill"], e["problem_status"]) for e in grid_feed["cells"]}
+        canonical_key = [
+            ("cell-closed", "Exact, machine-checked (L2/L3)"),
+            ("cell-closed-literature", "Closed in literature only, needs result"),
+            ("cell-closed-computed", "Closed (computed), needs result"),
+            ("cell-gap-1", "Gap 1"), ("cell-gap-2", "Gap 2"), ("cell-gap-3-4", "Gap 3-4"), ("cell-gap-5plus", "Gap 5+"),
+        ]
         rendered = {cid: cls for cls, cid in re.findall(
             r'<a class="grid-cell ([^"]+)" href="[^"]*" data-cell-id="([^"]+)"', grid_html)}
         assert len(rendered) == len(q_slots) == 495
@@ -803,7 +808,10 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
         for slot in q_slots:
             fill = grid_fill(slot)
             assert rendered[slot.cell_id] == fill.classes, slot.cell_id
-            assert feed_fill[slot.cell_id] == (fill.classes, slot.problem_status), slot.cell_id
+            assert feed_fill[slot.cell_id] == (
+                {"classes": fill.classes, "swatch": fill.swatch, "label": fill.label,
+                 "lower_class": fill.lower_class, "upper_class": fill.upper_class},
+                slot.problem_status), slot.cell_id
             status_attr = re.search(rf'data-cell-id="{slot.cell_id}"[^>]*data-problem-status="([a-z_]+)"', grid_html)
             assert status_attr is not None and status_attr.group(1) == slot.problem_status
             if slot.gap_size is not None and slot.gap_size >= 1:
@@ -812,11 +820,13 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
                 assert ("cell-exact" in fill.classes) == (slot.problem_status == "exact_certified"), slot.cell_id
             else:
                 assert fill.classes == PROBLEM_STATUS_CLASSES[slot.problem_status]
-            used_swatches[fill.swatch] = fill.label
-        legend_swatches = dict(re.findall(
+            used_swatches[(fill.swatch, fill.label)] = None
+        legend_pairs = [(k, html.unescape(v)) for k, v in re.findall(
             r'<span class="status-swatch ([^"]+)" aria-hidden="true"></span>([^<]+)</span>',
-            grid_html.split('aria-label="Grid legend"', 1)[1].split('class="stats-strip"', 1)[0]))
-        assert {k: html.unescape(v) for k, v in legend_swatches.items()} == used_swatches
+            grid_html.split('aria-label="Grid legend"', 1)[1].split('class="stats-strip"', 1)[0])]
+        expected_pairs = list(canonical_key) + [p for p in used_swatches if p not in canonical_key]
+        expected_pairs.append(("side-accent-swatch", "Dark green bar and bold: side is machine-checked (L2/L3)"))
+        assert legend_pairs == expected_pairs
 
         # Every populated cell has exactly one tier badge matching the weakest recorded trust.
         badges = re.findall(
@@ -952,7 +962,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         snippet = m.group(0)
         # The upper is certified; the lower may be a literature value propagated by the
         # shortening / puncturing rules, so only the upper span must be free of ^lit.
-        upper = re.search(r'<span class="cell-upper">(.*?)</span>', snippet)
+        upper = re.search(r'<span class="cell-upper side-chk">(.*?)</span>', snippet)
         assert upper is not None, cid
         assert "<sup>lit</sup>" not in upper.group(1), cid
         # The weakest recorded side sets the badge: a literature lower (L0), a certified lower
