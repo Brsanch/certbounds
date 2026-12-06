@@ -54,6 +54,12 @@ from certbounds.site.left_to_solve import PROBLEM_STATUS_CLASSES, PROBLEM_STATUS
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_GRID_SLOTS_PER_Q = sum(n + 1 for n in range(V1_N_MIN, V1_N_MAX + 1))  # 495
 MAX_GRID_GZIP_BYTES = 40 * 1024  # Protocol §1.1: < 40 KB gzipped
+# Literature-import contract, rule 9 (2026-12-06): the built site cites original papers, and
+# Markus Grassl is an author of three of them (arXiv quant-ph/0312164, 1502.05267, 1907.07733).
+# Built-site and cell-page checks therefore ban catalog-credit phrases instead of the bare
+# name; "codetables" stays banned everywhere, and the repo-doc checks still ban both words.
+CATALOG_CREDIT_RE = re.compile(r"grassl['’]s|grassl,?\s+codetables|codetables|grassl\s+table", re.I)
+CATALOG_CREDIT_BYTES_RE = re.compile(CATALOG_CREDIT_RE.pattern.encode("utf-8"), re.I)
 
 
 def _tree_hashes(root: Path) -> dict[str, str]:
@@ -169,7 +175,8 @@ def test_no_codetables_or_grassl_credit_anywhere_in_built_site_or_docs(tmp_path:
         if rel.startswith("schemas/"):
             continue
         data = path.read_bytes().lower()
-        if b"codetables" in data or b"grassl" in data:
+        # Literature-import contract, rule 9: catalog-credit phrases, not the author name.
+        if b"codetables" in data or CATALOG_CREDIT_BYTES_RE.search(data):
             offenders.append(rel)
     assert offenders == [], offenders
     for rel in (
@@ -230,8 +237,36 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     assert idx["totals"]["cells_with_certified_lower"] >= 20
     assert idx["totals"]["cells_with_certified_upper"] >= 15
     assert idx["totals"]["cells_exact_certified"] >= 11
-    # The former claimed-only q=3 cells (q3-n11-k0, q3-n14-k0) now carry L2 propagated lowers.
-    assert idx["totals"]["cells_claimed_only"] == 0
+    # Literature import contract (/tmp/cblit/CONTRACT.md): imported L0 literature creates
+    # literature-only cells and adds L0 claims, so the claimed-only and gap totals are no longer
+    # fixed numbers. They are pinned against an independent count from the cell YAML, where only
+    # L2/L3 entries count as certified (L0 literature is never certified).
+    yaml_claimed_only = 0
+    yaml_gap_cells: set[str] = set()
+    for cell_path in (REPO_ROOT / "cells").rglob("*.yaml"):
+        rec = yaml.safe_load(cell_path.read_text(encoding="utf-8"))
+        claimed_map = rec.get("claimed") or {}
+        cert_map = rec.get("certified") or {}
+
+        def _side_value(mapping: dict[str, Any], side: str, *, certified: bool) -> int | None:
+            entry = mapping.get(side)
+            if not isinstance(entry, dict):
+                return None
+            if certified and entry.get("trust_level") not in ("L2", "L3"):
+                return None
+            return entry["value"]
+
+        cl_lo = _side_value(claimed_map, "d_lower", certified=False)
+        cl_up = _side_value(claimed_map, "d_upper", certified=False)
+        ce_lo = _side_value(cert_map, "d_lower", certified=True)
+        ce_up = _side_value(cert_map, "d_upper", certified=True)
+        if ce_lo is None and ce_up is None and (cl_lo is not None or cl_up is not None):
+            yaml_claimed_only += 1
+        if (cl_lo is not None and (ce_lo is None or cl_lo > ce_lo)) or (
+            cl_up is not None and (ce_up is None or cl_up < ce_up)
+        ):
+            yaml_gap_cells.add(rec["cell_id"])
+    assert idx["totals"]["cells_claimed_only"] == yaml_claimed_only
     assert idx["totals"]["papers_total"] == len(load_site_dataset(REPO_ROOT).papers)
     assert sum(1 for pb in load_site_dataset(REPO_ROOT).papers if pb.entry_kind == "scored") == expected_papers >= 2
     assert idx["totals"]["claims_total"] == expected_claims >= 16
@@ -252,10 +287,13 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     gaps = _load_json(out_dir / "api" / "gaps.json")
     assert gaps["schema_version"] == "1.2"
     assert gaps["count"] == len(gaps["gaps"])
-    # Remaining claimed-better-than-certified gaps are the q=3 literature ceilings
-    # that are strictly tighter than the quantum Singleton bound.
-    assert gaps["count"] == idx["totals"]["cells_with_gap"] == 4
-    assert {g["cell_id"] for g in gaps["gaps"]} == {"q3-n11-k0", "q3-n11-k2", "q3-n14-k0", "q3-n15-k0"}
+    # Gaps are cells whose claimed bound beats the certified one (literature import contract,
+    # /tmp/cblit/CONTRACT.md: claimed L0 literature that exceeds a certified bound is a gap by
+    # design). The set must equal the independent YAML derivation above.
+    assert gaps["count"] == idx["totals"]["cells_with_gap"] == len(yaml_gap_cells)
+    assert {g["cell_id"] for g in gaps["gaps"]} == yaml_gap_cells
+    # The pre-import q=3 literature ceilings below the quantum Singleton bound remain gaps.
+    assert {"q3-n11-k0", "q3-n11-k2", "q3-n14-k0", "q3-n15-k0"} <= yaml_gap_cells
     sort_keys = []
     for entry in gaps["gaps"]:
         p = entry["parameters"]
@@ -320,13 +358,23 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
                 assert c["certified"] is None
                 assert c["is_exact_certified"] is False
         if q == 2:
-            # q=2 records: the 60 diagonal slots k = n and k = n - 1, the 7 stabilizer seeds,
-            # and 261 propagated children; every record carries a certified lower bound.
-            assert grid["summary"]["cells_populated"] == 328
+            # q=2 records: the 328 certified cells (60 diagonal slots k = n and k = n - 1, 7
+            # stabilizer seeds, 261 propagated children), each with a certified lower bound, plus
+            # the literature-only cells created by the literature import (/tmp/cblit/CONTRACT.md),
+            # which carry L0 claims and no certified block.
+            assert grid["summary"]["cells_populated"] == len(list((REPO_ROOT / "cells" / "q=02").rglob("*.yaml")))
             assert all(c["has_record"] for c in grid["cells"] if c["k"] in (c["n"], c["n"] - 1))
+            certified_q2 = 0
             for c in grid["cells"]:
                 if c["has_record"]:
-                    assert "d_lower" in (records[c["cell_id"]].get("certified") or {}), c["cell_id"]
+                    rec = records[c["cell_id"]]
+                    if "d_lower" in (rec.get("certified") or {}):
+                        certified_q2 += 1
+                    else:
+                        assert not rec.get("certified"), c["cell_id"]
+                        claimed_sides = (rec.get("claimed") or {}).values()
+                        assert claimed_sides and all(e["trust_level"] == "L0" for e in claimed_sides), c["cell_id"]
+            assert certified_q2 == 328
 
     # 5. /api/papers/<kind>/<id>.json schema validation for paper + claims
     for paper_rel in (
@@ -429,7 +477,8 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     assert "L3 Lean 4" in drawer_11_3
     assert "lean:CertBounds.Witnesses.q4_n11_k3_hermitian" in drawer_11_3
     assert "Claimed d_lower scope (uncertified):" not in drawer_11_3
-    assert "codetables" not in drawer_11_3.lower() and "grassl" not in drawer_11_3.lower()
+    # Literature-import contract, rule 9: catalog-credit phrases, not the author name.
+    assert "codetables" not in drawer_11_3.lower() and not CATALOG_CREDIT_RE.search(drawer_11_3)
     assert "Left-to-solve status" in drawer_11_3
     assert "lean:CertBounds.Witnesses.q4_n11_k3_hermitian &middot; CertBounds.Witnesses.q4_n11_k3_hermitian" not in drawer_11_3
     assert "lean:CertBounds.Cells.q4_n11_k3_d_upper &middot; CertBounds.Cells.q4_n11_k3_d_upper" not in drawer_11_3
@@ -445,7 +494,8 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     drawer_12_4 = (out_dir / "cells" / "q4-n12-k4" / "index.html").read_text(encoding="utf-8")
     assert "d &ge; 4" in drawer_12_4 and "d &le; 5" in drawer_12_4
     assert "EXACT d =" not in drawer_12_4
-    assert "codetables" not in drawer_12_4.lower() and "grassl" not in drawer_12_4.lower()
+    # Literature-import contract, rule 9: catalog-credit phrases, not the author name.
+    assert "codetables" not in drawer_12_4.lower() and not CATALOG_CREDIT_RE.search(drawer_12_4)
     assert "imported_baseline" not in drawer_12_4
     assert "quant-ph/9703048" in drawer_12_4
 
@@ -495,7 +545,8 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
         html_text = cell_page.read_text(encoding="utf-8")
         assert "codetables.de/QECC.php" not in html_text
         assert 'class="codetables-bar"' not in html_text
-        assert "grassl" not in html_text.lower(), f"Grassl credit in {cell_id}"
+        # Literature-import contract, rule 9: "Grassl" may appear as an author name.
+        assert not CATALOG_CREDIT_RE.search(html_text), f"Grassl catalog credit in {cell_id}"
         assert "codetables" not in html_text.lower(), f"CodeTables mention in {cell_id}"
         exact_uppers = {
             "q3-n2-k0": 2,
@@ -864,19 +915,33 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
     build_site(REPO_ROOT, out_dir=out_dir)
     dataset = load_site_dataset(REPO_ROOT)
 
+    # Literature import contract (/tmp/cblit/CONTRACT.md): the certified sides stay L3 with the
+    # Singleton upper, but a cell takes its weakest link, so the badge is L0 exactly when an L0
+    # literature claim beats a certified side (q4-n6-k0 and q4-n7-k0 after the import), else L3.
+    expected_badge: dict[str, str] = {}
     for cid in ("q4-n6-k0", "q4-n6-k1", "q4-n7-k0"):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_solve[cid]
-        assert weakest_trust_level(cell, problem) == "L3", cid
         assert cell.certified_d_lower_trust == "L3"
         assert cell.certified_d_upper_trust == "L3"
         assert (cell.record or {}).get("certified", {}).get("d_upper", {}).get("certificate", {}).get("bound_formula") == "quantum_singleton"
+        # The displayed bound on a side is L0 literature (a cell claim or one propagated from a
+        # neighbour, e.g. q4-n6-k1 lengthened from the literature [[5,1,3]]_4) only when it
+        # strictly beats the certified value on that side.
+        lo, up = problem.d_lower, problem.d_upper
+        l0_beats = (
+            lo is not None and lo.kind == "literature" and lo.value > cell.certified_d_lower
+        ) or (up is not None and up.kind == "literature" and up.value < cell.certified_d_upper)
+        expected_badge[cid] = "L0" if l0_beats else "L3"
+        assert weakest_trust_level(cell, problem) == expected_badge[cid], cid
+    # q4-n6-k0 / q4-n7-k0 carry imported L0 d_lower 4 above the certified lower.
+    assert expected_badge["q4-n6-k0"] == expected_badge["q4-n7-k0"] == "L0"
 
     q4 = (out_dir / "q4" / "index.html").read_text(encoding="utf-8")
     for cid in ("q4-n6-k0", "q4-n6-k1", "q4-n7-k0"):
         m = re.search(rf'data-cell-id="{cid}"[^>]*>', q4)
         assert m is not None, cid
-        assert 'data-trust-level="L3"' in m.group(0), cid
+        assert f'data-trust-level="{expected_badge[cid]}"' in m.group(0), cid
 
     # Propagated literature uppers set the badge: these q = 3 cells have certified L2 lowers but
     # their upper is a literature value carried by lengthening/puncturing, so the weakest
@@ -907,6 +972,20 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         if not theorem_backed:
             continue
         badge = weakest_trust_level(cell, problem)
+        # Literature import contract (/tmp/cblit/CONTRACT.md): a cell takes its weakest link, so
+        # an L0 literature bound (claimed or propagated) that beats a certified side makes the
+        # badge L0; otherwise such a cell never shows L0.
+        lo, up = problem.d_lower, problem.d_upper
+        lit_beats = (
+            lo is not None and lo.kind == "literature" and lo.value > cell.certified_d_lower
+        ) or (
+            up is not None
+            and up.kind == "literature"
+            and (cell.certified_d_upper is None or up.value < cell.certified_d_upper)
+        )
+        if lit_beats:
+            assert badge == "L0", cell.cell_id
+            continue
         assert badge != "L0", f"{cell.cell_id} has L3 lower and a theorem-backed upper but badge {badge}"
         assert badge in {"L2", "L3"}
 
@@ -923,16 +1002,26 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
     # k = 0 anchors (pure k = 0 puncturing of [[9,0,5]]_3 and [[14,0,>=6]]_3, and the direct
     # sum [[6,0,4]]_3 + [[6,0,4]]_3), so the badge is L2.
     q3 = (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
+    # Literature import contract (/tmp/cblit/CONTRACT.md): an L0 literature lower that beats the
+    # certified lower is displayed and sets the badge to L0 (weakest link); the certified L2
+    # lower itself is unchanged.
     for cid, lower in (("q3-n8-k0", 4), ("q3-n12-k0", 4), ("q3-n13-k0", 5)):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_solve[cid]
-        assert problem.d_lower.kind == "certified" and problem.d_lower.value == lower, cid
+        assert cell.certified_d_lower == lower, cid
         assert cell.certified_d_lower_trust == "L2"
         assert problem.d_upper.kind == "certified"
-        assert weakest_trust_level(cell, problem) == "L2", cid
+        if problem.d_lower.kind == "certified":
+            assert problem.d_lower.value == lower, cid
+            expected = "L2"
+        else:
+            assert problem.d_lower.kind == "literature" and problem.d_lower.value > lower, cid
+            expected = "L0"
+        assert weakest_trust_level(cell, problem) == expected, cid
         m = re.search(rf'data-cell-id="{cid}"[^>]*>', q3)
         assert m is not None, cid
-        assert 'data-trust-level="L2"' in m.group(0), cid
+        assert f'data-trust-level="{expected}"' in m.group(0), cid
+    assert weakest_trust_level(dataset.cells_by_id["q3-n8-k0"], dataset.left_to_solve["q3-n8-k0"]) == "L2"
     for cid in ("q3-n11-k0", "q3-n14-k0"):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_solve[cid]
@@ -955,19 +1044,27 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
     ):
         cid = f"q3-n{n}-k{k}"
         problem = dataset.left_to_solve[cid]
-        assert problem.d_upper.kind == "certified", cid
-        assert problem.d_upper.value == (n - k) // 2 + 1
+        # The certified upper stays the Singleton value. After the literature import
+        # (/tmp/cblit/CONTRACT.md) an imported L0 upper strictly below Singleton is displayed
+        # instead, marked lit; otherwise the displayed upper is the certified one, without lit.
+        assert dataset.cells_by_id[cid].certified_d_upper == (n - k) // 2 + 1, cid
+        if problem.d_upper.kind == "literature":
+            assert problem.d_upper.value < (n - k) // 2 + 1, cid
+        else:
+            assert problem.d_upper.kind == "certified", cid
+            assert problem.d_upper.value == (n - k) // 2 + 1
         m = re.search(rf'data-cell-id="{cid}"[^>]*>.*?</a>', q3, re.S)
         assert m is not None, cid
         snippet = m.group(0)
-        # The upper is certified; the lower may be a literature value propagated by the
-        # shortening / puncturing rules, so only the upper span must be free of ^lit.
-        upper = re.search(r'<span class="cell-upper side-chk">(.*?)</span>', snippet)
-        assert upper is not None, cid
-        assert "<sup>lit</sup>" not in upper.group(1), cid
-        # The weakest recorded side sets the badge: a literature lower (L0), a certified lower
+        # The lower may be a literature value propagated by the shortening / puncturing rules,
+        # so only a certified upper span must be free of ^lit.
+        if problem.d_upper.kind == "certified":
+            upper = re.search(r'<span class="cell-upper side-chk">(.*?)</span>', snippet)
+            assert upper is not None, cid
+            assert "<sup>lit</sup>" not in upper.group(1), cid
+        # The weakest recorded side sets the badge: a literature side (L0), a certified lower
         # (its trust), else the L3 upper.
-        expected_badge = ("L0" if problem.d_lower.kind == "literature"
+        expected_badge = ("L0" if "literature" in (problem.d_lower.kind, problem.d_upper.kind)
                           else dataset.cells_by_id[cid].certified_d_lower_trust if problem.d_lower.kind == "certified" else "L3")
         assert f'data-trust-level="{expected_badge}"' in snippet, cid
 

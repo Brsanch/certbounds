@@ -213,13 +213,21 @@ def test_empty_slot_server_drawer_includes_status_and_computations():
     from certbounds.site.data import summarize_cell
 
     dataset = load_site_dataset(ROOT)
-    cell = summarize_cell(2, 30, 17, None)
-    html = render_cell_drawer_section(cell, linked_claims=(), base="../", problem=dataset.left_to_solve[cell.cell_id])
-    assert "Left-to-solve status" in html
-    assert "Open, gap = 6" in html  # q2-n30-k17 (empty slot): Singleton upper 7, trivial lower 1
-    assert "trivial d &gt;= 1" in html
-    assert "codetables.de/QECC.php" not in html
-    assert "codetables-bar" not in html
+    # Literature import (/tmp/cblit/CONTRACT.md, cell rules) created a record at q2-n30-k17,
+    # so the empty slots are queried from the dataset: no cell file, open, and showing the
+    # trivial lower and the quantum Singleton upper computed for an empty slot.
+    empty = [s for s in dataset.left_to_solve.values()
+             if s.cell_id not in dataset.cells_by_id and s.problem_status == "open_gap"]
+    trivial = next(s for s in empty if s.d_lower.basis == "trivial d >= 1")
+    singleton = next(s for s in empty if s.d_upper.basis == "quantum Singleton")
+    for slot, computed in ((trivial, "trivial d &gt;= 1"), (singleton, "quantum Singleton")):
+        cell = summarize_cell(slot.q, slot.n, slot.k, None)
+        html = render_cell_drawer_section(cell, linked_claims=(), base="../", problem=slot)
+        assert "Left-to-solve status" in html, slot.cell_id
+        assert f"Open, gap = {slot.d_upper.value - slot.d_lower.value}" in html, slot.cell_id
+        assert computed in html, slot.cell_id
+        assert "codetables.de/QECC.php" not in html
+        assert "codetables-bar" not in html
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node is needed to exercise browser JavaScript")
@@ -229,8 +237,11 @@ def test_browser_filters_and_empty_drawer(tmp_path):
     records = build_records_feed(dataset, 4)["records"]
     # Real entries exercise empty slots and source-list suppression on a record; the
     # drawer joins the grid shard with the records feed (api/records-q4.json).
+    # Literature import (/tmp/cblit/CONTRACT.md, cell rules) created a record at q4-n4-k2, so
+    # the empty slot is the first q4 grid cell without a record.
+    empty_id = next(c["cell_id"] for c in grid["cells"] if not c["has_record"])
     payload = {"cells": [next(c for c in grid["cells"] if c["cell_id"] == cid)
-                         for cid in ("q4-n4-k2", "q4-n11-k3")],
+                         for cid in (empty_id, "q4-n11-k3")],
                "records": {"q4-n11-k3": records["q4-n11-k3"]}}
     assert not payload["cells"][0]["has_record"] and "record" not in payload["cells"][1]
     payload_path = tmp_path / "grid.json"
@@ -338,10 +349,24 @@ def test_q3_literature_closure_and_singleton_tie_break():
 
     # Reviewer list plus the three additional q=3 slots where a propagated
     # literature upper equals the quantum Singleton bound.
+    # Literature import (/tmp/cblit/CONTRACT.md, cell rules): four of the original twelve
+    # slots now have an original-paper upper strictly below the Singleton value. They are
+    # pinned to that tighter literature upper below instead of being dropped.
     singleton_ties = (
-        (8, 2), (9, 2), (9, 3), (10, 3), (10, 4), (11, 4), (11, 5),
-        (12, 3), (12, 4), (13, 2), (13, 3), (14, 2),
+        (8, 2), (9, 2), (10, 3), (10, 4), (11, 4), (11, 5),
+        (12, 3), (13, 2),
     )
+    tighter_literature_upper = {
+        (9, 3): (3, "closed_literature_needs_result"),
+        (12, 4): (4, "closed_literature_needs_result"),
+        (13, 3): (5, "certified"),
+        (14, 2): (6, "certified"),
+    }
+    for (n, k), (value, status) in tighter_literature_upper.items():
+        slot = dataset.left_to_solve[f"q3-n{n}-k{k}"]
+        assert value < (n - k) // 2 + 1, slot.cell_id
+        assert (slot.d_upper.value, slot.d_upper.kind, slot.d_upper.basis) == (value, "literature", "original paper")
+        assert slot.problem_status == status, slot.cell_id
     for n, k in singleton_ties:
         cid = f"q3-n{n}-k{k}"
         slot = dataset.left_to_solve[cid]
@@ -351,10 +376,18 @@ def test_q3_literature_closure_and_singleton_tie_break():
         assert slot.d_upper.kind == "certified", cid
         assert "closed_form" in slot.d_upper.basis or "Singleton" in slot.d_upper.basis or "L3" in slot.d_upper.basis
 
-    # No displayed literature upper should still sit at the Singleton ceiling.
+    # Literature may win a tie against a computed Singleton (e.g. q2-n3-k0). It must
+    # not be the displayed upper when a certified Singleton at the same value is
+    # present (certified rank wins that tie). Literature-import contract
+    # (/tmp/cblit/CONTRACT.md): L0 is never counted as certified.
     for slot in dataset.left_to_solve.values():
         if slot.d_upper and slot.d_upper.kind == "literature":
-            assert slot.d_upper.value != (slot.n - slot.k) // 2 + 1, slot.cell_id
+            singleton = (slot.n - slot.k) // 2 + 1
+            if slot.d_upper.value != singleton:
+                continue
+            rec = dataset.cells_by_id.get(slot.cell_id)
+            cert_hi = None if rec is None else rec.certified_d_upper
+            assert cert_hi != singleton, slot.cell_id
 
 
 def _bound(value, mode="degenerate", trust="L2"):
@@ -406,21 +439,37 @@ def test_registry_status_counts_and_lower_kinds():
     dataset = load_site_dataset(ROOT)
     slots = dataset.left_to_solve
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
+    # Post literature import (/tmp/cblit/CONTRACT.md): L0 literature never counts as certified,
+    # so exact_certified is unchanged from df2f7c3 (70/86/105); the other statuses follow the
+    # displayed best bounds.
+    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 70, 3: 86, 4: 105}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
-        2: {"exact_certified": 70, "certified": 258, "open_gap": 167},
-        3: {"exact_certified": 86, "certified": 285, "closed_literature_needs_result": 3, "open_gap": 121},
-        4: {"exact_certified": 105, "certified": 327, "closed_computed_needs_result": 1, "open_gap": 62},
+        2: {"exact_certified": 70, "certified": 147, "closed_literature_needs_result": 250, "open_gap": 28},
+        3: {"exact_certified": 86, "certified": 265, "closed_literature_needs_result": 90, "open_gap": 54},
+        4: {"exact_certified": 105, "certified": 294, "closed_literature_needs_result": 89, "open_gap": 7},
     }
     assert slots["q3-n10-k2"].problem_status == "closed_literature_needs_result"
-    # The one remaining computed lower > 1: q4-n10-k5 >= 3 by lengthening q4-n9-k5 cannot be
-    # recorded (q4-n10-k4's superseded subcode step names q4-n10-k5, so the graph would cycle).
+    # q4-n10-k5 >= 3 by lengthening q4-n9-k5 cannot be recorded (q4-n10-k4's superseded subcode
+    # step names q4-n10-k5, so the graph would cycle). Since the literature import
+    # (/tmp/cblit/CONTRACT.md) q4-n9-k5 also carries a literature lower 3 equal to its certified
+    # one; its lengthening is a literature 3, which wins the tie against the computed 3 (rank
+    # literature > computed), so no computed lower > 1 is displayed any more.
     assert [(s.cell_id, s.d_lower.value) for s in slots.values()
-            if s.d_lower.kind == "computed" and s.d_lower.value > 1] == [("q4-n10-k5", 3)]
-    assert slots["q4-n10-k5"].problem_status == "closed_computed_needs_result"
-    # 1^lit no longer shadows the trivial 1^c on the lower side.
-    tie_cells = ("q2-n3-k0 q2-n3-k1 q2-n5-k3 q2-n6-k3 q2-n6-k4 q2-n7-k5 q2-n8-k5 q2-n9-k5 q2-n10-k5 "
-                 "q3-n5-k3 q3-n7-k5 q3-n8-k5 q3-n9-k6").split()
+            if s.d_lower.kind == "computed" and s.d_lower.value > 1] == []
+    n10k5 = slots["q4-n10-k5"]
+    assert (n10k5.d_lower.value, n10k5.d_lower.kind, n10k5.d_lower.basis) == (
+        3, "literature", "propagation lengthening from q4-n9-k5")
+    assert n10k5.problem_status == "closed_literature_needs_result"
+    # 1^lit no longer shadows the trivial 1^c on the lower side. Literature import
+    # (/tmp/cblit/CONTRACT.md): several former open-gap examples now have a literature
+    # lower > 1, or close against a literature upper of 1. The cells that still show
+    # the trivial lower keep it; those close in literature against an upper of 1.
+    # No displayed literature lower of 1 remains.
+    tie_cells = ("q2-n3-k1 q2-n5-k3 q2-n7-k5".split())
     for cid in tie_cells:
-        assert (slots[cid].d_lower.value, slots[cid].d_lower.kind) == (1, "computed"), cid
-        assert slots[cid].problem_status == "open_gap", cid
+        assert (slots[cid].d_lower.value, slots[cid].d_lower.kind, slots[cid].d_lower.basis) == (
+            1, "computed", "trivial d >= 1"), cid
+        assert slots[cid].d_upper is not None
+        assert (slots[cid].d_upper.value, slots[cid].d_upper.kind) == (1, "literature"), cid
+        assert slots[cid].problem_status == "closed_literature_needs_result", cid
     assert not [s.cell_id for s in slots.values() if s.d_lower.kind == "literature" and s.d_lower.value == 1]

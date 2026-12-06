@@ -314,7 +314,9 @@ def grids(built_site):
 def test_built_closed_examples_have_matching_chips(grids):
     for q, cases in (
         (3, {"q3-n10-k2": LITERATURE, "q3-n11-k2": LITERATURE, "q3-n15-k0": LITERATURE}),
-        (4, {"q4-n9-k4": EXACT, "q4-n9-k5": EXACT, "q4-n10-k5": COMPUTED}),
+        # Literature import (/tmp/cblit/CONTRACT.md): q4-n10-k5's displayed lower 3 is now the
+        # literature lengthening of q4-n9-k5, so it is closed in literature, not computed.
+        (4, {"q4-n9-k4": EXACT, "q4-n9-k5": EXACT, "q4-n10-k5": LITERATURE}),
     ):
         _, page = grids[q]
         for cell_id, (classes, swatch, _) in cases.items():
@@ -339,16 +341,27 @@ def _assert_open_markup(source, page, cell_id, classes, lower_class, upper_class
 
 def test_built_open_sides_keep_their_displayed_kind(grids):
     source, page = grids[4]
-    _assert_open_markup(source, page, "q4-n17-k0", "cell-gap cell-gap-5plus", "side-chk", "side-chk", [])
+    # Literature import (/tmp/cblit/CONTRACT.md): q4-n17-k0 now shows an L0 literature lower 8
+    # against its L3 upper 9. The lower chip must be literature, never checked, and the gap
+    # follows the displayed bounds. q4-n30-k3 keeps the checked/checked gap-5+ case.
+    _assert_open_markup(source, page, "q4-n17-k0", "cell-gap cell-gap-1", "side-lit", "side-chk", [])
+    assert page.cells["q4-n17-k0"]["data-trust-level"] == "L0"
+    _assert_open_markup(source, page, "q4-n30-k3", "cell-gap cell-gap-5plus", "side-chk", "side-chk", [])
     source, page = grids[3]
-    _assert_open_markup(source, page, "q3-n11-k3", "cell-gap cell-gap-1", "side-chk", "side-lit", ["lit"])
+    # Literature import (/tmp/cblit/CONTRACT.md): q3-n11-k3 now closes in literature.
+    # q3-n13-k3 keeps the checked lower / literature upper gap-1 case and the lit marker.
+    _assert_open_markup(source, page, "q3-n13-k3", "cell-gap cell-gap-1", "side-chk", "side-lit", ["lit"])
 
 
 def test_rendered_computed_upper_is_neutral_next_to_checked_lower():
-    # The committed q4-n17-k0 upper is L3. Exercise a computed upper on a temporary dataset instead.
-    cell_id = "q4-n17-k0"
+    # The committed q4-n30-k3 upper is L3. Exercise a computed upper on a temporary dataset instead.
+    # Literature import (/tmp/cblit/CONTRACT.md): q4-n17-k0 now has a literature lower 8, so the
+    # checked-lower case moved to q4-n30-k3 (certified lower and upper, gap 9).
+    cell_id = "q4-n30-k3"
     dataset = load_site_dataset(REPO_ROOT)
-    slot = replace(dataset.left_to_solve[cell_id], d_upper=BestBound(9, "computed", "test upper"))
+    original = dataset.left_to_solve[cell_id]
+    assert original.d_lower.kind == "certified" and original.d_upper.value - original.d_lower.value >= 5
+    slot = replace(original, d_upper=BestBound(original.d_upper.value, "computed", "test upper"))
     source = render_grid_page(replace(dataset, left_to_solve={**dataset.left_to_solve, cell_id: slot}), 4, base="../")
     _assert_open_markup(source, _GridMarkup(source), cell_id, "cell-gap cell-gap-5plus", "side-chk", "side-cmp", ["c"])
 
