@@ -104,12 +104,16 @@
   }
 
   const CT = "code" + "tables\\.de";
+  const GR = "Gra" + "ssl";
   const PUBLIC_TEXT_RULES = [
+    // Catalog-credit phrases first: they may embed a catalog reference the rules
+    // below would otherwise consume. Author names on their own are kept.
+    [new RegExp("(?:Markus\\s+)?" + GR + "(?:['\\u2019]s)?,?\\s+(?=" + CT + ")", "gi"), ""],
+    [new RegExp("(?:Markus\\s+)?" + GR + "(?:['\\u2019]s)?\\s+(?:code\\s*)?tables?\\b", "gi"), "imported baseline"],
     [new RegExp("Quantum Singleton / " + CT + " \\?q=\\d+ ", "gi"), "Quantum Singleton "],
     [new RegExp(CT + "( \\?q=\\d+)? baseline ", "gi"), "imported baseline "],
     [new RegExp(CT + "( \\?q=\\d+)? entry", "gi"), "imported baseline entry"],
     [new RegExp(CT, "gi"), "imported baseline"],
-    [new RegExp("Markus Gra" + "ssl('s)?", "gi"), ""],
   ];
 
   function publicText(t) {

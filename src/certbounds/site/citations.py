@@ -1,8 +1,9 @@
 """Collect original-paper identifiers (DOI, arXiv, ISBN) cited in CertBounds data.
 
-Catalog sites are not papers: CodeTables and Grassl table pages are ignored.
-Only structured bibliographic keys are harvested, not identifiers mentioned in
-prose such as a version archive DOI inside a credit note.
+Catalog sites are not papers: CodeTables pages are ignored. Only structured
+bibliographic keys are harvested, not identifiers mentioned in prose such as a
+version archive DOI inside a credit note. Papers authored by people who also
+maintain catalog pages are cited as papers.
 """
 
 from __future__ import annotations
@@ -10,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
 
-_CATALOG_MARKERS = ("codetables", "grassl")
+_CATALOG_MARKERS = ("codetables",)
 _ID_KEYS = ("doi", "arxiv", "isbn", "isbn13", "isbn10")
 
 
@@ -49,8 +50,14 @@ def format_citation_id(kind: str, identifier: str) -> str:
 
 
 def _is_catalog_record(obj: Mapping[str, Any]) -> bool:
-    """True for CodeTables / Grassl catalog pages, which are not original papers."""
-    if obj.get("codetables_url") and not any(obj.get(k) for k in ("doi", "arxiv", "isbn", "isbn13", "isbn10")):
+    """True for catalog pages (CodeTables), which are not original papers.
+
+    A record is a catalog page when it carries a codetables_url instead of a
+    bibliographic identifier, or when any of its fields (other than the credit
+    note) names the catalog. Author names never make a record a catalog page:
+    papers written by catalog authors are cited as papers.
+    """
+    if obj.get("codetables_url") and not any(obj.get(k) for k in _ID_KEYS):
         return True
     blob = " ".join(str(v) for k, v in obj.items() if k != "credit_note" for v in _flatten(v)).lower()
     return any(marker in blob for marker in _CATALOG_MARKERS)

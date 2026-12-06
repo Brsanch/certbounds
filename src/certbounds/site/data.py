@@ -84,13 +84,16 @@ def public_grid_record(record: Any) -> Any:
 
 
 _PUBLIC_TEXT_RULES = (
+    # Catalog-credit phrases first: they may embed a CodeTables.de reference that the
+    # rules below would otherwise consume. Author names on their own are kept.
+    (re.compile(r"(?:Markus\s+)?Grassl(?:['\u2019]s)?,?\s+(?=CodeTables\.de)", re.I), ""),
+    (re.compile(r"(?:Markus\s+)?Grassl(?:['\u2019]s)?\s+(?:code\s*)?tables?\b", re.I), "imported baseline"),
     (re.compile(r"Quantum Singleton / CodeTables\.de \?q=\d+ ", re.I), "Quantum Singleton "),
     (re.compile(r"CodeTables\.de \?q=\d+ baseline ", re.I), "imported baseline "),
     (re.compile(r"CodeTables\.de baseline ", re.I), "imported baseline "),
     (re.compile(r"CodeTables\.de \?q=\d+ entry", re.I), "imported baseline entry"),
     (re.compile(r"CodeTables\.de entry", re.I), "imported baseline entry"),
     (re.compile(r"CodeTables\.de", re.I), "imported baseline"),
-    (re.compile(r"Markus Grassl('s)?", re.I), ""),
 )
 
 
