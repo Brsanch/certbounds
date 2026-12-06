@@ -22,7 +22,7 @@ claimed:
       - N. J. A. Sloane
       year: 1996
       accessed: '2026-12-05'
-      credit_note: 'Table III, row n=6, column k=1; alpha: a code meeting the upper bound must be impure'
+      credit_note: Table III, row n=6, column k=1
     - arxiv: '0901.1968'
       title: All the stabilizer codes of distance 3
       authors:

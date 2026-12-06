@@ -62,6 +62,7 @@ class BestBound:
     subfamily: str | None = None
     citations: tuple[dict[str, Any], ...] = ()
     pure_to: float | int | None = None
+    trust_level: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {"value": self.value, "kind": self.kind, "basis": self.basis}
@@ -243,7 +244,7 @@ def compute_left_to_solve(
                                                       bound.validator_bound()))
         citation_key = tuple((c.get("doi", ""), c.get("arxiv", "")) for c in bound.citations)
         key = (q, n, k, side, bound.family, bound.mode, bound.subfamily, bound.kind,
-               citation_key, bound.pure_to)
+               bound.trust_level, citation_key, bound.pure_to)
         current = facts.get(key)
         if current is not None and (bound.value <= current.value if side == "d_lower"
                                     else bound.value >= current.value):
@@ -263,8 +264,15 @@ def compute_left_to_solve(
         elif (not is_subfamily_of(FAMILY, family) or scope.get("subfamily")
               or (k >= 1 and mode != "degenerate")):
             return
+        raw_trust = entry.get("trust_level")
+        if kind == "certified":
+            trust_level = raw_trust if raw_trust in {"L2", "L3"} else "L2"
+        elif kind == "literature":
+            trust_level = "L1" if raw_trust == "L1" else "L0"
+        else:
+            trust_level = None
         bound = BestBound(entry["value"], kind, basis, family, mode,
-                          scope.get("subfamily"), tuple(citations))
+                          scope.get("subfamily"), tuple(citations), trust_level=trust_level)
         add(q, n, k, side, bound)
         if kind == "certified":
             direct_cert[q, n, k, side] = bound.value
@@ -279,7 +287,7 @@ def compute_left_to_solve(
                              f"{entry['trust_level']} {cert_kind}", ())
             entry = (record.get("claimed") or {}).get(side)
             if entry:
-                citations = original_citations(entry.get("sources", []))
+                citations = original_citations(entry.get("sources") or [])
                 if citations:
                     record_bound(q, n, k, side, entry, "literature", "original paper", citations)
 
@@ -294,9 +302,18 @@ def compute_left_to_solve(
         citations = original_citations([claim["source"]])
         if not citations:
             continue
+        claim_trust = (
+            "L1"
+            if claim.get("highest_trust_level") == "L1" or claim.get("status") == "reproduced"
+            else "L0"
+        )
         for side in ("d_lower", "d_upper"):
             if params.get(side) is not None:
-                entry = {"value": params[side], "scope": statement["declared_scope"]}
+                entry = {
+                    "value": params[side],
+                    "trust_level": claim_trust,
+                    "scope": statement["declared_scope"],
+                }
                 record_bound(q, n, k, side, entry, "literature", "original paper claim", citations)
 
     for q in q_values:
@@ -333,7 +350,8 @@ def compute_left_to_solve(
                 continue
             derived = BestBound(value, "literature" if premise.kind == "literature" else "computed",
                                 f"propagation {rule} from q{q}-n{n}-k{k}",
-                                mode="pure" if dk == 0 else "degenerate", citations=premise.citations)
+                                mode="pure" if dk == 0 else "degenerate", citations=premise.citations,
+                                trust_level=(premise.trust_level or "L0") if premise.kind == "literature" else None)
             check = validate_single_propagation_step(
                 rule=rule, direction=direction,
                 parent_params={"q": q, "n": n, "k": k}, premise_bound=premise.validator_bound(),
@@ -347,19 +365,28 @@ def compute_left_to_solve(
         by_slot.setdefault(key[:3], {"d_lower": [], "d_upper": []})[key[3]].append(bound)
     runnable = {(a.cell_id, a.side) for a in runnable_artifacts}
     result = {}
-    rank = {"certified": 3, "literature": 2, "computed": 1}
 
-    def lower_rank(b: BestBound) -> float:
-        # The unconditional trivial d >= 1 wins a tie against a literature 1 (a citation adds
-        # nothing to d >= 1); certified still wins over both.
-        if b.kind == "computed" and b.value == 1 and b.basis == "trivial d >= 1":
-            return 2.5
-        return rank[b.kind]
+    def bound_rank(b: BestBound) -> tuple[int, int]:
+        # Equal-value tie-break on both sides:
+        #   certified (L3 > L2) > computed (c) > literature (lit, L1 > L0),
+        # so ^lit only renders when strictly tighter than Singleton or computed propagation.
+        # Within the same tier, prefer direct/closed-form bounds over propagated ones.
+        if b.kind == "certified":
+            tier = 5 if (b.trust_level == "L3" or b.basis.startswith("L3 ")) else 4
+        elif b.kind == "computed":
+            tier = 3
+        else:
+            tier = 2 if b.trust_level == "L1" else 1
+        direct = 0 if b.basis.startswith("propagation ") else 1
+        return (tier, direct)
 
     for (q, n, k), sides in sorted(by_slot.items()):
         cell_id = f"q{q}-n{n}-k{k}"
-        lower = max(sides["d_lower"], key=lambda b: (b.value, lower_rank(b)))
-        upper = min(sides["d_upper"], key=lambda b: (b.value, -rank[b.kind])) if sides["d_upper"] else None
+        lower = max(sides["d_lower"], key=lambda b: (b.value, *bound_rank(b)))
+        upper = (
+            min(sides["d_upper"], key=lambda b: (b.value, -bound_rank(b)[0], -bound_rank(b)[1]))
+            if sides["d_upper"] else None
+        )
         if upper and lower.value > upper.value:
             raise ValueError(f"Inconsistent stand-behind bounds for {cell_id}: {lower.value} > {upper.value}")
         cert_lo = direct_cert.get((q, n, k, "d_lower"))
@@ -403,8 +430,15 @@ def compute_left_to_solve(
         else:
             status = "open_upper_unknown" if lower.value > 1 else "open_nothing_known"
         citations = _unique_citations([c for b in (lower, upper) if b is not None for c in b.citations])
-        source_status = ("original source identified" if citations else
-                         "bound known, original source not identified" if claimed else
+        has_direct_lit_citation = any(
+            b.citations
+            for sd in ("d_lower", "d_upper")
+            for b in sides[sd]
+            if b.kind == "literature" and not b.basis.startswith("propagation ")
+        )
+        has_claimed_bound = claimed_lower is not None or claimed_upper is not None
+        source_status = ("original source identified" if (citations or has_direct_lit_citation) else
+                         "bound known, original source not identified" if has_claimed_bound else
                          "no literature bound recorded")
         rec_info = _compute_record(
             record,

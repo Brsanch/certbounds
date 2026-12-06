@@ -488,22 +488,27 @@ def bound_side_trust_level(side: str, cell: CellSummary, problem: SlotProblem) -
         certified_trust = cell.certified_d_upper_trust
         claimed_trust = cell.claimed_d_upper_trust
     if bound.kind == "certified":
+        if bound.trust_level in TRUST_RANK:
+            return bound.trust_level
         return certified_trust if certified_trust in TRUST_RANK else "L2"
     if bound.kind == "literature":
-        return claimed_trust if claimed_trust in TRUST_RANK else "L0"
+        if bound.trust_level in TRUST_RANK:
+            return bound.trust_level
+        if bound.basis == "original paper" and claimed_trust in TRUST_RANK:
+            return claimed_trust
+        return "L0"
     # Computed presentation bounds (^c) are not recorded certificates and must
     # not drag the badge down to L0. The cell text already marks them with c.
     return None
 
 
 def weakest_trust_level(cell: CellSummary, problem: SlotProblem) -> str | None:
-    """Weakest recorded or certified L0-L3 trust; None if there is no recorded bound.
+    """Weakest recorded or certified L0-L3 trust across displayed bounds; None if purely computed.
 
-    Computed (^c) sides are ignored. Cells whose only bounds are trivial and
-    computed stay unbadged, including empty slots with no YAML record.
+    Computed (^c) sides are ignored. Cells whose displayed bounds are purely
+    trivial/computed stay unbadged, whereas any displayed literature (^lit, direct
+    or propagated) or certified bound sets the badge to the weakest displayed tier.
     """
-    if not cell.has_record:
-        return None
     sides = [
         bound_side_trust_level("d_lower", cell, problem),
         bound_side_trust_level("d_upper", cell, problem),

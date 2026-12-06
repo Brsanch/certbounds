@@ -1,6 +1,6 @@
 schema_version: '1.2'
 record_type: paper_claim
-claim_id: arxiv:quant-ph/0310137#section-iv-a-upper-bounds
+claim_id: arxiv:quant-ph/0310137#section-iii-a-upper-bounds
 source:
   arxiv: quant-ph/0310137
   title: Multipartite entanglement, quantum-error-correcting codes, and entangling power of quantum evolutions
@@ -8,7 +8,7 @@ source:
   - A. J. Scott
   year: 2003
   accessed: '2026-12-05'
-  locator: Section IV.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+  locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
 statement:
   kind: general_bound_theorem
   linked_cells:
@@ -26,10 +26,10 @@ statement:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
-    proves: 'As stated in Section IV.A of arXiv:quant-ph/0310137: no code exceeds the listed d (d_upper)
-      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
-  summary: 'Section IV.A: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 10 cell(s),
+    proves: 'As stated in Section III.A, Eq. (44) of arXiv:quant-ph/0310137: no code exceeds the listed
+      d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound.
+      Literature-cited only, never counted as certified.'
+  summary: 'Section III.A: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 10 cell(s),
     cited at L0 (not rechecked).'
 status: literature-cited
 highest_trust_level: L0

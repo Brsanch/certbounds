@@ -43,8 +43,7 @@ claimed:
       - N. J. A. Sloane
       year: 1996
       accessed: '2026-12-05'
-      credit_note: Table III, row n=6, column k=0; lower-bound construction note 'a' (see Notes on Table
-        III)
+      credit_note: Table III, row n=6, column k=0
     scope:
       code_family: additive_stabilizer
       distance_mode: pure

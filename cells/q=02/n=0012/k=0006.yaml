@@ -55,8 +55,7 @@ claimed:
       - N. J. A. Sloane
       year: 1996
       accessed: '2026-12-05'
-      credit_note: Table III, row n=12, column k=6; lower-bound construction note 's' (see Notes on Table
-        III)
+      credit_note: Table III, row n=12, column k=6
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate

@@ -48,7 +48,7 @@ from certbounds.site import (
     normalize_base_url,
 )
 from certbounds.site.citations import collect_citations
-from certbounds.site.data import grid_fill, load_site_dataset, weakest_trust_level
+from certbounds.site.data import grid_fill, load_site_dataset, summarize_cell, weakest_trust_level
 from certbounds.site.left_to_solve import PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -879,24 +879,42 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
         expected_pairs.append(("side-accent-swatch", "Dark green bar and bold: side is machine-checked (L2/L3)"))
         assert legend_pairs == expected_pairs
 
-        # Every populated cell has exactly one tier badge matching the weakest recorded trust.
+        # Every slot carries a tier badge iff at least one displayed side is certified or
+        # literature (direct or propagated); purely computed slots stay unbadged.
+        # Derive expected badges independently of weakest_trust_level.
         badges = re.findall(
             r'data-cell-id="([^"]+)"[^>]*data-trust-level="(L[0-3])"',
             grid_html,
         )
         badge_map = dict(badges)
-        assert len(badges) == len(badge_map) == len(populated)
-        assert grid_html.count('class="tier-badge ') == len(populated)
-        for cell in populated:
-            problem = dataset.left_to_solve[cell.cell_id]
-            expected = weakest_trust_level(cell, problem)
-            assert expected in {"L0", "L1", "L2", "L3"}
-            assert badge_map[cell.cell_id] == expected, (
-                f"{cell.cell_id}: badge {badge_map.get(cell.cell_id)} != weakest {expected}"
-            )
-            # Unpopulated slots must not carry a badge.
-        unpopulated_ids = [s.cell_id for s in q_slots if s.cell_id not in dataset.cells_by_id]
-        for cid in unpopulated_ids[:20]:
+        rank_map = {"L0": 0, "L1": 1, "L2": 2, "L3": 3}
+        expected_badges: dict[str, str] = {}
+        unbadged_ids: list[str] = []
+        for slot in q_slots:
+            cell = dataset.cells_by_id.get(slot.cell_id) or summarize_cell(slot.q, slot.n, slot.k, None)
+            tiers = []
+            for bnd, cert_t in (
+                (slot.d_lower, cell.certified_d_lower_trust),
+                (slot.d_upper, cell.certified_d_upper_trust),
+            ):
+                if bnd is None or bnd.kind == "computed":
+                    continue
+                if bnd.kind == "certified":
+                    tiers.append(bnd.trust_level or cert_t or "L2")
+                else:
+                    tiers.append(bnd.trust_level or "L0")
+            expected = min(tiers, key=rank_map.__getitem__) if tiers else None
+            assert weakest_trust_level(cell, slot) == expected, slot.cell_id
+            if expected is not None:
+                assert expected in {"L0", "L1", "L2", "L3"}
+                expected_badges[slot.cell_id] = expected
+            else:
+                assert slot.d_lower.kind == "computed" and (slot.d_upper is None or slot.d_upper.kind == "computed")
+                unbadged_ids.append(slot.cell_id)
+        assert len(badges) == len(badge_map) == len(expected_badges)
+        assert grid_html.count('class="tier-badge ') == len(expected_badges)
+        assert badge_map == expected_badges
+        for cid in unbadged_ids:
             snippet = re.search(rf'data-cell-id="{re.escape(cid)}"[^>]*>', grid_html)
             assert snippet is not None
             assert "data-trust-level" not in snippet.group(0)
@@ -907,6 +925,81 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
     assert "The L0–L3 badge is the weakest recorded or certified trust" in home
     assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in home
     assert "cells with records" in home
+
+    # Propagated-only ^lit cells carry the L0 badge uniformly alongside recorded neighbors.
+    for q_idx, pair in (
+        (4, ("q4-n17-k14", "q4-n17-k15")),
+        (3, ("q3-n10-k7", "q3-n10-k8")),
+        (2, ("q2-n26-k24", "q2-n27-k24", "q2-n27-k25")),
+    ):
+        page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
+        for cid in pair:
+            m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', page_html)
+            assert m is not None, cid
+            assert 'data-trust-level="L0"' in m.group(0), cid
+            assert '<span class="tier-badge tier-L0"' in m.group(1), cid
+
+
+def test_computed_only_slots_stay_unbadged_and_l1_claims_preserve_l1() -> None:
+    """Synthetic dataset exercising None badges on purely computed slots and L1 on reproduced claims."""
+    from dataclasses import replace as dc_replace
+    from certbounds.site.left_to_solve import compute_left_to_solve
+    from certbounds.site.render import render_grid_page
+
+    base_ds = load_site_dataset(REPO_ROOT)
+    # 1. Populated cell whose claimed bounds tie trivial 1 and Singleton 2 on (5, 3) -> both computed -> no badge.
+    rec_tied = {
+        "cell_id": "q2-n5-k3",
+        "parameters": {"q": 2, "n": 5, "k": 3},
+        "default_family": "additive_stabilizer",
+        "claimed": {
+            "d_lower": {
+                "value": 1,
+                "trust_level": "L0",
+                "scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []},
+                "sources": [{"arxiv": "quant-ph/9608006", "authors": ["A. R. Calderbank"], "title": "GF(4)", "year": 1996}],
+            },
+            "d_upper": {
+                "value": 2,
+                "trust_level": "L0",
+                "scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []},
+                "sources": [{"arxiv": "quant-ph/9608006", "authors": ["A. R. Calderbank"], "title": "GF(4)", "year": 1996}],
+            },
+        },
+    }
+    # 2. Reproduced L1 linked paper_claim on (5, 1) with d_lower = 3 (< Singleton? Singleton is 3, so d_lower = 3 > trivial 1).
+    claim_l1 = {
+        "claim_id": "arxiv:quant-ph/9602019#reproduced-5-1-3",
+        "status": "reproduced",
+        "highest_trust_level": "L1",
+        "source": {"arxiv": "quant-ph/9602019", "authors": ["R. Laflamme"], "title": "Perfect QECC", "year": 1996},
+        "statement": {
+            "linked_cells": ["q2-n5-k1"],
+            "parameters": {"q": 2, "n": 5, "k": 1, "d_lower": 3},
+            "declared_scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []},
+        },
+    }
+    slots = compute_left_to_solve({"q2-n5-k3": rec_tied}, [claim_l1], q_values=(2,), n_max=30)
+    cells_by_id = {"q2-n5-k3": summarize_cell(2, 5, 3, rec_tied)}
+    syn_ds = dc_replace(base_ds, cells_by_id=cells_by_id, left_to_solve=slots)
+    html_q2 = render_grid_page(syn_ds, 2, base="../")
+
+    # Populated tied cell q2-n5-k3 and unpopulated purely-computed cell q2-n10-k4 must both be unbadged.
+    for cid in ("q2-n5-k3", "q2-n10-k4"):
+        cell = cells_by_id.get(cid) or summarize_cell(2, int(cid.split("-")[1][1:]), int(cid.split("-")[2][1:]), None)
+        assert weakest_trust_level(cell, slots[cid]) is None, cid
+        m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', html_q2)
+        assert m is not None, cid
+        assert "data-trust-level" not in m.group(0), cid
+        assert "tier-badge" not in m.group(1), cid
+
+    # Reproduced L1 claim on q2-n5-k1 renders L1 badge (not downgraded to L0).
+    cell_51 = summarize_cell(2, 5, 1, None)
+    assert weakest_trust_level(cell_51, slots["q2-n5-k1"]) == "L1"
+    m51 = re.search(r'<a [^>]*data-cell-id="q2-n5-k1"[^>]*>(.*?)</a>', html_q2)
+    assert m51 is not None
+    assert 'data-trust-level="L1"' in m51.group(0)
+    assert '<span class="tier-badge tier-L1"' in m51.group(1)
 
 
 def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Path) -> None:

@@ -22,8 +22,7 @@ claimed:
       - N. J. A. Sloane
       year: 1996
       accessed: '2026-12-05'
-      credit_note: 'Table III, row n=19, column k=8; gamma: upper bound uses the odd/even condition (21)
-        (additive codes)'
+      credit_note: Table III, row n=19, column k=8
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate

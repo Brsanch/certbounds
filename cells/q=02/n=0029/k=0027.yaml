@@ -1,0 +1,28 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q2-n29-k27
+parameters:
+  q: 2
+  n: 29
+  k: 27
+default_family: additive_stabilizer
+claimed:
+  d_upper:
+    value: 1
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9704043#theorem-2-upper-bounds
+    sources:
+    - arxiv: quant-ph/9704043
+      title: Quantum codes of minimum distance two
+      authors:
+      - Eric M. Rains
+      year: 1997
+      accessed: '2026-12-05'
+      credit_note: 'Theorem 2; m=14: any ((29, K, 2))_2 quantum code has K <= 4^13*(2 - 1/14) < 2^27,
+        excluding [[29,27,2]]_2'
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited upper bound d <= 1 for [[29, 27]]_2 as stated in arXiv:quant-ph/9704043;
+        not certified (L0, not rechecked).

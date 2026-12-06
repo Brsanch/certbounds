@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use CertBounds, please cite it using the metadata from this file, cite the original papers identified on each cell or claim."
+message: "If you use CertBounds, please cite it using the metadata from this file, and cite the original papers identified on each cell or claim."
 type: software
 title: "CertBounds: Machine-Checked Bounds for Quantum Error-Correcting Codes and Per-Paper Claims"
 authors:

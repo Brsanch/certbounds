@@ -1,0 +1,9 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/9704043
+  title: Quantum codes of minimum distance two
+  authors:
+  - Eric M. Rains
+  year: 1997
+  accessed: '2026-12-05'

@@ -1,0 +1,30 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q2-n29-k26
+parameters:
+  q: 2
+  n: 29
+  k: 26
+default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 2
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:quant-ph/9608006#section-4-lower-bounds
+    sources:
+    - arxiv: quant-ph/9608006
+      title: Quantum Error Correction via Codes over GF(4)
+      authors:
+      - A. R. Calderbank
+      - E. M. Rains
+      - P. W. Shor
+      - N. J. A. Sloane
+      year: 1996
+      accessed: '2026-12-05'
+      credit_note: Section 4 (trivial d=2 codes); odd n=29, 0 <= k <= n-3
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      proves: Literature-cited lower bound d >= 2 for [[29, 26]]_2 as stated in arXiv:quant-ph/9608006;
+        not certified (L0, not rechecked).

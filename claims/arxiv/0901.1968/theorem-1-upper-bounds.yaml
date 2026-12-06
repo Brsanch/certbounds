@@ -40,8 +40,13 @@ statement:
   - q2-n26-k20
   - q2-n27-k21
   - q2-n28-k22
+  - q2-n28-k24
   - q2-n29-k23
+  - q2-n29-k24
+  - q2-n29-k25
   - q2-n30-k24
+  - q2-n30-k25
+  - q2-n30-k26
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
@@ -49,7 +54,7 @@ statement:
     proves: 'As stated in Theorem 1 of arXiv:0901.1968: no code exceeds the listed d (d_upper) for each
       linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
       only, never counted as certified.'
-  summary: 'Theorem 1: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 26 cell(s),
+  summary: 'Theorem 1: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 31 cell(s),
     cited at L0 (not rechecked).'
 status: literature-cited
 highest_trust_level: L0

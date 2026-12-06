@@ -227,7 +227,7 @@ def site_out(tmp_path_factory) -> Path:
 def test_result_keys_and_every_record_in_exactly_one_bucket(snap) -> None:
     res = snap.result
     assert RESULT_KEYS <= set(res), sorted(RESULT_KEYS - set(res))
-    assert res["records_total"] == len(snap.rows) == 1776
+    assert res["records_total"] == len(snap.rows) == 1799
     imported = list(res["imported"])
     dominated = [d["record_id"] for d in res["dominated"]]
     skipped = [d["record_id"] for d in res["skipped"]]
@@ -893,3 +893,51 @@ def test_built_site_passes_policy_gate(site_out: Path) -> None:
                  if p.is_file() and not p.relative_to(site_out).as_posix().startswith("schemas/")
                  and CATALOG_CREDIT_RE.search(p.read_bytes().decode("utf-8", "replace"))]
     assert offenders == []
+
+
+def test_post_import_bibliography_and_q2_tail_pins(snap) -> None:
+    # 1. Scott 2003 cites Section III.A, Eq. (44) and HESG 2017 cites Section IX and Fig. 2,
+    # and the old misnumbered claim files are absent from disk.
+    assert "claims/arxiv/quant-ph/0310137/section-iii-a-upper-bounds.yaml" in snap.result["claim_files"]
+    assert "claims/arxiv/quant-ph/0310137/section-iv-a-upper-bounds.yaml" not in snap.result["claim_files"]
+    assert not (REPO_ROOT / "claims/arxiv/quant-ph/0310137/section-iv-a-upper-bounds.yaml").exists()
+    assert "claims/arxiv/1708.06298/section-ix-upper-bounds.yaml" in snap.result["claim_files"]
+    assert "claims/arxiv/1708.06298/section-vi-upper-bounds.yaml" not in snap.result["claim_files"]
+    assert not (REPO_ROOT / "claims/arxiv/1708.06298/section-vi-upper-bounds.yaml").exists()
+
+    # 2. CRSS Table III notes match bound direction (no lower notes on d_upper or alpha/beta/gamma on d_lower),
+    # and no unverified '[not read]' strings remain in cell/claim files.
+    for cid, rec in snap.post_cells.items():
+        claimed = rec.get("claimed") or {}
+        for side in ("d_lower", "d_upper"):
+            for src in (claimed.get(side) or {}).get("sources") or []:
+                note = src.get("credit_note") or ""
+                assert "not read" not in note.lower(), (cid, side, note)
+                if src.get("arxiv") == "quant-ph/9608006":
+                    if side == "d_upper":
+                        assert "lower-bound construction note" not in note, (cid, note)
+                    else:
+                        assert not any(tag in note for tag in ("alpha:", "beta:", "gamma:")), (cid, note)
+
+    # 3. Skipped unlocated Feng2002 records carry explicit [UNVERIFIED] marker.
+    feng_rows = [r for r in snap.rows if r["paper_key"] == "Feng2002"]
+    assert feng_rows and all("[UNVERIFIED]" in r["skip_reason"] for r in feng_rows)
+
+    # 4. q=2, n=26..30, k=24..28 cells beyond CRSS Table III's k<=23 cutoff are populated from primary sources.
+    assert "claims/arxiv/quant-ph/9704043/paper.yaml" in snap.result["paper_files"]
+    assert "claims/arxiv/quant-ph/9608006/section-4-lower-bounds.yaml" in snap.result["claim_files"]
+    for n in range(26, 31):
+        for k in range(24, n - 1):
+            cid = f"q2-n{n}-k{k}"
+            claimed = snap.post_cells[cid]["claimed"]
+            if n % 2 == 1 and k == n - 2:
+                assert claimed["d_upper"]["value"] == 1
+                assert any(s.get("arxiv") == "quant-ph/9704043" for s in claimed["d_upper"]["sources"])
+            else:
+                assert claimed["d_lower"]["value"] == 2
+                assert any(s.get("arxiv") == "quant-ph/9608006" for s in claimed["d_lower"]["sources"])
+                if n % 2 == 0 and k == n - 2:
+                    assert any(s.get("arxiv") == "quant-ph/9704043" for s in claimed["d_lower"]["sources"])
+                if n - k >= 4:
+                    assert claimed["d_upper"]["value"] == 2
+                    assert any(s.get("arxiv") == "0901.1968" for s in claimed["d_upper"]["sources"])

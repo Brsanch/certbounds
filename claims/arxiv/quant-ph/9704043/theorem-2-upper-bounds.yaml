@@ -1,0 +1,30 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9704043#theorem-2-upper-bounds
+source:
+  arxiv: quant-ph/9704043
+  title: Quantum codes of minimum distance two
+  authors:
+  - Eric M. Rains
+  year: 1997
+  accessed: '2026-12-05'
+  locator: Theorem 2 (any ((2m+1, K, 2))_2 quantum code satisfies K <= 4^{m-1}(2 - 1/m) < 2^{2m-1}, excluding
+    [[2m+1, 2m-1, 2]]_2 for all m >= 1)
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q2-n27-k25
+  - q2-n29-k27
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: 'As stated in Theorem 2 of arXiv:quant-ph/9704043: no code exceeds the listed d (d_upper)
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Theorem 2: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 2 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

@@ -213,12 +213,13 @@ def test_empty_slot_server_drawer_includes_status_and_computations():
     from certbounds.site.data import summarize_cell
 
     dataset = load_site_dataset(ROOT)
-    # Literature import (/tmp/cblit/CONTRACT.md, cell rules) created a record at q2-n30-k17,
-    # so the empty slots are queried from the dataset: no cell file, open, and showing the
-    # trivial lower and the quantum Singleton upper computed for an empty slot.
+    # Every remaining unpopulated open_gap slot in the registry has d_lower >= 2 from
+    # literature propagation alongside a computed quantum Singleton ceiling; exercise the
+    # trivial d >= 1 computed floor on an empty synthetic slot as well.
     empty = [s for s in dataset.left_to_solve.values()
              if s.cell_id not in dataset.cells_by_id and s.problem_status == "open_gap"]
-    trivial = next(s for s in empty if s.d_lower.basis == "trivial d >= 1")
+    assert empty and not [s for s in empty if s.d_lower.basis == "trivial d >= 1"]
+    trivial = compute_left_to_solve({}, [], q_values=(2,), n_max=5)["q2-n5-k1"]
     singleton = next(s for s in empty if s.d_upper.basis == "quantum Singleton")
     for slot, computed in ((trivial, "trivial d &gt;= 1"), (singleton, "quantum Singleton")):
         cell = summarize_cell(slot.q, slot.n, slot.k, None)
@@ -308,12 +309,12 @@ select("all"); assert.strictEqual(visible().length, specs.length);
 
 
 def test_certified_lower_meeting_literature_upper_is_closed_literature():
-    """A certified lower that meets an uncertified literature upper is not Certified L2/L3."""
-    cid = "q2-n5-k1"
+    """A certified lower that meets an uncertified literature upper (< Singleton) is not Certified L2/L3."""
+    cid = "q2-n7-k1"
     records = {
         cid: {
             "cell_id": cid,
-            "parameters": {"q": 2, "n": 5, "k": 1},
+            "parameters": {"q": 2, "n": 7, "k": 1},
             "default_family": "additive_stabilizer",
             "claimed": {
                 "d_upper": {
@@ -332,7 +333,7 @@ def test_certified_lower_meeting_literature_upper_is_closed_literature():
             },
         }
     }
-    slot = compute_left_to_solve(records, [], n_max=5)[cid]
+    slot = compute_left_to_solve(records, [], n_max=7)[cid]
     assert slot.d_lower.kind == "certified" and slot.d_lower.value == 3
     assert slot.d_upper.kind == "literature" and slot.d_upper.value == 3
     assert slot.problem_status == "closed_literature_needs_result"
@@ -376,18 +377,14 @@ def test_q3_literature_closure_and_singleton_tie_break():
         assert slot.d_upper.kind == "certified", cid
         assert "closed_form" in slot.d_upper.basis or "Singleton" in slot.d_upper.basis or "L3" in slot.d_upper.basis
 
-    # Literature may win a tie against a computed Singleton (e.g. q2-n3-k0). It must
-    # not be the displayed upper when a certified Singleton at the same value is
-    # present (certified rank wins that tie). Literature-import contract
-    # (/tmp/cblit/CONTRACT.md): L0 is never counted as certified.
+    # Neither literature ceiling >= Singleton nor literature floor <= 1 may ever be
+    # displayed: equal-value ties follow certified (L3 > L2) > computed (c) > literature (lit).
     for slot in dataset.left_to_solve.values():
+        singleton = slot.n // 2 + 1 if slot.k == 0 else (slot.n - slot.k) // 2 + 1
         if slot.d_upper and slot.d_upper.kind == "literature":
-            singleton = (slot.n - slot.k) // 2 + 1
-            if slot.d_upper.value != singleton:
-                continue
-            rec = dataset.cells_by_id.get(slot.cell_id)
-            cert_hi = None if rec is None else rec.certified_d_upper
-            assert cert_hi != singleton, slot.cell_id
+            assert slot.d_upper.value < singleton, slot.cell_id
+        if slot.d_lower.kind == "literature":
+            assert slot.d_lower.value > 1, slot.cell_id
 
 
 def _bound(value, mode="degenerate", trust="L2"):
@@ -429,10 +426,134 @@ def test_trivial_computed_lower_wins_a_tie_against_a_literature_one():
                                         "d_upper": {**_bound(2, trust="L0"), "sources": [ORIGINAL]}}}}
     slot = compute_left_to_solve(records, [], q_values=(2,), n_max=5)["q2-n5-k3"]
     assert (slot.d_lower.value, slot.d_lower.kind, slot.d_lower.basis) == (1, "computed", "trivial d >= 1")
-    # the literature upper keeps its citation
-    assert slot.d_upper.kind == "literature" and slot.literature_citations
+    # Singleton on (5, 3) is also 2, so computed quantum Singleton wins the equal-value upper tie too;
+    # source_status still notes the recorded original source on claimed.
+    assert (slot.d_upper.value, slot.d_upper.kind, slot.d_upper.basis) == (2, "computed", "quantum Singleton")
+    assert slot.source_status == "original source identified"
+    # A strictly tighter literature upper (1 < Singleton 2) is displayed as literature with its citation.
+    records["q2-n5-k3"]["claimed"]["d_upper"]["value"] = 1
+    tighter = compute_left_to_solve(records, [], q_values=(2,), n_max=5)["q2-n5-k3"]
+    assert (tighter.d_upper.value, tighter.d_upper.kind) == (1, "literature")
+    assert tighter.literature_citations == (ORIGINAL,)
     records["q2-n5-k3"]["certified"] = {"d_lower": _bound(1)}
     assert compute_left_to_solve(records, [], q_values=(2,), n_max=5)["q2-n5-k3"].d_lower.kind == "certified"
+
+
+def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
+    # Equal-value lower tie: computed propagation from certified q4-n9-k5 beats literature lengthening.
+    records = {
+        "q4-n9-k5": {
+            "cell_id": "q4-n9-k5",
+            "parameters": {"q": 4, "n": 9, "k": 5},
+            "certified": {"d_lower": _bound(3, trust="L3"), "d_upper": _bound(3, trust="L3")},
+            "claimed": {"d_lower": {**_bound(3, trust="L0"), "sources": [ORIGINAL]}},
+        },
+        "q4-n10-k5": {
+            "cell_id": "q4-n10-k5",
+            "parameters": {"q": 4, "n": 10, "k": 5},
+            "certified": {"d_upper": _bound(3, trust="L3")},
+            "claimed": {"d_lower": {**_bound(3, trust="L0"), "sources": [ORIGINAL]}},
+        },
+    }
+    slots = compute_left_to_solve(records, [], q_values=(4,), n_max=10)
+    s = slots["q4-n10-k5"]
+    assert (s.d_lower.value, s.d_lower.kind, s.d_lower.basis) == (
+        3, "computed", "propagation lengthening from q4-n9-k5"
+    )
+    assert (s.d_upper.value, s.d_upper.kind) == (3, "certified")
+    assert s.problem_status == "closed_computed_needs_result"
+
+    # Symmetric d_upper equal-value hierarchy on (8, 2) where Singleton = 4, and on (8, 3) where Singleton = 3:
+    # 1) literature direct > literature propagated at d_upper = 2 (< Singleton 4)
+    up_lit = compute_left_to_solve(
+        {
+            "q2-n8-k1": {"cell_id": "q2-n8-k1", "parameters": {"q": 2, "n": 8, "k": 1},
+                         "claimed": {"d_upper": {**_bound(2, trust="L0"), "sources": [ORIGINAL]}}},
+            "q2-n8-k2": {"cell_id": "q2-n8-k2", "parameters": {"q": 2, "n": 8, "k": 2},
+                         "claimed": {"d_upper": {**_bound(2, trust="L0"), "sources": [ORIGINAL]}}},
+        },
+        [], q_values=(2,), n_max=8,
+    )["q2-n8-k2"]
+    assert (up_lit.d_upper.value, up_lit.d_upper.kind, up_lit.d_upper.basis) == (2, "literature", "original paper")
+
+    # 2) computed propagated (from certified q2-n8-k1 d_upper = 2) > literature direct at d_upper = 2
+    up_cmp_prop = compute_left_to_solve(
+        {
+            "q2-n8-k1": {"cell_id": "q2-n8-k1", "parameters": {"q": 2, "n": 8, "k": 1},
+                         "certified": {"d_upper": _bound(2, trust="L2")}},
+            "q2-n8-k2": {"cell_id": "q2-n8-k2", "parameters": {"q": 2, "n": 8, "k": 2},
+                         "claimed": {"d_upper": {**_bound(2, trust="L0"), "sources": [ORIGINAL]}}},
+        },
+        [], q_values=(2,), n_max=8,
+    )["q2-n8-k2"]
+    assert (up_cmp_prop.d_upper.value, up_cmp_prop.d_upper.kind, up_cmp_prop.d_upper.basis) == (
+        2, "computed", "propagation subcode from q2-n8-k1"
+    )
+
+    # 3) computed direct (quantum Singleton = 3 on (8, 3)) > computed propagated at d_upper = 3
+    up_cmp_dir = compute_left_to_solve(
+        {
+            "q2-n8-k2": {"cell_id": "q2-n8-k2", "parameters": {"q": 2, "n": 8, "k": 2},
+                         "certified": {"d_upper": _bound(3, trust="L2")}},
+        },
+        [], q_values=(2,), n_max=8,
+    )["q2-n8-k3"]
+    assert (up_cmp_dir.d_upper.value, up_cmp_dir.d_upper.kind, up_cmp_dir.d_upper.basis) == (
+        3, "computed", "quantum Singleton"
+    )
+
+    # 4) certified L3 > certified L2 > computed direct at d_upper = 3 on (8, 3)
+    up_cert = compute_left_to_solve(
+        {
+            "q2-n8-k3": {"cell_id": "q2-n8-k3", "parameters": {"q": 2, "n": 8, "k": 3},
+                         "certified": {"d_upper": _bound(3, trust="L3")}},
+        },
+        [], q_values=(2,), n_max=8,
+    )["q2-n8-k3"]
+    assert (up_cert.d_upper.value, up_cert.d_upper.kind, up_cert.d_upper.trust_level) == (3, "certified", "L3")
+
+    # 5) source_status edge cases: tied linked claim, scope-rejected claimed, sources=None, and empty claimed dict.
+    linked_tied = compute_left_to_solve(
+        {},
+        [{
+            "claim_id": "doi:10.5281/zenodo.24613225#tied-singleton",
+            "source": ORIGINAL,
+            "statement": {
+                "linked_cells": ["q2-n5-k3"],
+                "parameters": {"q": 2, "n": 5, "k": 3, "d_upper": 2},
+                "declared_scope": {"code_family": "additive_stabilizer", "distance_mode": "degenerate"},
+            },
+        }],
+        q_values=(2,), n_max=5,
+    )["q2-n5-k3"]
+    assert linked_tied.d_upper.kind == "computed" and linked_tied.source_status == "original source identified"
+
+    rejected = compute_left_to_solve(
+        {
+            "q2-n5-k1": {
+                "cell_id": "q2-n5-k1",
+                "parameters": {"q": 2, "n": 5, "k": 1},
+                "claimed": {
+                    "d_upper": {"value": 2, "trust_level": "L0", "sources": [ORIGINAL],
+                                "scope": {"code_family": "additive_stabilizer", "distance_mode": "pure"}},
+                },
+            },
+            "q2-n5-k2": {
+                "cell_id": "q2-n5-k2",
+                "parameters": {"q": 2, "n": 5, "k": 2},
+                "claimed": {"d_lower": None},
+            },
+            "q2-n5-k3": {
+                "cell_id": "q2-n5-k3",
+                "parameters": {"q": 2, "n": 5, "k": 3},
+                "claimed": {"d_lower": {**_bound(1, trust="L0"), "sources": None}},
+            },
+        },
+        [], q_values=(2,), n_max=5,
+    )
+    assert rejected["q2-n5-k1"].source_status == "bound known, original source not identified"
+    assert rejected["q2-n5-k2"].source_status == "no literature bound recorded"
+    assert rejected["q2-n5-k3"].source_status == "bound known, original source not identified"
 
 
 def test_registry_status_counts_and_lower_kinds():
@@ -444,22 +565,40 @@ def test_registry_status_counts_and_lower_kinds():
     # displayed best bounds.
     assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 70, 3: 86, 4: 105}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
-        2: {"exact_certified": 70, "certified": 147, "closed_literature_needs_result": 250, "open_gap": 28},
+        2: {"exact_certified": 70, "certified": 147, "closed_literature_needs_result": 265, "open_gap": 13},
         3: {"exact_certified": 86, "certified": 265, "closed_literature_needs_result": 90, "open_gap": 54},
-        4: {"exact_certified": 105, "certified": 294, "closed_literature_needs_result": 89, "open_gap": 7},
+        4: {
+            "exact_certified": 105,
+            "certified": 294,
+            "closed_literature_needs_result": 88,
+            "closed_computed_needs_result": 1,
+            "open_gap": 7,
+        },
     }
     assert slots["q3-n10-k2"].problem_status == "closed_literature_needs_result"
-    # q4-n10-k5 >= 3 by lengthening q4-n9-k5 cannot be recorded (q4-n10-k4's superseded subcode
-    # step names q4-n10-k5, so the graph would cycle). Since the literature import
-    # (/tmp/cblit/CONTRACT.md) q4-n9-k5 also carries a literature lower 3 equal to its certified
-    # one; its lengthening is a literature 3, which wins the tie against the computed 3 (rank
-    # literature > computed), so no computed lower > 1 is displayed any more.
+    # q4-n10-k5 >= 3 by lengthening certified q4-n9-k5 (L3 3-3) beats the equal-value literature 3
+    # (computed > literature on ties), keeping q4-n10-k5 at L3 3^c-3 (closed_computed_needs_result).
     assert [(s.cell_id, s.d_lower.value) for s in slots.values()
-            if s.d_lower.kind == "computed" and s.d_lower.value > 1] == []
+            if s.d_lower.kind == "computed" and s.d_lower.value > 1] == [("q4-n10-k5", 3)]
     n10k5 = slots["q4-n10-k5"]
     assert (n10k5.d_lower.value, n10k5.d_lower.kind, n10k5.d_lower.basis) == (
-        3, "literature", "propagation lengthening from q4-n9-k5")
-    assert n10k5.problem_status == "closed_literature_needs_result"
+        3, "computed", "propagation lengthening from q4-n9-k5")
+    assert n10k5.problem_status == "closed_computed_needs_result"
+    # q=2, n=26..30, k=24..28 beyond CRSS Table III's printed k <= 23 columns are all closed in literature.
+    for n in range(26, 31):
+        for k in range(24, n - 1):
+            cid = f"q2-n{n}-k{k}"
+            slot = slots[cid]
+            assert slot.problem_status == "closed_literature_needs_result", cid
+            if n % 2 == 1 and k == n - 2:
+                assert (slot.d_lower.value, slot.d_lower.kind) == (1, "computed"), cid
+                assert (slot.d_upper.value, slot.d_upper.kind) == (1, "literature"), cid
+            elif n - k <= 3:
+                assert (slot.d_lower.value, slot.d_lower.kind) == (2, "literature"), cid
+                assert (slot.d_upper.value, slot.d_upper.kind) == (2, "computed"), cid
+            else:
+                assert (slot.d_lower.value, slot.d_lower.kind) == (2, "literature"), cid
+                assert (slot.d_upper.value, slot.d_upper.kind) == (2, "literature"), cid
     # 1^lit no longer shadows the trivial 1^c on the lower side. Literature import
     # (/tmp/cblit/CONTRACT.md): several former open-gap examples now have a literature
     # lower > 1, or close against a literature upper of 1. The cells that still show

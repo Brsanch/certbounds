@@ -30,7 +30,7 @@ claimed:
     value: 9
     trust_level: L0
     source_type: paper_claim
-    source_claim_id: arxiv:quant-ph/0310137#section-iv-a-upper-bounds
+    source_claim_id: arxiv:quant-ph/0310137#section-iii-a-upper-bounds
     sources:
     - arxiv: quant-ph/0310137
       title: Multipartite entanglement, quantum-error-correcting codes, and entangling power of quantum
@@ -39,7 +39,7 @@ claimed:
       - A. J. Scott
       year: 2003
       accessed: '2026-12-05'
-      credit_note: Section IV.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+      credit_note: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
     - arxiv: quant-ph/0508070
       title: Nonbinary stabilizer codes over finite fields
       authors:

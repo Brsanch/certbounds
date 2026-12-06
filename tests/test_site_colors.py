@@ -314,9 +314,9 @@ def grids(built_site):
 def test_built_closed_examples_have_matching_chips(grids):
     for q, cases in (
         (3, {"q3-n10-k2": LITERATURE, "q3-n11-k2": LITERATURE, "q3-n15-k0": LITERATURE}),
-        # Literature import (/tmp/cblit/CONTRACT.md): q4-n10-k5's displayed lower 3 is now the
-        # literature lengthening of q4-n9-k5, so it is closed in literature, not computed.
-        (4, {"q4-n9-k4": EXACT, "q4-n9-k5": EXACT, "q4-n10-k5": LITERATURE}),
+        # Equal-value ties rank certified (L3 > L2) > computed > literature, so q4-n10-k5 keeps
+        # its computed lengthening 3^c from certified q4-n9-k5 against its L3 upper 3.
+        (4, {"q4-n9-k4": EXACT, "q4-n9-k5": EXACT, "q4-n10-k5": COMPUTED}),
     ):
         _, page = grids[q]
         for cell_id, (classes, swatch, _) in cases.items():
@@ -326,6 +326,7 @@ def test_built_closed_examples_have_matching_chips(grids):
                 tier = page.cells[cell_id]["data-trust-level"]
                 assert tier in {"L2", "L3"}, cell_id
                 assert page.spans[cell_id]["tier-badge"] == {"tier-badge", f"tier-{tier}"}, cell_id
+    assert grids[4][1].cells["q4-n10-k5"]["data-trust-level"] == "L3"
 
 
 def _assert_open_markup(source, page, cell_id, classes, lower_class, upper_class, upper_marker):

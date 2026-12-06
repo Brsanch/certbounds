@@ -1,0 +1,44 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9608006#section-4-lower-bounds
+source:
+  arxiv: quant-ph/9608006
+  title: Quantum Error Correction via Codes over GF(4)
+  authors:
+  - A. R. Calderbank
+  - E. M. Rains
+  - P. W. Shor
+  - N. J. A. Sloane
+  year: 1996
+  accessed: '2026-12-05'
+  locator: 'Section 4 (trivial d=2 codes: [[n, k, 2]]_2 exists for 0 <= k <= n-2 when n >= 2 is even and
+    0 <= k <= n-3 when n >= 3 is odd; see also Theorem 24)'
+statement:
+  kind: general_bound_theorem
+  linked_cells:
+  - q2-n26-k24
+  - q2-n27-k24
+  - q2-n28-k24
+  - q2-n28-k25
+  - q2-n28-k26
+  - q2-n29-k24
+  - q2-n29-k25
+  - q2-n29-k26
+  - q2-n30-k24
+  - q2-n30-k25
+  - q2-n30-k26
+  - q2-n30-k27
+  - q2-n30-k28
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: 'As stated in Section 4 of arXiv:quant-ph/9608006: codes with the listed d exist (d_lower)
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+      only, never counted as certified.'
+  summary: 'Section 4: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 13 cell(s),
+    cited at L0 (not rechecked).'
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

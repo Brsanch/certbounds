@@ -1,6 +1,6 @@
 schema_version: '1.2'
 record_type: paper_claim
-claim_id: arxiv:1708.06298#section-vi-upper-bounds
+claim_id: arxiv:1708.06298#section-ix-upper-bounds
 source:
   arxiv: '1708.06298'
   title: Bounds on absolutely maximally entangled states from shadow inequalities, and the quantum MacWilliams
@@ -12,7 +12,7 @@ source:
   - Otfried Gühne
   year: 2017
   accessed: '2026-12-05'
-  locator: Section VI (see per-cell locators)
+  locator: Section IX and Fig. 2 (see per-cell locators)
 statement:
   kind: general_bound_theorem
   linked_cells:
@@ -38,10 +38,10 @@ statement:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
-    proves: 'As stated in Section VI of arXiv:1708.06298: no code exceeds the listed d (d_upper) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
+    proves: 'As stated in Section IX and Fig. 2 of arXiv:1708.06298: no code exceeds the listed d (d_upper)
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
       only, never counted as certified.'
-  summary: 'Section VI: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 18 cell(s),
+  summary: 'Section IX: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 18 cell(s),
     cited at L0 (not rechecked).'
 status: literature-cited
 highest_trust_level: L0

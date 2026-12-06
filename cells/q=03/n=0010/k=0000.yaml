@@ -26,9 +26,7 @@ claimed:
       - Martin Roetteler
       year: 2015
       accessed: '2026-12-05'
-      credit_note: Section VI-B (from Hermitian self-dual [10, 5, 6]_9 of their Ref. [9]); classical code
-        credited by arXiv:1907.07733 Table 2 to Glynn (1986), the non-classical 10-arc of PG(4, 9) [classical
-        source not read]
+      credit_note: Section VI-B (from Hermitian self-dual [10, 5, 6]_9 of their Ref. [9])
     - arxiv: '1907.07733'
       title: Quantum Codes of Maximal Distance and Highly Entangled Subspaces
       authors:

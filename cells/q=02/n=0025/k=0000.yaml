@@ -22,8 +22,8 @@ claimed:
       - N. J. A. Sloane
       year: 1996
       accessed: '2026-12-05'
-      credit_note: 'Table III, row n=25, column k=0; beta: special upper bound of Section 7 (additive
-        codes only); lower-bound construction note ''c'' (see Notes on Table III)'
+      credit_note: Table III, row n=25, column k=0; lower-bound construction note 'c' (see Notes on Table
+        III)
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
@@ -45,7 +45,7 @@ claimed:
       year: 1996
       accessed: '2026-12-05'
       credit_note: 'Table III, row n=25, column k=0; beta: special upper bound of Section 7 (additive
-        codes only); lower-bound construction note ''c'' (see Notes on Table III)'
+        codes only)'
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
