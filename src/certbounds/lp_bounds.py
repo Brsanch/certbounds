@@ -1,4 +1,4 @@
-"""Exact MacWilliams and shadow rows for pure self-dual qutrit stabilizers."""
+"""Exact MacWilliams and generalized Rains shadow LP rows and Farkas checker."""
 
 from __future__ import annotations
 
@@ -10,6 +10,8 @@ import json
 import math
 
 PROFILE = "macwilliams_rains_shadow_selfdual_v1"
+GENERAL_PROFILE = "macwilliams_rains_shadow_general_v1"
+SUPPORTED_PROFILES = frozenset({PROFILE, GENERAL_PROFILE})
 
 
 class LpBoundsError(ValueError):
@@ -29,6 +31,8 @@ class LpRows:
     ub_names: list[str]
     ub_rows: list[list[int]]
     ub_rhs: list[int]
+    k: int = 0
+    profile: str = PROFILE
 
 
 def _canonical_row(coeffs: list[int], rhs: int) -> tuple[list[int], int]:
@@ -36,6 +40,38 @@ def _canonical_row(coeffs: list[int], rhs: int) -> tuple[list[int], int]:
     if divisor == 0:
         return coeffs, rhs
     return [value // divisor for value in coeffs], rhs // divisor
+
+
+def _krawtchouk_q2_table(q: int, n: int) -> list[list[int]]:
+    q2_minus_1 = q * q - 1
+    return [
+        [
+            sum(
+                ((-1) ** b) * math.comb(r, b) * math.comb(n - r, j - b)
+                * (q2_minus_1 ** (j - b))
+                for b in range(max(0, j - (n - r)), min(r, j) + 1)
+            )
+            for r in range(n + 1)
+        ]
+        for j in range(n + 1)
+    ]
+
+
+def _general_shadow_tilde_table(q: int, n: int) -> list[list[int]]:
+    """Coefficients tilde{K}_j(r; n, q - 1, q + 1) from arXiv:1708.06298 Theorem 4."""
+    q_minus_1 = q - 1
+    q_plus_1 = q + 1
+    return [
+        [
+            sum(
+                ((-1) ** b) * math.comb(r, b) * math.comb(n - r, j - b)
+                * (q_minus_1 ** ((n - r) - (j - b))) * (q_plus_1 ** (j - b))
+                for b in range(max(0, j - (n - r)), min(r, j) + 1)
+            )
+            for r in range(n + 1)
+        ]
+        for j in range(n + 1)
+    ]
 
 
 def build_rows(q: int, n: int, z: int) -> LpRows:
@@ -47,17 +83,7 @@ def build_rows(q: int, n: int, z: int) -> LpRows:
     if type(z) is not int or not 1 <= z <= n:
         raise LpBoundsError("z must be an integer with 1 <= z <= n")
 
-    krawtchouk = [
-        [
-            sum(
-                (-1) ** b * math.comb(r, b) * math.comb(n - r, j - b)
-                * (q * q - 1) ** (j - b)
-                for b in range(max(0, j - (n - r)), min(r, j) + 1)
-            )
-            for r in range(n + 1)
-        ]
-        for j in range(n + 1)
-    ]
+    krawtchouk = _krawtchouk_q2_table(q, n)
     eq_names = ["a0", "total"] + [f"zero_{j}" for j in range(1, z + 1)]
     eq_rows = [[1] + [0] * n, [1] * (n + 1)]
     eq_rhs = [1, q**n]
@@ -88,14 +114,89 @@ def build_rows(q: int, n: int, z: int) -> LpRows:
     )
 
 
+def build_general_rows(q: int, n: int, k: int, d_target: int) -> LpRows:
+    """Build Shor-Laflamme + generalized Rains shadow rows for ((n, q^k, d_target))_q.
+
+    Follows arXiv:quant-ph/9703048 and arXiv:1708.06298 Theorem 4 (Eq. 79):
+    - k == 0 (pure, K = 1): A_0 = 1, sum_r A_r = q^n, A_1..A_{d_target-1} = 0,
+      self-dual MacWilliams B_j = A_j (0 <= j <= n), and shadow -S_j <= 0 (0 <= j <= n).
+    - k >= 1 (degenerate, K = q^k): A_0 = 1, sum_r A_r = q^{n-k} (B_0 = A_0),
+      degenerate QEC B_j = A_j (1 <= j <= d_target - 1), Cauchy-Schwarz A_j - B_j <= 0
+      (d_target <= j <= n), and shadow -S_j <= 0 (0 <= j <= n).
+    """
+    if type(q) is not int or q < 2:
+        raise LpBoundsError(f"{GENERAL_PROFILE} requires integer q >= 2")
+    if type(n) is not int or not 1 <= n <= 64:
+        raise LpBoundsError("n must be an integer with 1 <= n <= 64")
+    if type(k) is not int or not 0 <= k <= n:
+        raise LpBoundsError("k must be an integer with 0 <= k <= n")
+    if type(d_target) is not int or not 2 <= d_target <= n + 1:
+        raise LpBoundsError("d_target must be an integer with 2 <= d_target <= n + 1")
+
+    z = d_target - 1
+    krawtchouk = _krawtchouk_q2_table(q, n)
+    shadow_tilde = _general_shadow_tilde_table(q, n)
+
+    eq_names: list[str] = ["a0", "total"]
+    eq_rows: list[list[int]] = [[1] + [0] * n, [1] * (n + 1)]
+    eq_rhs: list[int] = [1, q ** (n - k)]
+
+    ub_names: list[str] = []
+    ub_rows: list[list[int]] = []
+    ub_rhs: list[int] = []
+
+    if k == 0:
+        for j in range(1, z + 1):
+            eq_names.append(f"zero_{j}")
+            eq_rows.append([int(r == j) for r in range(n + 1)])
+            eq_rhs.append(0)
+        for j in range(n + 1):
+            coeffs = krawtchouk[j].copy()
+            coeffs[j] -= q**n
+            row, rhs = _canonical_row(coeffs, 0)
+            eq_names.append(f"mw_{j}")
+            eq_rows.append(row)
+            eq_rhs.append(rhs)
+    else:
+        scale = q ** (n - k)
+        for j in range(1, z + 1):
+            coeffs = krawtchouk[j].copy()
+            coeffs[j] -= scale
+            row, rhs = _canonical_row(coeffs, 0)
+            eq_names.append(f"mw_{j}")
+            eq_rows.append(row)
+            eq_rhs.append(rhs)
+        for j in range(z + 1, n + 1):
+            coeffs = [-val for val in krawtchouk[j]]
+            coeffs[j] += scale
+            row, rhs = _canonical_row(coeffs, 0)
+            ub_names.append(f"cs_{j}")
+            ub_rows.append(row)
+            ub_rhs.append(rhs)
+
+    for j in range(n + 1):
+        coeffs = [-((-1) ** r) * shadow_tilde[j][r] for r in range(n + 1)]
+        row, rhs = _canonical_row(coeffs, 0)
+        ub_names.append(f"shadow_{j}")
+        ub_rows.append(row)
+        ub_rhs.append(rhs)
+
+    return LpRows(
+        q, n, z, eq_names, eq_rows, eq_rhs, ub_names, ub_rows, ub_rhs,
+        k=k, profile=GENERAL_PROFILE,
+    )
+
+
 def rows_sha256(rows: LpRows) -> str:
     """Hash the canonical rows.
 
     Canonical JSON: keys sorted, compact separators, UTF-8, every integer written
     as a decimal string (RFC 8785 numbers cannot carry integers above 2^53).
     """
-    payload = {
-        "profile": PROFILE,
+    if rows.profile not in SUPPORTED_PROFILES:
+        raise LpBoundsError(f"unsupported LP profile {rows.profile!r}")
+    payload: dict[str, object] = {
+        "profile": rows.profile,
         "q": str(rows.q),
         "n": str(rows.n),
         "z": str(rows.z),
@@ -108,6 +209,8 @@ def rows_sha256(rows: LpRows) -> str:
             for row, rhs in zip(rows.ub_rows, rows.ub_rhs, strict=True)
         ],
     }
+    if rows.profile == GENERAL_PROFILE:
+        payload["k"] = str(rows.k)
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return "sha256:" + hashlib.sha256(encoded).hexdigest()
 

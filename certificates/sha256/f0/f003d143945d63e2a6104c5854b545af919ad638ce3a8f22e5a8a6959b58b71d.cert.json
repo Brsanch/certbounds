@@ -1,0 +1,45 @@
+{
+  "cert_schema_version": "1.2",
+  "certificate_kind": "lp_farkas_exact",
+  "field_spec": {
+    "p": 3,
+    "m": 1,
+    "modulus_poly": [
+      0,
+      1
+    ],
+    "element_encoding": "base_p_le"
+  },
+  "parameters": {
+    "q": 3,
+    "n": 7,
+    "k": 5,
+    "distance_mode": "degenerate",
+    "d_target": 3
+  },
+  "lp_farkas": {
+    "encoding_profile": "macwilliams_rains_shadow_general_v1",
+    "rows_sha256": "sha256:f015d645ffa4da51cb7f6d56fd2f0dbf6580b3bd13a3e867943d3cc3864d7a98",
+    "y_eq": [
+      "-567",
+      "7",
+      "2",
+      "1"
+    ],
+    "y_ub": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ]
+  }
+}

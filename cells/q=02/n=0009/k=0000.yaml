@@ -51,47 +51,44 @@ claimed:
         not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 2
-    trust_level: L3
-    verification_id: lean:CertBounds.Replay.q2_n9_k0_d_lower
+    value: 4
+    trust_level: L2
+    verification_id: sha256:c641db6c342584792c87d1f4aa993ce208bc892ba0195c1e7b059e0d0de2dc3c
     scope:
-      code_family: additive_stabilizer
+      code_family: graph_state
       distance_mode: pure
       assumptions: []
-      proves: 'Lean 4 kernel-checked additive pure lower bound d >= 2 for [[9, 0]]_2 (CertBounds.Pure.PureLowerBound
-        2 1 9 0 2: there is an additive stabilizer code where every nonzero stabilizer element has weight
-        >= 2), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
-        q2-n2-k0 + q2-n7-k0 -> q2-n9-k0 (2 recorded steps in all), starting from the Lean seeds q2-n2-k0,
-        q2-n7-k1; each step applies a kernel-checked rule lemma; standard axioms only.'
+      proves: Explicit pure graph_state [[9, 0, >=4]]_2 stabilizer witness (arXiv:0801.3773 Section 7) checked
+        by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2)
+        proving no nonzero operator in N(S) has weight <= 3.
     certificate:
-      certificate_kind: lean_theorem
-      lean_decl: CertBounds.Replay.q2_n9_k0_d_lower
-      lean_commit: 042542c1300f3f2550013bd481277282af64dc11
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:c641db6c342584792c87d1f4aa993ce208bc892ba0195c1e7b059e0d0de2dc3c
+      lrat_sha256: sha256:ecd7c5d5530a5805f388b4147d675cb0f7abc57e66b6e72c509ea89e75dbd63c
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
+      - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-04T23:00:00Z'
+    verified_at: '2026-12-07T00:00:00Z'
   d_upper:
-    value: 5
-    trust_level: L3
-    verification_id: lean:CertBounds.Cells.q2_n9_k0_d_upper
+    value: 4
+    trust_level: L2
+    verification_id: sha256:4c3ee30f4759defce5259854df3f42168a64c21a5c7b2d8b7498ca0d9fce0c1d
     scope:
-      code_family: additive_stabilizer
+      code_family: general_quantum
       distance_mode: pure
       assumptions: []
-      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
-        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[9, 0]]_2
-        gives pure d <= 5.
+      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
+        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of pure ((n=9, K=1, d>=5))_2 quantum codes
+        (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper = 4.
     certificate:
-      certificate_kind: closed_form_bound
-      bound_formula: quantum_singleton
-      lean_decl: CertBounds.Cells.q2_n9_k0_d_upper
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:4c3ee30f4759defce5259854df3f42168a64c21a5c7b2d8b7498ca0d9fce0c1d
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
+      - name: CertBounds lp_farkas_exact checker
         role: system
-    verified_at: '2026-12-04T23:00:00Z'
+    verified_at: '2026-12-06T00:00:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-04T23:00:00Z'
@@ -118,4 +115,50 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-04T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-07T00:00:00Z'
+  bound:
+    value: 2
+    trust_level: L3
+    verification_id: lean:CertBounds.Replay.q2_n9_k0_d_lower
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: 'Lean 4 kernel-checked additive pure lower bound d >= 2 for [[9, 0]]_2 (CertBounds.Pure.PureLowerBound
+        2 1 9 0 2: there is an additive stabilizer code where every nonzero stabilizer element has weight
+        >= 2), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
+        q2-n2-k0 + q2-n7-k0 -> q2-n9-k0 (2 recorded steps in all), starting from the Lean seeds q2-n2-k0,
+        q2-n7-k1; each step applies a kernel-checked rule lemma; standard axioms only.'
+    certificate:
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Replay.q2_n9_k0_d_lower
+      lean_commit: 042542c1300f3f2550013bd481277282af64dc11
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-06T00:00:00Z'
+  bound:
+    value: 5
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q2_n9_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[9, 0]]_2
+        gives pure d <= 5.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q2_n9_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
 disputes: []

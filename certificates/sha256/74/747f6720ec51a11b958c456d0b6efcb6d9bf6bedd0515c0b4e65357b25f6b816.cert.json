@@ -1,0 +1,141 @@
+{
+  "cert_schema_version": "1.2",
+  "certificate_kind": "stabilizer_and_lrat",
+  "field_spec": {
+    "p": 2,
+    "m": 1,
+    "modulus_poly": [
+      0,
+      1
+    ],
+    "element_encoding": "base_p_le"
+  },
+  "parameters": {
+    "q": 2,
+    "n": 24,
+    "k": 22,
+    "distance_mode": "pure",
+    "d_target": 2
+  },
+  "stabilizer": {
+    "linearity": "fq_linear",
+    "generators": [
+      {
+        "x": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "z": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "x": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "z": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "distance_unsat": {
+    "encoder_version": "qecc-dist-cnf-v1.2",
+    "proof_format": "lrat_binary",
+    "expected_cnf_sha256": "sha256:3b85b7da7cb40efbbff9f2f4cef9036c266a5b223b719c9a8f198132028584b4",
+    "expected_num_vars": 137,
+    "expected_num_clauses": 317,
+    "lrat_sha256": "sha256:eb2884dc8ae11205d2d3e89a8b36c8949a5d1436399333981690943c65c6cf75"
+  }
+}

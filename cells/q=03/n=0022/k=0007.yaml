@@ -8,6 +8,52 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: prop:dsum-q3-n10-k4-and-q3-n12-k3-to-q3-n22-k7
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q3-n10-k4 and q3-n12-k3
+        (stabilizers on disjoint coordinate blocks) yields degenerate fq_linear_stabilizer [[22, 7, >=4]]_3;
+        checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: direct_sum
+        direction: lower
+        parent_cell_id: q3-n10-k4
+        second_parent_cell_id: q3-n12-k3
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 7
+    trust_level: L2
+    verification_id: sha256:832908a0300dbc0332f51950106cd8121be7e9c3a11590b036114dd1ab56789a
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=22, K=3^7,
+        d>=8))_3 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
+        certifying d_upper = 7.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:832908a0300dbc0332f51950106cd8121be7e9c3a11590b036114dd1ab56789a
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-07T00:00:00Z'
+  bound:
     value: 3
     trust_level: L2
     verification_id: prop:dsum-q3-n11-k3-and-q3-n11-k4-to-q3-n22-k7
@@ -30,7 +76,9 @@ certified:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-04T00:00:00Z'
-  d_upper:
+- direction: upper
+  superseded_at: '2026-12-06T00:00:00Z'
+  bound:
     value: 8
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q3_n22_k7_d_upper
@@ -38,8 +86,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
-        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[22, 7]]_3 gives d <= 8.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[22, 7]]_3 gives d
+        <= 8.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -49,5 +98,4 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
 disputes: []

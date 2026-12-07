@@ -61,3 +61,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 3 for [[16, 10]]_2 as stated in arXiv:quant-ph/9608006;
         not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:ea6b269e27150ff7c9c02921a5a1632981bb5e6682227f3d6a1234a2a32578c6
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq_linear_stabilizer [[16, 10, >=3]]_2 stabilizer witness (arXiv:0901.1968 Table
+        VI) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation
+        (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:ea6b269e27150ff7c9c02921a5a1632981bb5e6682227f3d6a1234a2a32578c6
+      lrat_sha256: sha256:12173c22863160db60296f7d56786adc8e43da494aa4a91747409cf138149eb4
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:a61d8a9e58f6b744110d72f459617c2ef5a93ac8f841b8850a5e63e765aa866f
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=16, K=2^10, d>=4))_2
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 3.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:a61d8a9e58f6b744110d72f459617c2ef5a93ac8f841b8850a5e63e765aa866f
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

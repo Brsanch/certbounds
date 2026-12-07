@@ -1,0 +1,52 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q3-n11-k8
+parameters:
+  q: 3
+  n: 11
+  k: 8
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 2
+    trust_level: L2
+    verification_id: prop:subcode-q3-n11-k9-to-q3-n11-k8
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q3-n11-k9 yields degenerate
+        fq_linear_stabilizer [[11, 8, >=2]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q3-n11-k9
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:9ad24abb5ff6c629cda79d9ba224ec3c6dc7091d65e70a810797acf0b364d9e1
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=11, K=3^8,
+        d>=3))_3 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
+        certifying d_upper = 2.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:9ad24abb5ff6c629cda79d9ba224ec3c6dc7091d65e70a810797acf0b364d9e1
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

@@ -26,3 +26,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited lower bound d >= 2 for [[22, 20]]_4 as stated in arXiv:1502.05267; not
         certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:81a2dd0227a5ec8cf52ab578d8c61c81dc855c5455f5a4c9fbebb02088789fd1
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq2_hermitian [[22, 20, >=2]]_4 stabilizer witness (arXiv:1502.05267 Theorem
+        12) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation
+        (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 1.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:81a2dd0227a5ec8cf52ab578d8c61c81dc855c5455f5a4c9fbebb02088789fd1
+      lrat_sha256: sha256:c788215a16cf21ab2bbc035cc28c78ca6af48df572d07b6cb18b255e6ba47273
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:511e1e1518ff3f28d0ce70efedb3d29cea3cfe11ce406837628218f6e4363319
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=22, K=4^20, d>=3))_4
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 2.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:511e1e1518ff3f28d0ce70efedb3d29cea3cfe11ce406837628218f6e4363319
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

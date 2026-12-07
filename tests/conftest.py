@@ -39,7 +39,10 @@ def lp_farkas_certificates() -> dict[int, tuple[Path, dict[str, Any]]]:
     certs = {}
     for path in sorted((REPO_ROOT / "certificates" / "sha256").rglob("*.cert.json")):
         cert = json.loads(path.read_text(encoding="utf-8"))
-        if cert.get("certificate_kind") == "lp_farkas_exact":
+        if (
+            cert.get("certificate_kind") == "lp_farkas_exact"
+            and (cert.get("lp_farkas") or {}).get("encoding_profile") == "macwilliams_rains_shadow_selfdual_v1"
+        ):
             certs[cert["parameters"]["n"]] = (path, cert)
     assert {8, 13} <= certs.keys()
     return certs

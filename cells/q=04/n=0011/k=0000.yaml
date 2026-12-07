@@ -28,28 +28,25 @@ claimed:
         (L0, not rechecked).
 certified:
   d_lower:
-    value: 5
-    trust_level: L3
-    verification_id: lean:CertBounds.LinearReplay.q4_n11_k0_f4_linear
+    value: 6
+    trust_level: L2
+    verification_id: sha256:4e6f645072cbaab43b73fc9ffec7ec7ee4e8d8b6d38ff3b252dedaf9e6d899b6
     scope:
-      code_family: fq_linear_stabilizer
+      code_family: graph_state
       distance_mode: pure
       assumptions: []
-      proves: 'Lean 4 kernel-checked F_4-linear pure lower bound d >= 5 for [[11, 0]]_4 (CertBounds.F4Linear.LinearPureLowerBound
-        11 0 5: there is an additive stabilizer code whose stabilizer is closed under multiplication by
-        omega in F_4 and every nonzero element of N(S) has weight >= 5), by the F_4-linear replay (CertBounds.LinearReplay)
-        of the recorded chain subcode q4-n11-k2 -> q4-n11-k1, subcode q4-n11-k1 -> q4-n11-k0, starting
-        from the F_4-linear seed q4-n11-k2. Lengthening, puncturing, and subcode are proved to preserve
-        omega-closure; standard axioms only.'
+      proves: Explicit pure graph_state [[11, 0, >=6]]_4 stabilizer witness (arXiv:0801.3773 Section 7)
+        checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2)
+        proving no nonzero operator in N(S) has weight <= 5.
     certificate:
-      certificate_kind: lean_theorem
-      lean_decl: CertBounds.LinearReplay.q4_n11_k0_f4_linear
-      lean_commit: 64858ad8cb8a31fea1eb73727f920fbcb4aa5a79
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:4e6f645072cbaab43b73fc9ffec7ec7ee4e8d8b6d38ff3b252dedaf9e6d899b6
+      lrat_sha256: sha256:0f41b7aa92aab3a6fe64fdf466c18d7b98e31e060cc2f7732b8d0585f523f64c
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
+      - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-04T15:30:00Z'
+    verified_at: '2026-12-07T00:00:00Z'
   d_upper:
     value: 6
     trust_level: L3
@@ -94,4 +91,29 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-03T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-07T00:00:00Z'
+  bound:
+    value: 5
+    trust_level: L3
+    verification_id: lean:CertBounds.LinearReplay.q4_n11_k0_f4_linear
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: 'Lean 4 kernel-checked F_4-linear pure lower bound d >= 5 for [[11, 0]]_4 (CertBounds.F4Linear.LinearPureLowerBound
+        11 0 5: there is an additive stabilizer code whose stabilizer is closed under multiplication by
+        omega in F_4 and every nonzero element of N(S) has weight >= 5), by the F_4-linear replay (CertBounds.LinearReplay)
+        of the recorded chain subcode q4-n11-k2 -> q4-n11-k1, subcode q4-n11-k1 -> q4-n11-k0, starting
+        from the F_4-linear seed q4-n11-k2. Lengthening, puncturing, and subcode are proved to preserve
+        omega-closure; standard axioms only.'
+    certificate:
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.LinearReplay.q4_n11_k0_f4_linear
+      lean_commit: 64858ad8cb8a31fea1eb73727f920fbcb4aa5a79
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T15:30:00Z'
 disputes: []

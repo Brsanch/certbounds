@@ -441,19 +441,27 @@ def test_cells_module_is_generated_from_cells() -> None:
         "q4-n30-k29",
         "q4-n30-k30",
     }
-    # q = 2 seeds and their propagated children: every q = 2 cell with a certified lower
-    # bound records the L3 Singleton upper (the registry practice since the badge fix).
+    # All 495 q = 2 cells now carry a certified lower bound; the 328 pre-Batch-1 q = 2 cells
+    # retain their L3 Singleton upper obligations (active or superseded into history).
     import yaml
 
     q2_lower = set()
+    q2_l3_upper = set()
     for path in (REPO_ROOT / "cells" / "q=02").rglob("*.yaml"):
         cell = yaml.safe_load(path.read_text(encoding="utf-8"))
-        if "d_lower" in (cell.get("certified") or {}):
+        cert = cell.get("certified") or {}
+        if "d_lower" in cert:
             q2_lower.add(cell["cell_id"])
-    assert len(q2_lower) == 328
-    assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_lower
-    assert {cid for cid in expected if cid.startswith("q2-")} <= q2_lower
-    expected |= q2_lower
+        if (cert.get("d_upper") or {}).get("trust_level") == "L3" or any(
+            h.get("direction") == "upper" and (h.get("bound") or {}).get("trust_level") == "L3"
+            for h in (cell.get("history") or [])
+        ):
+            q2_l3_upper.add(cell["cell_id"])
+    assert len(q2_lower) == 495
+    assert len(q2_l3_upper) == 328
+    assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_l3_upper
+    assert {cid for cid in expected if cid.startswith("q2-")} <= q2_l3_upper
+    expected |= q2_l3_upper
     # Item C: L3 Singleton uppers on the 137 q = 4 cells newly populated or improved by the
     # backfill (direct sums, k = 0 puncturing, shortening, lengthening).
     c_q4 = (

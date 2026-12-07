@@ -313,10 +313,8 @@ def grids(built_site):
 
 def test_built_closed_examples_have_matching_chips(grids):
     for q, cases in (
-        (3, {"q3-n10-k2": LITERATURE, "q3-n11-k2": LITERATURE, "q3-n15-k0": LITERATURE}),
-        # Equal-value ties rank certified (L3 > L2) > computed > literature, so q4-n10-k5 keeps
-        # its computed lengthening 3^c from certified q4-n9-k5 against its L3 upper 3.
-        (4, {"q4-n9-k4": EXACT, "q4-n9-k5": EXACT, "q4-n10-k5": COMPUTED}),
+        (3, {"q3-n10-k2": EXACT, "q3-n11-k2": LITERATURE, "q3-n15-k0": LITERATURE}),
+        (4, {"q4-n9-k4": EXACT, "q4-n9-k5": EXACT, "q4-n10-k5": EXACT}),
     ):
         _, page = grids[q]
         for cell_id, (classes, swatch, _) in cases.items():
@@ -326,7 +324,20 @@ def test_built_closed_examples_have_matching_chips(grids):
                 tier = page.cells[cell_id]["data-trust-level"]
                 assert tier in {"L2", "L3"}, cell_id
                 assert page.spans[cell_id]["tier-badge"] == {"tier-badge", f"tier-{tier}"}, cell_id
-    assert grids[4][1].cells["q4-n10-k5"]["data-trust-level"] == "L3"
+    assert grids[4][1].cells["q4-n10-k5"]["data-trust-level"] == "L2"
+    # Also exercise closed_computed_needs_result chip + cell class on a synthetic slot override.
+    dataset = load_site_dataset(REPO_ROOT)
+    orig = dataset.left_to_certify["q4-n10-k5"]
+    syn_slot = replace(
+        orig,
+        problem_status="closed_computed_needs_result",
+        d_lower=BestBound(3, "computed", "propagation lengthening from q4-n9-k5"),
+    )
+    syn_page = _GridMarkup(
+        render_grid_page(replace(dataset, left_to_certify={**dataset.left_to_certify, "q4-n10-k5": syn_slot}), 4, base="../")
+    )
+    assert syn_page.cells["q4-n10-k5"]["class"] == f"grid-cell {COMPUTED[0]}"
+    assert syn_page.chips.get("q4-n10-k5") == ["quick-chip", COMPUTED[1]]
 
 
 def _assert_open_markup(source, page, cell_id, classes, lower_class, upper_class, upper_marker):
@@ -349,9 +360,14 @@ def test_built_open_sides_keep_their_displayed_kind(grids):
     assert page.cells["q4-n17-k0"]["data-trust-level"] == "L0"
     _assert_open_markup(source, page, "q4-n30-k3", "cell-gap cell-gap-5plus", "side-chk", "side-chk", [])
     source, page = grids[3]
-    # Literature import (/tmp/cblit/CONTRACT.md): q3-n11-k3 now closes in literature.
-    # q3-n13-k3 keeps the checked lower / literature upper gap-1 case and the lit marker.
-    _assert_open_markup(source, page, "q3-n13-k3", "cell-gap cell-gap-1", "side-chk", "side-lit", ["lit"])
+    # q3-n13-k3 now carries an L2 general LP Farkas upper 5 alongside its L2 lower 4; exercise
+    # checked lower / literature upper gap-1 markup on a synthetic slot override as well.
+    _assert_open_markup(source, page, "q3-n13-k3", "cell-gap cell-gap-1", "side-chk", "side-chk", [])
+    dataset = load_site_dataset(REPO_ROOT)
+    orig = dataset.left_to_certify["q3-n13-k3"]
+    syn_slot = replace(orig, d_upper=BestBound(orig.d_upper.value, "literature", "original paper"))
+    syn_src = render_grid_page(replace(dataset, left_to_certify={**dataset.left_to_certify, "q3-n13-k3": syn_slot}), 3, base="../")
+    _assert_open_markup(syn_src, _GridMarkup(syn_src), "q3-n13-k3", "cell-gap cell-gap-1", "side-chk", "side-lit", ["lit"])
 
 
 def test_rendered_computed_upper_is_neutral_next_to_checked_lower():

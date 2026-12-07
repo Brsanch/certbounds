@@ -61,3 +61,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 3 for [[24, 17]]_2 as stated in arXiv:quant-ph/9608006;
         not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:cddbc935c50c947173e2888bca1c294dc3461fc2dc5cb35144238ffbc7e935b4
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq_linear_stabilizer [[24, 17, >=3]]_2 stabilizer witness (arXiv:0901.1968 Table
+        I) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation
+        (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:cddbc935c50c947173e2888bca1c294dc3461fc2dc5cb35144238ffbc7e935b4
+      lrat_sha256: sha256:e2f4c62a824acf011c1d5a587ac72e3a973fa4178c75ba022ed905c9326f9826
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:91c719529ad6c3c01e335a58f83a17dc56c0b4c05dbe034768056d569629dfaa
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=24, K=2^17, d>=4))_2
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 3.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:91c719529ad6c3c01e335a58f83a17dc56c0b4c05dbe034768056d569629dfaa
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

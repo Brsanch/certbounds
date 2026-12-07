@@ -61,3 +61,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 3 for [[17, 11]]_2 as stated in arXiv:quant-ph/9608006;
         not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:3bc51c3e29abc09802e916d246a25acee5838dae8c595be7fc1672f49feddded
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq_linear_stabilizer [[17, 11, >=3]]_2 stabilizer witness (arXiv:quant-ph/9608006
+        Section 8 Note v) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT
+        refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:3bc51c3e29abc09802e916d246a25acee5838dae8c595be7fc1672f49feddded
+      lrat_sha256: sha256:ef936514ded40515906c0516edf023becd2351c729abf23c0f5bff72c272da73
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:7881a361a54009205edd5a43de88e3a54abb82819c3117a3a216903a05fa867e
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=17, K=2^11, d>=4))_2
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 3.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:7881a361a54009205edd5a43de88e3a54abb82819c3117a3a216903a05fa867e
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

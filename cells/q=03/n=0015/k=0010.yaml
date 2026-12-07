@@ -1,0 +1,51 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q3-n15-k10
+parameters:
+  q: 3
+  n: 15
+  k: 10
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:7fd1556eb8bcd369b0d5189d7667a5418d35620b9713332f5ac7b518b70f6d8b
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq_linear_stabilizer [[15, 10, >=3]]_3 stabilizer witness (skew 2-plane partial
+        spread in F_3^5) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT
+        UNSAT refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:7fd1556eb8bcd369b0d5189d7667a5418d35620b9713332f5ac7b518b70f6d8b
+      lrat_sha256: sha256:572163dfbdd4a391aebf6192a77d2de9b89eac1c7fd8fa72c157fb4e1896ca79
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:4a5a48e1e02ac2615c40dea8a66ab0fa02e640dd0bdd5da7e891b68a3c5b97a8
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=15, K=3^10, d>=4))_3
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 3.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:4a5a48e1e02ac2615c40dea8a66ab0fa02e640dd0bdd5da7e891b68a3c5b97a8
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

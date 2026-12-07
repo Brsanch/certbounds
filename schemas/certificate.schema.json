@@ -165,12 +165,25 @@
                 "d_target": {
                   "type": "integer",
                   "minimum": 2
-                },
-                "k": {
-                  "const": 0
-                },
-                "distance_mode": {
-                  "const": "pure"
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "k"
+                ],
+                "properties": {
+                  "k": {
+                    "minimum": 1
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "distance_mode": {
+                    "const": "degenerate"
+                  }
                 }
               }
             },
@@ -193,14 +206,18 @@
           ],
           "properties": {
             "encoding_profile": {
-              "const": "macwilliams_rains_shadow_selfdual_v1"
+              "type": "string",
+              "enum": [
+                "macwilliams_rains_shadow_selfdual_v1",
+                "macwilliams_rains_shadow_general_v1"
+              ]
             },
             "rows_sha256": {
               "$ref": "common.schema.json#/$defs/Sha256Prefixed"
             },
             "y_eq": {
               "type": "array",
-              "minItems": 4,
+              "minItems": 3,
               "items": {
                 "type": "string",
                 "pattern": "^-?[0-9]+$"
@@ -208,7 +225,7 @@
             },
             "y_ub": {
               "type": "array",
-              "minItems": 3,
+              "minItems": 2,
               "items": {
                 "type": "string",
                 "pattern": "^[0-9]+$"
@@ -218,6 +235,51 @@
           "additionalProperties": false
         }
       },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "lp_farkas"
+            ],
+            "properties": {
+              "lp_farkas": {
+                "required": [
+                  "encoding_profile"
+                ],
+                "properties": {
+                  "encoding_profile": {
+                    "const": "macwilliams_rains_shadow_selfdual_v1"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "properties": {
+                  "k": {
+                    "const": 0
+                  },
+                  "distance_mode": {
+                    "const": "pure"
+                  }
+                }
+              },
+              "lp_farkas": {
+                "properties": {
+                  "y_eq": {
+                    "minItems": 4
+                  },
+                  "y_ub": {
+                    "minItems": 3
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
       "required": [
         "cert_schema_version",
         "certificate_kind",

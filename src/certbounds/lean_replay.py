@@ -283,11 +283,112 @@ def _lower(cell: Mapping[str, Any]) -> Mapping[str, Any] | None:
     return b if isinstance(b, Mapping) else None
 
 
-def _is_l3_lean_lower(cell: Mapping[str, Any]) -> bool:
-    b = _lower(cell)
-    if not b or b.get("trust_level") != "L3":
+def _is_int_val(x: Any) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _is_l3_lean_bound(b: Mapping[str, Any] | None) -> bool:
+    if not isinstance(b, Mapping) or b.get("trust_level") != "L3":
         return False
     return (b.get("certificate") or {}).get("certificate_kind") == "lean_theorem"
+
+
+def _step_from_bound(b: Mapping[str, Any] | None) -> tuple[str, ...] | None:
+    if not isinstance(b, Mapping):
+        return None
+    cert = b.get("certificate") or {}
+    if cert.get("certificate_kind") == "propagation_step":
+        p = cert.get("propagation") or {}
+        if p.get("direction") == "lower":
+            return _step_tuple(p)
+    return None
+
+
+def _resolve_replay_cell(
+    cell: Mapping[str, Any], cid: str
+) -> tuple[Mapping[str, Any] | None, tuple[str, ...] | None, list[str]]:
+    """Resolve ``(bound, recorded_step, problems)`` for a replay cell ``cid``.
+
+    * When ``certified.d_lower`` is an L3 ``lean_theorem``, bind to ``certified.d_lower``
+      and resolve its step via ``recorded_lower_chain_step(cell)``.
+    * Otherwise, if ``history`` contains a superseded lower L3 ``lean_theorem`` entry
+      ``hist_l3``, bind to the most recent such ``hist_l3`` iff active ``certified.d_lower``
+      has ``trust_level in {"L2", "L3"}`` and ``active["value"] > hist_l3["value"]``,
+      resolving the underlying ``propagation_step`` from ``history[:hist_idx]`` with
+      ``value == hist_l3["value"]``.  Any non-strictly-larger override fails closed.
+    * Otherwise (unpromoted L2 cell with no historical L3 ``lean_theorem``), bind to
+      ``certified.d_lower`` and ``recorded_lower_chain_step(cell)``.
+    """
+    active = _lower(cell)
+    if active is None:
+        return None, None, [f"{cid}: cell has no certified d_lower"]
+    if _is_l3_lean_bound(active):
+        return active, recorded_lower_chain_step(cell), []
+
+    raw_hist = cell.get("history") or []
+    hist_l3_idx: int | None = None
+    hist_l3: Mapping[str, Any] | None = None
+    for idx in range(len(raw_hist) - 1, -1, -1):
+        item = raw_hist[idx]
+        if isinstance(item, Mapping) and item.get("direction") == "lower":
+            cand = item.get("bound")
+            if _is_l3_lean_bound(cand):
+                hist_l3_idx = idx
+                hist_l3 = cand
+                break
+
+    if hist_l3 is None:
+        return active, recorded_lower_chain_step(cell), []
+
+    assert hist_l3_idx is not None
+    act_trust = active.get("trust_level")
+    act_val = active.get("value")
+    hist_val = hist_l3.get("value")
+    if (
+        act_trust not in {"L2", "L3"}
+        or not _is_int_val(act_val)
+        or not _is_int_val(hist_val)
+        or act_val <= hist_val
+    ):
+        return (
+            None,
+            None,
+            [
+                f"{cid}: superseded L3 replay bound (d={hist_val}) requires a strictly larger "
+                f"certified d_lower (got d={act_val}, trust={act_trust!r})"
+            ],
+        )
+
+    step: tuple[str, ...] | None = None
+    for idx in range(hist_l3_idx - 1, -1, -1):
+        item = raw_hist[idx]
+        if not isinstance(item, Mapping) or item.get("direction") != "lower":
+            continue
+        cand = item.get("bound")
+        if isinstance(cand, Mapping) and cand.get("value") == hist_val:
+            s = _step_from_bound(cand)
+            if s is not None:
+                step = s
+                break
+    return hist_l3, step, []
+
+
+def _is_l3_lean_lower(cell: Mapping[str, Any], cid: str = "<cell>") -> bool:
+    b, _step, probs = _resolve_replay_cell(cell, cid)
+    return not probs and _is_l3_lean_bound(b)
+
+
+def _iter_cell_l3_lower_bounds(cell: Mapping[str, Any]) -> Iterable[Mapping[str, Any]]:
+    active = _lower(cell)
+    if _is_l3_lean_bound(active):
+        assert active is not None
+        yield active
+    for item in cell.get("history") or []:
+        if isinstance(item, Mapping) and item.get("direction") == "lower":
+            cand = item.get("bound")
+            if _is_l3_lean_bound(cand):
+                assert cand is not None
+                yield cand
 
 
 def check_replay_against_registry(
@@ -298,7 +399,6 @@ def check_replay_against_registry(
 ) -> list[str]:
     """Structural agreement between the Lean replay and the recorded propagation chains."""
     problems = list(graph.problems)
-    by_cell = {rn.cell_id: rn for rn in graph.nodes.values()}
     for node, rn in sorted(graph.nodes.items()):
         cell = cells.get(rn.cell_id)
         if cell is None:
@@ -307,9 +407,9 @@ def check_replay_against_registry(
         params = cell.get("parameters") or {}
         if (params.get("n"), params.get("k")) != (rn.n, rn.k):
             problems.append(f"{rn.cell_id}: replay parameters (n={rn.n}, k={rn.k}) differ from the cell")
-        b = _lower(cell)
-        if b is None:
-            problems.append(f"{rn.cell_id}: cell has no certified d_lower")
+        b, recorded, resolve_probs = _resolve_replay_cell(cell, rn.cell_id)
+        if resolve_probs or b is None:
+            problems.extend(resolve_probs)
             continue
         if b.get("value") != rn.d:
             problems.append(f"{rn.cell_id}: replay distance {rn.d} differs from certified d_lower {b.get('value')}")
@@ -330,7 +430,6 @@ def check_replay_against_registry(
                         f"{rn.cell_id}: exported replay statement {rn.export_statement!r} is not the canonical "
                         f"statement {expected!r}"
                     )
-        recorded = recorded_lower_chain_step(cell)
         if rn.rule is None:
             if recorded is not None:
                 problems.append(f"{rn.cell_id}: Lean treats this node as a seed but the registry records a propagation step")
@@ -387,27 +486,32 @@ def derived_l3_replay_problems(
     for cid, cell in sorted(cells.items()):
         if q is not None and (cell.get("parameters") or {}).get("q") != q:
             continue
-        b = _lower(cell)
-        if not b or b.get("trust_level") != "L3":
+        matching_decls: list[str] = []
+        for cand in _iter_cell_l3_lower_bounds(cell):
+            decl = (cand.get("certificate") or {}).get("lean_decl")
+            if isinstance(decl, str) and decl.startswith(decl_prefix) and decl not in matching_decls:
+                matching_decls.append(decl)
+        if not matching_decls:
             continue
-        decl = (b.get("certificate") or {}).get("lean_decl")
-        if not isinstance(decl, str):
-            continue
-        if decl.startswith(decl_prefix):
-            suffix = decl_suffix
-        else:
+        _resolved_b, _step, resolve_probs = _resolve_replay_cell(cell, cid)
+        if resolve_probs:
+            problems.extend(resolve_probs)
             continue
         rn = by_cell.get(cid)
+        for decl in matching_decls:
+            if rn is None or rn.export_statement is None:
+                problems.append(f"{cid}: L3 replay declaration {decl} has no exported replay theorem")
+                continue
+            if decl != f"{decl_prefix}{rn.node}{decl_suffix}":
+                problems.append(f"{cid}: lean_decl {decl} does not name this cell's replay theorem")
         if rn is None or rn.export_statement is None:
-            problems.append(f"{cid}: L3 replay declaration {decl} has no exported replay theorem")
             continue
-        if decl != f"{decl_prefix}{rn.node}{suffix}":
-            problems.append(f"{cid}: lean_decl {decl} does not name this cell's replay theorem")
         for anc in replay_ancestors(graph, rn.node):
-            anc_cell = cells.get(graph.nodes[anc].cell_id)
-            if anc_cell is None or not _is_l3_lean_lower(anc_cell):
+            anc_cid = graph.nodes[anc].cell_id
+            anc_cell = cells.get(anc_cid)
+            if anc_cell is None or not _is_l3_lean_lower(anc_cell, anc_cid):
                 problems.append(
-                    f"{cid}: ancestor {graph.nodes[anc].cell_id} in the replay chain is not an L3 lean_theorem lower bound"
+                    f"{cid}: ancestor {anc_cid} in the replay chain is not an L3 lean_theorem lower bound"
                 )
     return problems
 
@@ -562,8 +666,8 @@ def linear_family_problems(
     problems: list[str] = []
     for node, rn in sorted(linear.nodes.items()):
         cell = cells.get(rn.cell_id)
-        b = _lower(cell or {})
-        if not b:
+        b, _step, resolve_probs = _resolve_replay_cell(cell or {}, rn.cell_id)
+        if resolve_probs or not b:
             continue
         q = ((cell or {}).get("parameters") or {}).get("q")
         if q != 4:
@@ -580,13 +684,18 @@ def linear_family_problems(
         decl = (b.get("certificate") or {}).get("lean_decl")
         if isinstance(decl, str) and decl.startswith(LINEAR_REPLAY_DECL_PREFIX) and rn.rule is not None:
             for anc in replay_ancestors(linear, node):
-                anc_cell = cells.get(linear.nodes[anc].cell_id) or {}
-                anc_b = _lower(anc_cell)
-                anc_kind = _bound_statement_kind(anc_b or {}, (anc_cell.get("parameters") or {}).get("q"))
+                anc_cid = linear.nodes[anc].cell_id
+                anc_cell = cells.get(anc_cid) or {}
+                anc_b, _anc_step, anc_probs = _resolve_replay_cell(anc_cell, anc_cid)
+                anc_kind = (
+                    None
+                    if anc_probs or anc_b is None
+                    else _bound_statement_kind(anc_b, (anc_cell.get("parameters") or {}).get("q"))
+                )
                 anc_fam = ((anc_b or {}).get("scope") or {}).get("code_family")
                 if anc_kind is None or (anc_fam is not None and anc_fam not in _KIND_COVERS[anc_kind]):
                     problems.append(
-                        f"{rn.cell_id}: ancestor {linear.nodes[anc].cell_id} has no L3 statement justifying "
+                        f"{rn.cell_id}: ancestor {anc_cid} has no L3 statement justifying "
                         f"its scope family {anc_fam!r}"
                     )
     return problems

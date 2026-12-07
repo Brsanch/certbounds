@@ -552,7 +552,7 @@ _SHORT = {"lengthening": "lengthen", "puncturing": "puncture", "subcode": "subco
           "shortening": "shorten", DIRECT_SUM_RULE: "dsum"}
 
 
-def _bound_entry(d: DerivedBound) -> dict[str, Any]:
+def _bound_entry(d: DerivedBound, *, verified_at: str = VERIFIED_AT) -> dict[str, Any]:
     if d.second_parent_cell_id is not None:
         proves = (
             f"Verified direct_sum (lower) propagation from CI-certified premise cells {d.parent_cell_id} "
@@ -586,7 +586,7 @@ def _bound_entry(d: DerivedBound) -> dict[str, Any]:
             "propagation": propagation,
         },
         "credits": {"verification": [{"name": "CertBounds M3 Checker", "role": "system"}]},
-        "verified_at": VERIFIED_AT,
+        "verified_at": verified_at,
     }
 
 
@@ -594,14 +594,19 @@ def _dump(data: dict[str, Any]) -> str:
     return yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=100)
 
 
-def apply_derived_lower_bounds(repo_root: Path, derived: list[DerivedBound]) -> list[Path]:
+def apply_derived_lower_bounds(
+    repo_root: Path,
+    derived: list[DerivedBound],
+    *,
+    verified_at: str = VERIFIED_AT,
+) -> list[Path]:
     written: list[Path] = []
     for d in derived:
         path = cell_path(repo_root, d.q, d.n, d.k)
         if path.exists():
             # Existing (possibly hand-formatted) cell files are edited textually so that
             # unrelated lines keep their original formatting.
-            _insert_lower_into_existing(path, d)
+            _insert_lower_into_existing(path, d, verified_at=verified_at)
             written.append(path)
             continue
         else:
@@ -613,7 +618,7 @@ def apply_derived_lower_bounds(repo_root: Path, derived: list[DerivedBound]) -> 
                 "default_family": "additive_stabilizer",
             }
         certified = data.setdefault("certified", {})
-        certified["d_lower"] = _bound_entry(d)
+        certified["d_lower"] = _bound_entry(d, verified_at=verified_at)
         data.setdefault("history", [])
         data.setdefault("disputes", [])
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -623,7 +628,7 @@ def apply_derived_lower_bounds(repo_root: Path, derived: list[DerivedBound]) -> 
 
 
 
-def _insert_lower_into_existing(path: Path, d: "DerivedBound") -> None:
+def _insert_lower_into_existing(path: Path, d: "DerivedBound", *, verified_at: str = VERIFIED_AT) -> None:
     """Insert certified.d_lower into an existing cell file without rewriting other lines."""
     text = path.read_text(encoding="utf-8")
     data = yaml.safe_load(text)
@@ -639,9 +644,9 @@ def _insert_lower_into_existing(path: Path, d: "DerivedBound") -> None:
                    and (old_lower.get("certificate") or {}).get("certificate_kind") == "propagation_step")
         if not (weaker or rewrite):
             raise RuntimeError(f"{path}: certified.d_lower already present and not weaker; refusing to overwrite")
-        _supersede_lower(path, d, old_lower)
+        _supersede_lower(path, d, old_lower, verified_at=verified_at)
         return
-    block = _dump({"d_lower": _bound_entry(d)})
+    block = _dump({"d_lower": _bound_entry(d, verified_at=verified_at)})
     indented = "".join(("  " + line if line.strip() else line) for line in block.splitlines(keepends=True))
     lines = text.splitlines(keepends=True)
     idx = next((i for i, line in enumerate(lines) if line.rstrip("\n") == "certified:"), None)
@@ -658,9 +663,17 @@ def _insert_lower_into_existing(path: Path, d: "DerivedBound") -> None:
 
 
 
-def _supersede_lower(path: Path, d: "DerivedBound", old_lower: dict[str, Any]) -> None:
+def _supersede_lower(
+    path: Path,
+    d: "DerivedBound",
+    old_lower: dict[str, Any],
+    *,
+    verified_at: str = VERIFIED_AT,
+) -> None:
     """Replace a weaker certified.d_lower and move the old bound into history (textual edit)."""
-    supersede_lower_entry(path, _bound_entry(d), VERIFIED_AT)
+    old_ts = old_lower.get("verified_at")
+    sup_ts = max(verified_at, old_ts) if isinstance(old_ts, str) and old_ts else verified_at
+    supersede_lower_entry(path, _bound_entry(d, verified_at=sup_ts), sup_ts)
 
 
 def supersede_lower_entry(path: Path, entry: dict[str, Any], superseded_at: str) -> None:

@@ -50,3 +50,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 4 for [[23, 13]]_2 as stated in arXiv:quant-ph/9608006;
         not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:1af82663eda8fce85eca1fac268808540526654792fd61a7745393253d0545e8
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq_linear_stabilizer [[23, 13, >=4]]_2 stabilizer witness (arXiv:quant-ph/9608006
+        Table II and Theorem 8) checked by stabilizer tableau validation and a cake_lpr-verified binary
+        LRAT UNSAT refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 3.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:1af82663eda8fce85eca1fac268808540526654792fd61a7745393253d0545e8
+      lrat_sha256: sha256:c5ca765afd5cc672a91dfbdb6375340aad06fa893779634c3a08a3a56aa5d97a
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:13561553f4d2c970116983a5f321572be5c0f344b4ab2cdabdedccb2cb240f34
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=23, K=2^13, d>=5))_2
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 4.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:13561553f4d2c970116983a5f321572be5c0f344b4ab2cdabdedccb2cb240f34
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

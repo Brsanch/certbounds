@@ -36,3 +36,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 3 for [[26, 20]]_3 as stated in arXiv:quant-ph/0508070,
         arXiv:1907.07733; not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: prop:subcode-q3-n26-k21-to-q3-n26-k20
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q3-n26-k21 yields degenerate
+        fq_linear_stabilizer [[26, 20, >=3]]_3; checked by the CertBounds propagation validator (spec
+        4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q3-n26-k21
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:e88586ec5b4d0d66c8aedf295f552f91793c8fde41ae90122d65616569789b2a
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=26, K=3^20,
+        d>=4))_3 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
+        certifying d_upper = 3.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:e88586ec5b4d0d66c8aedf295f552f91793c8fde41ae90122d65616569789b2a
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'

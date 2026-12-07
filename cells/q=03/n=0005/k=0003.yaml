@@ -26,3 +26,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited lower bound d >= 2 for [[5, 3]]_3 as stated in arXiv:1502.05267; not certified
         (L0, not rechecked).
+certified:
+  d_lower:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:cc896b17dcc2ce591813fb97484b5a113b6082880d36fbb2ba5c4bbb9316f95e
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq2_hermitian [[5, 3, >=2]]_3 stabilizer witness (arXiv:1502.05267 Theorem 12)
+        checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2)
+        proving no nonzero operator in N(S) has weight <= 1.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:cc896b17dcc2ce591813fb97484b5a113b6082880d36fbb2ba5c4bbb9316f95e
+      lrat_sha256: sha256:f5476d426588b323031fa26e86642c6be6c809505faee7f47c5c7a4877b095cb
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:d14aea96b95573e072f9a891b1d1b8243f520130ab9bdeb5fe4363b03bda147e
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=5, K=3^3, d>=3))_3
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 2.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:d14aea96b95573e072f9a891b1d1b8243f520130ab9bdeb5fe4363b03bda147e
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

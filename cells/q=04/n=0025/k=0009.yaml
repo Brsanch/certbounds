@@ -50,25 +50,25 @@ certified:
         role: system
     verified_at: '2026-12-03T00:00:00Z'
   d_upper:
-    value: 9
-    trust_level: L3
-    verification_id: lean:CertBounds.Cells.q4_n25_k9_d_upper
+    value: 8
+    trust_level: L2
+    verification_id: sha256:4dabab2eed08f4b0ffc109250820e08ce17d81067be1983358a4e3fc96c3146b
     scope:
-      code_family: additive_stabilizer
+      code_family: general_quantum
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
-        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[25, 9]]_4 gives d
-        <= 9.
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=25, K=4^9, d>=9))_4
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 8.
     certificate:
-      certificate_kind: closed_form_bound
-      bound_formula: quantum_singleton
-      lean_decl: CertBounds.Cells.q4_n25_k9_d_upper
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:4dabab2eed08f4b0ffc109250820e08ce17d81067be1983358a4e3fc96c3146b
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
+      - name: CertBounds lp_farkas_exact checker
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-06T00:00:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-03T00:00:00Z'
@@ -92,6 +92,28 @@ history:
     credits:
       verification:
       - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-06T00:00:00Z'
+  bound:
+    value: 9
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n25_k9_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[25, 9]]_4 gives d
+        <= 9.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n25_k9_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
 disputes: []

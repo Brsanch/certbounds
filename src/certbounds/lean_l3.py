@@ -261,6 +261,27 @@ def allowed_lower_decl_names(q: int, n: int, k: int, kind: str = "additive") -> 
 REPLAY_EXPORT_PREFIXES = ("CertBounds.Replay.", "CertBounds.LinearReplay.")
 
 
+def regenerated_replay_lower_value(cell: Mapping[str, Any]) -> int | None:
+    """Return active certified.d_lower.value iff active d_lower is an L3 Replay/LinearReplay export.
+
+    When an L3 replay lower bound is superseded into ``history`` by an L2 bound
+    (``stabilizer_and_lrat`` or ``propagation_step``) without regenerating the Lean
+    replay modules, the Lean replay declaration continues to prove the superseded
+    record's own ``bound_value`` rather than the active L2 value.
+    """
+    active = (cell.get("certified") or {}).get("d_lower")
+    if not isinstance(active, Mapping) or active.get("trust_level") != "L3":
+        return None
+    cert = active.get("certificate")
+    if not isinstance(cert, Mapping) or cert.get("certificate_kind") != "lean_theorem":
+        return None
+    decl = cert.get("lean_decl")
+    if not isinstance(decl, str) or not decl.startswith(REPLAY_EXPORT_PREFIXES):
+        return None
+    val = active.get("value")
+    return val if _is_int(val) else None
+
+
 def _lean_theorem_lower_obligation(
     *,
     cert_ptr: Mapping[str, Any],
@@ -399,7 +420,7 @@ def collect_cell_obligations(repo_root: Path) -> tuple[list[dict[str, Any]], lis
         if not isinstance(cell, Mapping):
             continue
         params = cell.get("parameters") or {}
-        active_lower = ((cell.get("certified") or {}).get("d_lower") or {}).get("value")
+        active_lower = regenerated_replay_lower_value(cell)
         label = path.relative_to(repo_root).as_posix()
         for direction, pointer, bound in _bound_entries(cell):
             cert = bound.get("certificate")

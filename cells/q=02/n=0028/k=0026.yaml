@@ -36,3 +36,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited lower bound d >= 2 for [[28, 26]]_2 as stated in arXiv:quant-ph/9608006,
         arXiv:quant-ph/9704043; not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:6f04ed3e521232e4cee419b5bbba7c2968f46b77be854ed13edc6711bcefaccc
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq_linear_stabilizer [[28, 26, >=2]]_2 stabilizer witness (arXiv:quant-ph/9608006
+        Theorem 6) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation
+        (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 1.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:6f04ed3e521232e4cee419b5bbba7c2968f46b77be854ed13edc6711bcefaccc
+      lrat_sha256: sha256:86bb30d01bd927baf04b747a41816aeb902128d8d1009f94ab3e292c7f717e40
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:db2e9d28d38806949d82474b6e336738eb4ad3490321274d15a15e1763a1307a
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=28, K=2^26, d>=3))_2
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 2.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:db2e9d28d38806949d82474b6e336738eb4ad3490321274d15a15e1763a1307a
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

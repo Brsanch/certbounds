@@ -293,8 +293,9 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     # design). The set must equal the independent YAML derivation above.
     assert gaps["count"] == idx["totals"]["cells_with_gap"] == len(yaml_gap_cells)
     assert {g["cell_id"] for g in gaps["gaps"]} == yaml_gap_cells
-    # The pre-import q=3 literature ceilings below the quantum Singleton bound remain gaps.
-    assert {"q3-n11-k0", "q3-n11-k2", "q3-n14-k0", "q3-n15-k0"} <= yaml_gap_cells
+    # The q=3 literature ceilings that remain strictly below LP/Singleton stay gaps; q3-n14-k0 is now L2 certified.
+    assert {"q3-n11-k0", "q3-n11-k2", "q3-n15-k0"} <= yaml_gap_cells
+    assert "q3-n14-k0" not in yaml_gap_cells
     sort_keys = []
     for entry in gaps["gaps"]:
         p = entry["parameters"]
@@ -359,23 +360,14 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
                 assert c["certified"] is None
                 assert c["is_exact_certified"] is False
         if q == 2:
-            # q=2 records: the 328 certified cells (60 diagonal slots k = n and k = n - 1, 7
-            # stabilizer seeds, 261 propagated children), each with a certified lower bound, plus
-            # the literature-only cells created by the literature import (/tmp/cblit/CONTRACT.md),
-            # which carry L0 claims and no certified block.
-            assert grid["summary"]["cells_populated"] == len(list((REPO_ROOT / "cells" / "q=02").rglob("*.yaml")))
+            # All 495 q=2 cells now carry certified d_lower and certified d_upper.
+            assert grid["summary"]["cells_populated"] == len(list((REPO_ROOT / "cells" / "q=02").rglob("*.yaml"))) == 495
             assert all(c["has_record"] for c in grid["cells"] if c["k"] in (c["n"], c["n"] - 1))
-            certified_q2 = 0
-            for c in grid["cells"]:
-                if c["has_record"]:
-                    rec = records[c["cell_id"]]
-                    if "d_lower" in (rec.get("certified") or {}):
-                        certified_q2 += 1
-                    else:
-                        assert not rec.get("certified"), c["cell_id"]
-                        claimed_sides = (rec.get("claimed") or {}).values()
-                        assert claimed_sides and all(e["trust_level"] == "L0" for e in claimed_sides), c["cell_id"]
-            assert certified_q2 == 328
+            certified_q2 = sum(
+                1 for c in grid["cells"]
+                if c["has_record"] and "d_lower" in (records[c["cell_id"]].get("certified") or {})
+            )
+            assert certified_q2 == 495
 
     # 5. /api/papers/<kind>/<id>.json schema validation for paper + claims
     for paper_rel in (
@@ -500,10 +492,10 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     assert "imported_baseline" not in drawer_12_4
     assert "quant-ph/9703048" in drawer_12_4
 
-    # q3-n11-k0: paper_claim provenance (no codetables_import source_type); its lower is now the
-    # L2 direct sum [[4,0,3]]_3 + [[7,0,4]]_3 and the literature upper stays uncertified.
+    # q3-n11-k0: paper_claim provenance (no codetables_import source_type); L2 puncturing lower 5
+    # and L2 general LP Singleton ceiling 6 (while literature upper 5 remains claimed).
     drawer_8_0 = (out_dir / "cells" / "q3-n11-k0" / "index.html").read_text(encoding="utf-8")
-    assert "CERTIFIED d &ge; 3 (L2) &middot; UPPER UNCERTIFIED" in drawer_8_0
+    assert "CERTIFIED 5 &le; d &le; 6" in drawer_8_0
     assert "Left-to-certify status" in drawer_8_0
     assert "codetables_import" not in drawer_8_0
 
@@ -512,9 +504,20 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     assert "codetables_import" not in drawer_10_2
     assert "L3 Singleton" in drawer_10_2
     assert "Claimed d_upper scope (uncertified):" not in drawer_10_2
-    # A cell with no certified upper still renders its claimed d_upper scope
-    drawer_15_0 = (out_dir / "cells" / "q3-n15-k0" / "index.html").read_text(encoding="utf-8")
-    assert "Claimed d_upper scope (uncertified):" in drawer_15_0
+    # A synthetic cell with no certified upper still renders its claimed d_upper scope
+    import copy
+    from certbounds.site.render import render_cell_drawer_section
+
+    dataset = load_site_dataset(REPO_ROOT)
+    uncert_upper_rec = copy.deepcopy(dataset.cells_by_id["q3-n15-k0"].record)
+    uncert_upper_rec["certified"].pop("d_upper", None)
+    drawer_uncert_up = render_cell_drawer_section(
+        summarize_cell(3, 15, 0, uncert_upper_rec),
+        linked_claims=(),
+        base="../../",
+        problem=dataset.left_to_certify["q3-n15-k0"],
+    )
+    assert "Claimed d_upper scope (uncertified):" in drawer_uncert_up
     assert "codetables.de/QECC.php" not in drawer_10_2
 
     # Grid HTML: q=3 has Exact L2 cells (AME n=2..7), q=4 has Exact L2/L3 cells (Singleton); q=2 none.
@@ -537,9 +540,26 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
         cell_links = re.findall(r'class="grid-cell[^"]*"', grid_html)
         assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
 
+    # Derive all 735 exact-certified cells independently from raw YAML and verify every cell page
+    # renders EXACT d = v iff its certified d_lower and d_upper match (and keep historical anchors pinned).
+    yaml_exact: dict[str, int] = {}
+    for cell_yaml in (REPO_ROOT / "cells").rglob("*.yaml"):
+        rec = yaml.safe_load(cell_yaml.read_text(encoding="utf-8"))
+        cert = rec.get("certified") or {}
+        lo_e, up_e = cert.get("d_lower"), cert.get("d_upper")
+        if (
+            isinstance(lo_e, dict)
+            and isinstance(up_e, dict)
+            and lo_e.get("trust_level") in {"L2", "L3"}
+            and up_e.get("trust_level") in {"L2", "L3"}
+            and lo_e.get("value") == up_e.get("value")
+        ):
+            yaml_exact[rec["cell_id"]] = lo_e["value"]
+    assert len(yaml_exact) == 735
+
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
-    assert len(cell_pages) == len(list((REPO_ROOT / "cells").rglob("*.yaml"))) >= 29
+    assert len(cell_pages) == len(list((REPO_ROOT / "cells").rglob("*.yaml"))) == 1485
     for cell_page in cell_pages:
         cell_id = cell_page.parent.name
         m = re.fullmatch(r"q(\d+)-n(\d+)-k(\d+)", cell_id)
@@ -797,9 +817,17 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
             "q4-n29-k29": 1,
             "q4-n30-k29": 1,
             "q4-n30-k30": 1,
+            # General LP Farkas upper bounds meeting already-certified L2/L3 lower bounds:
+            "q2-n4-k0": 2, "q2-n6-k2": 2, "q2-n7-k1": 3, "q2-n7-k2": 2, "q2-n7-k3": 2,
+            "q2-n8-k1": 3, "q2-n8-k2": 3, "q2-n8-k4": 2, "q2-n9-k1": 3, "q2-n9-k2": 3,
+            "q2-n9-k3": 3, "q2-n9-k4": 2, "q2-n10-k3": 3, "q2-n11-k3": 3, "q2-n11-k6": 2,
+            "q3-n7-k1": 3, "q3-n9-k3": 3, "q3-n10-k2": 4, "q3-n11-k1": 5, "q3-n12-k1": 5,
+            "q3-n12-k8": 2,
+            "q4-n11-k1": 5, "q4-n20-k16": 2, "q4-n22-k18": 2, "q4-n28-k24": 2,
         }
-        if cell_id in exact_uppers:
-            assert f"EXACT d = {exact_uppers[cell_id]}" in html_text, f"{cell_id} should be Exact"
+        assert exact_uppers.items() <= yaml_exact.items()
+        if cell_id in yaml_exact:
+            assert f"EXACT d = {yaml_exact[cell_id]}" in html_text, f"{cell_id} should be Exact"
         else:
             assert "EXACT d =" not in html_text, f"Seeded cell {cell_id} must not be marked EXACT without certified d_upper"
 
@@ -928,11 +956,11 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
     assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in home
     assert "cells with records" in home
 
-    # Propagated-only ^lit cells carry the L0 badge uniformly alongside recorded neighbors.
+    # Propagated-only ^lit cells carry the L0 badge uniformly alongside recorded neighbors;
+    # formerly uncertified right-edge pairs (q4-n17-k14..15, q3-n10-k7..8, q2-n26..28-k24) are now L2/L3 exact.
     for q_idx, pair in (
-        (4, ("q4-n17-k14", "q4-n17-k15")),
-        (3, ("q3-n10-k7", "q3-n10-k8")),
-        (2, ("q2-n26-k24", "q2-n27-k24", "q2-n27-k25")),
+        (2, ("q2-n27-k8",)),
+        (3, ("q3-n11-k3", "q3-n15-k3", "q3-n16-k2")),
     ):
         page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
         for cid in pair:
@@ -940,6 +968,17 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
             assert m is not None, cid
             assert 'data-trust-level="L0"' in m.group(0), cid
             assert '<span class="tier-badge tier-L0"' in m.group(1), cid
+    for q_idx, pair in (
+        (4, ("q4-n17-k14", "q4-n17-k15")),
+        (3, ("q3-n10-k7", "q3-n10-k8")),
+        (2, ("q2-n26-k24", "q2-n27-k24", "q2-n28-k24")),
+    ):
+        page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
+        for cid in pair:
+            m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', page_html)
+            assert m is not None, cid
+            assert re.search(r'data-trust-level="L[23]"', m.group(0)), cid
+            assert "<sup>lit</sup>" not in m.group(1), cid
 
 
 def test_computed_only_slots_stay_unbadged_and_l1_claims_preserve_l1() -> None:
@@ -1012,37 +1051,33 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
 
     # Literature import contract (/tmp/cblit/CONTRACT.md): the certified sides stay L3 with the
     # Singleton upper, but a cell takes its weakest link, so the badge is L0 exactly when an L0
-    # literature claim beats a certified side (q4-n6-k0 and q4-n7-k0 after the import), else L3.
+    # literature claim beats a certified side (q4-n9-k3 and q4-n17-k0), else L3 (q4-n9-k1).
     expected_badge: dict[str, str] = {}
-    for cid in ("q4-n6-k0", "q4-n6-k1", "q4-n7-k0"):
+    for cid in ("q4-n9-k1", "q4-n9-k3", "q4-n17-k0"):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_certify[cid]
         assert cell.certified_d_lower_trust == "L3"
         assert cell.certified_d_upper_trust == "L3"
         assert (cell.record or {}).get("certified", {}).get("d_upper", {}).get("certificate", {}).get("bound_formula") == "quantum_singleton"
-        # The displayed bound on a side is L0 literature (a cell claim or one propagated from a
-        # neighbour, e.g. q4-n6-k1 lengthened from the literature [[5,1,3]]_4) only when it
-        # strictly beats the certified value on that side.
         lo, up = problem.d_lower, problem.d_upper
         l0_beats = (
             lo is not None and lo.kind == "literature" and lo.value > cell.certified_d_lower
         ) or (up is not None and up.kind == "literature" and up.value < cell.certified_d_upper)
         expected_badge[cid] = "L0" if l0_beats else "L3"
         assert weakest_trust_level(cell, problem) == expected_badge[cid], cid
-    # q4-n6-k0 / q4-n7-k0 carry imported L0 d_lower 4 above the certified lower.
-    assert expected_badge["q4-n6-k0"] == expected_badge["q4-n7-k0"] == "L0"
+    assert expected_badge["q4-n9-k1"] == "L3"
+    assert expected_badge["q4-n9-k3"] == expected_badge["q4-n17-k0"] == "L0"
 
     q4 = (out_dir / "q4" / "index.html").read_text(encoding="utf-8")
-    for cid in ("q4-n6-k0", "q4-n6-k1", "q4-n7-k0"):
+    for cid in ("q4-n9-k1", "q4-n9-k3", "q4-n17-k0"):
         m = re.search(rf'data-cell-id="{cid}"[^>]*>', q4)
         assert m is not None, cid
         assert f'data-trust-level="{expected_badge[cid]}"' in m.group(0), cid
 
-    # Propagated literature uppers set the badge: these q = 3 cells have certified L2 lowers but
-    # their upper is a literature value carried by lengthening/puncturing, so the weakest
-    # recorded trust is L0 and the upper is marked lit.
+    # Propagated literature upper on q3-n11-k3 (from q3-n11-k2) sets the badge to L0 with ^lit;
+    # q3-n10-k2 and q3-n12-k2 now carry L2 general LP Farkas upper bounds (badge L2, no ^lit).
     q3 = (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
-    for cid in ("q3-n10-k2", "q3-n11-k3", "q3-n12-k2"):
+    for cid in ("q3-n11-k3",):
         cell = dataset.cells_by_id[cid]
         assert cell.certified_d_lower_trust == "L2", cid
         assert weakest_trust_level(cell, dataset.left_to_certify[cid]) == "L0", cid
@@ -1051,6 +1086,14 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         assert 'data-trust-level="L0"' in m.group(0), cid
         assert '<span class="tier-badge tier-L0"' in m.group(1), cid
         assert "<sup>lit</sup>" in m.group(1), cid
+    for cid in ("q3-n10-k2", "q3-n12-k2"):
+        cell = dataset.cells_by_id[cid]
+        assert cell.certified_d_lower_trust == "L2", cid
+        assert weakest_trust_level(cell, dataset.left_to_certify[cid]) == "L2", cid
+        m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', q3)
+        assert m is not None, cid
+        assert 'data-trust-level="L2"' in m.group(0), cid
+        assert "<sup>lit</sup>" not in m.group(1), cid
 
     # No cell with an L3 lower and a theorem-backed upper shows L0.
     for cell in dataset.cells_by_id.values():
@@ -1100,7 +1143,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
     # Literature import contract (/tmp/cblit/CONTRACT.md): an L0 literature lower that beats the
     # certified lower is displayed and sets the badge to L0 (weakest link); the certified L2
     # lower itself is unchanged.
-    for cid, lower in (("q3-n8-k0", 4), ("q3-n12-k0", 4), ("q3-n13-k0", 5)):
+    for cid, lower in (("q3-n8-k0", 4), ("q3-n12-k0", 6), ("q3-n13-k0", 6), ("q3-n14-k0", 6)):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_certify[cid]
         assert cell.certified_d_lower == lower, cid
@@ -1117,7 +1160,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         assert m is not None, cid
         assert f'data-trust-level="{expected}"' in m.group(0), cid
     assert weakest_trust_level(dataset.cells_by_id["q3-n8-k0"], dataset.left_to_certify["q3-n8-k0"]) == "L2"
-    for cid in ("q3-n11-k0", "q3-n14-k0"):
+    for cid in ("q3-n11-k0",):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_certify[cid]
         assert weakest_trust_level(cell, problem) == "L0", cid
@@ -1132,35 +1175,32 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         assert problem.problem_status == "closed_literature_needs_result", cid
         assert PROBLEM_STATUS_LABELS[problem.problem_status] == "Closed in literature, needs result"
 
-    # (c) Singleton-tied literature ceilings are recorded and displayed as certified (no ^lit).
+    # (c) Singleton-tied and LP-tightened q=3 ceilings are recorded and displayed as certified (no ^lit).
     for n, k in (
         (8, 2), (9, 2), (9, 3), (10, 3), (10, 4), (11, 5), (12, 4), (13, 3), (14, 2),
         (11, 4), (12, 3), (13, 2),
     ):
         cid = f"q3-n{n}-k{k}"
         problem = dataset.left_to_certify[cid]
-        # The certified upper stays the Singleton value. After the literature import
-        # (/tmp/cblit/CONTRACT.md) an imported L0 upper strictly below Singleton is displayed
-        # instead, marked lit; otherwise the displayed upper is the certified one, without lit.
-        assert dataset.cells_by_id[cid].certified_d_upper == (n - k) // 2 + 1, cid
-        if problem.d_upper.kind == "literature":
-            assert problem.d_upper.value < (n - k) // 2 + 1, cid
-        else:
-            assert problem.d_upper.kind == "certified", cid
-            assert problem.d_upper.value == (n - k) // 2 + 1
+        singleton = (n - k) // 2 + 1
+        assert problem.d_upper.kind == "certified", cid
+        assert dataset.cells_by_id[cid].certified_d_upper == problem.d_upper.value <= singleton, cid
         m = re.search(rf'data-cell-id="{cid}"[^>]*>.*?</a>', q3, re.S)
         assert m is not None, cid
         snippet = m.group(0)
-        # The lower may be a literature value propagated by the shortening / puncturing rules,
-        # so only a certified upper span must be free of ^lit.
-        if problem.d_upper.kind == "certified":
-            upper = re.search(r'<span class="cell-upper side-chk">(.*?)</span>', snippet)
-            assert upper is not None, cid
-            assert "<sup>lit</sup>" not in upper.group(1), cid
-        # The weakest recorded side sets the badge: a literature side (L0), a certified lower
-        # (its trust), else the L3 upper.
-        expected_badge = ("L0" if "literature" in (problem.d_lower.kind, problem.d_upper.kind)
-                          else dataset.cells_by_id[cid].certified_d_lower_trust if problem.d_lower.kind == "certified" else "L3")
+        upper = re.search(r'<span class="cell-upper side-chk">(.*?)</span>', snippet)
+        assert upper is not None, cid
+        assert "<sup>lit</sup>" not in upper.group(1), cid
+        # The weakest recorded side sets the badge: a literature side (L0), else min of certified trusts.
+        if "literature" in (problem.d_lower.kind, problem.d_upper.kind):
+            expected_badge = "L0"
+        elif "L2" in (
+            dataset.cells_by_id[cid].certified_d_lower_trust if problem.d_lower.kind == "certified" else None,
+            dataset.cells_by_id[cid].certified_d_upper_trust,
+        ):
+            expected_badge = "L2"
+        else:
+            expected_badge = "L3"
         assert f'data-trust-level="{expected_badge}"' in snippet, cid
 
 
@@ -1920,11 +1960,10 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(tmp_path: Path) -> 
     assert "official record claimed" not in cell_12_4_desc
     assert "official record certified 4 &lt;= d &lt;= 5" in cell_12_4_desc
 
-    # An L0 claim is never called an official record. No claimed-only cell remains
-    # (q3-n11-k0 now has an L2 lower), so check its certified-lower description.
+    # An L0 claim is never called an official record. Check q3-n11-k0's certified interval description.
     cell_14_0_html = (out_dir / "q3" / "n11" / "k0" / "index.html").read_text(encoding="utf-8")
     cell_14_0_desc = _extract_meta(cell_14_0_html, "name", "description") or ""
-    assert "official record certified d &gt;= 3 (L2), upper uncertified" in cell_14_0_desc
+    assert "official record certified 5 &lt;= d &lt;= 6" in cell_14_0_desc
     assert "official record claimed" not in cell_14_0_desc
 
     # Propagation parent link in a derived cell page uses pretty URL (not legacy /cells/)

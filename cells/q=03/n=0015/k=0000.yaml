@@ -86,3 +86,22 @@ certified:
         role: system
     verified_at: '2026-12-01T22:00:00Z'
     source_claim_id: doi:10.5281/zenodo.24603361#thm-3-graph-states-15-0-7
+  d_upper:
+    value: 8
+    trust_level: L2
+    verification_id: sha256:868b577ec7f0cb8b448133ec1ff6fd8483c3dfaca461561fef2b4b0110a86945
+    scope:
+      code_family: general_quantum
+      distance_mode: pure
+      assumptions: []
+      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
+        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of pure ((n=15, K=1, d>=9))_3 quantum codes
+        (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper = 8.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:868b577ec7f0cb8b448133ec1ff6fd8483c3dfaca461561fef2b4b0110a86945
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'

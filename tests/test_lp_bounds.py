@@ -15,9 +15,11 @@ from typing import Any
 import pytest
 
 from certbounds.lp_bounds import (
+    GENERAL_PROFILE,
     PROFILE,
     LpBoundsError,
     LpRows,
+    build_general_rows,
     build_rows,
     rescale_archived_dual,
     rows_sha256,
@@ -318,3 +320,231 @@ def test_stage1_cli_rejects_tampered_archive(
     assert result.stdout == ""
     assert "Stage-1 check failed:" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+def _general_poly_expand(q: int, enumerator: list[int], *, shadow: bool = False) -> list[int]:
+    """Expand MacWilliams or arXiv:1708.06298 Eq. (76) shadow polynomial by convolution."""
+    n = len(enumerator) - 1
+    result = [0] * (n + 1)
+    for r, count in enumerate(enumerator):
+        polynomial = [1]
+        if shadow:
+            factors = [(q - 1, q + 1)] * (n - r) + [(-1, 1)] * r
+        else:
+            factors = [(1, q * q - 1)] * (n - r) + [(1, -1)] * r
+        for constant, linear in factors:
+            expanded = [0] * (len(polynomial) + 1)
+            for j, value in enumerate(polynomial):
+                expanded[j] += constant * value
+                expanded[j + 1] += linear * value
+            polynomial = expanded
+        result = [a + count * b for a, b in zip(result, polynomial)]
+    return result
+
+
+def _ancilla_lengthen_enumerator(q: int, enumerator: list[int]) -> list[int]:
+    """Stabilizer enumerator of C (+) |0>: multiplies A(x, y) by (x + (q - 1) y)."""
+    n = len(enumerator) - 1
+    out = [0] * (n + 2)
+    for r, count in enumerate(enumerator):
+        out[r] += count
+        out[r + 1] += (q - 1) * count
+    return out
+
+
+@pytest.mark.parametrize(
+    "q,n,k,d,enumerator",
+    [
+        # [[5, 1, 3]]_2 pure and [[6, 1, 3]]_2 impure ([[5, 1, 3]]_2 (+) |0>, A_1 = 1 > 0)
+        (2, 5, 1, 3, [1, 0, 0, 0, 15, 0]),
+        (2, 6, 1, 3, _ancilla_lengthen_enumerator(2, [1, 0, 0, 0, 15, 0])),
+        # Shor [[9, 1, 3]]_2 impure (A_2 = 9 > 0, weight-2 Z checks on 3-qubit blocks)
+        (2, 9, 1, 3, [1, 0, 9, 0, 27, 0, 75, 0, 144, 0]),
+        # [[4, 0, 3]]_3 pure, [[5, 1, 3]]_3 pure, and [[6, 1, 3]]_3 impure (A_1 = 2 > 0)
+        (3, 4, 0, 3, [1, 0, 0, 32, 48]),
+        (3, 5, 1, 3, [1, 0, 0, 0, 40, 40]),
+        (3, 6, 1, 3, _ancilla_lengthen_enumerator(3, [1, 0, 0, 0, 40, 40])),
+        # [[6, 0, 4]]_4 pure, [[5, 1, 3]]_4 pure, and [[6, 1, 3]]_4 impure (A_1 = 3 > 0)
+        (4, 6, 0, 4, [1, 0, 0, 0, 225, 1080, 2790]),
+        (4, 5, 1, 3, [1, 0, 0, 0, 75, 180]),
+        (4, 6, 1, 3, _ancilla_lengthen_enumerator(4, [1, 0, 0, 0, 75, 180])),
+    ],
+)
+def test_general_rows_primal_feasibility_on_pure_and_impure_codes(
+    q: int, n: int, k: int, d: int, enumerator: list[int],
+) -> None:
+    rows = build_general_rows(q, n, k, d)
+    assert rows.profile == GENERAL_PROFILE
+    assert rows.k == k
+    assert sum(enumerator) == q ** (n - k)
+    for name, row, rhs in zip(rows.eq_names, rows.eq_rows, rows.eq_rhs, strict=True):
+        assert sum(a * x for a, x in zip(row, enumerator)) == rhs, (q, n, k, d, name)
+    for name, row, rhs in zip(rows.ub_names, rows.ub_rows, rows.ub_rhs, strict=True):
+        assert sum(a * x for a, x in zip(row, enumerator)) <= rhs, (q, n, k, d, name)
+
+
+@pytest.mark.parametrize("q", [2, 3, 4])
+@pytest.mark.parametrize("k,d_target", [(0, 3), (2, 3)])
+def test_general_rows_match_independent_polynomial_expansion(q: int, k: int, d_target: int) -> None:
+    n = 6
+    rows = build_general_rows(q, n, k, d_target)
+    basis = [[int(r == c) for r in range(n + 1)] for c in range(n + 1)]
+    mw = [_general_poly_expand(q, vec, shadow=False) for vec in basis]
+    sh = [_general_poly_expand(q, vec, shadow=True) for vec in basis]
+    scale = q ** (n - k)
+
+    if k == 0:
+        assert rows.eq_names == (
+            ["a0", "total"]
+            + [f"zero_{j}" for j in range(1, d_target)]
+            + [f"mw_{j}" for j in range(n + 1)]
+        )
+        assert rows.ub_names == [f"shadow_{j}" for j in range(n + 1)]
+        for j in range(n + 1):
+            raw = [mw[r][j] - scale * int(r == j) for r in range(n + 1)]
+            div = math.gcd(*raw) or 1
+            assert rows.eq_rows[rows.eq_names.index(f"mw_{j}")] == [v // div for v in raw]
+    else:
+        assert rows.eq_names == ["a0", "total"] + [f"mw_{j}" for j in range(1, d_target)]
+        assert rows.ub_names == (
+            [f"cs_{j}" for j in range(d_target, n + 1)]
+            + [f"shadow_{j}" for j in range(n + 1)]
+        )
+        for j in range(1, d_target):
+            raw = [mw[r][j] - scale * int(r == j) for r in range(n + 1)]
+            div = math.gcd(*raw) or 1
+            assert rows.eq_rows[rows.eq_names.index(f"mw_{j}")] == [v // div for v in raw]
+        for j in range(d_target, n + 1):
+            raw = [scale * int(r == j) - mw[r][j] for r in range(n + 1)]
+            div = math.gcd(*raw) or 1
+            assert rows.ub_rows[rows.ub_names.index(f"cs_{j}")] == [v // div for v in raw]
+
+    for j in range(n + 1):
+        raw_sh = [-sh[r][j] for r in range(n + 1)]
+        div_sh = math.gcd(*raw_sh) or 1
+        assert rows.ub_rows[rows.ub_names.index(f"shadow_{j}")] == [v // div_sh for v in raw_sh]
+
+
+@pytest.mark.parametrize(
+    "spec,y_eq,y_ub",
+    [
+        # n=1 boundary: [[1, 0, 2]]_2 is infeasible -> d_upper = 1
+        ((2, 1, 0, 2), [0, -1, 2, 0, 1], [0, 0]),
+        # Rains arXiv:quant-ph/9704043 Theorem 2: [[3, 1, 2]]_2 infeasible -> d_upper = 1
+        ((2, 3, 1, 2), [-8, 1, 1], [0, 0, 2, 0, 0, 0]),
+        # arXiv:1708.06298 Section IX: AME(14, 3) = [[14, 0, 8]]_3 infeasible -> d_upper = 7
+        (
+            (3, 14, 0, 8),
+            [-9699861132, -884, 0, 0, 0, 0, 0, 41452398, 11160261, 0, -1144, -162, -136, 4, 0, 17, 8, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 729, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        ),
+        # arXiv:1907.07733 Theorem 10: [[11, 1, 6]]_4 infeasible -> d_upper = 5
+        (
+            (4, 11, 1, 6),
+            [-113246208, 27, 33, 10, 6, 3, 1],
+            [0, 0, 0, 0, 0, 0, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        ),
+        # arXiv:1708.06298 Section IX: AME(12, 4) = [[12, 0, 7]]_4 infeasible -> d_upper = 6
+        (
+            (4, 12, 0, 7),
+            [-239075328, -6, 0, 0, 0, 0, 0, 1048576, 0, -36, -3, -4, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+            [256, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        ),
+    ],
+)
+def test_general_rows_exact_farkas_duals(
+    spec: tuple[int, int, int, int], y_eq: list[int], y_ub: list[int],
+) -> None:
+    rows = build_general_rows(*spec)
+    valid, reason = verify_farkas(rows, y_eq, y_ub)
+    assert valid, (spec, reason)
+
+
+def test_general_rows_parameter_guards_and_hash_domain_separation() -> None:
+    for bad_q in (0, 1, -2, True, 2.0):
+        with pytest.raises(LpBoundsError, match="q >= 2"):
+            build_general_rows(bad_q, 5, 1, 3)  # type: ignore[arg-type]
+    for bad_n in (0, 65, True, 5.0):
+        with pytest.raises(LpBoundsError, match="1 <= n <= 64"):
+            build_general_rows(2, bad_n, 0, 2)  # type: ignore[arg-type]
+    for bad_k in (-1, 6, True, 1.0):
+        with pytest.raises(LpBoundsError, match="0 <= k <= n"):
+            build_general_rows(2, 5, bad_k, 2)  # type: ignore[arg-type]
+    for bad_d in (1, 7, True, 3.0):
+        with pytest.raises(LpBoundsError, match="2 <= d_target <= n \\+ 1"):
+            build_general_rows(2, 5, 1, bad_d)  # type: ignore[arg-type]
+
+    h_selfdual = rows_sha256(build_rows(3, 8, 4))
+    h_general_k0 = rows_sha256(build_general_rows(3, 8, 0, 5))
+    h_general_k1 = rows_sha256(build_general_rows(3, 8, 1, 5))
+    assert len({h_selfdual, h_general_k0, h_general_k1}) == 3
+    # Pinned selfdual_v1 q=3, n=8, d_target=5 hash stays byte-for-byte identical.
+    assert h_selfdual == "sha256:26751707c0fdd392c97d6b855f87fe777f322558379f0db939d877be8ec8df82"
+
+    bad_profile = LpRows(2, 2, 1, ["a0"], [[1, 0, 0]], [1], ["s0"], [[0, 0, 0]], [0], k=0, profile="bad")
+    with pytest.raises(LpBoundsError, match="unsupported LP profile"):
+        rows_sha256(bad_profile)
+
+
+def test_backfill_script_pure_stdlib_simplex_and_yaml_splicing(
+    repo_root: Path, tmp_path: Path,
+) -> None:
+    import importlib.util
+    import yaml
+
+    script_path = repo_root / "scripts" / "backfill_lp_farkas.py"
+    spec = importlib.util.spec_from_file_location("backfill_lp_farkas", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    # Pure-stdlib Fraction Dual Phase-I simplex: feasible returns None, infeasible returns valid dual
+    assert mod.solve_farkas_fraction_simplex(build_general_rows(2, 5, 1, 3)) is None
+    for q_i, n_i, k_i, dt_i in ((2, 3, 1, 2), (3, 14, 0, 8)):
+        rows_i = build_general_rows(q_i, n_i, k_i, dt_i)
+        dual = mod.solve_farkas_fraction_simplex(rows_i)
+        assert dual is not None
+        assert verify_farkas(rows_i, dual[0], dual[1])[0]
+
+    new_up = mod.build_upper_bound_entry(2, 7, 1, 3, "sha256:" + "a" * 64)
+    # 1. Non-existent path creates a complete cell record
+    missing_path = tmp_path / "missing.yaml"
+    created = yaml.safe_load(mod.render_updated_cell_yaml(missing_path, 2, 7, 1, new_up))
+    assert created["certified"] == {"d_upper": new_up} and created["history"] == []
+
+    # 2. Inline certified: {} and d_lower-only preserve d_lower byte-for-byte
+    empty_cert_path = tmp_path / "empty_cert.yaml"
+    empty_cert_path.write_text(
+        "schema_version: '1.2'\nrecord_type: cell\ncell_id: q2-n7-k1\n"
+        "parameters: {q: 2, n: 7, k: 1}\ndefault_family: additive_stabilizer\ncertified: {}\nhistory: []\n",
+        encoding="utf-8",
+    )
+    filled = yaml.safe_load(mod.render_updated_cell_yaml(empty_cert_path, 2, 7, 1, new_up))
+    assert filled["certified"] == {"d_upper": new_up}
+
+    # 3. Strict supersession moves old d_upper to history without touching d_lower, and refuses equal/weaker
+    sup_path = tmp_path / "sup.yaml"
+    old_up = mod.build_upper_bound_entry(2, 7, 1, 4, "sha256:" + "b" * 64)
+    sup_path.write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "1.2",
+                "record_type": "cell",
+                "cell_id": "q2-n7-k1",
+                "parameters": {"q": 2, "n": 7, "k": 1},
+                "default_family": "additive_stabilizer",
+                "certified": {"d_lower": {"value": 3, "sentinel": "untouched"}, "d_upper": old_up},
+                "history": [],
+                "disputes": [],
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    sup_out = yaml.safe_load(mod.render_updated_cell_yaml(sup_path, 2, 7, 1, new_up))
+    assert sup_out["certified"]["d_lower"] == {"value": 3, "sentinel": "untouched"}
+    assert sup_out["certified"]["d_upper"] == new_up
+    assert len(sup_out["history"]) == 1 and sup_out["history"][0]["bound"] == old_up
+    sup_path.write_text(yaml.safe_dump(sup_out, sort_keys=False), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="refusing to overwrite"):
+        mod.render_updated_cell_yaml(sup_path, 2, 7, 1, new_up)

@@ -60,31 +60,53 @@ claimed:
       proves: No stabilizer AME(13, 3) = [[13, 0, 7]]_3 state exists (prior result summarized in Theorem
         2; CI-rechecked by the L2 lp_farkas_exact certificate under certified.d_upper). Also stated in
         arXiv:1708.06298 (literature-cited, not certified).
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-07T00:00:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:puncture-q3-n14-k0-to-q3-n13-k0
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Verified puncturing (lower) propagation from CI-certified premise cell q3-n14-k0 yields
+          pure fq_linear_stabilizer [[13, 0, >=5]]_3; checked by the CertBounds propagation validator (spec
+          4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: puncturing
+          direction: lower
+          parent_cell_id: q3-n14-k0
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-04T00:00:00Z'
 disputes: []
 certified:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L2
-    verification_id: prop:puncture-q3-n14-k0-to-q3-n13-k0
+    verification_id: sha256:8e004e45933935e0afeb73a5e97e80f72958da018e7e28b24294f8026c076951
     scope:
-      code_family: fq_linear_stabilizer
+      code_family: graph_state
       distance_mode: pure
       assumptions: []
-      proves: Verified puncturing (lower) propagation from CI-certified premise cell q3-n14-k0 yields
-        pure fq_linear_stabilizer [[13, 0, >=5]]_3; checked by the CertBounds propagation validator (spec
-        4.1.2).
+      proves: Explicit pure graph_state [[13, 0, >=6]]_3 stabilizer witness (arXiv:0801.3773 Section 7)
+        checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2)
+        proving no nonzero operator in N(S) has weight <= 5.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: puncturing
-        direction: lower
-        parent_cell_id: q3-n14-k0
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:8e004e45933935e0afeb73a5e97e80f72958da018e7e28b24294f8026c076951
+      lrat_sha256: sha256:fa37df0f859b96300c29dfe5902586a6869357615720fa8cc99a8016f033bb65
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-07T00:00:00Z'
   d_upper:
     value: 6
     trust_level: L2

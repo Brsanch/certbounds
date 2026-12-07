@@ -67,8 +67,8 @@ claimed:
       code_family: additive_stabilizer
       distance_mode: pure
       proves: No stabilizer AME(14, 3) = [[14, 0, 8]]_3 state exists (prior result summarized in Theorem
-        2; not CI-rechecked). Also stated in arXiv:1708.06298, arXiv:1907.07733 (literature-cited, not
-        certified).
+        2; CI-rechecked by the L2 lp_farkas_exact certificate under certified.d_upper). Also stated in
+        arXiv:1708.06298, arXiv:1907.07733 (literature-cited, not certified).
 certified:
   d_lower:
     value: 6
@@ -92,5 +92,24 @@ certified:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-04T00:00:00Z'
+  d_upper:
+    value: 7
+    trust_level: L2
+    verification_id: sha256:58e098ac90f214026e83036c8ff6519476563227f0ea72ed450dd2f36a463653
+    scope:
+      code_family: general_quantum
+      distance_mode: pure
+      assumptions: []
+      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
+        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of pure ((n=14, K=1, d>=8))_3 quantum codes
+        (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper = 7.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:58e098ac90f214026e83036c8ff6519476563227f0ea72ed450dd2f36a463653
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
 history: []
 disputes: []

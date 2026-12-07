@@ -36,3 +36,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited lower bound d >= 3 for [[13, 9]]_4 as stated in arXiv:quant-ph/0312164,
         arXiv:1502.05267; not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:d8d8332c561073f2c0b3e9e4ee0f461165b9fe1d8632fcb524d3316b3bbe0a23
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq2_hermitian [[13, 9, >=3]]_4 stabilizer witness (arXiv:1502.05267 Theorem
+        13) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation
+        (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:d8d8332c561073f2c0b3e9e4ee0f461165b9fe1d8632fcb524d3316b3bbe0a23
+      lrat_sha256: sha256:88a334498a25b18a291894e31ea28822a7d592f81762e34a28a4217010085477
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:692ef2db76c47b73b3f947c8baadc9c5b60f7b683d9a4f951232f58dad0742f9
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=13, K=4^9, d>=4))_4
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 3.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:692ef2db76c47b73b3f947c8baadc9c5b60f7b683d9a4f951232f58dad0742f9
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

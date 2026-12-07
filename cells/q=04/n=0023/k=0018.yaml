@@ -8,27 +8,25 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 2
+    value: 3
     trust_level: L2
-    verification_id: prop:lengthen-q4-n22-k18-to-q4-n23-k18
+    verification_id: sha256:3bc85c74f3bf619b6d6aff71016eec03240e93b45e8994cbf80d4c5346ebc5f3
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n22-k18 yields
-        degenerate fq_linear_stabilizer [[23, 18, >=2]]_4; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Explicit pure fq_linear_stabilizer [[23, 18, >=3]]_4 stabilizer witness (skew 2-plane partial
+        spread in F_4^5) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT
+        refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 2.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q4-n22-k18
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:3bc85c74f3bf619b6d6aff71016eec03240e93b45e8994cbf80d4c5346ebc5f3
+      lrat_sha256: sha256:059363d2d415c7acf9aeceafbdbc804df6ff15cfc842d83298870149357f44ea
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-07T00:00:00Z'
   d_upper:
     value: 3
     trust_level: L3
@@ -48,5 +46,29 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-07T00:00:00Z'
+    bound:
+      value: 2
+      trust_level: L2
+      verification_id: prop:lengthen-q4-n22-k18-to-q4-n23-k18
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n22-k18 yields
+          degenerate fq_linear_stabilizer [[23, 18, >=2]]_4; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q4-n22-k18
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-04T00:00:00Z'
 disputes: []

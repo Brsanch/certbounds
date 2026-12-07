@@ -281,28 +281,77 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
     proof = cert.get("lp_farkas")
     if not isinstance(proof, dict):
         return [Diagnostic(display_path, "/lp_farkas", "lp_farkas_invalid", "lp_farkas must be an object")]
-    if (
-        proof.get("encoding_profile") != lp_bounds.PROFILE
-        or not _is_int(field_spec.get("p")) or field_spec.get("p") != 3
-        or not _is_int(field_spec.get("m")) or field_spec.get("m") != 1
-        or not _is_int(params.get("q")) or params.get("q") != 3
-    ):
+    if not isinstance(params, dict):
+        return [Diagnostic(display_path, "/parameters", "lp_parameters_invalid", "parameters must be an object")]
+
+    profile = proof.get("encoding_profile")
+    n, k, d_target = params.get("n"), params.get("k"), params.get("d_target")
+
+    if profile == lp_bounds.PROFILE:
+        if (
+            not isinstance(field_spec, dict)
+            or not _is_int(field_spec.get("p")) or field_spec.get("p") != 3
+            or not _is_int(field_spec.get("m")) or field_spec.get("m") != 1
+            or field_spec.get("modulus_poly") != [0, 1]
+            or field_spec.get("element_encoding") != "base_p_le"
+            or not _is_int(params.get("q")) or params.get("q") != 3
+        ):
+            return [Diagnostic(
+                display_path, "/lp_farkas/encoding_profile", "lp_profile_unsupported",
+                f"{lp_bounds.PROFILE} requires canonical GF(3) field_spec (p=3, m=1) and parameters.q=3",
+            )]
+        if (
+            not _is_int(n) or not 2 <= n <= 64
+            or not _is_int(k) or k != 0 or params.get("distance_mode") != "pure"
+            or not _is_int(d_target) or not 2 <= d_target <= n
+        ):
+            return [Diagnostic(
+                display_path, "/parameters", "lp_parameters_invalid",
+                "lp_farkas_exact requires 2 <= n <= 64, k=0, distance_mode='pure' and 2 <= d_target <= n",
+            )]
+        rows = lp_bounds.build_rows(3, n, d_target - 1)
+    elif profile == lp_bounds.GENERAL_PROFILE:
+        from certbounds.stabilizer import FiniteField
+
+        q = params.get("q")
+        if not _is_int(q) or not 2 <= q <= 64 or not is_prime_power(q):
+            return [Diagnostic(
+                display_path, "/parameters/q", "lp_parameters_invalid",
+                f"{lp_bounds.GENERAL_PROFILE} requires prime-power integer 2 <= q <= 64, got {q!r}",
+            )]
+        try:
+            FiniteField.from_field_spec(field_spec if isinstance(field_spec, dict) else {}, expected_q=q)
+        except ValueError as exc:
+            return [Diagnostic(
+                display_path, "/field_spec", "lp_field_spec_invalid",
+                f"{lp_bounds.GENERAL_PROFILE} requires valid canonical field_spec for q={q}: {exc}",
+            )]
+        if not _is_int(n) or not 1 <= n <= 64 or not _is_int(k) or not 0 <= k <= n:
+            return [Diagnostic(
+                display_path, "/parameters", "lp_parameters_invalid",
+                f"{lp_bounds.GENERAL_PROFILE} requires integers 1 <= n <= 64 and 0 <= k <= n",
+            )]
+        expected_mode = "pure" if k == 0 else "degenerate"
+        if params.get("distance_mode") != expected_mode:
+            return [Diagnostic(
+                display_path, "/parameters/distance_mode", "lp_parameters_invalid",
+                f"{lp_bounds.GENERAL_PROFILE} with k={k} requires distance_mode={expected_mode!r}, "
+                f"got {params.get('distance_mode')!r}",
+            )]
+        max_d_target = n - k + 1
+        if not _is_int(d_target) or not 2 <= d_target <= max_d_target:
+            return [Diagnostic(
+                display_path, "/parameters/d_target", "lp_parameters_invalid",
+                f"{lp_bounds.GENERAL_PROFILE} requires integer 2 <= d_target <= n - k + 1 = {max_d_target}, "
+                f"got {d_target!r}",
+            )]
+        rows = lp_bounds.build_general_rows(q, n, k, d_target)
+    else:
         return [Diagnostic(
             display_path, "/lp_farkas/encoding_profile", "lp_profile_unsupported",
-            f"{lp_bounds.PROFILE} requires field_spec p=3, m=1 and parameters.q=3",
-        )]
-    n, k, d_target = params.get("n"), params.get("k"), params.get("d_target")
-    if (
-        not _is_int(n) or not 2 <= n <= 64
-        or not _is_int(k) or k != 0 or params.get("distance_mode") != "pure"
-        or not _is_int(d_target) or not 2 <= d_target <= n
-    ):
-        return [Diagnostic(
-            display_path, "/parameters", "lp_parameters_invalid",
-            "lp_farkas_exact requires 2 <= n <= 64, k=0, distance_mode='pure' and 2 <= d_target <= n",
+            f"Unsupported lp_farkas encoding_profile={profile!r}",
         )]
 
-    rows = lp_bounds.build_rows(3, n, d_target - 1)
     diagnostics: list[Diagnostic] = []
     expected_hash = lp_bounds.rows_sha256(rows)
     if proof.get("rows_sha256") != expected_hash:
@@ -1000,15 +1049,36 @@ def _check_scope_vs_cert(
                 )
             )
 
-    if cert_kind == "lp_farkas_exact" and code_family not in {"additive_stabilizer", "graph_state"}:
-        diagnostics.append(
-            Diagnostic(
-                display_path,
-                entry_ptr + "/scope/code_family",
-                "nonexistence_family_mismatch",
-                "lp_farkas_exact requires scope.code_family in {'additive_stabilizer', 'graph_state'}",
+    if cert_kind == "lp_farkas_exact":
+        lp_profile = (cert.get("lp_farkas") or {}).get("encoding_profile")
+        if lp_profile == lp_bounds.GENERAL_PROFILE:
+            if code_family not in FAMILY_ANCESTORS:
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        entry_ptr + "/scope/code_family",
+                        "nonexistence_family_mismatch",
+                        f"{lp_bounds.GENERAL_PROFILE} requires a valid scope.code_family, got {code_family!r}",
+                    )
+                )
+            elif code_family == "graph_state" and cert_params.get("k") != 0:
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        entry_ptr + "/scope/code_family",
+                        "graph_state_nonzero_k",
+                        "scope.code_family='graph_state' requires k == 0",
+                    )
+                )
+        elif code_family not in {"additive_stabilizer", "graph_state"}:
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    entry_ptr + "/scope/code_family",
+                    "nonexistence_family_mismatch",
+                    "lp_farkas_exact selfdual profile requires scope.code_family in {'additive_stabilizer', 'graph_state'}",
+                )
             )
-        )
 
     nonex = cert.get("nonexistence_unsat")
     if isinstance(nonex, dict) and isinstance(code_family, str):
@@ -1319,9 +1389,7 @@ def validate_cell_semantics(
                     entry_ptr=entry_ptr,
                     value_ptr=entry_ptr + "/value",
                     require_certificates=require_certificates,
-                    active_lower_value=(
-                        certified["d_lower"].get("value") if isinstance(certified.get("d_lower"), dict) else None
-                    ),
+                    active_lower_value=lean_l3.regenerated_replay_lower_value(cell),
                 )
             )
         cert_kind = cert_ptr.get("certificate_kind")

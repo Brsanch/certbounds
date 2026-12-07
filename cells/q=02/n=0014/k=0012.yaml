@@ -49,3 +49,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 2 for [[14, 12]]_2 as stated in arXiv:quant-ph/9608006;
         not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:f7704215e3c6b267dd221ac7d09d49fe1bf6e7de1edd759d35f52c360673dc2f
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq_linear_stabilizer [[14, 12, >=2]]_2 stabilizer witness (arXiv:quant-ph/9608006
+        Theorem 6) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation
+        (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 1.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:f7704215e3c6b267dd221ac7d09d49fe1bf6e7de1edd759d35f52c360673dc2f
+      lrat_sha256: sha256:aed5bfc01bd685f633752c17782219ade1ce77e5dd761c700182b6078f4d9fcc
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:5caffa27b656003ec579fb7e07804206ec25f7e47ffbd314753a750a7541ac2c
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=14, K=2^12, d>=3))_2
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 2.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:5caffa27b656003ec579fb7e07804206ec25f7e47ffbd314753a750a7541ac2c
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

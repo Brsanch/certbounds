@@ -31,23 +31,46 @@ certified:
         role: system
     verified_at: '2026-12-04T00:00:00Z'
   d_upper:
-    value: 11
-    trust_level: L3
-    verification_id: lean:CertBounds.Cells.q3_n28_k7_d_upper
+    value: 10
+    trust_level: L2
+    verification_id: sha256:ce397209a6a8c555aded41e6da9b612e197a89bec46cf4a97d5689d8cc15be2d
     scope:
-      code_family: additive_stabilizer
+      code_family: general_quantum
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
-        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[28, 7]]_3 gives d <= 11.
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=28, K=3^7, d>=11))_3
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 10.
     certificate:
-      certificate_kind: closed_form_bound
-      bound_formula: quantum_singleton
-      lean_decl: CertBounds.Cells.q3_n28_k7_d_upper
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:ce397209a6a8c555aded41e6da9b612e197a89bec46cf4a97d5689d8cc15be2d
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
+      - name: CertBounds lp_farkas_exact checker
         role: system
-    verified_at: '2026-12-04T23:00:00Z'
-history: []
+    verified_at: '2026-12-06T00:00:00Z'
+history:
+  - direction: upper
+    superseded_at: '2026-12-06T00:00:00Z'
+    bound:
+      value: 11
+      trust_level: L3
+      verification_id: lean:CertBounds.Cells.q3_n28_k7_d_upper
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+          codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[28, 7]]_3 gives d
+          <= 11.
+      certificate:
+        certificate_kind: closed_form_bound
+        bound_formula: quantum_singleton
+        lean_decl: CertBounds.Cells.q3_n28_k7_d_upper
+      credits:
+        verification:
+        - name: CertBounds L3 Lean comparator
+          role: system
+      verified_at: '2026-12-04T23:00:00Z'
 disputes: []

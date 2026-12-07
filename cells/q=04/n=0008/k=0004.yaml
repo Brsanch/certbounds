@@ -38,27 +38,25 @@ claimed:
         arXiv:1502.05267; not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 2
-    trust_level: L3
-    verification_id: lean:CertBounds.Replay.q4_n8_k4_d_lower
+    value: 3
+    trust_level: L2
+    verification_id: sha256:2f197a902832c14d5db80fd0441f288f8075db55f614095b633a3c4fda8a5827
     scope:
-      code_family: additive_stabilizer
-      distance_mode: degenerate
+      code_family: fq2_hermitian
+      distance_mode: pure
       assumptions: []
-      proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 2 for [[8, 4]]_4 (CertBounds.Spec.LowerBound
-        2 2 8 4 2: there is an additive stabilizer code where every element of N(S) \ S has weight >=
-        2), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in lengthening
-        q4-n7-k4 -> q4-n8-k4 (5 recorded steps in all), starting from the Lean seed q4-n9-k1; each step
-        applies a kernel-checked rule lemma; standard axioms only.'
+      proves: Explicit pure fq2_hermitian [[8, 4, >=3]]_4 stabilizer witness (arXiv:1502.05267 Theorem 13)
+        checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2)
+        proving no nonzero operator in N(S) has weight <= 2.
     certificate:
-      certificate_kind: lean_theorem
-      lean_decl: CertBounds.Replay.q4_n8_k4_d_lower
-      lean_commit: 24f0ea354e3de7c53a8aa985289b7b4140b19d9f
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:2f197a902832c14d5db80fd0441f288f8075db55f614095b633a3c4fda8a5827
+      lrat_sha256: sha256:405da492015ca3911f579cf9ae43d8877dee44fba7f38cac6c0fee83c0965aca
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
+      - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-04T23:00:00Z'
+    verified_at: '2026-12-07T00:00:00Z'
   d_upper:
     value: 3
     trust_level: L3
@@ -104,4 +102,28 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-03T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-07T00:00:00Z'
+  bound:
+    value: 2
+    trust_level: L3
+    verification_id: lean:CertBounds.Replay.q4_n8_k4_d_lower
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 2 for [[8, 4]]_4 (CertBounds.Spec.LowerBound
+        2 2 8 4 2: there is an additive stabilizer code where every element of N(S) \ S has weight >=
+        2), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in lengthening
+        q4-n7-k4 -> q4-n8-k4 (5 recorded steps in all), starting from the Lean seed q4-n9-k1; each step
+        applies a kernel-checked rule lemma; standard axioms only.'
+    certificate:
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Replay.q4_n8_k4_d_lower
+      lean_commit: 24f0ea354e3de7c53a8aa985289b7b4140b19d9f
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
 disputes: []

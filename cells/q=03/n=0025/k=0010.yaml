@@ -29,7 +29,7 @@ certified:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-07T00:00:00Z'
   d_upper:
     value: 8
     trust_level: L3
@@ -38,8 +38,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
-        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[25, 10]]_3 gives d <= 8.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[25, 10]]_3 gives
+        d <= 8.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton

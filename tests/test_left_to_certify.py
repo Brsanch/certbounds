@@ -213,14 +213,12 @@ def test_empty_slot_server_drawer_includes_status_and_computations():
     from certbounds.site.data import summarize_cell
 
     dataset = load_site_dataset(ROOT)
-    # Every remaining unpopulated open_gap slot in the registry has d_lower >= 2 from
-    # literature propagation alongside a computed quantum Singleton ceiling; exercise the
-    # trivial d >= 1 computed floor on an empty synthetic slot as well.
-    empty = [s for s in dataset.left_to_certify.values()
-             if s.cell_id not in dataset.cells_by_id and s.problem_status == "open_gap"]
-    assert empty and not [s for s in empty if s.d_lower.basis == "trivial d >= 1"]
+    # All 1,485 live n <= 30 slots now carry certified records; exercise the empty-slot
+    # server drawer on synthetic unpopulated slots (both trivial d >= 1 floor and literature
+    # propagation + computed quantum Singleton ceiling).
+    assert len(dataset.cells_by_id) == 1485
     trivial = compute_left_to_certify({}, [], q_values=(2,), n_max=5)["q2-n5-k1"]
-    singleton = next(s for s in empty if s.d_upper.basis == "quantum Singleton")
+    singleton = compute_left_to_certify(record(n=6, k=1, q=2, lower=2), [], q_values=(2,), n_max=8)["q2-n7-k1"]
     for slot, computed in ((trivial, "trivial d &gt;= 1"), (singleton, "quantum Singleton")):
         cell = summarize_cell(slot.q, slot.n, slot.k, None)
         html = render_cell_drawer_section(cell, linked_claims=(), base="../", problem=slot)
@@ -236,13 +234,13 @@ def test_browser_filters_and_empty_drawer(tmp_path):
     dataset = load_site_dataset(ROOT)
     grid = build_grid_feed(dataset, 4)
     records = build_records_feed(dataset, 4)["records"]
-    # Real entries exercise empty slots and source-list suppression on a record; the
-    # drawer joins the grid shard with the records feed (api/records-q4.json).
-    # Literature import (/tmp/cblit/CONTRACT.md, cell rules) created a record at q4-n4-k2, so
-    # the empty slot is the first q4 grid cell without a record.
-    empty_id = next(c["cell_id"] for c in grid["cells"] if not c["has_record"])
-    payload = {"cells": [next(c for c in grid["cells"] if c["cell_id"] == cid)
-                         for cid in (empty_id, "q4-n11-k3")],
+    assert all(c["has_record"] for c in grid["cells"])
+    # Exercise both an unpopulated slot from an empty dataset and source-list suppression on q4-n11-k3.
+    empty_root = tmp_path / "empty_repo"
+    (empty_root / "cells").mkdir(parents=True)
+    (empty_root / "claims").mkdir(parents=True)
+    empty_entry = build_grid_feed(load_site_dataset(empty_root), 4)["cells"][0]
+    payload = {"cells": [empty_entry, next(c for c in grid["cells"] if c["cell_id"] == "q4-n11-k3")],
                "records": {"q4-n11-k3": records["q4-n11-k3"]}}
     assert not payload["cells"][0]["has_record"] and "record" not in payload["cells"][1]
     payload_path = tmp_path / "grid.json"
@@ -357,16 +355,18 @@ def test_q3_literature_closure_and_singleton_tie_break():
         (8, 2), (9, 2), (10, 3), (10, 4), (11, 4), (11, 5),
         (12, 3), (13, 2),
     )
-    tighter_literature_upper = {
-        (9, 3): (3, "closed_literature_needs_result"),
-        (12, 4): (4, "closed_literature_needs_result"),
+    tighter_lp_upper = {
+        (9, 3): (3, "exact_certified"),
+        (12, 4): (4, "exact_certified"),
         (13, 3): (5, "certified"),
         (14, 2): (6, "certified"),
     }
-    for (n, k), (value, status) in tighter_literature_upper.items():
+    for (n, k), (value, status) in tighter_lp_upper.items():
         slot = dataset.left_to_certify[f"q3-n{n}-k{k}"]
         assert value < (n - k) // 2 + 1, slot.cell_id
-        assert (slot.d_upper.value, slot.d_upper.kind, slot.d_upper.basis) == (value, "literature", "original paper")
+        assert (slot.d_upper.value, slot.d_upper.kind, slot.d_upper.basis) == (
+            value, "certified", "L2 lp_farkas_exact"
+        )
         assert slot.problem_status == status, slot.cell_id
     for n, k in singleton_ties:
         cid = f"q3-n{n}-k{k}"
@@ -560,55 +560,56 @@ def test_registry_status_counts_and_lower_kinds():
     dataset = load_site_dataset(ROOT)
     slots = dataset.left_to_certify
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
-    # Post literature import (/tmp/cblit/CONTRACT.md): L0 literature never counts as certified,
-    # so exact_certified is unchanged from df2f7c3 (70/86/105); the other statuses follow the
-    # displayed best bounds.
-    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 70, 3: 86, 4: 105}
+    # Post Batch 1 (stabilizer/LRAT anchors + propagation fixpoint) and Batch 2 (general LP Farkas duals):
+    # all 1,485 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
+    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 311, 3: 208, 4: 216}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
-        2: {"exact_certified": 70, "certified": 147, "closed_literature_needs_result": 265, "open_gap": 13},
-        3: {"exact_certified": 86, "certified": 265, "closed_literature_needs_result": 90, "open_gap": 54},
+        2: {
+            "exact_certified": 311,
+            "certified": 160,
+            "closed_literature_needs_result": 24,
+        },
+        3: {
+            "exact_certified": 208,
+            "certified": 281,
+            "closed_literature_needs_result": 6,
+        },
         4: {
-            "exact_certified": 105,
-            "certified": 294,
-            "closed_literature_needs_result": 88,
-            "closed_computed_needs_result": 1,
-            "open_gap": 7,
+            "exact_certified": 216,
+            "certified": 276,
+            "closed_literature_needs_result": 3,
         },
     }
-    assert slots["q3-n10-k2"].problem_status == "closed_literature_needs_result"
-    # q4-n10-k5 >= 3 by lengthening certified q4-n9-k5 (L3 3-3) beats the equal-value literature 3
-    # (computed > literature on ties), keeping q4-n10-k5 at L3 3^c-3 (closed_computed_needs_result).
-    assert [(s.cell_id, s.d_lower.value) for s in slots.values()
-            if s.d_lower.kind == "computed" and s.d_lower.value > 1] == [("q4-n10-k5", 3)]
+    assert slots["q3-n10-k2"].problem_status == "exact_certified"
+    assert slots["q3-n11-k2"].problem_status == "closed_literature_needs_result"
+    # Propagation backfill is at fixpoint, so no unrecorded computed d_lower > 1 remains;
+    # q4-n10-k5 is now exact_certified (certified L2 propagation_step d_lower = 3 + L3 d_upper = 3).
+    assert [
+        (s.cell_id, s.d_lower.value)
+        for s in slots.values()
+        if s.d_lower.kind == "computed" and s.d_lower.value > 1
+    ] == []
     n10k5 = slots["q4-n10-k5"]
     assert (n10k5.d_lower.value, n10k5.d_lower.kind, n10k5.d_lower.basis) == (
-        3, "computed", "propagation lengthening from q4-n9-k5")
-    assert n10k5.problem_status == "closed_computed_needs_result"
-    # q=2, n=26..30, k=24..28 beyond CRSS Table III's printed k <= 23 columns are all closed in literature.
+        3, "certified", "L2 propagation_step"
+    )
+    assert n10k5.problem_status == "exact_certified"
+    # q=2, n=26..30, k=24..28 beyond Table III's printed k <= 23 columns now have both d_lower and
+    # d_upper machine-certified (d = 1 for odd n, k = n - 2; d = 2 otherwise), closing as exact_certified.
     for n in range(26, 31):
         for k in range(24, n - 1):
             cid = f"q2-n{n}-k{k}"
             slot = slots[cid]
-            assert slot.problem_status == "closed_literature_needs_result", cid
-            if n % 2 == 1 and k == n - 2:
-                assert (slot.d_lower.value, slot.d_lower.kind) == (1, "computed"), cid
-                assert (slot.d_upper.value, slot.d_upper.kind) == (1, "literature"), cid
-            elif n - k <= 3:
-                assert (slot.d_lower.value, slot.d_lower.kind) == (2, "literature"), cid
-                assert (slot.d_upper.value, slot.d_upper.kind) == (2, "computed"), cid
-            else:
-                assert (slot.d_lower.value, slot.d_lower.kind) == (2, "literature"), cid
-                assert (slot.d_upper.value, slot.d_upper.kind) == (2, "literature"), cid
-    # 1^lit no longer shadows the trivial 1^c on the lower side. Literature import
-    # (/tmp/cblit/CONTRACT.md): several former open-gap examples now have a literature
-    # lower > 1, or close against a literature upper of 1. The cells that still show
-    # the trivial lower keep it; those close in literature against an upper of 1.
-    # No displayed literature lower of 1 remains.
+            expected_d = 1 if (n % 2 == 1 and k == n - 2) else 2
+            assert slot.problem_status == "exact_certified", cid
+            assert (slot.d_lower.value, slot.d_lower.kind) == (expected_d, "certified"), cid
+            assert (slot.d_upper.value, slot.d_upper.kind) == (expected_d, "certified"), cid
     tie_cells = ("q2-n3-k1 q2-n5-k3 q2-n7-k5".split())
     for cid in tie_cells:
         assert (slots[cid].d_lower.value, slots[cid].d_lower.kind, slots[cid].d_lower.basis) == (
-            1, "computed", "trivial d >= 1"), cid
+            1, "certified", "L2 stabilizer_and_lrat"
+        ), cid
         assert slots[cid].d_upper is not None
-        assert (slots[cid].d_upper.value, slots[cid].d_upper.kind) == (1, "literature"), cid
-        assert slots[cid].problem_status == "closed_literature_needs_result", cid
+        assert (slots[cid].d_upper.value, slots[cid].d_upper.kind) == (1, "certified"), cid
+        assert slots[cid].problem_status == "exact_certified", cid
     assert not [s.cell_id for s in slots.values() if s.d_lower.kind == "literature" and s.d_lower.value == 1]

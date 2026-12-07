@@ -1,0 +1,82 @@
+{
+  "cert_schema_version": "1.2",
+  "certificate_kind": "stabilizer_and_lrat",
+  "field_spec": {
+    "p": 2,
+    "m": 2,
+    "modulus_poly": [
+      1,
+      1,
+      1
+    ],
+    "element_encoding": "base_p_le"
+  },
+  "parameters": {
+    "q": 4,
+    "n": 14,
+    "k": 8,
+    "distance_mode": "pure",
+    "d_target": 4
+  },
+  "stabilizer": {
+    "linearity": "fq2_hermitian",
+    "hermitian_fq2_generators": [
+      [
+        4,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        4,
+        2,
+        1,
+        1,
+        4,
+        2,
+        4
+      ],
+      [
+        0,
+        2,
+        4,
+        6,
+        4,
+        10,
+        6,
+        15,
+        3,
+        9,
+        10,
+        10,
+        11,
+        1
+      ],
+      [
+        0,
+        2,
+        8,
+        10,
+        3,
+        4,
+        7,
+        11,
+        11,
+        13,
+        8,
+        2,
+        13,
+        13
+      ]
+    ]
+  },
+  "distance_unsat": {
+    "encoder_version": "qecc-dist-cnf-v1.2",
+    "proof_format": "lrat_binary",
+    "expected_cnf_sha256": "sha256:a68f1d205c81a6552b874ecded1d410ddacbe00897992149cd93f44313ccd4b8",
+    "expected_num_vars": 358,
+    "expected_num_clauses": 1207,
+    "lrat_sha256": "sha256:6af815851b257589b4da5dfd9d155b8a5171124d836d8a802de2b3fc67f25d07"
+  }
+}

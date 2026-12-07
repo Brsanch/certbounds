@@ -38,6 +38,50 @@ claimed:
         arXiv:1907.07733; not certified (L0, not rechecked).
 certified:
   d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: prop:subcode-q3-n28-k9-to-q3-n28-k8
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q3-n28-k9 yields degenerate
+        fq_linear_stabilizer [[28, 8, >=4]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q3-n28-k9
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 10
+    trust_level: L2
+    verification_id: sha256:766543b2e6947b463847e8258a0a899d88a720c1c6234ed2b40573c7035386b6
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=28, K=3^8,
+        d>=11))_3 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
+        certifying d_upper = 10.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:766543b2e6947b463847e8258a0a899d88a720c1c6234ed2b40573c7035386b6
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-07T00:00:00Z'
+  bound:
     value: 3
     trust_level: L2
     verification_id: prop:dsum-q3-n7-k2-and-q3-n21-k6-to-q3-n28-k8
@@ -60,7 +104,9 @@ certified:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-04T00:00:00Z'
-  d_upper:
+- direction: upper
+  superseded_at: '2026-12-06T00:00:00Z'
+  bound:
     value: 11
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q3_n28_k8_d_upper
@@ -80,5 +126,4 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
 disputes: []

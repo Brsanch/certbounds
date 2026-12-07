@@ -84,11 +84,15 @@ def test_lower_witness_obligation_is_collected_and_cells_module_unchanged() -> N
         "CertBounds.Pure.PureLowerBound 2 2 11 3 5",
     ) in got
     active = [g for g in got if g[1] == "/certified/d_lower"]
-    # 70 q = 4 replay nodes (q4-n8-k5 added in CB-18; q4-n9-k5, q4-n8-k6, q4-n9-k6, q4-n11-k7 and
-    # q4-n17-k0 in CB-19) plus the 268 nodes of the qubit replay (7 seeds + 261 derived).
-    assert len([g for g in active if g[0].startswith("q4-")]) == 70
-    assert len([g for g in active if g[0].startswith("q2-")]) == 268
-    assert len(active) == 338
+    hist_l3 = [g for g in got if g[1].startswith("/history/")]
+    # Every L3 lower declaration remains accounted for across active + superseded history:
+    # 55 active + 17 history = 72 on q = 4, and 26 active + 242 history = 268 on q = 2.
+    assert len([g for g in active if g[0].startswith("q4-")]) == 55
+    assert len([g for g in active if g[0].startswith("q2-")]) == 26
+    assert len(active) == 81
+    assert len([g for g in hist_l3 if g[0].startswith("q4-")]) == 17
+    assert len([g for g in hist_l3 if g[0].startswith("q2-")]) == 242
+    assert len(got) == 340
     rendered = lean_l3.render_cells_module(obligations)
     assert (REPO_ROOT / lean_l3.CELLS_MODULE_REL).read_text(encoding="utf-8") == rendered
     assert DECL not in rendered
@@ -164,10 +168,10 @@ def test_lower_witness_nonstandard_axiom_rejected(
 
 
 def _k0_cell(mode: str, decl: str) -> dict[str, Any]:
-    """Real pure k = 0 cell q4-n6-k0 (L2 subcode) rewritten as an L3 lean_theorem record."""
+    """Pure k = 0 cell q4-n6-k0 rewritten as an L3 lean_theorem record at value 2."""
     cell = yaml.safe_load((REPO_ROOT / "cells/q=04/n=0006/k=0000.yaml").read_text(encoding="utf-8"))
-    old = copy.deepcopy(cell["certified"]["d_lower"])
     lower = cell["certified"]["d_lower"]
+    lower["value"] = 2
     lower["trust_level"] = "L3"
     lower["verification_id"] = f"lean:{decl}"
     lower["certificate"] = {
@@ -175,11 +179,10 @@ def _k0_cell(mode: str, decl: str) -> dict[str, Any]:
         "lean_decl": decl,
         "lean_commit": "0" * 40,
     }
+    lower["scope"]["code_family"] = "fq_linear_stabilizer"
     lower["scope"]["distance_mode"] = mode
     lower["credits"] = {"verification": [{"name": "CertBounds L3 Lean comparator", "role": "system"}]}
-    cell["history"] = [
-        {"direction": "lower", "superseded_at": "2026-12-04T00:00:00Z", "bound": old}
-    ]
+    cell["history"] = []
     return cell
 
 
@@ -347,12 +350,13 @@ def test_superseded_history_l3_uses_its_own_statement() -> None:
     obligations, errors = lean_l3.collect_cell_obligations(REPO_ROOT)
     assert errors == []
     hist = [o for o in obligations if o["pointer"].startswith("/history/") and o["direction"] == "lower"]
-    assert sorted((o["cell_id"], o["lean_decl"], o["statement"], o["value"]) for o in hist) == [
-        ("q4-n11-k3", SUPERSEDED_DECL, SUPERSEDED_STMT, 5),
-        # Superseded L3 d >= 2 replay record: the regenerated replay export now states the
-        # active value 3, which implies the recorded d >= 2.
-        ("q4-n9-k4", REPLAY_DECL, REPLAY_STMT, 2),
-    ]
+    tuples = {(o["cell_id"], o["lean_decl"], o["statement"], o["value"]) for o in hist}
+    assert ("q4-n11-k3", SUPERSEDED_DECL, SUPERSEDED_STMT, 5) in tuples
+    # Superseded L3 d >= 2 replay record where active bound is still L3 LinearReplay at d = 3:
+    assert ("q4-n9-k4", REPLAY_DECL, REPLAY_STMT, 2) in tuples
+    # Superseded L3 d >= 2 replay record where active bound is now strictly larger L2 at d = 3:
+    assert ("q4-n5-k0", "CertBounds.LinearReplay.q4_n5_k0_f4_linear", "CertBounds.F4Linear.LinearPureLowerBound 5 0 2", 2) in tuples
+    assert len(hist) == 259
 
 
 def _replay_obligation(
@@ -430,4 +434,24 @@ def test_superseded_replay_requires_matching_report_statement(
     history = next(h["bound"] for h in cell["history"] if h["bound"]["certificate"].get("lean_decl") == REPLAY_DECL)
     history["value"] = value
     history["scope"]["distance_mode"] = mode
+    assert "l3_comparator_not_passed" in _codes(cell, schema_bundle)
+
+
+def test_superseded_replay_by_l2_uses_own_bound_value(
+    schema_bundle: SchemaBundle, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """When an L3 replay bound is superseded by an L2 bound, check history at its own value."""
+    cell = yaml.safe_load((REPO_ROOT / "cells/q=04/n=0005/k=0000.yaml").read_text(encoding="utf-8"))
+    assert cell["certified"]["d_lower"]["trust_level"] == "L2"
+    assert cell["certified"]["d_lower"]["value"] == 3
+    assert lean_l3.regenerated_replay_lower_value(cell) is None
+    report = _report(tmp_path, [
+        ("CertBounds.LinearReplay.q4_n5_k0_f4_linear", "CertBounds.F4Linear.LinearPureLowerBound 5 0 2", "ok"),
+        ("CertBounds.Cells.q4_n5_k0_d_upper", "CertBounds.Pure.PureUpperBound 2 2 5 3", "ok"),
+    ])
+    monkeypatch.setenv(lean_l3.REPORT_ENV, str(report))
+    assert _codes(cell, schema_bundle) == set()
+
+    # Mutant: altering the historical L3 value in history must fail closed against the report.
+    cell["history"][-1]["bound"]["value"] = 3
     assert "l3_comparator_not_passed" in _codes(cell, schema_bundle)

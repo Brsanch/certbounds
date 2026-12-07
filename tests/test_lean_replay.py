@@ -89,9 +89,9 @@ def test_k0_targets_are_replayed_with_pure_statement() -> None:
 
 def test_replay_rejects_wrong_recorded_distance() -> None:
     cells = _cells()
-    cells["q4-n6-k0"]["certified"]["d_lower"]["value"] = 3
+    cells["q4-n8-k0"]["certified"]["d_lower"]["value"] = 5
     problems = _check(_graph(), cells)
-    assert any("q4-n6-k0" in p and "distance" in p for p in problems)
+    assert any("q4-n8-k0" in p and "distance" in p for p in problems)
 
 
 def test_replay_rejects_recorded_parent_mismatch() -> None:
@@ -214,9 +214,9 @@ def test_derived_l3_replay_decl_must_name_its_own_cell() -> None:
 
 def test_history_propagation_step_is_used_after_promotion() -> None:
     cells = _cells()
-    cell = copy.deepcopy(cells["q4-n6-k0"])
+    cell = copy.deepcopy(cells["q4-n8-k0"])
     assert cell["certified"]["d_lower"]["certificate"]["certificate_kind"] == "lean_theorem"
-    assert lean_replay.recorded_lower_chain_step(cell) == ("subcode", "q4-n6-k1")
+    assert lean_replay.recorded_lower_chain_step(cell) == ("subcode", "q4-n8-k1")
 
 
 def _loaded_cells() -> dict[str, tuple[str, dict[str, Any]]]:
@@ -267,3 +267,43 @@ def test_replay_gate_hook_reports_derived_l3_with_l2_ancestors() -> None:
     messages = [d.message for d in lean_replay.replay_diagnostics(REPO_ROOT, cells)]
     assert any("q4-n11-k1" in m and "not an L3" in m for m in messages)
     assert any("q4-n11-k2" in m and "not an L3" in m for m in messages)
+
+
+def test_superseded_l3_replay_by_strictly_larger_l2_passes_and_mutants_fail() -> None:
+    cells = _loaded_cells()
+    # Live registry exercises both superseded leaves (q4-n5-k0: L3 d=2 -> L2 d=3) and superseded
+    # ancestors (q4-n5-k1: L3 d=2 -> L2 d=3 while child q4-n4-k1 stays active L3 d=2).
+    assert cells["q4-n5-k0"][1]["certified"]["d_lower"]["trust_level"] == "L2"
+    assert cells["q4-n5-k0"][1]["certified"]["d_lower"]["value"] == 3
+    assert cells["q4-n4-k1"][1]["certified"]["d_lower"]["trust_level"] == "L3"
+    assert lean_replay.replay_diagnostics(REPO_ROOT, cells) == []
+
+    # Mutant 1: non-strictly-larger L2 override (d=2 replacing L3 d=2) must fail closed.
+    bad_equal = copy.deepcopy(cells)
+    bad_equal["q4-n5-k0"][1]["certified"]["d_lower"]["value"] = 2
+    msgs_eq = [d.message for d in lean_replay.replay_diagnostics(REPO_ROOT, bad_equal)]
+    assert any("q4-n5-k0" in m and "strictly larger" in m for m in msgs_eq)
+
+    # Mutant 2: corrupted historical propagation step below superseded L3 must fail closed.
+    bad_step = copy.deepcopy(cells)
+    bad_step["q4-n5-k0"][1]["history"][0]["bound"]["certificate"]["propagation"]["parent_cell_id"] = "q4-n4-k0"
+    msgs_step = [d.message for d in lean_replay.replay_diagnostics(REPO_ROOT, bad_step)]
+    assert any("q4-n5-k0" in m and "recorded step" in m for m in msgs_step)
+
+    # Mutant 3: missing historical propagation step below superseded derived L3 must fail closed.
+    bad_missing = copy.deepcopy(cells)
+    bad_missing["q4-n5-k0"][1]["history"].pop(0)
+    msgs_missing = [d.message for d in lean_replay.replay_diagnostics(REPO_ROOT, bad_missing)]
+    assert any("q4-n5-k0" in m and "no lower propagation step" in m for m in msgs_missing)
+
+    # Mutant 4: corrupted historical L3 distance in history must fail closed.
+    bad_dist = copy.deepcopy(cells)
+    bad_dist["q4-n5-k0"][1]["history"][-1]["bound"]["value"] = 1
+    msgs_dist = [d.message for d in lean_replay.replay_diagnostics(REPO_ROOT, bad_dist)]
+    assert any("q4-n5-k0" in m and "distance" in m for m in msgs_dist)
+
+    # Mutant 5: mismatched lean_decl on superseded L3 entry in history must fail closed.
+    bad_decl = copy.deepcopy(cells)
+    bad_decl["q4-n5-k0"][1]["history"][-1]["bound"]["certificate"]["lean_decl"] = "CertBounds.Replay.q4_n4_k0_d_lower"
+    msgs_decl = [d.message for d in lean_replay.replay_diagnostics(REPO_ROOT, bad_decl)]
+    assert any("q4-n5-k0" in m and "does not name this cell's replay theorem" in m for m in msgs_decl)

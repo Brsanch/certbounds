@@ -8,28 +8,25 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 2
+    value: 3
     trust_level: L2
-    verification_id: prop:dsum-q3-n5-k2-and-q3-n6-k4-to-q3-n11-k6
+    verification_id: sha256:382dbb371ea221d632001b929d20fa82dca36a086007c7a7fdf61f454bd45f39
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q3-n5-k2 and q3-n6-k4
-        (stabilizers on disjoint coordinate blocks) yields degenerate fq_linear_stabilizer [[11, 6, >=2]]_3;
-        checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Explicit pure fq_linear_stabilizer [[11, 6, >=3]]_3 stabilizer witness (skew 2-plane partial
+        spread in F_3^5) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT
+        refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 2.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: direct_sum
-        direction: lower
-        parent_cell_id: q3-n5-k2
-        second_parent_cell_id: q3-n6-k4
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:382dbb371ea221d632001b929d20fa82dca36a086007c7a7fdf61f454bd45f39
+      lrat_sha256: sha256:b8d6cf81149d002fb5bf7f12b82d05efc9d2d1af2cb1d95f1bee4b539ac7e0d0
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-07T00:00:00Z'
   d_upper:
     value: 3
     trust_level: L3
@@ -49,5 +46,30 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-07T00:00:00Z'
+    bound:
+      value: 2
+      trust_level: L2
+      verification_id: prop:dsum-q3-n5-k2-and-q3-n6-k4-to-q3-n11-k6
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified direct_sum (lower) propagation from CI-certified premise cells q3-n5-k2 and q3-n6-k4
+          (stabilizers on disjoint coordinate blocks) yields degenerate fq_linear_stabilizer [[11, 6, >=2]]_3;
+          checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: direct_sum
+          direction: lower
+          parent_cell_id: q3-n5-k2
+          second_parent_cell_id: q3-n6-k4
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-04T00:00:00Z'
 disputes: []

@@ -61,3 +61,47 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 3 for [[30, 23]]_2 as stated in arXiv:quant-ph/9608006;
         not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:86308eb238a0202df7fe12df57d92b1ef239503a22b92411049565213a0d359f
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq_linear_stabilizer [[30, 23, >=3]]_2 stabilizer witness (arXiv:0901.1968 Theorem
+        1 (PG(6, 2) disjoint syndrome lines)) checked by stabilizer tableau validation and a cake_lpr-verified
+        binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight
+        <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:86308eb238a0202df7fe12df57d92b1ef239503a22b92411049565213a0d359f
+      lrat_sha256: sha256:f7eb3ff593380bb89f57652681201c60af2e2f32dc00ab3d1c96beff0539c082
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:0f52064321e4f06e5a4b754ac40b7045553405299a057c15527b89d3b96bfa74
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=30, K=2^23, d>=4))_2
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 3.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:0f52064321e4f06e5a4b754ac40b7045553405299a057c15527b89d3b96bfa74
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

@@ -51,47 +51,47 @@ claimed:
         not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 2
-    trust_level: L3
-    verification_id: lean:CertBounds.Replay.q2_n26_k11_d_lower
+    value: 4
+    trust_level: L2
+    verification_id: prop:subcode-q2-n26-k12-to-q2-n26-k11
     scope:
-      code_family: additive_stabilizer
+      code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 2 for [[26, 11]]_2 (CertBounds.Spec.LowerBound
-        2 1 26 11 2: there is an additive stabilizer code where every element of N(S) \ S has weight >=
-        2), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
-        q2-n4-k2 + q2-n22-k9 -> q2-n26-k11 (5 recorded steps in all), starting from the Lean seeds q2-n4-k2,
-        q2-n2-k0, q2-n8-k3; each step applies a kernel-checked rule lemma; standard axioms only.'
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q2-n26-k12 yields degenerate
+        fq_linear_stabilizer [[26, 11, >=4]]_2; checked by the CertBounds propagation validator (spec
+        4.1.2).
     certificate:
-      certificate_kind: lean_theorem
-      lean_decl: CertBounds.Replay.q2_n26_k11_d_lower
-      lean_commit: 042542c1300f3f2550013bd481277282af64dc11
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q2-n26-k12
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
+      - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-04T23:00:00Z'
+    verified_at: '2026-12-07T00:00:00Z'
   d_upper:
-    value: 8
-    trust_level: L3
-    verification_id: lean:CertBounds.Cells.q2_n26_k11_d_upper
+    value: 6
+    trust_level: L2
+    verification_id: sha256:31e3ffa26751f3ec8e045e427943e4c62eeb9025663da7fcbe18ae6aafb309b4
     scope:
-      code_family: additive_stabilizer
+      code_family: general_quantum
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
-        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[26, 11]]_2 gives
-        d <= 8.
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=26, K=2^11,
+        d>=7))_2 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
+        certifying d_upper = 6.
     certificate:
-      certificate_kind: closed_form_bound
-      bound_formula: quantum_singleton
-      lean_decl: CertBounds.Cells.q2_n26_k11_d_upper
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:31e3ffa26751f3ec8e045e427943e4c62eeb9025663da7fcbe18ae6aafb309b4
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
+      - name: CertBounds lp_farkas_exact checker
         role: system
-    verified_at: '2026-12-04T23:00:00Z'
+    verified_at: '2026-12-06T00:00:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-04T23:00:00Z'
@@ -118,4 +118,50 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-04T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-07T00:00:00Z'
+  bound:
+    value: 2
+    trust_level: L3
+    verification_id: lean:CertBounds.Replay.q2_n26_k11_d_lower
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 2 for [[26, 11]]_2 (CertBounds.Spec.LowerBound
+        2 1 26 11 2: there is an additive stabilizer code where every element of N(S) \ S has weight >=
+        2), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
+        q2-n4-k2 + q2-n22-k9 -> q2-n26-k11 (5 recorded steps in all), starting from the Lean seeds q2-n4-k2,
+        q2-n2-k0, q2-n8-k3; each step applies a kernel-checked rule lemma; standard axioms only.'
+    certificate:
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Replay.q2_n26_k11_d_lower
+      lean_commit: 042542c1300f3f2550013bd481277282af64dc11
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-06T00:00:00Z'
+  bound:
+    value: 8
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q2_n26_k11_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[26, 11]]_2 gives
+        d <= 8.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q2_n26_k11_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
 disputes: []

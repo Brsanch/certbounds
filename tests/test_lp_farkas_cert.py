@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from certbounds.lp_bounds import GENERAL_PROFILE, build_general_rows, rows_sha256
 from certbounds.lrat import verify_certificate_math
 from certbounds.policy import lint_markdown_text, load_venue_hashes
 from certbounds.schemas import validate_record_schema
@@ -18,6 +19,7 @@ from certbounds.semantics import (
     validate_claim_semantics,
 )
 from certbounds.site.render import _cert_kind_short
+from certbounds.stabilizer import default_field_spec
 
 from conftest import write_cert_artifact
 
@@ -253,11 +255,195 @@ def test_lp_can_supply_the_upper_part_of_a_two_sided_claim(
 
 
 def test_lp_design_policy_and_site_label(repo_root: Path) -> None:
-    path = repo_root / "docs" / "design" / "lp_farkas_selfdual_v1.md"
-    assert lint_markdown_text(
-        path.read_text(encoding="utf-8"), display_path=str(path), venue_hashes=load_venue_hashes(),
-    ) == []
+    for doc_name in ("lp_farkas_selfdual_v1.md", "lp_farkas_general_v1.md"):
+        path = repo_root / "docs" / "design" / doc_name
+        assert lint_markdown_text(
+            path.read_text(encoding="utf-8"), display_path=str(path), venue_hashes=load_venue_hashes(),
+        ) == []
     assert _cert_kind_short({"certificate_kind": "lp_farkas_exact"}) == "LP dual"
     assert 'if (kind === "lp_farkas_exact") return "LP dual";' in (
         repo_root / "site" / "assets" / "app.js"
     ).read_text(encoding="utf-8")
+
+
+def _make_general_cert(
+    q: int, n: int, k: int, d_target: int, y_eq: list[int], y_ub: list[int],
+) -> dict[str, Any]:
+    rows = build_general_rows(q, n, k, d_target)
+    return {
+        "cert_schema_version": "1.2",
+        "certificate_kind": "lp_farkas_exact",
+        "field_spec": default_field_spec(q),
+        "parameters": {
+            "q": q,
+            "n": n,
+            "k": k,
+            "distance_mode": "pure" if k == 0 else "degenerate",
+            "d_target": d_target,
+        },
+        "lp_farkas": {
+            "encoding_profile": GENERAL_PROFILE,
+            "rows_sha256": rows_sha256(rows),
+            "y_eq": [str(v) for v in y_eq],
+            "y_ub": [str(v) for v in y_ub],
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    "q,n,k,d_target,y_eq,y_ub",
+    [
+        (2, 1, 0, 2, [0, -1, 2, 0, 1], [0, 0]),
+        (2, 3, 1, 2, [-8, 1, 1], [0, 0, 2, 0, 0, 0]),
+        (
+            3, 14, 0, 8,
+            [-9699861132, -884, 0, 0, 0, 0, 0, 41452398, 11160261, 0, -1144, -162, -136, 4, 0, 17, 8, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 729, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        ),
+        (
+            4, 11, 1, 6,
+            [-113246208, 27, 33, 10, 6, 3, 1],
+            [0, 0, 0, 0, 0, 0, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        ),
+    ],
+)
+@pytest.mark.parametrize("family", ["general_quantum", "additive_stabilizer"])
+def test_general_lp_certificates_roundtrip_and_cell_scope_binding(
+    q: int,
+    n: int,
+    k: int,
+    d_target: int,
+    y_eq: list[int],
+    y_ub: list[int],
+    family: str,
+    schema_bundle,
+    tmp_path: Path,
+) -> None:
+    cert = _make_general_cert(q, n, k, d_target, y_eq, y_ub)
+    cert_root = tmp_path / "certificates"
+    artifact_id, path = write_cert_artifact(cert_root, cert)
+
+    assert validate_record_schema(cert, "certificate", str(path), schema_bundle) == []
+    assert validate_certificate_semantics(
+        cert, str(path), cert_path=path, expected_artifact_id=artifact_id,
+        cert_roots=[cert_root], repo_root=tmp_path, require_certificates=True,
+    ) == []
+    assert verify_certificate_math(cert, display_path=str(path)) == []
+
+    mode = "pure" if k == 0 else "degenerate"
+    cell = {
+        "schema_version": "1.2",
+        "record_type": "cell",
+        "cell_id": f"q{q}-n{n}-k{k}",
+        "parameters": {"q": q, "n": n, "k": k},
+        "default_family": "additive_stabilizer",
+        "certified": {
+            "d_upper": {
+                "value": d_target - 1,
+                "trust_level": "L2",
+                "verification_id": artifact_id,
+                "scope": {
+                    "code_family": family,
+                    "distance_mode": mode,
+                    "assumptions": [],
+                    "proves": f"No {mode} {family} ((n={n}, K={q}^{k}, d>={d_target}))_{q} code exists.",
+                },
+                "certificate": {"certificate_kind": "lp_farkas_exact", "artifact_id": artifact_id},
+                "credits": {"verification": [{"name": "Checker", "role": "system"}]},
+                "verified_at": "2026-12-06T00:00:00Z",
+            }
+        },
+        "history": [],
+        "disputes": [],
+    }
+    assert validate_record_schema(cell, "cell", "general-lp-cell.yaml", schema_bundle) == []
+    assert validate_cell_semantics(
+        cell, "general-lp-cell.yaml", schema_bundle, cert_roots=[cert_root],
+        repo_root=tmp_path, require_certificates=True,
+    ) == []
+
+
+def test_general_lp_mutations_fail_closed(schema_bundle, tmp_path: Path) -> None:
+    base_k1 = _make_general_cert(2, 3, 1, 2, [-8, 1, 1], [0, 0, 2, 0, 0, 0])
+    base_k0 = _make_general_cert(2, 1, 0, 2, [0, -1, 2, 0, 1], [0, 0])
+    base_q4 = _make_general_cert(
+        4, 11, 1, 6, [-113246208, 27, 33, 10, 6, 3, 1],
+        [0, 0, 0, 0, 0, 0, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    )
+
+    mutations: list[tuple[dict[str, Any], tuple[Any, ...], Any, str, bool]] = [
+        # k >= 1 with pure mode rejected by both schema and semantics
+        (base_k1, ("parameters", "distance_mode"), "pure", "lp_parameters_invalid", True),
+        # k == 0 with degenerate mode rejected by both schema and semantics
+        (base_k0, ("parameters", "distance_mode"), "degenerate", "lp_parameters_invalid", True),
+        # Non-prime-power q=6
+        (base_k1, ("parameters", "q"), 6, "lp_parameters_invalid", False),
+        # Out-of-range d_target > n - k + 1 (= 3 for n=3, k=1)
+        (base_k1, ("parameters", "d_target"), 4, "lp_parameters_invalid", False),
+        # d_target == 1 rejected
+        (base_k1, ("parameters", "d_target"), 1, "lp_parameters_invalid", True),
+        # k > n rejected
+        (base_k1, ("parameters", "k"), 4, "lp_parameters_invalid", False),
+        # Reducible modulus polynomial x^2 + 1 over GF(2) passes schema shape but fails FiniteField check
+        (base_q4, ("field_spec", "modulus_poly"), [1, 0, 1], "lp_field_spec_invalid", False),
+        # Swapping rows_sha256 from k=0 into k=1 fails hash binding
+        (base_k1, ("lp_farkas", "rows_sha256"), rows_sha256(build_general_rows(2, 3, 0, 2)), "lp_rows_hash_mismatch", False),
+        # Negative y_ub rejected
+        (base_k1, ("lp_farkas", "y_ub", 2), "-2", "lp_farkas_invalid", True),
+        # Zeroing essential shadow multiplier breaks column separation
+        (base_k1, ("lp_farkas", "y_ub", 2), "0", "lp_farkas_invalid", False),
+    ]
+
+    for idx, (src, keys, val, expected_code, expect_schema_err) in enumerate(mutations):
+        cert = copy.deepcopy(src)
+        target: Any = cert
+        for key in keys[:-1]:
+            target = target[key]
+        target[keys[-1]] = val
+        cert_root = tmp_path / f"certs_{idx}"
+        artifact_id, path = write_cert_artifact(cert_root, cert)
+        schema_diags = validate_record_schema(cert, "certificate", str(path), schema_bundle)
+        assert bool(schema_diags) == expect_schema_err, (idx, keys, val, [d.format() for d in schema_diags])
+        sem_diags = validate_certificate_semantics(
+            cert, str(path), cert_path=path, expected_artifact_id=artifact_id,
+            cert_roots=[cert_root], repo_root=tmp_path, require_certificates=True,
+        )
+        assert expected_code in {d.code for d in sem_diags}, (idx, keys, val, [d.format() for d in sem_diags])
+        assert expected_code in {d.code for d in verify_certificate_math(cert)}, (idx, keys, val)
+
+    # Scope guard: graph_state subfamily_bounds with k >= 1 general LP certificate must fail closed
+    cert_root = tmp_path / "certs_gs"
+    art_id, _ = write_cert_artifact(cert_root, base_k1)
+    bad_gs_cell = {
+        "schema_version": "1.2",
+        "record_type": "cell",
+        "cell_id": "q2-n3-k1",
+        "parameters": {"q": 2, "n": 3, "k": 1},
+        "default_family": "additive_stabilizer",
+        "subfamily_bounds": [
+            {
+                "direction": "upper",
+                "bound": {
+                    "value": 1,
+                    "trust_level": "L2",
+                    "verification_id": art_id,
+                    "scope": {
+                        "code_family": "graph_state",
+                        "distance_mode": "degenerate",
+                        "assumptions": [],
+                        "proves": "Invalid graph_state scope at k=1.",
+                    },
+                    "certificate": {"certificate_kind": "lp_farkas_exact", "artifact_id": art_id},
+                    "credits": {"verification": [{"name": "Checker", "role": "system"}]},
+                    "verified_at": "2026-12-06T00:00:00Z",
+                },
+            }
+        ],
+        "history": [],
+        "disputes": [],
+    }
+    gs_diags = validate_cell_semantics(
+        bad_gs_cell, "bad-gs.yaml", schema_bundle, cert_roots=[cert_root],
+        repo_root=tmp_path, require_certificates=True,
+    )
+    assert any(d.code == "graph_state_nonzero_k" for d in gs_diags)

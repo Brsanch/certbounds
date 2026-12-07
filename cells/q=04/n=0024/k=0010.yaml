@@ -48,8 +48,31 @@ certified:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-04T23:00:00Z'
   d_upper:
+    value: 7
+    trust_level: L2
+    verification_id: sha256:1b01725c3a4352e57bc0303a5ca84c0aa90eaeee76b4769b717cd2b6aaa878f0
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=24, K=4^10,
+        d>=8))_4 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
+        certifying d_upper = 7.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:1b01725c3a4352e57bc0303a5ca84c0aa90eaeee76b4769b717cd2b6aaa878f0
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history:
+- direction: upper
+  superseded_at: '2026-12-06T00:00:00Z'
+  bound:
     value: 8
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n24_k10_d_upper
@@ -69,5 +92,4 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
 disputes: []

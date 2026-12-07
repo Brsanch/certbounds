@@ -47,26 +47,25 @@ claimed:
         arXiv:1502.05267, arXiv:1907.07733; not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 2
+    value: 4
     trust_level: L2
-    verification_id: prop:subcode-q4-n14-k9-to-q4-n14-k8
+    verification_id: sha256:3a604685d9d3c751ea0f1cb81ca6c100497f7e681469098c25eb6e26e9f44fe8
     scope:
-      code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      code_family: fq2_hermitian
+      distance_mode: pure
       assumptions: []
-      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n14-k9 yields degenerate
-        fq_linear_stabilizer [[14, 8, >=2]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Explicit pure fq2_hermitian [[14, 8, >=4]]_4 stabilizer witness (arXiv:1502.05267 Theorem
+        13) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation
+        (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 3.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: subcode
-        direction: lower
-        parent_cell_id: q4-n14-k9
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:3a604685d9d3c751ea0f1cb81ca6c100497f7e681469098c25eb6e26e9f44fe8
+      lrat_sha256: sha256:6af815851b257589b4da5dfd9d155b8a5171124d836d8a802de2b3fc67f25d07
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-07T00:00:00Z'
   d_upper:
     value: 4
     trust_level: L3
@@ -87,5 +86,28 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-07T00:00:00Z'
+    bound:
+      value: 2
+      trust_level: L2
+      verification_id: prop:subcode-q4-n14-k9-to-q4-n14-k8
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n14-k9 yields degenerate
+          fq_linear_stabilizer [[14, 8, >=2]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: subcode
+          direction: lower
+          parent_cell_id: q4-n14-k9
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

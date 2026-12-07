@@ -36,3 +36,47 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 3 for [[29, 23]]_3 as stated in arXiv:quant-ph/0508070,
         arXiv:1907.07733; not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:1dba86ca43af72f8015be84aed573ba97d3f5cf9709fd7b65fba7ff424090b22
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq2_hermitian [[29, 23, >=3]]_3 stabilizer witness (PG(2, 9) Hermitian puncture
+        code (arXiv:1502.05267 Theorem 7)) checked by stabilizer tableau validation and a cake_lpr-verified
+        binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight
+        <= 2.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:1dba86ca43af72f8015be84aed573ba97d3f5cf9709fd7b65fba7ff424090b22
+      lrat_sha256: sha256:96223d0e0df1642b1be74f7402cb211c4491a823bc6eb5c17bdd3428c13d1b73
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:ffce88113a0830f846a7da0a2dc9411b6171773efbc66cd919526e9f763491a1
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=29, K=3^23, d>=4))_3
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 3.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:ffce88113a0830f846a7da0a2dc9411b6171773efbc66cd919526e9f763491a1
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

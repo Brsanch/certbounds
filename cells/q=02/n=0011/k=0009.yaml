@@ -49,3 +49,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 1 for [[11, 9]]_2 as stated in arXiv:quant-ph/9608006;
         not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 1
+    trust_level: L2
+    verification_id: sha256:234ef8790d3f8b0d803a22402b8f8246a624c72e21d07c5c354017a841edbeeb
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: 'Trivial [[11, 9, 1]]_2 stabilizer code (trivial 2-ancilla Z-stabilizer code): checked by
+        stabilizer tableau validation and a cake_lpr-verified binary LRAT proof of the qecc-dist-cnf-v1.2
+        distance-1 UNSAT instance.'
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:234ef8790d3f8b0d803a22402b8f8246a624c72e21d07c5c354017a841edbeeb
+      lrat_sha256: sha256:8cd7608dabe9d3657bb3270cd5a679a5b006f753f4eaf378ab90e9f7dc279370
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 1
+    trust_level: L2
+    verification_id: sha256:50c2ac0defe165a52ba2ea96236c689101d7fd2fbedba10d07a79a79a489b560
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=11, K=2^9, d>=2))_2
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 1.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:50c2ac0defe165a52ba2ea96236c689101d7fd2fbedba10d07a79a79a489b560
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

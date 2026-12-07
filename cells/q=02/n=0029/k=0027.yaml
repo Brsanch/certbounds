@@ -26,3 +26,46 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 1 for [[29, 27]]_2 as stated in arXiv:quant-ph/9704043;
         not certified (L0, not rechecked).
+certified:
+  d_lower:
+    value: 1
+    trust_level: L2
+    verification_id: sha256:077d6b42a6b57e89839162f9a65603d157490df212092acecebf76cadde99c32
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: 'Trivial [[29, 27, 1]]_2 stabilizer code (trivial 2-ancilla Z-stabilizer code): checked by
+        stabilizer tableau validation and a cake_lpr-verified binary LRAT proof of the qecc-dist-cnf-v1.2
+        distance-1 UNSAT instance.'
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:077d6b42a6b57e89839162f9a65603d157490df212092acecebf76cadde99c32
+      lrat_sha256: sha256:8cd7608dabe9d3657bb3270cd5a679a5b006f753f4eaf378ab90e9f7dc279370
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+  d_upper:
+    value: 1
+    trust_level: L2
+    verification_id: sha256:7dbc120b9c3781dd518d61f8de32037e2e9a4a773671ebddb57a3f8765d686f5
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=29, K=2^27, d>=2))_2
+        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
+        d_upper = 1.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:7dbc120b9c3781dd518d61f8de32037e2e9a4a773671ebddb57a3f8765d686f5
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history: []
+disputes: []

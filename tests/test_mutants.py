@@ -1800,3 +1800,79 @@ def test_certified_upper_narrow_scope_rejected_on_additive_cell(
         for d in validate_record_semantics("cell", ok, "scope.yaml", schema_bundle, require_certificates=False)
     }
     assert "certified_upper_scope_mismatch" not in ok_codes
+
+
+# ---------------------------------------------------------------------------
+# M-23: general LP distance_mode, impure witness, field_spec, and profile-hash guards
+# ---------------------------------------------------------------------------
+
+
+def test_m23_general_lp_distance_mode_field_spec_and_profile_hash_mutants_rejected(
+    lp_farkas_certificates, schema_bundle: SchemaBundle, tmp_path: Path,
+) -> None:
+    from certbounds.lp_bounds import GENERAL_PROFILE, build_general_rows, rows_sha256, verify_farkas
+    from certbounds.semantics import validate_certificate_semantics
+    from conftest import write_cert_artifact
+
+    # 1.Valid [[6, 2, 3]]_2 general LP dual transplanted onto [[6, 1, 3]]_2 (where impure
+    # [[5, 1, 3]]_2 (+) |0> exists with A_1 = 1 > 0) MUST fail both hash and Farkas checks.
+    rows_623 = build_general_rows(2, 6, 2, 3)
+    ye_623 = [-192, 7, 6, 1]
+    yu_623 = [0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0]
+    assert verify_farkas(rows_623, ye_623, yu_623)[0]
+
+    rows_613 = build_general_rows(2, 6, 1, 3)
+    impure_613 = [1, 1, 0, 0, 15, 15, 0]
+    assert all(sum(a * x for a, x in zip(r, impure_613)) == b for r, b in zip(rows_613.eq_rows, rows_613.eq_rhs))
+    assert all(sum(a * x for a, x in zip(r, impure_613)) <= b for r, b in zip(rows_613.ub_rows, rows_613.ub_rhs))
+    assert not verify_farkas(rows_613, ye_623, yu_623)[0]
+
+    transplanted = {
+        "cert_schema_version": "1.2",
+        "certificate_kind": "lp_farkas_exact",
+        "field_spec": default_field_spec(2),
+        "parameters": {"q": 2, "n": 6, "k": 1, "distance_mode": "degenerate", "d_target": 3},
+        "lp_farkas": {
+            "encoding_profile": GENERAL_PROFILE,
+            "rows_sha256": rows_sha256(rows_623),
+            "y_eq": [str(v) for v in ye_623],
+            "y_ub": [str(v) for v in yu_623],
+        },
+    }
+    art_id, path = write_cert_artifact(tmp_path / "c1", transplanted)
+    codes_1 = {d.code for d in validate_certificate_semantics(transplanted, str(path), cert_path=path, expected_artifact_id=art_id)}
+    assert {"lp_rows_hash_mismatch", "lp_farkas_invalid"} <= codes_1
+    assert {"lp_rows_hash_mismatch", "lp_farkas_invalid"} <= {d.code for d in verify_certificate_math(transplanted)}
+
+    # 2. k >= 1 with distance_mode == "pure" rejected by both schema and semantics.
+    bad_pure = copy.deepcopy(transplanted)
+    bad_pure["parameters"]["k"] = 2
+    bad_pure["parameters"]["distance_mode"] = "pure"
+    art_id_2, path_2 = write_cert_artifact(tmp_path / "c2", bad_pure)
+    assert validate_record_schema(bad_pure, "certificate", str(path_2), schema_bundle)
+    assert any(d.code == "lp_parameters_invalid" for d in validate_certificate_semantics(bad_pure, str(path_2), cert_path=path_2, expected_artifact_id=art_id_2))
+
+    # 3. Reducible GF(4) modulus polynomial x^2 + 1 = [1, 0, 1] passes syntactic bounds
+    # but MUST be rejected by FiniteField validation in general LP semantics.
+    q4_cert = {
+        "cert_schema_version": "1.2",
+        "certificate_kind": "lp_farkas_exact",
+        "field_spec": {"p": 2, "m": 2, "modulus_poly": [1, 0, 1], "element_encoding": "base_p_le"},
+        "parameters": {"q": 4, "n": 11, "k": 1, "distance_mode": "degenerate", "d_target": 6},
+        "lp_farkas": {
+            "encoding_profile": GENERAL_PROFILE,
+            "rows_sha256": rows_sha256(build_general_rows(4, 11, 1, 6)),
+            "y_eq": [str(v) for v in [-113246208, 27, 33, 10, 6, 3, 1]],
+            "y_ub": [str(v) for v in [0, 0, 0, 0, 0, 0, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+        },
+    }
+    art_id_3, path_3 = write_cert_artifact(tmp_path / "c3", q4_cert)
+    assert validate_record_schema(q4_cert, "certificate", str(path_3), schema_bundle) == []
+    assert any(d.code == "lp_field_spec_invalid" for d in validate_certificate_semantics(q4_cert, str(path_3), cert_path=path_3, expected_artifact_id=art_id_3))
+    assert any(d.code == "lp_field_spec_invalid" for d in verify_certificate_math(q4_cert))
+
+    # 4. Cross-profile rows_sha256 transplant (selfdual_v1 -> general_v1 at q=3, n=8, k=0, d_target=5) rejected.
+    cross_profile = copy.deepcopy(lp_farkas_certificates[8][1])
+    cross_profile["lp_farkas"]["encoding_profile"] = GENERAL_PROFILE
+    art_id_4, path_4 = write_cert_artifact(tmp_path / "c4", cross_profile)
+    assert any(d.code == "lp_rows_hash_mismatch" for d in validate_certificate_semantics(cross_profile, str(path_4), cert_path=path_4, expected_artifact_id=art_id_4))

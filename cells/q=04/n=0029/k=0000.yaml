@@ -53,8 +53,31 @@ certified:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-04T15:30:00Z'
   d_upper:
+    value: 14
+    trust_level: L2
+    verification_id: sha256:4ac5363f6b25df15027dbadbac564dc6c686cbd11d2ef37cebb4183415c7e2c7
+    scope:
+      code_family: general_quantum
+      distance_mode: pure
+      assumptions: []
+      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
+        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of pure ((n=29, K=1, d>=15))_4 quantum codes
+        (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper =
+        14.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:4ac5363f6b25df15027dbadbac564dc6c686cbd11d2ef37cebb4183415c7e2c7
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
+history:
+- direction: upper
+  superseded_at: '2026-12-06T00:00:00Z'
+  bound:
     value: 15
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n29_k0_d_upper
@@ -74,5 +97,4 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
 disputes: []
