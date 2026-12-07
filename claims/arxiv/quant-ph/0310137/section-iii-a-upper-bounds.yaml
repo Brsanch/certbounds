@@ -10,7 +10,7 @@ source:
   accessed: '2026-12-05'
   locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q3-n18-k0
   - q3-n20-k0
@@ -22,16 +22,185 @@ statement:
   - q3-n28-k0
   - q3-n29-k0
   - q3-n30-k0
+  cell_bounds:
+  - cell_id: q3-n18-k0
+    q: 3
+    n: 18
+    k: 0
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+  - cell_id: q3-n20-k0
+    q: 3
+    n: 20
+    k: 0
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+  - cell_id: q3-n22-k0
+    q: 3
+    n: 22
+    k: 0
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+  - cell_id: q3-n24-k0
+    q: 3
+    n: 24
+    k: 0
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+  - cell_id: q3-n25-k0
+    q: 3
+    n: 25
+    k: 0
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+  - cell_id: q3-n26-k0
+    q: 3
+    n: 26
+    k: 0
+    direction: upper
+    value: 13
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+  - cell_id: q3-n27-k0
+    q: 3
+    n: 27
+    k: 0
+    direction: upper
+    value: 13
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+  - cell_id: q3-n28-k0
+    q: 3
+    n: 28
+    k: 0
+    direction: upper
+    value: 14
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+  - cell_id: q3-n29-k0
+    q: 3
+    n: 29
+    k: 0
+    direction: upper
+    value: 14
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
+  - cell_id: q3-n30-k0
+    q: 3
+    n: 30
+    k: 0
+    direction: upper
+    value: 15
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section III.A, Eq. (44) (no ((n, 1, floor(n/2)+1))_D beyond the bound)
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
     proves: 'As stated in Section III.A, Eq. (44) of arXiv:quant-ph/0310137: no code exceeds the listed
       d (d_upper) for each linked cell; the per-cell value and locator are in that cell''s claimed bound.
-      Literature-cited only, never counted as certified.'
+      Every linked grid-slice bound (10/10) is discharged by an assumption-free certified cell bound in
+      cells/ (weakest trust L2).'
   summary: 'Section III.A: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 10 cell(s),
-    cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 10 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:b3bb913936fbdabc431b46c5f83886f1734e3022033e0f1c9998a55392796fb2
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: All 10 finite grid-slice upper bound(s) from arXiv:quant-ph/0310137 (section-iii-a-upper-bounds)
+      are matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n18-k0
+      direction: upper
+      claimed_value: 9
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:caf7e9daf80059f5c49866be1e68ef1e67ce410b3917570104e511d703583bc1
+    - cell_id: q3-n20-k0
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:20c536f74d582298d33c9ff87bc1a23293477dbbcaf135cf544ad5b56d86cb2a
+    - cell_id: q3-n22-k0
+      direction: upper
+      claimed_value: 11
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:23ae71ea132b231786bcb53199cc76926b39f5e4328e17500778ee82fd414b15
+    - cell_id: q3-n24-k0
+      direction: upper
+      claimed_value: 12
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:43f20002dc4f2ddf3c19fc9475541893f7db33238263ed3a3f7739ca2df6c375
+    - cell_id: q3-n25-k0
+      direction: upper
+      claimed_value: 12
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:717333e511c7afeb3c29bb5515368adaf34b8a69d5269a211dad00e94b07b91e
+    - cell_id: q3-n26-k0
+      direction: upper
+      claimed_value: 13
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:7b5665383c220a4bfbbf9495eb068792dcf5a55d120af412a662fb50b080f1be
+    - cell_id: q3-n27-k0
+      direction: upper
+      claimed_value: 13
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:ac4cd8d3f87ece19383f472e0d8bf79f2faa5fe4ad78567509b08b55842bdb8b
+    - cell_id: q3-n28-k0
+      direction: upper
+      claimed_value: 14
+      certified_value: 13
+      trust_level: L2
+      cell_verification_id: sha256:3528429d5630926ed7ac7a9cde7b797732f4b38282ffa4b793ea1e57dfa48e6e
+    - cell_id: q3-n29-k0
+      direction: upper
+      claimed_value: 14
+      certified_value: 14
+      trust_level: L2
+      cell_verification_id: sha256:a4d51334b51f8eeff8b389bba7af4c262265736a486dff4e361f0ab02b160ada
+    - cell_id: q3-n30-k0
+      direction: upper
+      claimed_value: 15
+      certified_value: 14
+      trust_level: L2
+      cell_verification_id: sha256:ad92e96a1c5aaec293ccf1008b15db2e1a4467efcc7eea29898f916dc6051d10
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-06T00:00:00Z'
 disputes: []

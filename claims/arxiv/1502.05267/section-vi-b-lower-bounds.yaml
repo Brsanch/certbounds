@@ -11,7 +11,7 @@ source:
   accessed: '2026-12-05'
   locator: Section VI-B (see per-cell locators)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q3-n4-k0
   - q3-n5-k1
@@ -25,16 +25,215 @@ statement:
   - q3-n10-k0
   - q3-n10-k4
   - q3-n10-k6
+  cell_bounds:
+  - cell_id: q3-n4-k0
+    q: 3
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section VI-B (QMDS [[n, n-4, 3]]_3 for n = 4,...,10)
+  - cell_id: q3-n5-k1
+    q: 3
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-B (QMDS [[n, n-4, 3]]_3 for n = 4,...,10)
+  - cell_id: q3-n6-k0
+    q: 3
+    n: 6
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section VI-B (from Hermitian self-dual [6, 3, 4]_9)
+  - cell_id: q3-n6-k2
+    q: 3
+    n: 6
+    k: 2
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-B (QMDS [[n, n-4, 3]]_3 for n = 4,...,10)
+  - cell_id: q3-n7-k3
+    q: 3
+    n: 7
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-B (QMDS [[n, n-4, 3]]_3 for n = 4,...,10)
+  - cell_id: q3-n8-k2
+    q: 3
+    n: 8
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-B (Corollary 4 shortening of [[10, 0, 6]]_3)
+  - cell_id: q3-n8-k4
+    q: 3
+    n: 8
+    k: 4
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-B (QMDS [[n, n-4, 3]]_3 for n = 4,...,10)
+  - cell_id: q3-n9-k1
+    q: 3
+    n: 9
+    k: 1
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-B (Corollary 4 shortening of [[10, 0, 6]]_3)
+  - cell_id: q3-n9-k5
+    q: 3
+    n: 9
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-B (QMDS [[n, n-4, 3]]_3 for n = 4,...,10)
+  - cell_id: q3-n10-k0
+    q: 3
+    n: 10
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section VI-B (from Hermitian self-dual [10, 5, 6]_9 of their Ref. [9])
+  - cell_id: q3-n10-k4
+    q: 3
+    n: 10
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-B and Theorem 13 ([[q^2+1, q^2+3-2d, d]]_q)
+  - cell_id: q3-n10-k6
+    q: 3
+    n: 10
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-B (QMDS [[n, n-4, 3]]_3 for n = 4,...,10)
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Section VI-B of arXiv:1502.05267: codes with the listed d exist (d_lower) for
-      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked
+      grid-slice bound (12/12) is discharged by an assumption-free certified cell bound in cells/ (weakest
+      trust L2).'
   summary: 'Section VI-B: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 12 cell(s),
-    cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 12 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:562c9b17ada0df9364814d33ad31b4938bebadb30e9a23c183c0c987519ec463
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 12 finite grid-slice lower bound(s) from arXiv:1502.05267 (section-vi-b-lower-bounds)
+      are matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n4-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:804c490f5db17aa76670bc1c4b1815794c6642af6c6618d8c217952cd21da629
+    - cell_id: q3-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:shorten-q3-n6-k0-to-q3-n5-k1
+    - cell_id: q3-n6-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:269a3a56c36467e5a9e63825be94c503e439c24922c6f629dc54638e0d3bfc13
+    - cell_id: q3-n6-k2
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:9e0979de289da3fb29ae495a2e7f736e4ce2b3b5c2b5c2ac3f70c230ccb39d06
+    - cell_id: q3-n7-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:shorten-q3-n8-k2-to-q3-n7-k3
+    - cell_id: q3-n8-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:shorten-q3-n9-k1-to-q3-n8-k2
+    - cell_id: q3-n8-k4
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:c54a6e71633058c961ab270f1780d1098c3477e3b8c9fb589d43d3b4944cb281
+    - cell_id: q3-n9-k1
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:shorten-q3-n10-k0-to-q3-n9-k1
+    - cell_id: q3-n9-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:797d034e713fe311be786d2ab343abd8a31036915fa3fbe26049c5a4dd2170da
+    - cell_id: q3-n10-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:a4576b9e75d068bdf37d90e019f00bb72544f85a9bc925dd369aff6448ae4bff
+    - cell_id: q3-n10-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:8a692176fa9304bd097004565bc295600888e3df5e55445389e9068b824d05be
+    - cell_id: q3-n10-k6
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:25ebb12622677cc1e1d64b7eacb22e31d7cc7f49f2a98e34c691cb2e0c3ebddf
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-07T00:00:00Z'
 disputes: []

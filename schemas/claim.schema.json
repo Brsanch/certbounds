@@ -19,8 +19,28 @@
       "type": "object",
       "required": ["kind", "linked_cells", "declared_scope", "summary"],
       "properties": {
-        "kind": { "type": "string", "enum": ["code_construction", "code_distance_exact", "code_distance_bound", "nonexistence_bound", "family_classification", "general_bound_theorem"] },
+        "kind": { "type": "string", "enum": ["code_construction", "code_distance_exact", "code_distance_bound", "nonexistence_bound", "family_classification", "general_bound_theorem", "bound_table"] },
         "linked_cells": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/CellId" }, "uniqueItems": true },
+        "cell_bounds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["cell_id", "q", "n", "k", "direction", "value", "code_family", "distance_mode"],
+            "properties": {
+              "cell_id": { "$ref": "common.schema.json#/$defs/CellId" },
+              "q": { "type": "integer", "minimum": 2, "maximum": 64 },
+              "n": { "type": "integer", "minimum": 1, "maximum": 4096 },
+              "k": { "type": "integer", "minimum": 0, "maximum": 4096 },
+              "direction": { "type": "string", "enum": ["lower", "upper"] },
+              "value": { "type": "integer", "minimum": 1 },
+              "code_family": { "$ref": "common.schema.json#/$defs/CodeFamily" },
+              "distance_mode": { "$ref": "common.schema.json#/$defs/DistanceMode" },
+              "locator": { "type": "string", "minLength": 1, "maxLength": 300 }
+            },
+            "additionalProperties": false
+          }
+        },
         "parameters": {
           "type": "object",
           "required": ["q", "n", "k"],
@@ -68,6 +88,22 @@
               "linked_cells": { "minItems": 1, "maxItems": 1 },
               "parameters": { "required": ["d_upper"], "not": { "required": ["d_lower"] } }
             }
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "bound_table" } } },
+          "then": {
+            "required": ["cell_bounds"],
+            "not": { "required": ["parameters"] },
+            "properties": {
+              "linked_cells": { "minItems": 1 },
+              "declared_scope": {
+                "not": { "required": ["subfamily"] }
+              }
+            }
+          },
+          "else": {
+            "not": { "required": ["cell_bounds"] }
           }
         }
       ],
@@ -328,6 +364,36 @@
                       "certificate": {
                         "required": ["certificate_kind"],
                         "properties": { "certificate_kind": { "const": "lean_theorem" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": ["statement"],
+              "properties": {
+                "statement": {
+                  "required": ["kind"],
+                  "properties": { "kind": { "const": "bound_table" } }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "verifications": {
+                  "contains": {
+                    "type": "object",
+                    "required": ["outcome", "trust_level", "scope", "certificate"],
+                    "properties": {
+                      "outcome": { "const": "confirmed" },
+                      "trust_level": { "const": "L3" },
+                      "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                      "certificate": {
+                        "required": ["certificate_kind"],
+                        "properties": { "certificate_kind": { "const": "cell_registry_discharge" } }
                       }
                     }
                   }
@@ -626,6 +692,53 @@
                 "trust_level": { "const": "L3" },
                 "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
                 "certificate": { "required": ["certificate_kind"], "properties": { "certificate_kind": { "const": "lean_theorem" } } }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["statement"],
+        "properties": { "statement": { "required": ["kind"], "properties": { "kind": { "not": { "const": "bound_table" } } } } }
+      },
+      "then": {
+        "properties": {
+          "verifications": {
+            "not": {
+              "contains": {
+                "type": "object",
+                "required": ["certificate"],
+                "properties": {
+                  "certificate": {
+                    "required": ["certificate_kind"],
+                    "properties": { "certificate_kind": { "const": "cell_registry_discharge" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["status", "statement"],
+        "properties": { "status": { "const": "certified" }, "statement": { "required": ["kind"], "properties": { "kind": { "const": "bound_table" } } } }
+      },
+      "then": {
+        "properties": {
+          "highest_trust_level": { "enum": ["L2", "L3"] },
+          "verifications": {
+            "contains": {
+              "type": "object",
+              "required": ["outcome", "trust_level", "scope", "certificate"],
+              "properties": {
+                "outcome": { "const": "confirmed" },
+                "trust_level": { "enum": ["L2", "L3"] },
+                "scope": { "properties": { "assumptions": { "maxItems": 0 } } },
+                "certificate": { "required": ["certificate_kind"], "properties": { "certificate_kind": { "const": "cell_registry_discharge" } } }
               }
             }
           }

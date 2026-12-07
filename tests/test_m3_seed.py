@@ -755,7 +755,7 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert len(q4_l3_lower) == 55
     assert {"q4-n2-k0", "q4-n3-k0", "q4-n3-k1", "q4-n4-k0", "q4-n9-k1", "q4-n11-k2", "q4-n11-k3"} <= q4_l3_lower
     for claim_id, claim in claims.items():
-        assert claim["highest_trust_level"] in {"L0", "L1", "L2"}, f"{claim_id} unexpected trust level"
+        assert claim["highest_trust_level"] in {"L0", "L1", "L2", "L3"}, f"{claim_id} unexpected trust level"
         if claim["status"] == "literature-cited":
             assert claim["highest_trust_level"] == "L0"
             assert claim["verifications"] == []
@@ -763,8 +763,15 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
             assert claim["highest_trust_level"] == "L1"
             assert len(claim["verifications"]) >= 1
         elif claim["status"] == "certified":
-            assert claim["highest_trust_level"] == "L2"
+            assert claim["highest_trust_level"] in {"L2", "L3"}
             assert len(claim["verifications"]) >= 1
+            if claim["highest_trust_level"] == "L3":
+                assert any(
+                    v.get("outcome") == "confirmed"
+                    and v.get("trust_level") == "L3"
+                    and not (v.get("scope") or {}).get("assumptions")
+                    for v in claim["verifications"]
+                ), f"{claim_id} claims L3 without an assumption-free L3 verification"
 
     # Required ququad cells
     c_11_3_5 = cells["q4-n11-k3"]

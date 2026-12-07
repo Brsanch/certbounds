@@ -11,20 +11,71 @@ source:
   locator: Theorem 2 (any ((2m+1, K, 2))_2 quantum code satisfies K <= 4^{m-1}(2 - 1/m) < 2^{2m-1}, excluding
     [[2m+1, 2m-1, 2]]_2 for all m >= 1)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q2-n27-k25
   - q2-n29-k27
+  cell_bounds:
+  - cell_id: q2-n27-k25
+    q: 2
+    n: 27
+    k: 25
+    direction: upper
+    value: 1
+    code_family: general_quantum
+    distance_mode: degenerate
+    locator: 'Theorem 2; m=13: any ((27, K, 2))_2 quantum code has K <= 4^12*(2 - 1/13) < 2^25, excluding
+      [[27,25,2]]_2'
+  - cell_id: q2-n29-k27
+    q: 2
+    n: 29
+    k: 27
+    direction: upper
+    value: 1
+    code_family: general_quantum
+    distance_mode: degenerate
+    locator: 'Theorem 2; m=14: any ((29, K, 2))_2 quantum code has K <= 4^13*(2 - 1/14) < 2^27, excluding
+      [[29,27,2]]_2'
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Theorem 2 of arXiv:quant-ph/9704043: no code exceeds the listed d (d_upper)
-      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked
+      grid-slice bound (2/2) is discharged by an assumption-free certified cell bound in cells/ (weakest
+      trust L2).'
   summary: 'Theorem 2: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 2 cell(s),
-    cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 2 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:98864bd8515138a5fc3f401067554e4decd2254c88883c8b86268f2ca5d938e6
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 2 finite grid-slice upper bound(s) from arXiv:quant-ph/9704043 (theorem-2-upper-bounds)
+      are matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n27-k25
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:0191d2ad8d7d34e201c92bbeecfc9e99a8c68dda009bdc959c7b105ddaa26a3e
+    - cell_id: q2-n29-k27
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:7dbc120b9c3781dd518d61f8de32037e2e9a4a773671ebddb57a3f8765d686f5
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-06T00:00:00Z'
 disputes: []

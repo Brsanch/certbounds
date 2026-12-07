@@ -14,7 +14,7 @@ source:
   accessed: '2026-12-05'
   locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold)
 statement:
-  kind: family_classification
+  kind: bound_table
   linked_cells:
   - q2-n5-k2
   - q2-n6-k2
@@ -47,15 +47,326 @@ statement:
   - q2-n30-k24
   - q2-n30-k25
   - q2-n30-k26
+  cell_bounds:
+  - cell_id: q2-n5-k2
+    q: 2
+    n: 5
+    k: 2
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=4; no [[5,2,3]]
+      stabilizer code
+  - cell_id: q2-n6-k2
+    q: 2
+    n: 6
+    k: 2
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=5; no [[6,2,3]]
+      stabilizer code
+  - cell_id: q2-n7-k2
+    q: 2
+    n: 7
+    k: 2
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[7,2,3]]
+      stabilizer code
+  - cell_id: q2-n8-k4
+    q: 2
+    n: 8
+    k: 4
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=5; no [[8,4,3]]
+      stabilizer code
+  - cell_id: q2-n9-k4
+    q: 2
+    n: 9
+    k: 4
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[9,4,3]]
+      stabilizer code
+  - cell_id: q2-n10-k5
+    q: 2
+    n: 10
+    k: 5
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[10,5,3]]
+      stabilizer code
+  - cell_id: q2-n11-k6
+    q: 2
+    n: 11
+    k: 6
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[11,6,3]]
+      stabilizer code
+  - cell_id: q2-n12-k7
+    q: 2
+    n: 12
+    k: 7
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[12,7,3]]
+      stabilizer code
+  - cell_id: q2-n13-k8
+    q: 2
+    n: 13
+    k: 8
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[13,8,3]]
+      stabilizer code
+  - cell_id: q2-n14-k9
+    q: 2
+    n: 14
+    k: 9
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[14,9,3]]
+      stabilizer code
+  - cell_id: q2-n15-k10
+    q: 2
+    n: 15
+    k: 10
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[15,10,3]]
+      stabilizer code
+  - cell_id: q2-n16-k11
+    q: 2
+    n: 16
+    k: 11
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[16,11,3]]
+      stabilizer code
+  - cell_id: q2-n17-k12
+    q: 2
+    n: 17
+    k: 12
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[17,12,3]]
+      stabilizer code
+  - cell_id: q2-n18-k12
+    q: 2
+    n: 18
+    k: 12
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[18,12,3]]
+      stabilizer code
+  - cell_id: q2-n19-k13
+    q: 2
+    n: 19
+    k: 13
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[19,13,3]]
+      stabilizer code
+  - cell_id: q2-n20-k14
+    q: 2
+    n: 20
+    k: 14
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[20,14,3]]
+      stabilizer code
+  - cell_id: q2-n21-k16
+    q: 2
+    n: 21
+    k: 16
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=6; no [[21,16,3]]
+      stabilizer code
+  - cell_id: q2-n22-k16
+    q: 2
+    n: 22
+    k: 16
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[22,16,3]]
+      stabilizer code
+  - cell_id: q2-n23-k17
+    q: 2
+    n: 23
+    k: 17
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[23,17,3]]
+      stabilizer code
+  - cell_id: q2-n24-k18
+    q: 2
+    n: 24
+    k: 18
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[24,18,3]]
+      stabilizer code
+  - cell_id: q2-n25-k19
+    q: 2
+    n: 25
+    k: 19
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[25,19,3]]
+      stabilizer code
+  - cell_id: q2-n26-k20
+    q: 2
+    n: 26
+    k: 20
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[26,20,3]]
+      stabilizer code
+  - cell_id: q2-n27-k21
+    q: 2
+    n: 27
+    k: 21
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[27,21,3]]
+      stabilizer code
+  - cell_id: q2-n28-k22
+    q: 2
+    n: 28
+    k: 22
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[28,22,3]]
+      stabilizer code
+  - cell_id: q2-n28-k24
+    q: 2
+    n: 28
+    k: 24
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[28,24,3]]
+      stabilizer code
+  - cell_id: q2-n29-k23
+    q: 2
+    n: 29
+    k: 23
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[29,23,3]]
+      stabilizer code
+  - cell_id: q2-n29-k24
+    q: 2
+    n: 29
+    k: 24
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[29,24,3]]
+      stabilizer code
+  - cell_id: q2-n29-k25
+    q: 2
+    n: 29
+    k: 25
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[29,25,3]]
+      stabilizer code
+  - cell_id: q2-n30-k24
+    q: 2
+    n: 30
+    k: 24
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[30,24,3]]
+      stabilizer code
+  - cell_id: q2-n30-k25
+    q: 2
+    n: 30
+    k: 25
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[30,25,3]]
+      stabilizer code
+  - cell_id: q2-n30-k26
+    q: 2
+    n: 30
+    k: 26
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (nonexistence of [[n, n - r, 3]] for r below the threshold); r_min=7; no [[30,26,3]]
+      stabilizer code
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Theorem 1 of arXiv:0901.1968: no code exceeds the listed d (d_upper) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Currently 29/31 linked
+      grid-slice bounds are discharged in cells/; the remaining 2 uncertified bound(s) remain L0 literature-cited.'
   summary: 'Theorem 1: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 31 cell(s),
-    cited at L0 (not rechecked).'
+    29/31 claimed bound(s) certified in cells/ (2 remaining at L0).'
 status: literature-cited
 highest_trust_level: L0
 verifications: []

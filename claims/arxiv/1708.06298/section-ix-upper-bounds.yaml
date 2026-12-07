@@ -14,7 +14,7 @@ source:
   accessed: '2026-12-05'
   locator: Section IX and Fig. 2 (see per-cell locators)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q3-n8-k0
   - q3-n12-k0
@@ -34,16 +34,323 @@ statement:
   - q4-n28-k0
   - q4-n29-k0
   - q4-n30-k0
+  cell_bounds:
+  - cell_id: q3-n8-k0
+    q: 3
+    n: 8
+    k: 0
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no three-level AME states for n = 8,
+      12, 13, 14, 16, 17, 19, 21, 23'
+  - cell_id: q3-n12-k0
+    q: 3
+    n: 12
+    k: 0
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no three-level AME states for n = 8,
+      12, 13, 14, 16, 17, 19, 21, 23'
+  - cell_id: q3-n13-k0
+    q: 3
+    n: 13
+    k: 0
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no three-level AME states for n = 8,
+      12, 13, 14, 16, 17, 19, 21, 23'
+  - cell_id: q3-n14-k0
+    q: 3
+    n: 14
+    k: 0
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no three-level AME states for n = 8,
+      12, 13, 14, 16, 17, 19, 21, 23'
+  - cell_id: q3-n16-k0
+    q: 3
+    n: 16
+    k: 0
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no three-level AME states for n = 8,
+      12, 13, 14, 16, 17, 19, 21, 23'
+  - cell_id: q3-n17-k0
+    q: 3
+    n: 17
+    k: 0
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no three-level AME states for n = 8,
+      12, 13, 14, 16, 17, 19, 21, 23'
+  - cell_id: q3-n19-k0
+    q: 3
+    n: 19
+    k: 0
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no three-level AME states for n = 8,
+      12, 13, 14, 16, 17, 19, 21, 23'
+  - cell_id: q3-n21-k0
+    q: 3
+    n: 21
+    k: 0
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no three-level AME states for n = 8,
+      12, 13, 14, 16, 17, 19, 21, 23'
+  - cell_id: q3-n23-k0
+    q: 3
+    n: 23
+    k: 0
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no three-level AME states for n = 8,
+      12, 13, 14, 16, 17, 19, 21, 23'
+  - cell_id: q4-n12-k0
+    q: 4
+    n: 12
+    k: 0
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no four-level AME states for n = 12,
+      16, 20, 24, 25, 26, 28, 29, 30, ...'
+  - cell_id: q4-n16-k0
+    q: 4
+    n: 16
+    k: 0
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no four-level AME states for n = 12,
+      16, 20, 24, 25, 26, 28, 29, 30, ...'
+  - cell_id: q4-n20-k0
+    q: 4
+    n: 20
+    k: 0
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no four-level AME states for n = 12,
+      16, 20, 24, 25, 26, 28, 29, 30, ...'
+  - cell_id: q4-n24-k0
+    q: 4
+    n: 24
+    k: 0
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no four-level AME states for n = 12,
+      16, 20, 24, 25, 26, 28, 29, 30, ...'
+  - cell_id: q4-n25-k0
+    q: 4
+    n: 25
+    k: 0
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no four-level AME states for n = 12,
+      16, 20, 24, 25, 26, 28, 29, 30, ...'
+  - cell_id: q4-n26-k0
+    q: 4
+    n: 26
+    k: 0
+    direction: upper
+    value: 13
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no four-level AME states for n = 12,
+      16, 20, 24, 25, 26, 28, 29, 30, ...'
+  - cell_id: q4-n28-k0
+    q: 4
+    n: 28
+    k: 0
+    direction: upper
+    value: 14
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no four-level AME states for n = 12,
+      16, 20, 24, 25, 26, 28, 29, 30, ...'
+  - cell_id: q4-n29-k0
+    q: 4
+    n: 29
+    k: 0
+    direction: upper
+    value: 14
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no four-level AME states for n = 12,
+      16, 20, 24, 25, 26, 28, 29, 30, ...'
+  - cell_id: q4-n30-k0
+    q: 4
+    n: 30
+    k: 0
+    direction: upper
+    value: 15
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: 'Section IX (AME states), Fig. 2 and concluding list: no four-level AME states for n = 12,
+      16, 20, 24, 25, 26, 28, 29, 30, ...'
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
     proves: 'As stated in Section IX and Fig. 2 of arXiv:1708.06298: no code exceeds the listed d (d_upper)
-      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked
+      grid-slice bound (18/18) is discharged by an assumption-free certified cell bound in cells/ (weakest
+      trust L2).'
   summary: 'Section IX: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 18 cell(s),
-    cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 18 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:e0ffe2d3d400b31effc7ebf2071a229818054c67852cfd933dae337c26fd6e32
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: All 18 finite grid-slice upper bound(s) from arXiv:1708.06298 (section-ix-upper-bounds) are
+      matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n8-k0
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:7636299b9a08737837949f29e14a120b41a2f994b8d09c9f302a145a3769ff7c
+    - cell_id: q3-n12-k0
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:6b3b80b902e1d137f45330eae013eeb52b8cb20f40d9f9d462a6821360b25642
+    - cell_id: q3-n13-k0
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:74d9030c4012afc8e4dde7d0a97a87a5ac529439e514d283818da378af094c52
+    - cell_id: q3-n14-k0
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:58e098ac90f214026e83036c8ff6519476563227f0ea72ed450dd2f36a463653
+    - cell_id: q3-n16-k0
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:353c18d8bfbe34856c0a189cc453d500ddfc65eb416e20ff10bae42eea245bfc
+    - cell_id: q3-n17-k0
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:6f82e45aa54c829bce1043854a1055de48b66afa55d5548cb986bf6b983c68e3
+    - cell_id: q3-n19-k0
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:c7b32387f925145b8546dafc922144efd2a6ebe496685f7340aea1aece60f67b
+    - cell_id: q3-n21-k0
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:ebc037a2a7508796513eaf9f9c9ea0a437cebf1cb94178190b3a5cd0e360417d
+    - cell_id: q3-n23-k0
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:84da50b7ac522739348ec2253a114c228b02ec6d60994f3488da28bb951e0a78
+    - cell_id: q4-n12-k0
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:c7bd4c006b4f22534141d112ff4a6e4b6b043882c3392b37d7494bdcd574441f
+    - cell_id: q4-n16-k0
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:e48e67f61501097c706c756ad320ac7c44bceb6a0089fc7a333c7e5475375411
+    - cell_id: q4-n20-k0
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:8be89d58c78908e352b81354f0c2e14684746eddd831764e54b8cb4558856600
+    - cell_id: q4-n24-k0
+      direction: upper
+      claimed_value: 12
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:2e1188f62297d452c60a4d585d0afda3ce850de3408071298c8b36ff0e8866bd
+    - cell_id: q4-n25-k0
+      direction: upper
+      claimed_value: 12
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:23e0f8182a0e82966c655079f388a4550aa112c46f5b67ed65e6ef5986243ca2
+    - cell_id: q4-n26-k0
+      direction: upper
+      claimed_value: 13
+      certified_value: 13
+      trust_level: L2
+      cell_verification_id: sha256:7db6c4066cc7948a2cc80a63c8af6e7b87ffbb5bf7956974853a3f35fb048ad2
+    - cell_id: q4-n28-k0
+      direction: upper
+      claimed_value: 14
+      certified_value: 14
+      trust_level: L2
+      cell_verification_id: sha256:9d99267b3834cbf6d2dd453deeff2ca2bec57c7453b7466e873957a6b54c783f
+    - cell_id: q4-n29-k0
+      direction: upper
+      claimed_value: 14
+      certified_value: 14
+      trust_level: L2
+      cell_verification_id: sha256:4ac5363f6b25df15027dbadbac564dc6c686cbd11d2ef37cebb4183415c7e2c7
+    - cell_id: q4-n30-k0
+      direction: upper
+      claimed_value: 15
+      certified_value: 15
+      trust_level: L2
+      cell_verification_id: sha256:708eeae1464907e722c085a3d3c35214fdf2cf54f26ebd768f9fe75ddfcb1331
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-06T00:00:00Z'
 disputes: []

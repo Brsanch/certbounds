@@ -11,7 +11,7 @@ source:
   locator: Table 3 (complete classification of self-dual additive codes over F_9 up to length 8; highest
     distance)
 statement:
-  kind: family_classification
+  kind: bound_table
   linked_cells:
   - q3-n2-k0
   - q3-n3-k0
@@ -20,16 +20,146 @@ statement:
   - q3-n6-k0
   - q3-n7-k0
   - q3-n8-k0
+  cell_bounds:
+  - cell_id: q3-n2-k0
+    q: 3
+    n: 2
+    k: 0
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 3 (complete classification of self-dual additive codes over F_9 up to length 8; highest
+      distance)
+  - cell_id: q3-n3-k0
+    q: 3
+    n: 3
+    k: 0
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 3 (complete classification of self-dual additive codes over F_9 up to length 8; highest
+      distance)
+  - cell_id: q3-n4-k0
+    q: 3
+    n: 4
+    k: 0
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 3 (complete classification of self-dual additive codes over F_9 up to length 8; highest
+      distance)
+  - cell_id: q3-n5-k0
+    q: 3
+    n: 5
+    k: 0
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 3 (complete classification of self-dual additive codes over F_9 up to length 8; highest
+      distance)
+  - cell_id: q3-n6-k0
+    q: 3
+    n: 6
+    k: 0
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 3 (complete classification of self-dual additive codes over F_9 up to length 8; highest
+      distance)
+  - cell_id: q3-n7-k0
+    q: 3
+    n: 7
+    k: 0
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 3 (complete classification of self-dual additive codes over F_9 up to length 8; highest
+      distance)
+  - cell_id: q3-n8-k0
+    q: 3
+    n: 8
+    k: 0
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 3 (complete classification of self-dual additive codes over F_9 up to length 8; highest
+      distance)
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
     proves: 'As stated in Table 3 of arXiv:0801.3773: no code exceeds the listed d (d_upper) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
-  summary: 'Table 3: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 7 cell(s), cited
-    at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked grid-slice
+      bound (7/7) is discharged by an assumption-free certified cell bound in cells/ (weakest trust L2).'
+  summary: 'Table 3: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 7 cell(s), all
+    7 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:5e836b00505292c547f32b95763738348faf4ccf7cca0b93e957a6ae8259a653
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: All 7 finite grid-slice upper bound(s) from arXiv:0801.3773 (table-3-upper-bounds) are matched
+      or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n2-k0
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q3_n2_k0_d_upper
+    - cell_id: q3-n3-k0
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q3_n3_k0_d_upper
+    - cell_id: q3-n4-k0
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q3_n4_k0_d_upper
+    - cell_id: q3-n5-k0
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q3_n5_k0_d_upper
+    - cell_id: q3-n6-k0
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q3_n6_k0_d_upper
+    - cell_id: q3-n7-k0
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q3_n7_k0_d_upper
+    - cell_id: q3-n8-k0
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:7636299b9a08737837949f29e14a120b41a2f994b8d09c9f302a145a3769ff7c
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-03T00:00:00Z'
 disputes: []

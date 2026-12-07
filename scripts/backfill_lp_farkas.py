@@ -805,6 +805,16 @@ def run_backfill(
     )
     if check_only and pending_changes > 0:
         return 1
+    if not check_only and (repo_root / "evidence" / "literature" / "papers.yaml").is_file():
+        import importlib.util
+
+        sync_spec = importlib.util.spec_from_file_location(
+            "sync_literature_claims", REPO_ROOT / "scripts" / "sync_literature_claims.py"
+        )
+        if sync_spec is not None and sync_spec.loader is not None:
+            sync_mod = importlib.util.module_from_spec(sync_spec)
+            sync_spec.loader.exec_module(sync_mod)
+            sync_mod.sync_literature_claims(repo_root, write=True)
     return 0
 
 

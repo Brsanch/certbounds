@@ -1876,3 +1876,257 @@ def test_m23_general_lp_distance_mode_field_spec_and_profile_hash_mutants_reject
     cross_profile["lp_farkas"]["encoding_profile"] = GENERAL_PROFILE
     art_id_4, path_4 = write_cert_artifact(tmp_path / "c4", cross_profile)
     assert any(d.code == "lp_rows_hash_mismatch" for d in validate_certificate_semantics(cross_profile, str(path_4), cert_path=path_4, expected_artifact_id=art_id_4))
+
+
+def test_mutant_bound_table_cell_registry_discharge_fail_closed(schema_bundle: SchemaBundle) -> None:
+    """Mutants for bound_table and cell_registry_discharge: partial discharge, L3 overclaim, and wrong kind fail closed."""
+    from certbounds.semantics import cell_discharge_verification_id
+
+    discharged = [
+        {
+            "cell_id": "q2-n4-k0",
+            "direction": "lower",
+            "claimed_value": 2,
+            "certified_value": 2,
+            "trust_level": "L3",
+            "cell_verification_id": "lean:CertBounds.Witnesses.q2_n4_k0_d_lower",
+        },
+        {
+            "cell_id": "q2-n5-k1",
+            "direction": "lower",
+            "claimed_value": 3,
+            "certified_value": 3,
+            "trust_level": "L2",
+            "cell_verification_id": "sha256:" + "a" * 64,
+        },
+    ]
+    vid = cell_discharge_verification_id(discharged)
+    cells_map = {
+        "q2-n4-k0": (
+            "q2-n4-k0",
+            {
+                "cell_id": "q2-n4-k0",
+                "parameters": {"q": 2, "n": 4, "k": 0},
+                "certified": {
+                    "d_lower": {
+                        "value": 2,
+                        "trust_level": "L3",
+                        "verification_id": "lean:CertBounds.Witnesses.q2_n4_k0_d_lower",
+                        "scope": {"code_family": "additive_stabilizer", "distance_mode": "pure", "assumptions": []},
+                    }
+                },
+            },
+        ),
+        "q2-n5-k1": (
+            "q2-n5-k1",
+            {
+                "cell_id": "q2-n5-k1",
+                "parameters": {"q": 2, "n": 5, "k": 1},
+                "certified": {
+                    "d_lower": {
+                        "value": 3,
+                        "trust_level": "L2",
+                        "verification_id": "sha256:" + "a" * 64,
+                        "scope": {
+                            "code_family": "additive_stabilizer",
+                            "distance_mode": "degenerate",
+                            "assumptions": [],
+                        },
+                    }
+                },
+            },
+        ),
+    }
+
+    valid_claim: dict[str, Any] = {
+        "schema_version": "1.2",
+        "record_type": "paper_claim",
+        "claim_id": "arxiv:2610.99999#table-1-lower",
+        "source": {"arxiv": "2610.99999", "locator": "Table 1", "authors": ["Tester"], "year": 2026},
+        "statement": {
+            "kind": "bound_table",
+            "linked_cells": ["q2-n4-k0", "q2-n5-k1"],
+            "cell_bounds": [
+                {
+                    "cell_id": "q2-n4-k0",
+                    "q": 2,
+                    "n": 4,
+                    "k": 0,
+                    "direction": "lower",
+                    "value": 2,
+                    "code_family": "additive_stabilizer",
+                    "distance_mode": "pure",
+                },
+                {
+                    "cell_id": "q2-n5-k1",
+                    "q": 2,
+                    "n": 5,
+                    "k": 1,
+                    "direction": "lower",
+                    "value": 3,
+                    "code_family": "additive_stabilizer",
+                    "distance_mode": "degenerate",
+                },
+            ],
+            "declared_scope": {
+                "code_family": "additive_stabilizer",
+                "distance_mode": "degenerate",
+                "assumptions": [],
+                "proves": "Finite grid-slice lower bounds for two cells discharged against cells/.",
+            },
+            "summary": "Table 1 lower bounds on two cells.",
+        },
+        "status": "certified",
+        "highest_trust_level": "L2",
+        "verifications": [
+            {
+                "verification_id": vid,
+                "outcome": "confirmed",
+                "trust_level": "L2",
+                "scope": {
+                    "code_family": "additive_stabilizer",
+                    "distance_mode": "degenerate",
+                    "assumptions": [],
+                    "proves": "Both grid-slice bounds discharged by active certified bounds in cells/.",
+                },
+                "certificate": {
+                    "certificate_kind": "cell_registry_discharge",
+                    "discharged_cells": discharged,
+                },
+                "credits": {"verification": [{"name": "Test Verifier", "role": "system"}]},
+                "verified_at": "2026-12-07T00:00:00Z",
+            }
+        ],
+        "disputes": [],
+    }
+    assert validate_record_schema(valid_claim, "claim", "bt.yaml", schema_bundle) == []
+    assert validate_record_semantics("claim", valid_claim, "bt.yaml", schema_bundle, cells=cells_map) == []
+
+    # 1. Partial discharge (omitting second cell from discharged_cells) must fail closed.
+    partial = copy.deepcopy(valid_claim)
+    partial_dc = [discharged[0]]
+    partial["verifications"][0]["certificate"]["discharged_cells"] = partial_dc
+    partial["verifications"][0]["verification_id"] = cell_discharge_verification_id(partial_dc)
+    diags_p = validate_record_semantics("claim", partial, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "cell_discharge_manifest_mismatch" for d in diags_p)
+
+    # 2. Overclaiming L3 when one discharged cell is L2 must fail both schema and semantics.
+    overclaim_l3 = copy.deepcopy(valid_claim)
+    overclaim_l3["highest_trust_level"] = "L3"
+    overclaim_l3["verifications"][0]["trust_level"] = "L3"
+    assert validate_record_schema(overclaim_l3, "claim", "bt.yaml", schema_bundle)
+    diags_l3 = validate_record_semantics("claim", overclaim_l3, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "cell_discharge_trust_mismatch" for d in diags_l3)
+
+    # 3. Smuggling cell_registry_discharge onto general_bound_theorem must fail both schema and semantics.
+    wrong_kind = copy.deepcopy(valid_claim)
+    wrong_kind["statement"]["kind"] = "general_bound_theorem"
+    del wrong_kind["statement"]["cell_bounds"]
+    assert validate_record_schema(wrong_kind, "claim", "bt.yaml", schema_bundle)
+    diags_wk = validate_record_semantics("claim", wrong_kind, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "invalid_cell_registry_discharge_kind" for d in diags_wk)
+
+    # 4. Uncertified or weaker cell bound in cells/ must fail closed.
+    weaker_cells = copy.deepcopy(cells_map)
+    weaker_cells["q2-n5-k1"][1]["certified"]["d_lower"]["value"] = 2
+    diags_w = validate_record_semantics("claim", valid_claim, "bt.yaml", schema_bundle, cells=weaker_cells)
+    assert any(d.code == "undischarged_cell_bound" for d in diags_w)
+
+    # 5. Tampered verification_id and tampered discharged_cells binding mismatch.
+    bad_vid = copy.deepcopy(valid_claim)
+    bad_vid["verifications"][0]["verification_id"] = "cells:" + "f" * 64
+    diags_vid = validate_record_semantics("claim", bad_vid, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "verification_id_mismatch" for d in diags_vid)
+
+    tampered_dc = copy.deepcopy(discharged)
+    tampered_dc[1]["cell_verification_id"] = "sha256:" + "b" * 64
+    bad_bind = copy.deepcopy(valid_claim)
+    bad_bind["verifications"][0]["certificate"]["discharged_cells"] = tampered_dc
+    bad_bind["verifications"][0]["verification_id"] = cell_discharge_verification_id(tampered_dc)
+    diags_bind = validate_record_semantics("claim", bad_bind, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "cell_discharge_binding_mismatch" for d in diags_bind)
+
+    # 6. Assumption-bearing cell bound or wrong code_family / distance_mode variance must fail closed.
+    assumed_cells = copy.deepcopy(cells_map)
+    assumed_cells["q2-n5-k1"][1]["certified"]["d_lower"]["scope"]["assumptions"] = ["unproved conjecture"]
+    diags_assump = validate_record_semantics("claim", valid_claim, "bt.yaml", schema_bundle, cells=assumed_cells)
+    assert any(d.code == "undischarged_cell_bound" for d in diags_assump)
+
+    narrow_lower = copy.deepcopy(valid_claim)
+    narrow_lower["statement"]["cell_bounds"][1]["code_family"] = "css"
+    diags_fam = validate_record_semantics("claim", narrow_lower, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "undischarged_cell_bound" for d in diags_fam)
+
+    pure_lower = copy.deepcopy(valid_claim)
+    pure_lower["statement"]["cell_bounds"][1]["distance_mode"] = "pure"
+    diags_pm = validate_record_semantics("claim", pure_lower, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "undischarged_cell_bound" for d in diags_pm)
+
+    # 7. Subfamily smuggling on bound_table declared_scope and outcome != confirmed on cell_registry_discharge.
+    sub_smuggle = copy.deepcopy(valid_claim)
+    sub_smuggle["statement"]["declared_scope"]["subfamily"] = "cyclic_only"
+    assert validate_record_schema(sub_smuggle, "claim", "bt.yaml", schema_bundle)
+    diags_sub = validate_record_semantics("claim", sub_smuggle, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "bound_table_subfamily_forbidden" for d in diags_sub)
+
+    bad_outcome = copy.deepcopy(valid_claim)
+    bad_outcome["status"] = "could-not-reproduce"
+    bad_outcome["verifications"][0]["outcome"] = "reproduction_mismatch"
+    bad_outcome["disputes"] = [
+        {
+            "opened_at": "2026-12-07T00:00:00Z",
+            "opened_by": {"name": "Tester"},
+            "category": "parameter_mismatch",
+            "diagnostic_note": "Synthetic dispute attempting reproduction_mismatch on cell_registry_discharge.",
+            "status": "open",
+        }
+    ]
+    assert validate_record_schema(bad_outcome, "claim", "bt.yaml", schema_bundle)
+    diags_out = validate_record_semantics("claim", bad_outcome, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "invalid_cell_registry_discharge_outcome" for d in diags_out)
+
+    # 8. Contravariant upper distance_mode (k >= 1 pure row under degenerate declared_scope) and duplicate/out-of-order rows.
+    bad_upper_mode = copy.deepcopy(valid_claim)
+    bad_upper_mode["statement"]["cell_bounds"][1]["direction"] = "upper"
+    bad_upper_mode["statement"]["cell_bounds"][1]["distance_mode"] = "pure"
+    diags_um = validate_record_semantics("claim", bad_upper_mode, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "scope_distance_mode_incompatible" for d in diags_um)
+
+    dup_bounds = copy.deepcopy(valid_claim)
+    dup_bounds["statement"]["cell_bounds"].append(copy.deepcopy(valid_claim["statement"]["cell_bounds"][0]))
+    diags_dup = validate_record_semantics("claim", dup_bounds, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "duplicate_cell_bound" for d in diags_dup)
+
+    out_of_order = copy.deepcopy(valid_claim)
+    out_of_order["statement"]["linked_cells"] = ["q2-n5-k1", "q2-n4-k0"]
+    diags_ord = validate_record_semantics("claim", out_of_order, "bt.yaml", schema_bundle, cells=cells_map)
+    assert any(d.code == "linked_cells_mismatch" for d in diags_ord)
+
+    # 9. Cell record attempting to use cell_registry_discharge or cells: verification_id is rejected by cell.schema.json.
+    bad_cell = {
+        "schema_version": "1.2",
+        "record_type": "cell",
+        "cell_id": "q2-n4-k0",
+        "parameters": {"q": 2, "n": 4, "k": 0},
+        "default_family": "additive_stabilizer",
+        "certified": {
+            "d_lower": {
+                "value": 2,
+                "trust_level": "L2",
+                "verification_id": vid,
+                "scope": {
+                    "code_family": "additive_stabilizer",
+                    "distance_mode": "pure",
+                    "assumptions": [],
+                    "proves": "Illegal self-referential cell_registry_discharge on a cell record.",
+                },
+                "certificate": {
+                    "certificate_kind": "cell_registry_discharge",
+                    "discharged_cells": discharged,
+                },
+                "credits": {"verification": [{"name": "Tester", "role": "system"}]},
+                "verified_at": "2026-12-07T00:00:00Z",
+            }
+        },
+    }
+    assert validate_record_schema(bad_cell, "cell", "bad_cell.yaml", schema_bundle)

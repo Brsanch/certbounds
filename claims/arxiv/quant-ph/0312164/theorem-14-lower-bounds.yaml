@@ -12,22 +12,101 @@ source:
   accessed: '2026-12-05'
   locator: Theorem 14 (QMDS [[n, n-2d+2, d]]_q for 3 <= n <= q, 1 <= d <= n/2+1)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q3-n3-k1
   - q4-n3-k1
   - q4-n4-k0
   - q4-n4-k2
+  cell_bounds:
+  - cell_id: q3-n3-k1
+    q: 3
+    n: 3
+    k: 1
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 14 (QMDS [[n, n-2d+2, d]]_q for 3 <= n <= q, 1 <= d <= n/2+1)
+  - cell_id: q4-n3-k1
+    q: 4
+    n: 3
+    k: 1
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 14 (QMDS [[n, n-2d+2, d]]_q for 3 <= n <= q, 1 <= d <= n/2+1)
+  - cell_id: q4-n4-k0
+    q: 4
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 14 (QMDS [[n, n-2d+2, d]]_q for 3 <= n <= q, 1 <= d <= n/2+1)
+  - cell_id: q4-n4-k2
+    q: 4
+    n: 4
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 14 (QMDS [[n, n-2d+2, d]]_q for 3 <= n <= q, 1 <= d <= n/2+1)
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Theorem 14 of arXiv:quant-ph/0312164: codes with the listed d exist (d_lower)
-      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked
+      grid-slice bound (4/4) is discharged by an assumption-free certified cell bound in cells/ (weakest
+      trust L2).'
   summary: 'Theorem 14: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 4 cell(s),
-    cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 4 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:24b8661969ed97ca03d4ce9e6af746c4ae69a5e757ab9040b2316e440b02451c
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 4 finite grid-slice lower bound(s) from arXiv:quant-ph/0312164 (theorem-14-lower-bounds)
+      are matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n3-k1
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q3-n4-k0-to-q3-n3-k1
+    - cell_id: q4-n3-k1
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.LinearReplay.q4_n3_k1_f4_linear
+    - cell_id: q4-n4-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q4_n4_k0_hermitian
+    - cell_id: q4-n4-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:c8dfd55ab44cb0211f615f3241adf0d1da9df382450a5afc93b1085603d18844
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-07T00:00:00Z'
 disputes: []

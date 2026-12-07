@@ -10,20 +10,69 @@ source:
   accessed: '2026-12-05'
   locator: Section 6 (see per-cell locators)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q3-n9-k0
   - q3-n10-k0
+  cell_bounds:
+  - cell_id: q3-n9-k0
+    q: 3
+    n: 9
+    k: 0
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 6 text (four (9, 3^9, 5) codes found by extending the 77 (8, 3^8, 4) codes) and Table
+      3
+  - cell_id: q3-n10-k0
+    q: 3
+    n: 10
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 6 text (a single (10, 3^10, 6) code) and Section 7 (circulant generator (w012111210))
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
     proves: 'As stated in Section 6 of arXiv:0801.3773: codes with the listed d exist (d_lower) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked grid-slice
+      bound (2/2) is discharged by an assumption-free certified cell bound in cells/ (weakest trust L2).'
   summary: 'Section 6: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 2 cell(s),
-    cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 2 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:2225a3299b89eadbd0df2c6a73a6f5b4e05a222d8700b52a1889a35feb7d22bf
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: All 2 finite grid-slice lower bound(s) from arXiv:0801.3773 (section-6-lower-bounds) are matched
+      or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n9-k0
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:4c906f2c9259e94e2b30b0fb2fb8556d5c4bfb8b19ce39c0872716f55dad9100
+    - cell_id: q3-n10-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:a4576b9e75d068bdf37d90e019f00bb72544f85a9bc925dd369aff6448ae4bff
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-01T22:00:00Z'
 disputes: []

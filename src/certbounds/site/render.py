@@ -32,6 +32,7 @@ from certbounds.site.data import (
     public_proves_text,
     cell_yaml_relpath,
     claim_anchor_slug,
+    compute_claim_bound_progress,
     parse_cell_id,
     summarize_cell,
     weakest_trust_level,
@@ -60,8 +61,9 @@ def _safe_external_href(url: Any) -> str | None:
 
 
 def _short_hash(value: str) -> str:
-    if value.startswith("sha256:") and len(value) > 20:
-        return f"{value[:15]}...{value[-4:]}"
+    if (value.startswith("sha256:") or value.startswith("cells:")) and len(value) > 20:
+        prefix, digest = value.split(":", 1)
+        return f"{prefix}:{digest[:8]}...{digest[-4:]}"
     return value
 
 
@@ -94,6 +96,9 @@ def _cert_kind_short(cert: dict[str, Any] | None) -> str:
         return "Singleton" if formula == "quantum_singleton" else formula
     if kind == "lean_theorem":
         return "Lean 4"
+    if kind == "cell_registry_discharge":
+        n_dc = len(cert.get("discharged_cells") or [])
+        return f"{n_dc} cell{'s' if n_dc != 1 else ''} in cells/"
     return kind or "certificate"
 
 
@@ -373,19 +378,28 @@ def _q_grid_dataset_description(dataset: SiteDataset, q: int) -> str:
 def _papers_index_dataset_description(dataset: SiteDataset) -> str:
     """Description of the /papers/ Dataset; shared by the index page and nested references."""
     totals: dict[str, int] = {st: 0 for st in CLAIM_STATUSES}
+    bounds_certified = 0
+    bounds_total = 0
     for pb in dataset.papers:
         for st in CLAIM_STATUSES:
             totals[st] += pb.counts[st]
+        bounds_certified += pb.bound_counts.get("certified", 0)
+        bounds_total += pb.bound_counts.get("total", 0)
     total_claims = sum(totals.values())
     n_scored = sum(1 for pb in dataset.papers if pb.entry_kind == "scored")
     n_cited = sum(1 for pb in dataset.papers if pb.entry_kind == "cited")
+    bounds_bit = (
+        f"; {bounds_certified}/{bounds_total} cell bounds certified"
+        if bounds_total > 0
+        else ""
+    )
     return (
         f"Identifier-indexed, venue-neutral per-paper claims view on CertBounds: "
         f"{len(dataset.papers)} indexed papers ({n_scored} scored, {n_cited} cited and not yet scored) "
-        f"and {total_claims} atomic quantum code claims "
+        f"and {total_claims} quantum code claims "
         f"({totals['certified']} certified, {totals['reproduced']} reproduced, "
         f"{totals['literature-cited']} literature-cited, "
-        f"{totals['could-not-reproduce']} could-not-reproduce)."
+        f"{totals['could-not-reproduce']} could-not-reproduce{bounds_bit})."
     )
 
 
@@ -403,19 +417,23 @@ def _paper_scorecard_dataset_description(paper: PaperBundle) -> str:
     authors_str, year, title = _paper_heading(paper)
     who = ", ".join(part for part in (authors_str, year) if part)
     title_bit = f"{title}: " if title else ""
+    b_tot = int(paper.bound_counts.get("total", 0))
+    b_cert = int(paper.bound_counts.get("certified", 0))
     if paper.entry_kind == "cited":
         n_cells = len(paper.supported_cells)
+        bounds_bit = f" ({b_cert}/{b_tot} cited bounds certified)" if b_tot > 0 else ""
         return (
             f"CertBounds cited-paper entry for {paper.display_id}"
             f"{f' ({who})' if who else ''} — {title_bit}"
-            f"not yet scored, supporting {n_cells} cell{'s' if n_cells != 1 else ''}."
+            f"not yet scored, supporting {n_cells} cell{'s' if n_cells != 1 else ''}{bounds_bit}."
         )
+    bounds_bit = f"; {b_cert}/{b_tot} cell bounds certified" if b_tot > 0 else ""
     return (
         f"CertBounds venue-neutral claims scorecard for {paper.display_id}"
         f"{f' ({who})' if who else ''} — {title_bit}{paper.counts['total']} claims "
         f"({paper.counts['certified']} certified, {paper.counts['reproduced']} reproduced, "
         f"{paper.counts['literature-cited']} literature-cited, "
-        f"{paper.counts['could-not-reproduce']} could-not-reproduce)."
+        f"{paper.counts['could-not-reproduce']} could-not-reproduce{bounds_bit})."
     )
 
 
@@ -1539,6 +1557,10 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
 
     params = stmt.get("parameters")
     claim_q = params.get("q") if isinstance(params, dict) else None
+    if claim_q is None and isinstance(stmt.get("cell_bounds"), list):
+        qs = {cb.get("q") for cb in stmt["cell_bounds"] if isinstance(cb, dict) and isinstance(cb.get("q"), int)}
+        if len(qs) == 1:
+            claim_q = next(iter(qs))
     param_badge = ""
     if isinstance(params, dict):
         dl = params.get("d_lower")
@@ -1643,14 +1665,21 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
 
     declared = stmt["declared_scope"]
     sub_str = f" / <code>{_e(declared['subfamily'])}</code>" if declared.get("subfamily") else ""
+    claim_progress = compute_claim_bound_progress(claim, dataset.cells_by_id)
+    progress_pill = (
+        _render_bound_progress_pill(claim_progress, noun="bounds")
+        if claim_progress["total"] > 1
+        else ""
+    )
     return f"""    <article id="{_e(slug)}" class="claim-card status-{_e(status)}" data-claim-status="{_e(status)}">
       <div class="claim-top">
         <div class="claim-headline">
           <strong>{_e(source["locator"])}</strong> &middot; {param_badge}{_e(stmt["summary"])}
         </div>
         <div class="claim-badges">
-          {"".join(cell_badges)}
           {_status_pill_html(status, trust)}
+          {progress_pill}
+          {"".join(cell_badges)}
         </div>
       </div>
       <div class="meta-line">
@@ -1661,6 +1690,20 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
       {ver_html}
       {disputes_html}
     </article>"""
+
+
+def _render_bound_progress_pill(bound_counts: dict[str, int], *, noun: str = "cell bounds") -> str:
+    tot = int(bound_counts.get("total", 0))
+    if tot <= 0:
+        return ""
+    cert = int(bound_counts.get("certified", 0))
+    rep = int(bound_counts.get("reproduced", 0))
+    cls = "pill-pos" if cert == tot else ("pill-pri" if (cert + rep) > 0 else "pill-muted")
+    rep_bit = f" &middot; {_e(rep)} reproduced" if rep > 0 else ""
+    return (
+        f'<span class="pill {cls}" data-bounds-certified="{_e(cert)}" data-bounds-total="{_e(tot)}">'
+        f"{_e(cert)}/{_e(tot)} {_e(noun)} certified{rep_bit}</span>"
+    )
 
 
 def _render_paper_count_pills(counts: dict[str, int]) -> str:
@@ -1713,14 +1756,20 @@ def render_paper_scorecard_page(
     cells_html = _render_supported_cells_html(paper, base=base)
     cited = paper.entry_kind == "cited"
     if cited:
-        counts_html = '<span class="pill pill-muted">Not yet scored</span>'
+        counts_html = (
+            '<span class="pill pill-muted">Not yet scored</span>'
+            + _render_bound_progress_pill(paper.bound_counts, noun="cited bounds")
+        )
         sub = "Cited in CertBounds records (venue-neutral) &middot; No extracted claims scorecard yet"
         main_section = f"""    <section aria-label="Cells this paper supports">
       <p class="empty-q-banner">This paper is cited in committed records but is <strong>not yet scored</strong>. The cells below are the ones it currently supports.</p>
 {cells_html}
     </section>"""
     else:
-        counts_html = _render_paper_count_pills(paper.counts)
+        counts_html = (
+            _render_paper_count_pills(paper.counts)
+            + _render_bound_progress_pill(paper.bound_counts, noun="cell bounds")
+        )
         sub = "Identifier-indexed claims view (venue-neutral) &middot; Click any cell badge to jump to grid"
         claims_html = "\n".join(_render_claim_card(c, dataset=dataset, base=base) for c in paper.claims)
         main_section = f"""    {cells_html}
@@ -1802,9 +1851,12 @@ def render_papers_index_page(
     """Render /papers/index.html listing all identifier-indexed papers and status totals."""
     site_cfg = config if config is not None else make_site_config()
     totals: dict[str, int] = {st: 0 for st in CLAIM_STATUSES}
+    bounds_totals: dict[str, int] = {"total": 0, **{st: 0 for st in CLAIM_STATUSES}}
     for pb in dataset.papers:
         for st in CLAIM_STATUSES:
             totals[st] += pb.counts[st]
+            bounds_totals[st] += pb.bound_counts.get(st, 0)
+        bounds_totals["total"] += pb.bound_counts.get("total", 0)
     total_claims = sum(totals.values())
 
     n_scored = sum(1 for pb in dataset.papers if pb.entry_kind == "scored")
@@ -1821,11 +1873,17 @@ def render_papers_index_page(
             heading += f" ({_e(year)})"
         title_html = f'<div class="paper-title">{_e(title)}</div>' if title else ""
         if pb.entry_kind == "cited":
-            counts_html = '<span class="pill pill-muted">Not yet scored</span>'
+            counts_html = (
+                '<span class="pill pill-muted">Not yet scored</span>'
+                + _render_bound_progress_pill(pb.bound_counts, noun="cited bounds")
+            )
             link_label = "Open cited entry (not yet scored)"
             article_cls = "paper-summary-card paper-cited"
         else:
-            counts_html = _render_paper_count_pills(pb.counts)
+            counts_html = (
+                _render_paper_count_pills(pb.counts)
+                + _render_bound_progress_pill(pb.bound_counts, noun="cell bounds")
+            )
             link_label = f"Open scorecard ({pb.counts['total']} claims)"
             article_cls = "paper-summary-card paper-scored"
         paper_cards.append(
@@ -1859,6 +1917,7 @@ def render_papers_index_page(
       <span>Scored: <strong>{_e(n_scored)}</strong></span>
       <span>Cited, not yet scored: <strong>{_e(n_cited)}</strong></span>
       <span>Total claims: <strong>{_e(total_claims)}</strong></span>
+      <span>Cell bounds certified: <strong>{_e(bounds_totals['certified'])} / {_e(bounds_totals['total'])}</strong></span>
       <span>Identifier-indexed, venue-neutral</span>
     </div>
     <div class="paper-counts">

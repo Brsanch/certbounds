@@ -11,7 +11,7 @@ source:
   accessed: '2026-12-05'
   locator: Table 2 (see per-cell locators)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q3-n7-k1
   - q3-n8-k0
@@ -27,16 +27,259 @@ statement:
   - q3-n14-k2
   - q3-n15-k1
   - q3-n16-k0
+  cell_bounds:
+  - cell_id: q3-n7-k1
+    q: 3
+    n: 7
+    k: 1
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 2, family n+k=8 (upper entry [[6,2,3]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n8-k0
+    q: 3
+    n: 8
+    k: 0
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 2, family n+k=8 (upper entry [[6,2,3]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n9-k3
+    q: 3
+    n: 9
+    k: 3
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 2, family n+k=12 (upper entry [[8,4,3]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n10-k2
+    q: 3
+    n: 10
+    k: 2
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 2, family n+k=12 (upper entry [[8,4,3]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n11-k1
+    q: 3
+    n: 11
+    k: 1
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 2, family n+k=12 (upper entry [[8,4,3]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n12-k0
+    q: 3
+    n: 12
+    k: 0
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 2, family n+k=12 (upper entry [[8,4,3]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n12-k2
+    q: 3
+    n: 12
+    k: 2
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 2, family n+k=14 (upper entry [[11,3,5]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n12-k4
+    q: 3
+    n: 12
+    k: 4
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 2, family n+k=16 (upper entry [[11,5,4]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n13-k1
+    q: 3
+    n: 13
+    k: 1
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 2, family n+k=14 (upper entry [[11,3,5]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n13-k3
+    q: 3
+    n: 13
+    k: 3
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 2, family n+k=16 (upper entry [[11,5,4]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n14-k0
+    q: 3
+    n: 14
+    k: 0
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 2, family n+k=14 (upper entry [[11,3,5]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n14-k2
+    q: 3
+    n: 14
+    k: 2
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 2, family n+k=16 (upper entry [[11,5,4]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n15-k1
+    q: 3
+    n: 15
+    k: 1
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 2, family n+k=16 (upper entry [[11,5,4]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
+  - cell_id: q3-n16-k0
+    q: 3
+    n: 16
+    k: 0
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 2, family n+k=16 (upper entry [[11,5,4]]_3; higher QMDS members excluded by Corollary
+      11); valid for general codes ((n, D^k, d))_D
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Table 2 of arXiv:1907.07733: no code exceeds the listed d (d_upper) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked grid-slice
+      bound (14/14) is discharged by an assumption-free certified cell bound in cells/ (weakest trust
+      L2).'
   summary: 'Table 2: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 14 cell(s),
-    cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 14 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:e922540d1c783580c85f9fe9798ac2ecae530680653f4f899ea86a627384224f
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 14 finite grid-slice upper bound(s) from arXiv:1907.07733 (table-2-upper-bounds) are matched
+      or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n7-k1
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:f1ae8caaf87fa9e5499edb24ebf052cda072278fd8354219e5d7d04fd52bdfa5
+    - cell_id: q3-n8-k0
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:7636299b9a08737837949f29e14a120b41a2f994b8d09c9f302a145a3769ff7c
+    - cell_id: q3-n9-k3
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:89590604cf853b830303db7183ae3799dc92383c196a12e3bb66a2cc0100a9d2
+    - cell_id: q3-n10-k2
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:5c0fb676c0e995bb768f0e26f0318fd480fbfc7c87be406561f71607929feb58
+    - cell_id: q3-n11-k1
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:a3066bdf5b0b5934517176869faa7139d9c66c383696e207627708b09c4ec33a
+    - cell_id: q3-n12-k0
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:6b3b80b902e1d137f45330eae013eeb52b8cb20f40d9f9d462a6821360b25642
+    - cell_id: q3-n12-k2
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:349cfa5b8c1b762d4eab1389e5b0863de77665ffb4faa038f76263cd23e77876
+    - cell_id: q3-n12-k4
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:21ff394719db6664f54053f0aa0052c8f5b056f03214b9672255511ad8a95798
+    - cell_id: q3-n13-k1
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:b25f0ccf690e7888b10265434b8a9fee82c34801d3ee1ae74f14a4c03ec7069e
+    - cell_id: q3-n13-k3
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:9fbbea9ec82470e12f508e85b5256e563f580e10ae596bbeeb7503ce8f79c6ee
+    - cell_id: q3-n14-k0
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:58e098ac90f214026e83036c8ff6519476563227f0ea72ed450dd2f36a463653
+    - cell_id: q3-n14-k2
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:795c9af3ea6d063173910082fcfee888281120535bd6fce6d468e611edd30dca
+    - cell_id: q3-n15-k1
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:fccc2b483df11551f8bdc9db636b4f66085b0cd9c2d51bd06fd046bda36e83dd
+    - cell_id: q3-n16-k0
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:353c18d8bfbe34856c0a189cc453d500ddfc65eb416e20ff10bae42eea245bfc
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-06T00:00:00Z'
 disputes: []

@@ -10,19 +10,52 @@ source:
   accessed: '2026-12-05'
   locator: Fig. 7 (AME(4, 4) graph state from eight qubits grouped in pairs)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q4-n4-k0
+  cell_bounds:
+  - cell_id: q4-n4-k0
+    q: 4
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Fig. 7 (AME(4, 4) graph state from eight qubits grouped in pairs); F_2-additive ququart state
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
     proves: 'As stated in Fig. 7 of arXiv:1306.2879: codes with the listed d exist (d_lower) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
-  summary: 'Fig. 7: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 1 cell(s), cited
-    at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked grid-slice
+      bound (1/1) is discharged by an assumption-free certified cell bound in cells/ (weakest trust L3).'
+  summary: 'Fig. 7: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 1 cell(s), all
+    1 claimed bound(s) certified at L3 in cells/.'
+status: certified
+highest_trust_level: L3
+verifications:
+- verification_id: cells:2d411cdeab66fca4ff7276b4564bc738f157ba0d2263b6ae4795bd06c169c8eb
+  outcome: confirmed
+  trust_level: L3
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: All 1 finite grid-slice lower bound(s) from arXiv:1306.2879 (fig-7-lower-bounds) are matched
+      or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L3).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n4-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q4_n4_k0_hermitian
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-04T23:00:00Z'
 disputes: []

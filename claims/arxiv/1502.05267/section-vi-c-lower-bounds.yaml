@@ -11,7 +11,7 @@ source:
   accessed: '2026-12-05'
   locator: Section VI-C (see per-cell locators)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q4-n4-k0
   - q4-n5-k1
@@ -39,15 +39,251 @@ statement:
   - q4-n17-k9
   - q4-n17-k13
   - q4-n18-k12
+  cell_bounds:
+  - cell_id: q4-n4-k0
+    q: 4
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n5-k1
+    q: 4
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n6-k0
+    q: 4
+    n: 6
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section VI-C (direct search)
+  - cell_id: q4-n6-k2
+    q: 4
+    n: 6
+    k: 2
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n7-k3
+    q: 4
+    n: 7
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n8-k2
+    q: 4
+    n: 8
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-6, 4]]_4 for even n = 8,...,18)
+  - cell_id: q4-n8-k4
+    q: 4
+    n: 8
+    k: 4
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n9-k1
+    q: 4
+    n: 9
+    k: 1
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (from the same length-10 code via Corollary 4)
+  - cell_id: q4-n9-k3
+    q: 4
+    n: 9
+    k: 3
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (direct search)
+  - cell_id: q4-n9-k5
+    q: 4
+    n: 9
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n10-k0
+    q: 4
+    n: 10
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section VI-C (from the Hermitian self-dual MDS code of length 10 of their Ref. [8])
+  - cell_id: q4-n10-k4
+    q: 4
+    n: 10
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-6, 4]]_4 for even n = 8,...,18)
+  - cell_id: q4-n10-k6
+    q: 4
+    n: 10
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n11-k5
+    q: 4
+    n: 11
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (direct search)
+  - cell_id: q4-n11-k7
+    q: 4
+    n: 11
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n12-k6
+    q: 4
+    n: 12
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-6, 4]]_4 for even n = 8,...,18)
+  - cell_id: q4-n12-k8
+    q: 4
+    n: 12
+    k: 8
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n13-k9
+    q: 4
+    n: 13
+    k: 9
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n14-k8
+    q: 4
+    n: 14
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-6, 4]]_4 for even n = 8,...,18)
+  - cell_id: q4-n14-k10
+    q: 4
+    n: 14
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n15-k11
+    q: 4
+    n: 15
+    k: 11
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n16-k10
+    q: 4
+    n: 16
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-6, 4]]_4 for even n = 8,...,18)
+  - cell_id: q4-n16-k12
+    q: 4
+    n: 16
+    k: 12
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n17-k9
+    q: 4
+    n: 17
+    k: 9
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C and Theorem 13
+  - cell_id: q4-n17-k13
+    q: 4
+    n: 17
+    k: 13
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-4, 3]]_4 for n = 4,...,17)
+  - cell_id: q4-n18-k12
+    q: 4
+    n: 18
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section VI-C (QMDS [[n, n-6, 4]]_4 for even n = 8,...,18)
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Section VI-C of arXiv:1502.05267: codes with the listed d exist (d_lower) for
-      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Currently 24/26
+      linked grid-slice bounds are discharged in cells/; the remaining 2 uncertified bound(s) remain L0
+      literature-cited.'
   summary: 'Section VI-C: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 26 cell(s),
-    cited at L0 (not rechecked).'
+    24/26 claimed bound(s) certified in cells/ (2 remaining at L0).'
 status: literature-cited
 highest_trust_level: L0
 verifications: []

@@ -12,7 +12,7 @@ source:
   accessed: '2026-12-05'
   locator: Table 1 (see per-cell locators)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q3-n4-k0
   - q3-n5-k1
@@ -38,16 +38,419 @@ statement:
   - q4-n15-k11
   - q4-n16-k10
   - q4-n16-k12
+  cell_bounds:
+  - cell_id: q3-n4-k0
+    q: 3
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 1 (P(C) of [[9, 5, 3]]_3 has weights 4-9) with Theorem 11 (shortening); Theorem 11
+      gives [[r, k', d']] with k' >= r-4, d' >= 3
+  - cell_id: q3-n5-k1
+    q: 3
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[9, 5, 3]]_3 has weights 4-9) with Theorem 11 (shortening); Theorem 11
+      gives [[r, k', d']] with k' >= r-4, d' >= 3
+  - cell_id: q3-n6-k2
+    q: 3
+    n: 6
+    k: 2
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[9, 5, 3]]_3 has weights 4-9) with Theorem 11 (shortening); Theorem 11
+      gives [[r, k', d']] with k' >= r-4, d' >= 3
+  - cell_id: q3-n7-k3
+    q: 3
+    n: 7
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[9, 5, 3]]_3 has weights 4-9) with Theorem 11 (shortening); Theorem 11
+      gives [[r, k', d']] with k' >= r-4, d' >= 3
+  - cell_id: q3-n8-k4
+    q: 3
+    n: 8
+    k: 4
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[9, 5, 3]]_3 has weights 4-9) with Theorem 11 (shortening); Theorem 11
+      gives [[r, k', d']] with k' >= r-4, d' >= 3
+  - cell_id: q3-n9-k5
+    q: 3
+    n: 9
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[9, 5, 3]]_3 has weights 4-9) with Theorem 11 (shortening); Theorem 11
+      gives [[r, k', d']] with k' >= r-4, d' >= 3
+  - cell_id: q4-n4-k0
+    q: 4
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n5-k1
+    q: 4
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n6-k2
+    q: 4
+    n: 6
+    k: 2
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n7-k3
+    q: 4
+    n: 7
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n8-k2
+    q: 4
+    n: 8
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 10, 4]]_4 has weights 8,10,...,16) with Theorem 11 (shortening); k'
+      >= r-6, d' >= 4
+  - cell_id: q4-n8-k4
+    q: 4
+    n: 8
+    k: 4
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n9-k5
+    q: 4
+    n: 9
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n10-k4
+    q: 4
+    n: 10
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 10, 4]]_4 has weights 8,10,...,16) with Theorem 11 (shortening); k'
+      >= r-6, d' >= 4
+  - cell_id: q4-n10-k6
+    q: 4
+    n: 10
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n11-k7
+    q: 4
+    n: 11
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n12-k6
+    q: 4
+    n: 12
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 10, 4]]_4 has weights 8,10,...,16) with Theorem 11 (shortening); k'
+      >= r-6, d' >= 4
+  - cell_id: q4-n12-k8
+    q: 4
+    n: 12
+    k: 8
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n13-k9
+    q: 4
+    n: 13
+    k: 9
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n14-k8
+    q: 4
+    n: 14
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 10, 4]]_4 has weights 8,10,...,16) with Theorem 11 (shortening); k'
+      >= r-6, d' >= 4
+  - cell_id: q4-n14-k10
+    q: 4
+    n: 14
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n15-k11
+    q: 4
+    n: 15
+    k: 11
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
+  - cell_id: q4-n16-k10
+    q: 4
+    n: 16
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 10, 4]]_4 has weights 8,10,...,16) with Theorem 11 (shortening); k'
+      >= r-6, d' >= 4
+  - cell_id: q4-n16-k12
+    q: 4
+    n: 16
+    k: 12
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 1 (P(C) of [[16, 12, 3]]_4 has weights 4-16) with Theorem 11 (shortening); k' >= r-4,
+      d' >= 3
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Table 1 of arXiv:quant-ph/0312164: codes with the listed d exist (d_lower) for
-      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked
+      grid-slice bound (24/24) is discharged by an assumption-free certified cell bound in cells/ (weakest
+      trust L2).'
   summary: 'Table 1: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 24 cell(s),
-    cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 24 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:5bf6c754717f04adfaed08dcc365d577e6148cf7bdcc7ae339de464cfa4763e2
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 24 finite grid-slice lower bound(s) from arXiv:quant-ph/0312164 (table-1-lower-bounds)
+      are matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n4-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:804c490f5db17aa76670bc1c4b1815794c6642af6c6618d8c217952cd21da629
+    - cell_id: q3-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:shorten-q3-n6-k0-to-q3-n5-k1
+    - cell_id: q3-n6-k2
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:9e0979de289da3fb29ae495a2e7f736e4ce2b3b5c2b5c2ac3f70c230ccb39d06
+    - cell_id: q3-n7-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:shorten-q3-n8-k2-to-q3-n7-k3
+    - cell_id: q3-n8-k4
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:c54a6e71633058c961ab270f1780d1098c3477e3b8c9fb589d43d3b4944cb281
+    - cell_id: q3-n9-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:797d034e713fe311be786d2ab343abd8a31036915fa3fbe26049c5a4dd2170da
+    - cell_id: q4-n4-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q4_n4_k0_hermitian
+    - cell_id: q4-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:649aab3068b94f226008b05a4daa600693ef6b591279434ca031715d314d2ebc
+    - cell_id: q4-n6-k2
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:b6316ebf26e69b566c7b684c2efa67ea692f5e0ae089ebcbff5f3e79cafeb4cd
+    - cell_id: q4-n7-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.LinearReplay.q4_n7_k3_f4_linear
+    - cell_id: q4-n8-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.LinearReplay.q4_n8_k2_f4_linear
+    - cell_id: q4-n8-k4
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:2f197a902832c14d5db80fd0441f288f8075db55f614095b633a3c4fda8a5827
+    - cell_id: q4-n9-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.LinearReplay.q4_n9_k5_f4_linear
+    - cell_id: q4-n10-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.LinearReplay.q4_n10_k4_f4_linear
+    - cell_id: q4-n10-k6
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:be8e1b7634d4b16a5aa310c6df230e4298c90a525a8f63ad8bf1ca2aecfe83d6
+    - cell_id: q4-n11-k7
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:d8ddf489ab0ff8c4b1687f9adaa0e4544c2478c0afa6bfa408139161df3fbf70
+    - cell_id: q4-n12-k6
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:7903acc23044b17f77d10e1e5bcd387be35d78d5aafb162f16f074bf33de9ce7
+    - cell_id: q4-n12-k8
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:5277e9c7fa500cfb74a5f7e2324a1ecdff7e94120b034632222e4107aff01cfb
+    - cell_id: q4-n13-k9
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:d8d8332c561073f2c0b3e9e4ee0f461165b9fe1d8632fcb524d3316b3bbe0a23
+    - cell_id: q4-n14-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:3a604685d9d3c751ea0f1cb81ca6c100497f7e681469098c25eb6e26e9f44fe8
+    - cell_id: q4-n14-k10
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:069a3e66c032a899839616186390862dbbc397d56a5c8dfd8a46f640a5059df8
+    - cell_id: q4-n15-k11
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:shorten-q4-n16-k10-to-q4-n15-k11
+    - cell_id: q4-n16-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:shorten-q4-n17-k9-to-q4-n16-k10
+    - cell_id: q4-n16-k12
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0ceb06b8ea2bfc03eedd7b5332f3f89d2be0aac47fe2c44a7a91a71480597fb5
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-07T00:00:00Z'
 disputes: []

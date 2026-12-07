@@ -56,7 +56,15 @@ UNIVERSAL_UPPER_CERT_KINDS = frozenset(
     {"class_nonexistence_lrat", "lp_farkas_exact", "closed_form_bound", "lean_theorem", "propagation_step"}
 )
 NON_CAP_CERT_KINDS = frozenset(
-    {"stabilizer_and_lrat", "class_nonexistence_lrat", "lp_farkas_exact", "closed_form_bound", "lean_theorem", "propagation_step"}
+    {
+        "stabilizer_and_lrat",
+        "class_nonexistence_lrat",
+        "lp_farkas_exact",
+        "closed_form_bound",
+        "lean_theorem",
+        "propagation_step",
+        "cell_registry_discharge",
+    }
 )
 
 
@@ -123,6 +131,70 @@ def jcs_bytes(obj: Any) -> bytes:
 def jcs_sha256(obj: Any) -> str:
     """Return 'sha256:<hex>' digest of RFC 8785 JCS canonical bytes."""
     return f"{_SHA256_PREFIX}{hashlib.sha256(jcs_bytes(obj)).hexdigest()}"
+
+
+def cell_discharge_verification_id(discharged_cells: Sequence[Mapping[str, Any]]) -> str:
+    """Return 'cells:<hex64>' RFC 8785 JCS digest over a discharged_cells manifest."""
+    return f"cells:{hashlib.sha256(jcs_bytes(list(discharged_cells))).hexdigest()}"
+
+
+def find_discharging_cell_bound(
+    cell: Mapping[str, Any] | None,
+    *,
+    direction: str,
+    claimed_value: int,
+    code_family: str,
+    distance_mode: str,
+    subfamily: str | None = None,
+) -> dict[str, Any] | None:
+    """Return the active assumption-free L2/L3 certified bound on `cell` that soundly discharges
+    the claimed (direction, claimed_value, code_family, distance_mode, subfamily) obligation, or None."""
+    if not isinstance(cell, Mapping) or direction not in {"lower", "upper"} or not _is_int(claimed_value):
+        return None
+    certified = cell.get("certified")
+    if not isinstance(certified, Mapping):
+        return None
+    side = "d_lower" if direction == "lower" else "d_upper"
+    bound = certified.get(side)
+    if not isinstance(bound, Mapping):
+        return None
+    tl = bound.get("trust_level")
+    c_val = bound.get("value")
+    vid = bound.get("verification_id")
+    c_scope = bound.get("scope")
+    if (
+        tl not in {"L2", "L3"}
+        or not _is_int(c_val)
+        or not isinstance(vid, str)
+        or not isinstance(c_scope, Mapping)
+    ):
+        return None
+    if c_scope.get("assumptions"):
+        return None
+    c_fam = c_scope.get("code_family")
+    c_mode = c_scope.get("distance_mode")
+    c_sub = c_scope.get("subfamily")
+    if not isinstance(c_fam, str) or not isinstance(c_mode, str):
+        return None
+    if direction == "lower":
+        if c_val < claimed_value:
+            return None
+        if not is_subfamily_of(c_fam, code_family):
+            return None
+        if subfamily is not None and c_sub != subfamily:
+            return None
+        if distance_mode == "pure" and c_mode != "pure":
+            return None
+    else:
+        if c_val > claimed_value:
+            return None
+        if not is_subfamily_of(code_family, c_fam):
+            return None
+        if c_sub is not None and c_sub != subfamily:
+            return None
+        if distance_mode == "degenerate" and c_mode != "degenerate":
+            return None
+    return dict(bound)
 
 
 def raw_file_sha256(path: Path) -> str:
@@ -836,6 +908,19 @@ def _check_verification_id_binding(
                     f"verification_id={verification_id!r} must equal {expected_vid!r}",
                 )
             ]
+    elif cert_kind == "cell_registry_discharge":
+        discharged = cert_ptr.get("discharged_cells")
+        if isinstance(discharged, list):
+            expected_vid = cell_discharge_verification_id(discharged)
+            if verification_id != expected_vid:
+                return [
+                    Diagnostic(
+                        display_path,
+                        entry_ptr + "/verification_id",
+                        "verification_id_mismatch",
+                        f"verification_id={verification_id!r} must equal {expected_vid!r}",
+                    )
+                ]
     return []
 
 
@@ -1628,6 +1713,34 @@ def _check_verification_scope_compatibility(
                             f"{prefix} family {v_fam!r} is incomparable with declared_scope {d_fam!r}",
                         )
                     )
+    elif cert_kind == "cell_registry_discharge":
+        if v_fam != d_fam:
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    ver_ptr + "/scope/code_family",
+                    "scope_family_incompatible",
+                    f"cell_registry_discharge scope.code_family={v_fam!r} must equal declared_scope {d_fam!r}",
+                )
+            )
+        if v_mode != d_mode:
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    ver_ptr + "/scope/distance_mode",
+                    "scope_distance_mode_incompatible",
+                    f"cell_registry_discharge scope.distance_mode={v_mode!r} must equal declared_scope {d_mode!r}",
+                )
+            )
+        if v_sub != d_sub:
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    ver_ptr + "/scope/subfamily",
+                    "scope_subfamily_incompatible",
+                    f"cell_registry_discharge scope.subfamily={v_sub!r} must equal declared_scope {d_sub!r}",
+                )
+            )
 
     return diagnostics
 
@@ -1788,6 +1901,346 @@ def _validate_claim_propagation_entry(
     return diagnostics
 
 
+def _validate_bound_table_statement(
+    statement: Mapping[str, Any],
+    declared_scope: Mapping[str, Any],
+    display_path: str,
+) -> list[Diagnostic]:
+    """Validate statement.cell_bounds and linked_cells consistency on a bound_table claim."""
+    diagnostics: list[Diagnostic] = []
+    cell_bounds = statement.get("cell_bounds")
+    if not isinstance(cell_bounds, list) or not cell_bounds:
+        return [
+            Diagnostic(
+                display_path,
+                "/statement/cell_bounds",
+                "missing_cell_bounds",
+                "bound_table requires a non-empty statement.cell_bounds array",
+            )
+        ]
+
+    d_fam = declared_scope.get("code_family")
+    d_mode = declared_scope.get("distance_mode")
+    if declared_scope.get("subfamily") is not None:
+        diagnostics.append(
+            Diagnostic(
+                display_path,
+                "/statement/declared_scope/subfamily",
+                "bound_table_subfamily_forbidden",
+                "bound_table declared_scope cannot specify a subfamily",
+            )
+        )
+    if (
+        all(isinstance(e, Mapping) and _is_int(e.get("k")) and e.get("k") == 0 for e in cell_bounds)
+        and d_mode != "pure"
+    ):
+        diagnostics.append(
+            Diagnostic(
+                display_path,
+                "/statement/declared_scope/distance_mode",
+                "k_zero_requires_pure",
+                "bound_table where every entry has k == 0 requires declared_scope.distance_mode == 'pure'",
+            )
+        )
+    seen_pairs: set[tuple[str, str]] = set()
+    ordered_unique_cells: list[str] = []
+    seen_cells: set[str] = set()
+
+    for idx, entry in enumerate(cell_bounds):
+        ptr = json_pointer(["statement", "cell_bounds", idx])
+        if not isinstance(entry, Mapping):
+            continue
+        cid = entry.get("cell_id")
+        q = entry.get("q")
+        n = entry.get("n")
+        k = entry.get("k")
+        direction = entry.get("direction")
+        val = entry.get("value")
+        cb_fam = entry.get("code_family")
+        cb_mode = entry.get("distance_mode")
+
+        if _is_int(q) and not is_prime_power(q):
+            diagnostics.append(
+                Diagnostic(display_path, ptr + "/q", "invalid_prime_power", f"q={q} is not a prime power")
+            )
+        if _is_int(n) and _is_int(k):
+            if not (0 <= k <= n):
+                diagnostics.append(
+                    Diagnostic(display_path, ptr + "/k", "invalid_k_range", f"k={k} must satisfy 0 <= k <= n={n}")
+                )
+            elif _is_int(val):
+                max_d = n - k + 1
+                if not (1 <= val <= max_d):
+                    diagnostics.append(
+                        Diagnostic(
+                            display_path,
+                            ptr + "/value",
+                            "invalid_distance_range",
+                            f"value={val} must satisfy 1 <= d <= n - k + 1 = {max_d}",
+                        )
+                    )
+            if k == 0 and cb_mode != "pure":
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        ptr + "/distance_mode",
+                        "k_zero_requires_pure",
+                        "k == 0 requires cell_bounds distance_mode == 'pure'",
+                    )
+                )
+            if k >= 1 and cb_fam == "graph_state":
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        ptr + "/code_family",
+                        "graph_state_nonzero_k",
+                        "cell_bounds code_family == 'graph_state' is valid only when k == 0",
+                    )
+                )
+            if _is_int(q):
+                expected_cid = f"q{q}-n{n}-k{k}"
+                if cid != expected_cid:
+                    diagnostics.append(
+                        Diagnostic(
+                            display_path,
+                            ptr + "/cell_id",
+                            "cell_bound_id_mismatch",
+                            f"cell_id={cid!r} does not match parameters {expected_cid!r}",
+                        )
+                    )
+
+        if isinstance(cid, str) and isinstance(direction, str):
+            pair = (cid, direction)
+            if pair in seen_pairs:
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        ptr,
+                        "duplicate_cell_bound",
+                        f"Duplicate cell_bounds entry for ({cid!r}, {direction!r})",
+                    )
+                )
+            seen_pairs.add(pair)
+            if cid not in seen_cells:
+                seen_cells.add(cid)
+                ordered_unique_cells.append(cid)
+
+        if isinstance(d_fam, str) and isinstance(cb_fam, str):
+            if direction == "lower" and not is_subfamily_of(cb_fam, d_fam):
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        ptr + "/code_family",
+                        "scope_family_incompatible",
+                        f"cell_bounds family {cb_fam!r} is not contained in declared_scope {d_fam!r}",
+                    )
+                )
+            elif direction == "upper" and not is_subfamily_of(d_fam, cb_fam):
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        ptr + "/code_family",
+                        "scope_family_incompatible",
+                        f"cell_bounds family {cb_fam!r} does not cover declared_scope {d_fam!r}",
+                    )
+                )
+        if d_mode == "pure" and cb_mode != "pure":
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    ptr + "/distance_mode",
+                    "scope_distance_mode_incompatible",
+                    "declared_scope distance_mode='pure' requires every cell_bounds entry to use 'pure'",
+                )
+            )
+        elif direction == "upper" and _is_int(k) and k >= 1 and d_mode == "degenerate" and cb_mode != "degenerate":
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    ptr + "/distance_mode",
+                    "scope_distance_mode_incompatible",
+                    "upper cell_bounds entry with k >= 1 and distance_mode='pure' cannot cap declared_scope distance_mode='degenerate'",
+                )
+            )
+
+    linked = statement.get("linked_cells")
+    if isinstance(linked, list) and linked != ordered_unique_cells:
+        diagnostics.append(
+            Diagnostic(
+                display_path,
+                "/statement/linked_cells",
+                "linked_cells_mismatch",
+                "statement.linked_cells on bound_table must equal the unique cell_ids of statement.cell_bounds in order",
+            )
+        )
+    return diagnostics
+
+
+def _validate_claim_cell_registry_discharge(
+    ver: Mapping[str, Any],
+    *,
+    ver_ptr: str,
+    claim_kind: Any,
+    statement: Mapping[str, Any],
+    cells: Mapping[str, tuple[str, dict[str, Any]]] | None,
+    enforce_cell_lookup: bool,
+    display_path: str,
+) -> list[Diagnostic]:
+    """Fail-closed validation of a cell_registry_discharge verification against statement.cell_bounds and cells/."""
+    diagnostics: list[Diagnostic] = []
+    if claim_kind != "bound_table":
+        return [
+            Diagnostic(
+                display_path,
+                ver_ptr + "/certificate/certificate_kind",
+                "invalid_cell_registry_discharge_kind",
+                f"cell_registry_discharge is valid only on statement.kind='bound_table', got {claim_kind!r}",
+            )
+        ]
+    if ver.get("outcome") != "confirmed":
+        diagnostics.append(
+            Diagnostic(
+                display_path,
+                ver_ptr + "/outcome",
+                "invalid_cell_registry_discharge_outcome",
+                f"cell_registry_discharge requires outcome=='confirmed', got {ver.get('outcome')!r}",
+            )
+        )
+
+    cert = ver.get("certificate", {})
+    discharged = cert.get("discharged_cells") if isinstance(cert, Mapping) else None
+    if not isinstance(discharged, list) or not discharged:
+        return [
+            Diagnostic(
+                display_path,
+                ver_ptr + "/certificate/discharged_cells",
+                "missing_discharged_cells",
+                "cell_registry_discharge requires a non-empty discharged_cells array",
+            )
+        ]
+
+    cell_bounds = statement.get("cell_bounds")
+    if not isinstance(cell_bounds, list) or len(discharged) != len(cell_bounds):
+        return [
+            Diagnostic(
+                display_path,
+                ver_ptr + "/certificate/discharged_cells",
+                "cell_discharge_manifest_mismatch",
+                f"discharged_cells count ({len(discharged)}) must equal statement.cell_bounds count "
+                f"({len(cell_bounds) if isinstance(cell_bounds, list) else 0})",
+            )
+        ]
+
+    expected_trust = (
+        "L3"
+        if all(isinstance(dc, Mapping) and dc.get("trust_level") == "L3" for dc in discharged)
+        else "L2"
+    )
+    if ver.get("trust_level") != expected_trust:
+        diagnostics.append(
+            Diagnostic(
+                display_path,
+                ver_ptr + "/trust_level",
+                "cell_discharge_trust_mismatch",
+                f"cell_registry_discharge trust_level={ver.get('trust_level')!r} must equal weakest discharged cell trust {expected_trust!r}",
+            )
+        )
+
+    for idx, (cb, dc) in enumerate(zip(cell_bounds, discharged, strict=True)):
+        dc_ptr = json_pointer(["verifications"]) if not ver_ptr else f"{ver_ptr}/certificate/discharged_cells/{idx}"
+        if not isinstance(cb, Mapping) or not isinstance(dc, Mapping):
+            continue
+        if (
+            dc.get("cell_id") != cb.get("cell_id")
+            or dc.get("direction") != cb.get("direction")
+            or dc.get("claimed_value") != cb.get("value")
+        ):
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    dc_ptr,
+                    "cell_discharge_manifest_mismatch",
+                    f"discharged_cells[{idx}] ({dc.get('cell_id')}, {dc.get('direction')}, {dc.get('claimed_value')}) "
+                    f"does not match cell_bounds[{idx}] ({cb.get('cell_id')}, {cb.get('direction')}, {cb.get('value')})",
+                )
+            )
+            continue
+
+        dc_dir = dc.get("direction")
+        cl_val = dc.get("claimed_value")
+        ce_val = dc.get("certified_value")
+        if _is_int(cl_val) and _is_int(ce_val):
+            if (dc_dir == "lower" and ce_val < cl_val) or (dc_dir == "upper" and ce_val > cl_val):
+                diagnostics.append(
+                    Diagnostic(
+                        display_path,
+                        dc_ptr + "/certified_value",
+                        "undischarged_cell_bound",
+                        f"certified_value={ce_val} does not discharge {dc_dir} claimed_value={cl_val} on {dc.get('cell_id')}",
+                    )
+                )
+
+        if not enforce_cell_lookup and cells is None:
+            continue
+        if cells is None:
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    dc_ptr,
+                    "missing_cell_registry",
+                    "Cannot verify cell_registry_discharge without a cells/ registry",
+                )
+            )
+            continue
+        cid = str(cb.get("cell_id", ""))
+        if cid not in cells:
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    dc_ptr + "/cell_id",
+                    "missing_discharged_cell",
+                    f"Discharged cell {cid!r} not found in cells/",
+                )
+            )
+            continue
+        _, cell_rec = cells[cid]
+        discharger = find_discharging_cell_bound(
+            cell_rec,
+            direction=str(cb.get("direction", "")),
+            claimed_value=int(cb["value"]),
+            code_family=str(cb.get("code_family", "")),
+            distance_mode=str(cb.get("distance_mode", "")),
+        )
+        if discharger is None:
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    dc_ptr,
+                    "undischarged_cell_bound",
+                    f"Cell {cid!r} has no active assumption-free L2/L3 certified {cb.get('direction')} bound "
+                    f"soundly discharging value={cb.get('value')} ({cb.get('code_family')}, {cb.get('distance_mode')})",
+                )
+            )
+            continue
+        if (
+            dc.get("certified_value") != discharger.get("value")
+            or dc.get("trust_level") != discharger.get("trust_level")
+            or dc.get("cell_verification_id") != discharger.get("verification_id")
+        ):
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    dc_ptr,
+                    "cell_discharge_binding_mismatch",
+                    f"discharged_cells[{idx}] on {cid!r} does not match active cell certified bound "
+                    f"(expected value={discharger.get('value')}, trust={discharger.get('trust_level')}, "
+                    f"vid={discharger.get('verification_id')})",
+                )
+            )
+
+    return diagnostics
+
+
 def validate_claim_semantics(
     claim: dict[str, Any],
     display_path: str,
@@ -1797,6 +2250,7 @@ def validate_claim_semantics(
     repo_root: Path | None = None,
     require_certificates: bool = False,
     cells: Mapping[str, tuple[str, dict[str, Any]]] | None = None,
+    cells_cache: dict[Path, tuple[dict[str, tuple[str, dict[str, Any]]], list[Diagnostic]]] | None = None,
 ) -> list[Diagnostic]:
     """Validate spec §4.2, R3-01, R3-02, R3-04, S1-03, and S1-04 semantics on a paper_claim record."""
     diagnostics: list[Diagnostic] = []
@@ -1961,21 +2415,31 @@ def validate_claim_semantics(
                     )
                 )
 
-    has_prop_ver = any(
-        isinstance(v, dict) and v.get("certificate", {}).get("certificate_kind") == "propagation_step"
+    if kind == "bound_table":
+        diagnostics.extend(_validate_bound_table_statement(statement, declared_scope, display_path))
+
+    has_cell_lookup_ver = any(
+        isinstance(v, dict)
+        and v.get("certificate", {}).get("certificate_kind") in {"propagation_step", "cell_registry_discharge"}
         for v in verifications
     )
     claim_rparts = _rel_parts(file_path, repo_root) if file_path is not None else ()
     is_example_claim = bool(claim_rparts and claim_rparts[0] == "examples")
     resolved_cells = cells
-    if has_prop_ver and resolved_cells is None and (require_certificates or not is_example_claim):
+    if has_cell_lookup_ver and resolved_cells is None and (require_certificates or not is_example_claim):
         cell_dirs = _discover_claim_cells_dirs(file_path, repo_root)
         if cell_dirs:
-            from certbounds.propagation import load_cells_from_directories
+            cache_key = cell_dirs[0].resolve()
+            if cells_cache is not None and cache_key in cells_cache:
+                loaded_map, cell_load_diags = cells_cache[cache_key]
+            else:
+                from certbounds.propagation import load_cells_from_directories
 
-            loaded_map, cell_load_diags = load_cells_from_directories(
-                [cell_dirs[0]], repo_root=repo_root, require_existing=False
-            )
+                loaded_map, cell_load_diags = load_cells_from_directories(
+                    [cell_dirs[0]], repo_root=repo_root, require_existing=False
+                )
+                if cells_cache is not None:
+                    cells_cache[cache_key] = (loaded_map, cell_load_diags)
             diagnostics.extend(cell_load_diags)
             resolved_cells = loaded_map
 
@@ -2040,6 +2504,18 @@ def validate_claim_semantics(
                     params=params if isinstance(params, dict) else None,
                     cells=resolved_cells,
                     enforce_parent_lookup=require_certificates or (cells is not None),
+                    display_path=display_path,
+                )
+            )
+        elif cert_kind == "cell_registry_discharge":
+            diagnostics.extend(
+                _validate_claim_cell_registry_discharge(
+                    ver,
+                    ver_ptr=ver_ptr,
+                    claim_kind=kind,
+                    statement=statement if isinstance(statement, Mapping) else {},
+                    cells=resolved_cells,
+                    enforce_cell_lookup=require_certificates or (cells is not None),
                     display_path=display_path,
                 )
             )
@@ -2486,6 +2962,7 @@ def validate_claim_semantics(
         upper_ranks: list[int] = []
         class_ranks: list[int] = []
         thm_ranks: list[int] = []
+        table_ranks: list[int] = []
         for v in verifications:
             if not isinstance(v, dict) or v.get("scope", {}).get("assumptions"):
                 continue
@@ -2507,6 +2984,8 @@ def validate_claim_semantics(
                     class_ranks.append(rk)
                 if ck == "lean_theorem":
                     thm_ranks.append(rk)
+                if ck == "cell_registry_discharge":
+                    table_ranks.append(rk)
             elif out == "upper_bound_verified" and ck == "stabilizer_and_logical_cap" and tl == "L2":
                 upper_ranks.append(2)
 
@@ -2532,6 +3011,8 @@ def validate_claim_semantics(
                 max_supported = max(class_ranks, default=0)
         elif kind == "general_bound_theorem":
             max_supported = max(thm_ranks, default=0)
+        elif kind == "bound_table":
+            max_supported = max(table_ranks, default=0)
         else:
             max_supported = 0
 
@@ -2558,6 +3039,7 @@ def validate_record_semantics(
     repo_root: Path | None = None,
     require_certificates: bool = False,
     cells: Mapping[str, tuple[str, dict[str, Any]]] | None = None,
+    cells_cache: dict[Path, tuple[dict[str, tuple[str, dict[str, Any]]], list[Diagnostic]]] | None = None,
 ) -> list[Diagnostic]:
     """Dispatch cross-file semantic validation by schema name."""
     if schema_name == "cell":
@@ -2580,6 +3062,7 @@ def validate_record_semantics(
             repo_root=repo_root,
             require_certificates=require_certificates,
             cells=cells,
+            cells_cache=cells_cache,
         )
     if schema_name == "certificate":
         return validate_certificate_semantics(

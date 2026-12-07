@@ -11,7 +11,7 @@ source:
   accessed: '2026-12-05'
   locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1))
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q3-n11-k7
   - q3-n12-k6
@@ -272,16 +272,3920 @@ statement:
   - q4-n30-k22
   - q4-n30-k24
   - q4-n30-k26
+  cell_bounds:
+  - cell_id: q3-n11-k7
+    q: 3
+    n: 11
+    k: 7
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n12-k6
+    q: 3
+    n: 12
+    k: 6
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n12-k8
+    q: 3
+    n: 12
+    k: 8
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n13-k5
+    q: 3
+    n: 13
+    k: 5
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n13-k7
+    q: 3
+    n: 13
+    k: 7
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n13-k9
+    q: 3
+    n: 13
+    k: 9
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n14-k4
+    q: 3
+    n: 14
+    k: 4
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n14-k6
+    q: 3
+    n: 14
+    k: 6
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n14-k8
+    q: 3
+    n: 14
+    k: 8
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n14-k10
+    q: 3
+    n: 14
+    k: 10
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n15-k3
+    q: 3
+    n: 15
+    k: 3
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n15-k5
+    q: 3
+    n: 15
+    k: 5
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n15-k7
+    q: 3
+    n: 15
+    k: 7
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n15-k9
+    q: 3
+    n: 15
+    k: 9
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n15-k11
+    q: 3
+    n: 15
+    k: 11
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n16-k2
+    q: 3
+    n: 16
+    k: 2
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n16-k4
+    q: 3
+    n: 16
+    k: 4
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n16-k6
+    q: 3
+    n: 16
+    k: 6
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n16-k8
+    q: 3
+    n: 16
+    k: 8
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n16-k10
+    q: 3
+    n: 16
+    k: 10
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n16-k12
+    q: 3
+    n: 16
+    k: 12
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n17-k1
+    q: 3
+    n: 17
+    k: 1
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n17-k3
+    q: 3
+    n: 17
+    k: 3
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n17-k5
+    q: 3
+    n: 17
+    k: 5
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n17-k7
+    q: 3
+    n: 17
+    k: 7
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n17-k9
+    q: 3
+    n: 17
+    k: 9
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n17-k11
+    q: 3
+    n: 17
+    k: 11
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n17-k13
+    q: 3
+    n: 17
+    k: 13
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n18-k0
+    q: 3
+    n: 18
+    k: 0
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n18-k2
+    q: 3
+    n: 18
+    k: 2
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n18-k4
+    q: 3
+    n: 18
+    k: 4
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n18-k6
+    q: 3
+    n: 18
+    k: 6
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n18-k8
+    q: 3
+    n: 18
+    k: 8
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n18-k10
+    q: 3
+    n: 18
+    k: 10
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n18-k12
+    q: 3
+    n: 18
+    k: 12
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n18-k14
+    q: 3
+    n: 18
+    k: 14
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n19-k1
+    q: 3
+    n: 19
+    k: 1
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n19-k3
+    q: 3
+    n: 19
+    k: 3
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n19-k5
+    q: 3
+    n: 19
+    k: 5
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n19-k7
+    q: 3
+    n: 19
+    k: 7
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n19-k9
+    q: 3
+    n: 19
+    k: 9
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n19-k11
+    q: 3
+    n: 19
+    k: 11
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n19-k13
+    q: 3
+    n: 19
+    k: 13
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n19-k15
+    q: 3
+    n: 19
+    k: 15
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n20-k0
+    q: 3
+    n: 20
+    k: 0
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n20-k2
+    q: 3
+    n: 20
+    k: 2
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n20-k4
+    q: 3
+    n: 20
+    k: 4
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n20-k6
+    q: 3
+    n: 20
+    k: 6
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n20-k8
+    q: 3
+    n: 20
+    k: 8
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n20-k10
+    q: 3
+    n: 20
+    k: 10
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n20-k12
+    q: 3
+    n: 20
+    k: 12
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n20-k14
+    q: 3
+    n: 20
+    k: 14
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n20-k16
+    q: 3
+    n: 20
+    k: 16
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n21-k1
+    q: 3
+    n: 21
+    k: 1
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n21-k3
+    q: 3
+    n: 21
+    k: 3
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n21-k5
+    q: 3
+    n: 21
+    k: 5
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n21-k7
+    q: 3
+    n: 21
+    k: 7
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n21-k9
+    q: 3
+    n: 21
+    k: 9
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n21-k11
+    q: 3
+    n: 21
+    k: 11
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n21-k13
+    q: 3
+    n: 21
+    k: 13
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n21-k15
+    q: 3
+    n: 21
+    k: 15
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n21-k17
+    q: 3
+    n: 21
+    k: 17
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n22-k0
+    q: 3
+    n: 22
+    k: 0
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n22-k2
+    q: 3
+    n: 22
+    k: 2
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n22-k4
+    q: 3
+    n: 22
+    k: 4
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n22-k6
+    q: 3
+    n: 22
+    k: 6
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n22-k8
+    q: 3
+    n: 22
+    k: 8
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n22-k10
+    q: 3
+    n: 22
+    k: 10
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n22-k12
+    q: 3
+    n: 22
+    k: 12
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n22-k14
+    q: 3
+    n: 22
+    k: 14
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n22-k16
+    q: 3
+    n: 22
+    k: 16
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n22-k18
+    q: 3
+    n: 22
+    k: 18
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n23-k1
+    q: 3
+    n: 23
+    k: 1
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n23-k3
+    q: 3
+    n: 23
+    k: 3
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n23-k5
+    q: 3
+    n: 23
+    k: 5
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n23-k7
+    q: 3
+    n: 23
+    k: 7
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n23-k9
+    q: 3
+    n: 23
+    k: 9
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n23-k11
+    q: 3
+    n: 23
+    k: 11
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n23-k13
+    q: 3
+    n: 23
+    k: 13
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n23-k15
+    q: 3
+    n: 23
+    k: 15
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n23-k17
+    q: 3
+    n: 23
+    k: 17
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n23-k19
+    q: 3
+    n: 23
+    k: 19
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k0
+    q: 3
+    n: 24
+    k: 0
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k2
+    q: 3
+    n: 24
+    k: 2
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k4
+    q: 3
+    n: 24
+    k: 4
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k6
+    q: 3
+    n: 24
+    k: 6
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k8
+    q: 3
+    n: 24
+    k: 8
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k10
+    q: 3
+    n: 24
+    k: 10
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k12
+    q: 3
+    n: 24
+    k: 12
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k14
+    q: 3
+    n: 24
+    k: 14
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k16
+    q: 3
+    n: 24
+    k: 16
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k18
+    q: 3
+    n: 24
+    k: 18
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n24-k20
+    q: 3
+    n: 24
+    k: 20
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k1
+    q: 3
+    n: 25
+    k: 1
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k3
+    q: 3
+    n: 25
+    k: 3
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k5
+    q: 3
+    n: 25
+    k: 5
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k7
+    q: 3
+    n: 25
+    k: 7
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k9
+    q: 3
+    n: 25
+    k: 9
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k11
+    q: 3
+    n: 25
+    k: 11
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k13
+    q: 3
+    n: 25
+    k: 13
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k15
+    q: 3
+    n: 25
+    k: 15
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k17
+    q: 3
+    n: 25
+    k: 17
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k19
+    q: 3
+    n: 25
+    k: 19
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n25-k21
+    q: 3
+    n: 25
+    k: 21
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k0
+    q: 3
+    n: 26
+    k: 0
+    direction: upper
+    value: 13
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k2
+    q: 3
+    n: 26
+    k: 2
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k4
+    q: 3
+    n: 26
+    k: 4
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k6
+    q: 3
+    n: 26
+    k: 6
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k8
+    q: 3
+    n: 26
+    k: 8
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k10
+    q: 3
+    n: 26
+    k: 10
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k12
+    q: 3
+    n: 26
+    k: 12
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k14
+    q: 3
+    n: 26
+    k: 14
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k16
+    q: 3
+    n: 26
+    k: 16
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k18
+    q: 3
+    n: 26
+    k: 18
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k20
+    q: 3
+    n: 26
+    k: 20
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n26-k22
+    q: 3
+    n: 26
+    k: 22
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k1
+    q: 3
+    n: 27
+    k: 1
+    direction: upper
+    value: 13
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k3
+    q: 3
+    n: 27
+    k: 3
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k5
+    q: 3
+    n: 27
+    k: 5
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k7
+    q: 3
+    n: 27
+    k: 7
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k9
+    q: 3
+    n: 27
+    k: 9
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k11
+    q: 3
+    n: 27
+    k: 11
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k13
+    q: 3
+    n: 27
+    k: 13
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k15
+    q: 3
+    n: 27
+    k: 15
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k17
+    q: 3
+    n: 27
+    k: 17
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k19
+    q: 3
+    n: 27
+    k: 19
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k21
+    q: 3
+    n: 27
+    k: 21
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n27-k23
+    q: 3
+    n: 27
+    k: 23
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k0
+    q: 3
+    n: 28
+    k: 0
+    direction: upper
+    value: 14
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k2
+    q: 3
+    n: 28
+    k: 2
+    direction: upper
+    value: 13
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k4
+    q: 3
+    n: 28
+    k: 4
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k6
+    q: 3
+    n: 28
+    k: 6
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k8
+    q: 3
+    n: 28
+    k: 8
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k10
+    q: 3
+    n: 28
+    k: 10
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k12
+    q: 3
+    n: 28
+    k: 12
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k14
+    q: 3
+    n: 28
+    k: 14
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k16
+    q: 3
+    n: 28
+    k: 16
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k18
+    q: 3
+    n: 28
+    k: 18
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k20
+    q: 3
+    n: 28
+    k: 20
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k22
+    q: 3
+    n: 28
+    k: 22
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n28-k24
+    q: 3
+    n: 28
+    k: 24
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k1
+    q: 3
+    n: 29
+    k: 1
+    direction: upper
+    value: 14
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k3
+    q: 3
+    n: 29
+    k: 3
+    direction: upper
+    value: 13
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k5
+    q: 3
+    n: 29
+    k: 5
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k7
+    q: 3
+    n: 29
+    k: 7
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k9
+    q: 3
+    n: 29
+    k: 9
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k11
+    q: 3
+    n: 29
+    k: 11
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k13
+    q: 3
+    n: 29
+    k: 13
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k15
+    q: 3
+    n: 29
+    k: 15
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k17
+    q: 3
+    n: 29
+    k: 17
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k19
+    q: 3
+    n: 29
+    k: 19
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k21
+    q: 3
+    n: 29
+    k: 21
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k23
+    q: 3
+    n: 29
+    k: 23
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n29-k25
+    q: 3
+    n: 29
+    k: 25
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k0
+    q: 3
+    n: 30
+    k: 0
+    direction: upper
+    value: 15
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k2
+    q: 3
+    n: 30
+    k: 2
+    direction: upper
+    value: 14
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k4
+    q: 3
+    n: 30
+    k: 4
+    direction: upper
+    value: 13
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k6
+    q: 3
+    n: 30
+    k: 6
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k8
+    q: 3
+    n: 30
+    k: 8
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k10
+    q: 3
+    n: 30
+    k: 10
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k12
+    q: 3
+    n: 30
+    k: 12
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k14
+    q: 3
+    n: 30
+    k: 14
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k16
+    q: 3
+    n: 30
+    k: 16
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k18
+    q: 3
+    n: 30
+    k: 18
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k20
+    q: 3
+    n: 30
+    k: 20
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k22
+    q: 3
+    n: 30
+    k: 22
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k24
+    q: 3
+    n: 30
+    k: 24
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q3-n30-k26
+    q: 3
+    n: 30
+    k: 26
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n18-k14
+    q: 4
+    n: 18
+    k: 14
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n19-k13
+    q: 4
+    n: 19
+    k: 13
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n19-k15
+    q: 4
+    n: 19
+    k: 15
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n20-k12
+    q: 4
+    n: 20
+    k: 12
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n20-k14
+    q: 4
+    n: 20
+    k: 14
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n20-k16
+    q: 4
+    n: 20
+    k: 16
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n21-k11
+    q: 4
+    n: 21
+    k: 11
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n21-k13
+    q: 4
+    n: 21
+    k: 13
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n21-k15
+    q: 4
+    n: 21
+    k: 15
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n21-k17
+    q: 4
+    n: 21
+    k: 17
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n22-k10
+    q: 4
+    n: 22
+    k: 10
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n22-k12
+    q: 4
+    n: 22
+    k: 12
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n22-k14
+    q: 4
+    n: 22
+    k: 14
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n22-k16
+    q: 4
+    n: 22
+    k: 16
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n22-k18
+    q: 4
+    n: 22
+    k: 18
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n23-k9
+    q: 4
+    n: 23
+    k: 9
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n23-k11
+    q: 4
+    n: 23
+    k: 11
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n23-k13
+    q: 4
+    n: 23
+    k: 13
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n23-k15
+    q: 4
+    n: 23
+    k: 15
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n23-k17
+    q: 4
+    n: 23
+    k: 17
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n23-k19
+    q: 4
+    n: 23
+    k: 19
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n24-k8
+    q: 4
+    n: 24
+    k: 8
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n24-k10
+    q: 4
+    n: 24
+    k: 10
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n24-k12
+    q: 4
+    n: 24
+    k: 12
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n24-k14
+    q: 4
+    n: 24
+    k: 14
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n24-k16
+    q: 4
+    n: 24
+    k: 16
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n24-k18
+    q: 4
+    n: 24
+    k: 18
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n24-k20
+    q: 4
+    n: 24
+    k: 20
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n25-k7
+    q: 4
+    n: 25
+    k: 7
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n25-k9
+    q: 4
+    n: 25
+    k: 9
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n25-k11
+    q: 4
+    n: 25
+    k: 11
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n25-k13
+    q: 4
+    n: 25
+    k: 13
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n25-k15
+    q: 4
+    n: 25
+    k: 15
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n25-k17
+    q: 4
+    n: 25
+    k: 17
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n25-k19
+    q: 4
+    n: 25
+    k: 19
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n25-k21
+    q: 4
+    n: 25
+    k: 21
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n26-k6
+    q: 4
+    n: 26
+    k: 6
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n26-k8
+    q: 4
+    n: 26
+    k: 8
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n26-k10
+    q: 4
+    n: 26
+    k: 10
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n26-k12
+    q: 4
+    n: 26
+    k: 12
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n26-k14
+    q: 4
+    n: 26
+    k: 14
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n26-k16
+    q: 4
+    n: 26
+    k: 16
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n26-k18
+    q: 4
+    n: 26
+    k: 18
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n26-k20
+    q: 4
+    n: 26
+    k: 20
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n26-k22
+    q: 4
+    n: 26
+    k: 22
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n27-k5
+    q: 4
+    n: 27
+    k: 5
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n27-k7
+    q: 4
+    n: 27
+    k: 7
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n27-k9
+    q: 4
+    n: 27
+    k: 9
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n27-k11
+    q: 4
+    n: 27
+    k: 11
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n27-k13
+    q: 4
+    n: 27
+    k: 13
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n27-k15
+    q: 4
+    n: 27
+    k: 15
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n27-k17
+    q: 4
+    n: 27
+    k: 17
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n27-k19
+    q: 4
+    n: 27
+    k: 19
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n27-k21
+    q: 4
+    n: 27
+    k: 21
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n27-k23
+    q: 4
+    n: 27
+    k: 23
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k4
+    q: 4
+    n: 28
+    k: 4
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k6
+    q: 4
+    n: 28
+    k: 6
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k8
+    q: 4
+    n: 28
+    k: 8
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k10
+    q: 4
+    n: 28
+    k: 10
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k12
+    q: 4
+    n: 28
+    k: 12
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k14
+    q: 4
+    n: 28
+    k: 14
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k16
+    q: 4
+    n: 28
+    k: 16
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k18
+    q: 4
+    n: 28
+    k: 18
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k20
+    q: 4
+    n: 28
+    k: 20
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k22
+    q: 4
+    n: 28
+    k: 22
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n28-k24
+    q: 4
+    n: 28
+    k: 24
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k3
+    q: 4
+    n: 29
+    k: 3
+    direction: upper
+    value: 13
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k5
+    q: 4
+    n: 29
+    k: 5
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k7
+    q: 4
+    n: 29
+    k: 7
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k9
+    q: 4
+    n: 29
+    k: 9
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k11
+    q: 4
+    n: 29
+    k: 11
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k13
+    q: 4
+    n: 29
+    k: 13
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k15
+    q: 4
+    n: 29
+    k: 15
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k17
+    q: 4
+    n: 29
+    k: 17
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k19
+    q: 4
+    n: 29
+    k: 19
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k21
+    q: 4
+    n: 29
+    k: 21
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k23
+    q: 4
+    n: 29
+    k: 23
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n29-k25
+    q: 4
+    n: 29
+    k: 25
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k2
+    q: 4
+    n: 30
+    k: 2
+    direction: upper
+    value: 14
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k4
+    q: 4
+    n: 30
+    k: 4
+    direction: upper
+    value: 13
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k6
+    q: 4
+    n: 30
+    k: 6
+    direction: upper
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k8
+    q: 4
+    n: 30
+    k: 8
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k10
+    q: 4
+    n: 30
+    k: 10
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k12
+    q: 4
+    n: 30
+    k: 12
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k14
+    q: 4
+    n: 30
+    k: 14
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k16
+    q: 4
+    n: 30
+    k: 16
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k18
+    q: 4
+    n: 30
+    k: 18
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k20
+    q: 4
+    n: 30
+    k: 20
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k22
+    q: 4
+    n: 30
+    k: 22
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k24
+    q: 4
+    n: 30
+    k: 24
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
+  - cell_id: q4-n30-k26
+    q: 4
+    n: 30
+    k: 26
+    direction: upper
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 10 (QMDS codes with d >= 3 satisfy n + k <= 2(D^2 - 1)); general codes
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Theorem 10 of arXiv:1907.07733: no code exceeds the listed d (d_upper) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked grid-slice
+      bound (259/259) is discharged by an assumption-free certified cell bound in cells/ (weakest trust
+      L2).'
   summary: 'Theorem 10: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 259
-    cell(s), cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    cell(s), all 259 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:1e1d9048a65aa24ce2d996c8e621245c2e700f2ea9cbc98348275b902699d116
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 259 finite grid-slice upper bound(s) from arXiv:1907.07733 (theorem-10-upper-bounds) are
+      matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n11-k7
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:3b605a3785628334ce93e51906570e4a2afb4c7e7db5fae91f0b0eb7067d9841
+    - cell_id: q3-n12-k6
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:1e67872d86e84ac3c60e2a8852c650c71b0511f8eab94f78ea8c6498fe64bf71
+    - cell_id: q3-n12-k8
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:09ca45b38270c603c7a3115f7e0a3c89f72f7956eb4ae3c6e942d48561eb0dbc
+    - cell_id: q3-n13-k5
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:fcf40085e6e1a5547763a21b751ba04b40461e3fd93b88574d8b030f52b57643
+    - cell_id: q3-n13-k7
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:396e5ef224739f964ba56aaac84ae14398fbc974a66c494424436a89c778d8d0
+    - cell_id: q3-n13-k9
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:712ae62d2d8a8e38f7a3bd23362ce5584e38e0e3a747ef22c537acef32f0d9a7
+    - cell_id: q3-n14-k4
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:efd4d46f2a511f6595eecc4e00c9f64ab4fd1b7dbdb082aa74a0f765bac32484
+    - cell_id: q3-n14-k6
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:d78859200f8292765bc460cea5f5f6c1599eae51f9d47ffe08ecdde894493ebe
+    - cell_id: q3-n14-k8
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0613c4387542ec54e77b4c122d7237aa2176ab493f4be175319dba52a0d70be0
+    - cell_id: q3-n14-k10
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:0e384dc116e07de02ec94d12e36895722808da80bb861ca76d58bd4504275a4d
+    - cell_id: q3-n15-k3
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:577afef5ee8cf3f92e67711f6f59c98791df3c871dcc4ac091f77e6d64299515
+    - cell_id: q3-n15-k5
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:d1d518bb74879dfd9067c6f363ecf776470cf9ac03756db725fd39311d5d7099
+    - cell_id: q3-n15-k7
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:2f4a57aa448402fed83ade70f26fcbca0e198523d8e1bc995ac6aa54371d24ce
+    - cell_id: q3-n15-k9
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0fcd59047d69e80ab391c8bb892be4447f6fe0e36789dbe93ffa6e1a55e54e64
+    - cell_id: q3-n15-k11
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:422b7760fb10263e9b1b87e10c032107de952be80e16516963392eba5b3e068f
+    - cell_id: q3-n16-k2
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:63618ed0e9776761706da0d330ab819389cd783102e27e03f5d9c7d8a222a6a4
+    - cell_id: q3-n16-k4
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:e0d087ab575eed3720493ae28f147506de219b4f308d2653bf3cd106a66ba4bd
+    - cell_id: q3-n16-k6
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:955123e6a84b966ba4d2da501272fc07007495335943b4a51e59d82079b050ac
+    - cell_id: q3-n16-k8
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:cc41435e62cfa61909a60c0bbb9e4b11864cf9cddb2265fbba8c3f01552035e1
+    - cell_id: q3-n16-k10
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:55f5a1d995716621dc3483834219d88dfa8f0552e453d587d837f40c692c9e9c
+    - cell_id: q3-n16-k12
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:a5512ab177bc53538208e5341af910eb1b59fb5980c889a88d5fb0bfe9fc1975
+    - cell_id: q3-n17-k1
+      direction: upper
+      claimed_value: 8
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:e99c3728dd564e12d944761b7f683cea59c4f9e5a5a4b26bef4158ee33a44cd9
+    - cell_id: q3-n17-k3
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:9574d5812057c965f86d5bf4b1dcc7f0d1524cc99ef7e4c5ef4014ad448b40ff
+    - cell_id: q3-n17-k5
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:f3fde3259d43f81343c108e5f2efa8ee62fd3c4d60b9a8a93cdeaad9b7a80146
+    - cell_id: q3-n17-k7
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:bcfd4cd1068b21542e174bca654bbe79526dde0a71f7223a28ed58a27654b72f
+    - cell_id: q3-n17-k9
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:7e4b85fd7e60ab09fbd9c808e99a8dfa097292529eabdf469750b456db5d4cd3
+    - cell_id: q3-n17-k11
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:e00d7d000f7e4e9b4227b62beb2af52d2b50a16830a75ea43f45ea673874877c
+    - cell_id: q3-n17-k13
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:cc11eae3557ef980c85c883b5e3df8b3f9f4a34ecaeb8dc3f6728bd40b191681
+    - cell_id: q3-n18-k0
+      direction: upper
+      claimed_value: 9
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:caf7e9daf80059f5c49866be1e68ef1e67ce410b3917570104e511d703583bc1
+    - cell_id: q3-n18-k2
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:bb401a8649ee0c4f2e7ef57e177a240f934e60a19e7efce3814b021c40e230a7
+    - cell_id: q3-n18-k4
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:cd84bcdb375118dce637d9a4983cea651d2576516ae4a27e3953701c38a583b3
+    - cell_id: q3-n18-k6
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:fddc6ce8d6890ab26614840e2bb5f9a75783a432c1a7261d021ec26bc237af7b
+    - cell_id: q3-n18-k8
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:045ee20402930d2e406b9214ef2e5d4d6cd8f601acde146cf1b85fc1401d4ac1
+    - cell_id: q3-n18-k10
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:2facd8cf8e2edd7f0f7ceeaf8a172cedf59f6b9c638f709c082957bebf4d944f
+    - cell_id: q3-n18-k12
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ae623f3bf4d8018dc8b2a3a7cf4932e07df1fb13149d6949f1984975f73e8e1a
+    - cell_id: q3-n18-k14
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:0049f89ce7c0f7c515918dd05eda67bf3358b5efb093a92d797443f7dd1f1fef
+    - cell_id: q3-n19-k1
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:baaec0a2a9fc07ab821c50b34eca78cb71ac29273885715d79ac830740a26e1c
+    - cell_id: q3-n19-k3
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:2ce683c2c19f6926ca44b76612d4519460373538418b285077e9215cc9ce6c87
+    - cell_id: q3-n19-k5
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:62f38c4aadeb76d56fa97f8565a3838a0b84288dea55e1b4d10a8954e3e1275f
+    - cell_id: q3-n19-k7
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:d774d473b577231f7320c0ade6376754d7d7052200020e36bbffa42d96512e1f
+    - cell_id: q3-n19-k9
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:c63467895b8f94495d517f380b2d63727085486fcc38d29954e524f923641d3e
+    - cell_id: q3-n19-k11
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9d8090da8bfe7e670aa21ccc5d0f82203b1cc9a8eac61a02298804c39abb880e
+    - cell_id: q3-n19-k13
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:f91d510e979778bb32dcfc6403d7ff220740db102f2cd6a7515c5a8bc78d8cb9
+    - cell_id: q3-n19-k15
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:dcae3aa6a5c9e188ac41a7634d3fff5feccea466218ae0db17282ea5d2544fed
+    - cell_id: q3-n20-k0
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:20c536f74d582298d33c9ff87bc1a23293477dbbcaf135cf544ad5b56d86cb2a
+    - cell_id: q3-n20-k2
+      direction: upper
+      claimed_value: 9
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:ecaf772cb1fed7fc4f41e35a3958b56c84563d01d17afd80a96e975f296c37f8
+    - cell_id: q3-n20-k4
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:cc1c0b3c2271a37f47c240074a118f10956f0b066341e2f0f0329501cc236d5d
+    - cell_id: q3-n20-k6
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:81e72b0d8cae50b64fbf738cc0be58ebc9379243bf371836c64309fa58fcde15
+    - cell_id: q3-n20-k8
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:217e933cb59a120df38593d16d5e0aaeb2218f239dd895ee81d54e37beb39b67
+    - cell_id: q3-n20-k10
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:5a5d96d3d800ddad58833dcfcd777cbb64e83621b8ef7e25f2d5d2dc789697df
+    - cell_id: q3-n20-k12
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:0a0feacda06b6d10ff2526d5d755d6a9251237ff1465b3b812665d50c6577602
+    - cell_id: q3-n20-k14
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:787f573f7e30b57b0d38695832105931df2f6e0c92d3cb038765029b091c5e50
+    - cell_id: q3-n20-k16
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:f7cefd6a91eab3deb21625d37015bdb7ba0467e850c1887818af7c6f8d932d07
+    - cell_id: q3-n21-k1
+      direction: upper
+      claimed_value: 10
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:a45124dfa71681eccf5ea96c7b30e1a3b95cc2d40187353883cb966fa2e3fd23
+    - cell_id: q3-n21-k3
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:99a6005f10781054907d63161135c948229567f8ff63e138876924c3f225de6c
+    - cell_id: q3-n21-k5
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:bd92b54bd74e6b6dceaf7ccf4ccb336080d90c109eaa061b3c922c8aeb7a8c0f
+    - cell_id: q3-n21-k7
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:64448392de95f763ae9042550a71ce4c3b0b3d1bdd1e0b0842c4455f02080b80
+    - cell_id: q3-n21-k9
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:4c81e37e3adc68013784bc7f224409add9019c4f9f7b19be9c88867cf64cf7a0
+    - cell_id: q3-n21-k11
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:4e42b3763617ba07130131c8c02a20973e50985dbbd619b0f25c31feedf6b1f6
+    - cell_id: q3-n21-k13
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:26cac215d6a68539277f371e73675560031424c5ce21d8964b49333102ab0c15
+    - cell_id: q3-n21-k15
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:faf2f913b4abf1bceebee19707845429df0ab128011252843c5ef9f944ef2855
+    - cell_id: q3-n21-k17
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:cea477e1f0df51ab7d8d11783f0896016ca5c463aeef99b9512e481045d67004
+    - cell_id: q3-n22-k0
+      direction: upper
+      claimed_value: 11
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:23ae71ea132b231786bcb53199cc76926b39f5e4328e17500778ee82fd414b15
+    - cell_id: q3-n22-k2
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:33260ca2de933056ecfddd40182595790974c04feacc1ef6df154a2f801255c8
+    - cell_id: q3-n22-k4
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:1830741ee6f06280daf1660af236b0106b16e50674b61ff49837c69836ced583
+    - cell_id: q3-n22-k6
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:4941d5917e2d5dbed63bfe5c1008b8ead69bb0a9a3ddae4d6e1102e22d1ce8e3
+    - cell_id: q3-n22-k8
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:86a8662ae634f9c0c945e0ac0327d147865191b3ffacb0444c03f630720d24cf
+    - cell_id: q3-n22-k10
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:0090f545b4c1562fdf202cc26edf435c15b89725bfb0d234e2275946f9458531
+    - cell_id: q3-n22-k12
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:2e0f29e61e0c82db2c0c3c9e6614ecfb5eea636bfa514fe766fa70e5df6c4049
+    - cell_id: q3-n22-k14
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:21856a32fddbf7e98fd66af733010adc0ce4f0820097a9a7af8f0ec72ea59986
+    - cell_id: q3-n22-k16
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:b1f03164cd12ecdd37e4e62f88b7ca371277a8e12823fa5367014a3a7e218818
+    - cell_id: q3-n22-k18
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:5ad5471088287040c6f24a008c49c8c35cf2a7f0b8da591afd531f3ef6a3fc0d
+    - cell_id: q3-n23-k1
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:9599e949037e790bfc9e25382a5b2bf6a24b0d95e82bd3bdf4bf843f099f4d6c
+    - cell_id: q3-n23-k3
+      direction: upper
+      claimed_value: 10
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:3c234b08a8685f5a0825255603873fca631ee71f029f9a00e03f60d1c34091d8
+    - cell_id: q3-n23-k5
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:57b405a0b20ecba400a361e27c7e6ca83888fe8df0a9bb23d21b8611f1796beb
+    - cell_id: q3-n23-k7
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:63417a6b394635f3edb37bb805b0ce3b238e20229be704468954d59709480aeb
+    - cell_id: q3-n23-k9
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:62e9da1c86755b1bc0d258bc8d44ee6ebb7ba820dad5839f9a8bcb4992089ea9
+    - cell_id: q3-n23-k11
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:92bb7a37a3262b790c7c5bc67d3393932f9abaf0fd0aa1d8c0e09d9e2c8996a0
+    - cell_id: q3-n23-k13
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:5d20f6948bc2db6a192ed87e8d6a3fc9bb5b909cf7237b52997eed53b0f1d87e
+    - cell_id: q3-n23-k15
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:a98aed9d5888ee4d3e6c4f2e65d79d197df896cbe436012dcce9f83722a2ec0b
+    - cell_id: q3-n23-k17
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:8bbb4f2892f9b64d139ef455d8270c6155fc5efdae5ed18a15e13603eb3321ef
+    - cell_id: q3-n23-k19
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:5e34acebf4083d1deda065a3053a5be30bf26ed7fd0f1b0ab7cc8457e871d2bd
+    - cell_id: q3-n24-k0
+      direction: upper
+      claimed_value: 12
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:43f20002dc4f2ddf3c19fc9475541893f7db33238263ed3a3f7739ca2df6c375
+    - cell_id: q3-n24-k2
+      direction: upper
+      claimed_value: 11
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:f724b5ba1dfc044736b0452e8766069d64649a732f47702a068cecf62cd2234d
+    - cell_id: q3-n24-k4
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:75d54c92f4ab815c8e8cc9dbaaab2bd6abeeb00b3865e05b1fc31da622f758e5
+    - cell_id: q3-n24-k6
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:850052cfd4876c19e8c5cdfbf53f6560f051d29f074bfaecc6ad40ca12a89d01
+    - cell_id: q3-n24-k8
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:3ed29a693d8c5155f97cf5940445f324f2acdc94e8a3cbf1d856fd7816f2fa98
+    - cell_id: q3-n24-k10
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:a2cf29c09303bb7152dff83578e8190481dbc73bb43a081814deb057043cefa7
+    - cell_id: q3-n24-k12
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:c9216c6a942b75061cfe124b025ca9db5554e1cb9f0ac964ba2232dd05789ec9
+    - cell_id: q3-n24-k14
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:b68a53ec56946951cf0d36df6c022324267e2b4525d55ae0b141d8d9c14fa086
+    - cell_id: q3-n24-k16
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:28afeab6ac34faa1f7ad785e80fb3335ff12aa2cfda6c7feea0ba37a72c2b510
+    - cell_id: q3-n24-k18
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:96b0d7de55dc6e43c3466266cffe9870905947bcfed70aa546861f7c7dbad5d9
+    - cell_id: q3-n24-k20
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:af8c515c4d407a2fdbcff0b1929f3e82ed3a63fb6f8aca1580cdcb3d984dc9f9
+    - cell_id: q3-n25-k1
+      direction: upper
+      claimed_value: 12
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:7438bed8e4df22c5ec84c5649895339ba05283bf591b1cfc1b8ba1b0cc08699f
+    - cell_id: q3-n25-k3
+      direction: upper
+      claimed_value: 11
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:72ebf041af3e8356091127b9c3d890d647e942dd7448b802188ea5515120181e
+    - cell_id: q3-n25-k5
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:5ea615b5ffba239f86311df09ad2b3148ee9a782fb336ed00643df0c8f19b20a
+    - cell_id: q3-n25-k7
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:e83b45ff0ad7e2c8336cfc81974fba9312958aee6576cf63107cbf4d29406209
+    - cell_id: q3-n25-k9
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:961c9243af2a2b21c3d82e95dbc1fefe6cdb17fa4ac415dc0cd932f273511de7
+    - cell_id: q3-n25-k11
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:cadb7963b843d8f641a05a1513a10d3f12a9ce39122908750176e6c340b3f624
+    - cell_id: q3-n25-k13
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:bac8a0cae2b0e78431ad0c954916e8e067e362116d77ec39a072802458386ad0
+    - cell_id: q3-n25-k15
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:86b23863438ecc3efeba9ee7fc0c3093cd9a7ddae74f1db2b144eb7db3efd294
+    - cell_id: q3-n25-k17
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:557bcfcf83839c551ebd7b1acbc397820f228a3d013c8471988676363b5337fa
+    - cell_id: q3-n25-k19
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:e8b014e1e8a483430422a1beb1110dd259bbd0e6d11a4156fe07e24f2cd0a914
+    - cell_id: q3-n25-k21
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:16dbd74c3bc1196f87061d8b83a7cc544bd70a6cff607299163bcda050363d82
+    - cell_id: q3-n26-k0
+      direction: upper
+      claimed_value: 13
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:7b5665383c220a4bfbbf9495eb068792dcf5a55d120af412a662fb50b080f1be
+    - cell_id: q3-n26-k2
+      direction: upper
+      claimed_value: 12
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:672a4bca84b61502b70160cf89653fb603fc6869e132bb4c8869d6433d714678
+    - cell_id: q3-n26-k4
+      direction: upper
+      claimed_value: 11
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:398c5c2f32b0f0610ef5aae706a8af76758876b2966f46cb0f2af1961136885a
+    - cell_id: q3-n26-k6
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:3fe76dca060ab49817cb05f0cf85ee4ee7b831cceddca59c41c9ac1419fba6b7
+    - cell_id: q3-n26-k8
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:f4aaf9f8f98b9ae5a7030b63f4fb1580b2270b8a2837bbdb7dca6470bb85ef47
+    - cell_id: q3-n26-k10
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:6d953a8f44280258218d9544a3f8d45564c5f4f300c0b928673de4279ebdd5d0
+    - cell_id: q3-n26-k12
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:c9c364f8ecbb20c2e76fc409a4045db2e3f3886ea7ab62463097d2df27c29866
+    - cell_id: q3-n26-k14
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:b17e256028ba6cbe66001862faaf34a391a41010fb5020659d0ebc2d4fb2a2ae
+    - cell_id: q3-n26-k16
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:50eb119a8d84180b0140fb8b92ba77ea13a695a7ccc592e31d17232fbc5c289a
+    - cell_id: q3-n26-k18
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:c93cd1db4c1d6e2302ab80e041e47ac75668d4a82be4bc91f3b491093fec8586
+    - cell_id: q3-n26-k20
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:e88586ec5b4d0d66c8aedf295f552f91793c8fde41ae90122d65616569789b2a
+    - cell_id: q3-n26-k22
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:e8626eeaa9e3762ddd2473d4f70f347a8d54a4c31ad20a6cee8bc533e1bd95c1
+    - cell_id: q3-n27-k1
+      direction: upper
+      claimed_value: 13
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:262b24ee35a8cbc6f3398229168938eebaff34804a84ffb98775a410c1471cb5
+    - cell_id: q3-n27-k3
+      direction: upper
+      claimed_value: 12
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:2a0d330236e47de1fb76c96add3045157865e5f9947059662830a3c2b4440b15
+    - cell_id: q3-n27-k5
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:6c8771f13e6d87d3755dd46e714e1a3c1393b81385b040eec605022b1bc0f0a8
+    - cell_id: q3-n27-k7
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:d63b1c148bec56bf52fc0f19254f100220096eaf7a5e46c119e0378f41b9df87
+    - cell_id: q3-n27-k9
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:470c94c618f9422b826d1b98bce0fb1a485a5e5e23e98cb7e5f574b749a60512
+    - cell_id: q3-n27-k11
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:da50f54bb81cebfcdae98cdaa6b3f55e58d8f64e0e9f2b51543b524486316bb8
+    - cell_id: q3-n27-k13
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:1fdc49ee49cca228117b124f5c6c4337cebb27579b02a39c677f958458c1c3e8
+    - cell_id: q3-n27-k15
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:f4d8bd8196a9fdaf48ead456ff9a9ee448fc4f0559e3a18663ec7190106984e4
+    - cell_id: q3-n27-k17
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:20b81b2951d258b2046b0d1e5470b4b1817d6b7be5c5d02c3553655276ba0361
+    - cell_id: q3-n27-k19
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:f71bf1bf37ccec08e22eceda26a25167817bd7ef922667a3f3e4d3d11358dd12
+    - cell_id: q3-n27-k21
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:7ee6a27d2c5dd9435d0db904a52e1ce80acbe71688dcd0b9672e468449c57395
+    - cell_id: q3-n27-k23
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:1eedfe40155693a78d9253bfe6f38f31abc019868e22ea357cf1cfb9ac0e9d62
+    - cell_id: q3-n28-k0
+      direction: upper
+      claimed_value: 14
+      certified_value: 13
+      trust_level: L2
+      cell_verification_id: sha256:3528429d5630926ed7ac7a9cde7b797732f4b38282ffa4b793ea1e57dfa48e6e
+    - cell_id: q3-n28-k2
+      direction: upper
+      claimed_value: 13
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:492422d5f175ccb183b190ac446c0f63646db1754511dd8c292a7ff85553685a
+    - cell_id: q3-n28-k4
+      direction: upper
+      claimed_value: 12
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:d5e20c8dbdcdb7c86c6b8a059edfa7d914c9f163cfe46ef441f4139f339ad09b
+    - cell_id: q3-n28-k6
+      direction: upper
+      claimed_value: 11
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:89b67ed95db399871ac0e23b89c0a767782add3c20129d87727889e4e8d17ca6
+    - cell_id: q3-n28-k8
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:766543b2e6947b463847e8258a0a899d88a720c1c6234ed2b40573c7035386b6
+    - cell_id: q3-n28-k10
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:5b26a5e4321240dc4f259728d29883e3eb27dc540ede08ddd065072d8112dce9
+    - cell_id: q3-n28-k12
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:661c95951db7756385d77c789c7c420034383584d880c4dcdee3dad6d644ceca
+    - cell_id: q3-n28-k14
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:5e5c47e21c7c363077bb6bba14d908f6ff46c816eb906433ccba5b2b16222a0c
+    - cell_id: q3-n28-k16
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:260eb1889a2f7d6b58893720d873ce5182d2efbf6cd5917d3dd36a2a9a908080
+    - cell_id: q3-n28-k18
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:7f6412865d61dac0e25a01a1c9c49bedf9df67b4b8ef9a6e6901ff84a02ad6b1
+    - cell_id: q3-n28-k20
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9c0928bf9837ee0ea3757dba31ac4693e4cd608fe34e9c08d6a35268eabea957
+    - cell_id: q3-n28-k22
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:4776a8ce8133078481bbbfecde13d21576218618088f5479f9f17b2c33bed90a
+    - cell_id: q3-n28-k24
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:329d6c46ff5682167458849931efdaf200f51d834a206576175886c60d4402eb
+    - cell_id: q3-n29-k1
+      direction: upper
+      claimed_value: 14
+      certified_value: 13
+      trust_level: L2
+      cell_verification_id: sha256:fdaabff3e6ba0bf58b83d505656c6bfd619e5afba2d3309e8f8ac018982ac5e7
+    - cell_id: q3-n29-k3
+      direction: upper
+      claimed_value: 13
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:cbfed851f754e96e44d08fab0a995193708e41c26e8cc997c5a60b40a7efb8f5
+    - cell_id: q3-n29-k5
+      direction: upper
+      claimed_value: 12
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:3385196dc8751620fc3a5f34afd5e5c9f121cacb86927642fb525d2e039fc631
+    - cell_id: q3-n29-k7
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:c85a47f71f9fd61075f493cd373ff188946fb0b034d921f4ac2d570d9cc7c873
+    - cell_id: q3-n29-k9
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:3fbe0d0b8f3723cb3ed7ae3999990425605f082565afc1be9df8f2c496af88ea
+    - cell_id: q3-n29-k11
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:28ecbeb9b4953bdf1052643cc349d4b5652a3b3fc04dafe7136581da474adacd
+    - cell_id: q3-n29-k13
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:002ffc8dc1ba56310415a194dfa980ea5b08791c9847330bfa200d4d024664f7
+    - cell_id: q3-n29-k15
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:67b29aee83c54fb4809c40ec65bf9e8c4f14263e60c263f7774c8a7d2e446aa9
+    - cell_id: q3-n29-k17
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:eb2b4cb59099e5c4335055cde665cbaeee87a5d63e2555cb935dc062af5cac80
+    - cell_id: q3-n29-k19
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:6e7d9b827681c3f8ad4ef51d6dd3b7d384a17124f3313fd5edb9820ec1a9857d
+    - cell_id: q3-n29-k21
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:2d88394ebd3108a901f7ef155f95a9da922a8807e6617959efa1afcb67ef432c
+    - cell_id: q3-n29-k23
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ffce88113a0830f846a7da0a2dc9411b6171773efbc66cd919526e9f763491a1
+    - cell_id: q3-n29-k25
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:b98585c0b4870437a26b3699fe8334c71a5c09cc702575818c63bc0191a92c81
+    - cell_id: q3-n30-k0
+      direction: upper
+      claimed_value: 15
+      certified_value: 14
+      trust_level: L2
+      cell_verification_id: sha256:ad92e96a1c5aaec293ccf1008b15db2e1a4467efcc7eea29898f916dc6051d10
+    - cell_id: q3-n30-k2
+      direction: upper
+      claimed_value: 14
+      certified_value: 13
+      trust_level: L2
+      cell_verification_id: sha256:d8d02118f8a3eb8fcb614b74f1aeeb28f83074602623d843de7e121f0221d6fa
+    - cell_id: q3-n30-k4
+      direction: upper
+      claimed_value: 13
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:2d59ce186a1cb8696c81fdc36213c53c7eaa23efcc95e3993378c46386a109a2
+    - cell_id: q3-n30-k6
+      direction: upper
+      claimed_value: 12
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:def57f71807a3fd69966cbd65e30f8aefc0726607e84c9818cc21a34785050af
+    - cell_id: q3-n30-k8
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:6a5bfb2b2efee2c467aa37eaf8cf3263c1acc4d365c02e32c462614ca0b1ee80
+    - cell_id: q3-n30-k10
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:526e6342f7345861511a7ce91d09419efc6d27693411ab34a760e883a1a31635
+    - cell_id: q3-n30-k12
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:9bec124401e01c6a86c1dbf164bb2ebd4c7c238ad8fc591ba2a6a4417a0afe2e
+    - cell_id: q3-n30-k14
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:83a37111a0ea7130dbb9cbc1e5cd461289b0a211a372af1d6855664a36f75e5a
+    - cell_id: q3-n30-k16
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:0510162103f507e1f8c7a4574f00c8114d5e992445c1548114e528e60ed59388
+    - cell_id: q3-n30-k18
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:3de19edf19b7637241704155bf65c1c4d7ed86a82bcdd40e776c0982dab99d00
+    - cell_id: q3-n30-k20
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:d31922ebe9cbf5aabd474b4681dd2e9d47bf2afd590a06f63dce55ce26688398
+    - cell_id: q3-n30-k22
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:76ab64b8337acb68d1857fc9fd01cf0957e224309edd5e0e64b83942ebd8b7e5
+    - cell_id: q3-n30-k24
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:e0362913241a807e6b368af39c19dc1ad82b8a9dabe76d9c10e95c094652274c
+    - cell_id: q3-n30-k26
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:c13be0fea9f7427c37165d4302dfb7d12930b552268ec77dbc9af910cd8d5acd
+    - cell_id: q4-n18-k14
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:197f09ce3e554f8d68e0507eb15005ae437f79ce760e30c0c6d7465fbd6d96cf
+    - cell_id: q4-n19-k13
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:2cda5e567d574be944788e083e28bb3c5c5a4dc92903a3a36be7ea45d9536d44
+    - cell_id: q4-n19-k15
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:4f6d9deb3a00a7c0260aa67ccbd45eabf9410b26e61656b15b71f70ead9a1d62
+    - cell_id: q4-n20-k12
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:0fbaa4d1e1a4805f0781411fc1fe689ac1c802cb4bdeecca1e801d99c385fc19
+    - cell_id: q4-n20-k14
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:64c84694f56d19ad404905b84e406f5ab543fae51da75cb16713f62fbcb3d8bb
+    - cell_id: q4-n20-k16
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:2544c4c79904aed2584a523caf91dca31551d42998c2ac46f28da45d4644f3a9
+    - cell_id: q4-n21-k11
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:ab1e1f3608eff11c87b1cdec114fb6f6f0084fc9119b7c4ca1e390aa25285a36
+    - cell_id: q4-n21-k13
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:98769567b0380eeea3d84e81d07166234c8b83915d9863e4cbbd77392e3fd78e
+    - cell_id: q4-n21-k15
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:03e37e439489fc57105f103bf9b3bfa037eafc988c8c12d3e968da20b9a40cfa
+    - cell_id: q4-n21-k17
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:3386b1ab1510dd5b6089b6f863c8a7c32137a8d57daeaefb441fed74a2a19cd5
+    - cell_id: q4-n22-k10
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:3e3325274af03cbfbfa11e622f0efdc6cceed807ac38b38409e36314db0fc2a1
+    - cell_id: q4-n22-k12
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:ce4596749bf75ec4cf241c911f71c9a27ec917f3c817a9a7a227bad5dc7cbb30
+    - cell_id: q4-n22-k14
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:583817920002bb19e3005e792a4bd396f598e464b824d706a39366e2f902d38b
+    - cell_id: q4-n22-k16
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:471b98bd042cf920f93ba376f8c3dad67b0bfec9472d5a82dfcea5963a4af63f
+    - cell_id: q4-n22-k18
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:19af024075f180e757c97d9529c09a58b8d8649d3ba3c7c0fc15b1d640d7550b
+    - cell_id: q4-n23-k9
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:5ec212598113b6fbf3121107bbf7378c113b9757dba3def8638fe6b255f6de9e
+    - cell_id: q4-n23-k11
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:3b0b74fcf78b35f9c25472513d5a20b0b081fbdf92edcd600ebb0c0af4441371
+    - cell_id: q4-n23-k13
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:6e6875b54f61543a6f15310b88c698aea73ccacf47891caecf71a4f46595e42d
+    - cell_id: q4-n23-k15
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:dc796bc1d92420944a21cd8712628198dd55ec6c1893f66d0abc6d64760d294c
+    - cell_id: q4-n23-k17
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ea6d61c6a535824e501c36b75edc642e6ffe3be0eb5e15625b2458f70acf5053
+    - cell_id: q4-n23-k19
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:70a7ae4a32caf9530126152d597070b973a2dee4fb3f9a3e08b26f308be878ab
+    - cell_id: q4-n24-k8
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:ab5e3fa79135c6904721818288a12928242930913340683e721670ffff6fd9f0
+    - cell_id: q4-n24-k10
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:1b01725c3a4352e57bc0303a5ca84c0aa90eaeee76b4769b717cd2b6aaa878f0
+    - cell_id: q4-n24-k12
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:57be61af9343d09cf25c7c6cf26d4471bf414d7683d623b5057959c0623b9425
+    - cell_id: q4-n24-k14
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:738aeb887bcd008058c2ebd7501fbff03d9bf246c87fcd82e658c46f26fc756c
+    - cell_id: q4-n24-k16
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:5a0f5d9ed517146a0b3e8c072b3a1126bda77adebc3812393e14059102ad42ef
+    - cell_id: q4-n24-k18
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:57345a246f9c95415a30e229d8c37643c7230004dde636941da08651a36ae727
+    - cell_id: q4-n24-k20
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:9347e66102fa66d8f734c2920c56596dd93859ea696e4bfa64d50519c706017c
+    - cell_id: q4-n25-k7
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:f4b8e2deee570456ea6e62f992d3425b2722857e8fdf732b045e2c4f57e19bed
+    - cell_id: q4-n25-k9
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:4dabab2eed08f4b0ffc109250820e08ce17d81067be1983358a4e3fc96c3146b
+    - cell_id: q4-n25-k11
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:b0424e9dc021e6cbdf3a0b394aa70764714284596b8a4c6bf7217ba42d860c96
+    - cell_id: q4-n25-k13
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:ab8c8b277d6d7b43d3ca1ded5459da66c687b93f784c048e761b9c7435afbe5d
+    - cell_id: q4-n25-k15
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:b24f3d18a8660fb995cb222501cdec35ac8da1f6c862b0bcadc0258c8ebf40d3
+    - cell_id: q4-n25-k17
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:ce2840915b16c7737a0bfe688658d258847453626f155b5a1f928d52764167b8
+    - cell_id: q4-n25-k19
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0e66a4b2c9e0d9df97ae0bd92ecba22314ea4bccef90857b182f7bb0a11b465d
+    - cell_id: q4-n25-k21
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:dba17b903ccca688e220a9ac8defa43918e1a138c78a7ffded0172879f734090
+    - cell_id: q4-n26-k6
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:099d32a98936a5021d35065e7826a06968c3421e7c4032b84162c23ae1031aa7
+    - cell_id: q4-n26-k8
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:cb51668346f2e590c556f93734701008fdf4b5840dd958fc875b3bb72ddb31ba
+    - cell_id: q4-n26-k10
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:4fe3f3d3098882aae6276b82b5b7db7f273af7e3b368bfed85c520577da7acae
+    - cell_id: q4-n26-k12
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:3897cc8f5299cdc5863e2500dc6ea8a47d66cbb753b664e8231340e64ec84ac9
+    - cell_id: q4-n26-k14
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:387146b584153b0bea4a2870469f8f0e06073b31fa91da43ddecda537c025889
+    - cell_id: q4-n26-k16
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:09bbccbd41d8bd37bd83b9aa13dc62ec8350fe4bb030e1e2ea4fb6129b534765
+    - cell_id: q4-n26-k18
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:be57f41b45f2e2137ad2a87e55bff242b6c5e8bfd0f7051281f5b2942247975d
+    - cell_id: q4-n26-k20
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:89fbb5d1c687b8b50f2dff28585fafc13468c09fe1b5bcd0c19d6a7963e7a6bf
+    - cell_id: q4-n26-k22
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:9ed163c08132076bd1fe88fa81f20b1622aaa09a0272eae8bf464cd9220b7b35
+    - cell_id: q4-n27-k5
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:5bb67e4bf59a746beb2f2f1fca2407d73f891c7fee3ec2f0d793d4d18af40ed2
+    - cell_id: q4-n27-k7
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:6d35d4ddb945d0e020e78d72f1f2b897f3a069c226eaf6dac757556985eac664
+    - cell_id: q4-n27-k9
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:73ef6246e1d5115e366e563532c6241c961cb3d0621529da95eb506e2783c1c2
+    - cell_id: q4-n27-k11
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:bae8f441a084ef0a93e844fccd2c84c55bf8a440a7a02c80451b265eeb30da02
+    - cell_id: q4-n27-k13
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:1f5247ebcc270c642b9ece50b513c0f2ef69a36d1618d8c72adf7c975eed9065
+    - cell_id: q4-n27-k15
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:01913f68b8d05d5d1ad2f71130e6741dd3a5534bf9b5dfe5200857b23f006869
+    - cell_id: q4-n27-k17
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:96f8bbf45ffc2d4935b3eb644d0eceb29d3fdac705e29443771f98a378c7137a
+    - cell_id: q4-n27-k19
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:909a42c49cc28961000eaf87ab35da5e864ddd0f8baaf90c507be0edd4948c9b
+    - cell_id: q4-n27-k21
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:d2441e43aa5cc5e4107de369c29c6c0a8341abcac76cebf50694cbfa907c208a
+    - cell_id: q4-n27-k23
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:57f8df58c782cafb180a001adee8a930cbc0b6130ad3e3125ce02df10e31a8c7
+    - cell_id: q4-n28-k4
+      direction: upper
+      claimed_value: 12
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:0f6443b589b60160c0819e57443d178d47c026a187a4d7096309b962ffa322fb
+    - cell_id: q4-n28-k6
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:e20f3fcee67e6d7d83dc61f40af0d8f336f28157f855b413d6977e0587328126
+    - cell_id: q4-n28-k8
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:fe865ba4af955d51b6fff6302e7719c7dd74cab56cae0c293f4b472cc559de32
+    - cell_id: q4-n28-k10
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:345e3076d2d0d5f7779a20c839779f348f8249bb7e1d44e812076b69deeffc23
+    - cell_id: q4-n28-k12
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:892b78229096e02316de0709b4e6077fb85b00143fedf319fcac80c25996657d
+    - cell_id: q4-n28-k14
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:23bdb9ad7f782b481293a2bc5c5e130f69a0f1ff81c60987bfed09d0bca9c211
+    - cell_id: q4-n28-k16
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:a9174e63e0aa7e01cf61374e420969a7bb1ba35aa6a4239014c608e6c7eebda2
+    - cell_id: q4-n28-k18
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:4871fc771df23f90d65d2f5b381c9ae15e84fb12987f118f4d2d8ecb97db1234
+    - cell_id: q4-n28-k20
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:0bbb1ce424ebfe983aca6ef3b1fbb8ac229e3b12d479d230addf2b901f463b3b
+    - cell_id: q4-n28-k22
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:eb223800e019566c79b8ca8fb56f52b484c2c987ccd5da1faa9c1353b6c454a4
+    - cell_id: q4-n28-k24
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:95af356706ef5d10c923778a2af3682257ae912187af875872eedb0f8b250da4
+    - cell_id: q4-n29-k3
+      direction: upper
+      claimed_value: 13
+      certified_value: 13
+      trust_level: L2
+      cell_verification_id: sha256:ab9cf412416eb78d57523ebcb755cae0fc83010a4cb82bd4a1c68ebcf2d887f5
+    - cell_id: q4-n29-k5
+      direction: upper
+      claimed_value: 12
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:ca744565cfe4a669fe40cd08604b10407cdb24a91cd8f667be1553a766085e09
+    - cell_id: q4-n29-k7
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:5040bfc6f1eab72da131c7e84d39c6bda31d9fdecff937d60dfa9d44451f27cd
+    - cell_id: q4-n29-k9
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:25ad5a109a994c63ea3fe4ef49304d5d1c45220ddf418dbfe4d5915d5f994bee
+    - cell_id: q4-n29-k11
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:212054fe3d16aa395898915681db4563dba4890acf50655f09ea31a47af5ddd4
+    - cell_id: q4-n29-k13
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:0661eb818de93f6ec6ccbd696c2480f68bf83327e659ebccd2f8449cfcbd1877
+    - cell_id: q4-n29-k15
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:f7fe3dcf35a63beb9df3a8db4e247eed7dddf19673629d66aaecca443bab2dea
+    - cell_id: q4-n29-k17
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:0c36b1939d0d1f732a5d5544f8f66574bf3255d387852b5c37c686ea9bd48b9b
+    - cell_id: q4-n29-k19
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:f2594e73782e9897148c3581b04d21e2fe9ad8e6a4041d1e99122ce5e60b12a8
+    - cell_id: q4-n29-k21
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:a6435fb8390d1085bee4d6a698409ec43df2f1a8cb9b7705a14c2226341ac230
+    - cell_id: q4-n29-k23
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:d63d36ca2623771cf16406201325844facc5532b1d2b5ab7f0fee887b5f8abc8
+    - cell_id: q4-n29-k25
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:a2488872dbb709195be2cea6c714475380babf375811196e8663c75ffb3a6ab4
+    - cell_id: q4-n30-k2
+      direction: upper
+      claimed_value: 14
+      certified_value: 14
+      trust_level: L2
+      cell_verification_id: sha256:0e2fd2065116e40c8d4cbf58f1b8d5382269501af01e954bb41f1cac1c549ad8
+    - cell_id: q4-n30-k4
+      direction: upper
+      claimed_value: 13
+      certified_value: 13
+      trust_level: L2
+      cell_verification_id: sha256:36311364a9d628d8bbac16e2374b102a76738213e069f8b66c6af91e8c8952a0
+    - cell_id: q4-n30-k6
+      direction: upper
+      claimed_value: 12
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:9f84b7fee06fe8bb6f1d928da961da1891403c644f7f5e8a93b3cf27fef925cd
+    - cell_id: q4-n30-k8
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:a5c8f67e015ef733ef402fe6c1a8e47611642e290a17d82be8a13eed05a7c2fd
+    - cell_id: q4-n30-k10
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:4dff6079c2ebf15cb6e28962b5a7378a0ddef6196aa07f6994a65f838a5dbf23
+    - cell_id: q4-n30-k12
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:0840e9ba2f32fb95716380e7031329e7e37fc8cdb4548fb55ce518fa20492fa9
+    - cell_id: q4-n30-k14
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:9ae13655fb7e531429cae8b1eb4e8c69dd71b1d26afc232df9ab82f4c0f8d2e9
+    - cell_id: q4-n30-k16
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:51f478ba33a7d9b48272ba35374b603c57483cb1b9c4d0468dc16385c6c38aac
+    - cell_id: q4-n30-k18
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:d8c859c9cd68d6252693b22fce6249137fdb3d44953b9f524c251048626ed82f
+    - cell_id: q4-n30-k20
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:1efde35b17ba20290879ad2398a23023dbb6bbb7b02fe4cc75cfdacf528ac94d
+    - cell_id: q4-n30-k22
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:742146901c17841be8feabba7bd057a787417339ce6b8c11e3129da1027f9bb7
+    - cell_id: q4-n30-k24
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:41778c16768102ebc02f82971d37f6caf2e88e7c8e7b42837f0f7b3351c72674
+    - cell_id: q4-n30-k26
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:f884f2c59bd5a56a76a28c4312c32fa57e79ccb08b718fa192b9c8ded1d81214
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-06T00:00:00Z'
 disputes: []

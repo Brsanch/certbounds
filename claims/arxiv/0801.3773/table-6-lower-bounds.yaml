@@ -10,7 +10,7 @@ source:
   accessed: '2026-12-05'
   locator: Table 6 (see per-cell locators)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q3-n2-k0
   - q3-n3-k0
@@ -52,15 +52,393 @@ statement:
   - q4-n16-k0
   - q4-n17-k0
   - q4-n18-k0
+  cell_bounds:
+  - cell_id: q3-n2-k0
+    q: 3
+    n: 2
+    k: 0
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n3-k0
+    q: 3
+    n: 3
+    k: 0
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n4-k0
+    q: 3
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n5-k0
+    q: 3
+    n: 5
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n6-k0
+    q: 3
+    n: 6
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n7-k0
+    q: 3
+    n: 7
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n8-k0
+    q: 3
+    n: 8
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n9-k0
+    q: 3
+    n: 9
+    k: 0
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n10-k0
+    q: 3
+    n: 10
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n11-k0
+    q: 3
+    n: 11
+    k: 0
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n12-k0
+    q: 3
+    n: 12
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n13-k0
+    q: 3
+    n: 13
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n14-k0
+    q: 3
+    n: 14
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n15-k0
+    q: 3
+    n: 15
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n16-k0
+    q: 3
+    n: 16
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n17-k0
+    q: 3
+    n: 17
+    k: 0
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n18-k0
+    q: 3
+    n: 18
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n19-k0
+    q: 3
+    n: 19
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n20-k0
+    q: 3
+    n: 20
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n21-k0
+    q: 3
+    n: 21
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n22-k0
+    q: 3
+    n: 22
+    k: 0
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n23-k0
+    q: 3
+    n: 23
+    k: 0
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q3-n24-k0
+    q: 3
+    n: 24
+    k: 0
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=3 (highest found minimum distance of self-dual additive codes over F_9)
+  - cell_id: q4-n2-k0
+    q: 4
+    n: 2
+    k: 0
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n3-k0
+    q: 4
+    n: 3
+    k: 0
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n4-k0
+    q: 4
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n5-k0
+    q: 4
+    n: 5
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n6-k0
+    q: 4
+    n: 6
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n7-k0
+    q: 4
+    n: 7
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n8-k0
+    q: 4
+    n: 8
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n9-k0
+    q: 4
+    n: 9
+    k: 0
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n10-k0
+    q: 4
+    n: 10
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n11-k0
+    q: 4
+    n: 11
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n12-k0
+    q: 4
+    n: 12
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n13-k0
+    q: 4
+    n: 13
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n14-k0
+    q: 4
+    n: 14
+    k: 0
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n15-k0
+    q: 4
+    n: 15
+    k: 0
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n16-k0
+    q: 4
+    n: 16
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n17-k0
+    q: 4
+    n: 17
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
+  - cell_id: q4-n18-k0
+    q: 4
+    n: 18
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 6, column m=4 (highest found minimum distance of self-dual F_4-linear codes over F_16);
+      F_4-linear (fq_linear_stabilizer) codes; a lower bound for the additive family
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
     proves: 'As stated in Table 6 of arXiv:0801.3773: codes with the listed d exist (d_lower) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Currently 27/40 linked
+      grid-slice bounds are discharged in cells/; the remaining 13 uncertified bound(s) remain L0 literature-cited.'
   summary: 'Table 6: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 40 cell(s),
-    cited at L0 (not rechecked).'
+    27/40 claimed bound(s) certified in cells/ (13 remaining at L0).'
 status: literature-cited
 highest_trust_level: L0
 verifications: []

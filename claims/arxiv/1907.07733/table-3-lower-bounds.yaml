@@ -11,7 +11,7 @@ source:
   accessed: '2026-12-05'
   locator: Table 3 (see per-cell locators)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q4-n4-k0
   - q4-n6-k0
@@ -27,15 +27,142 @@ statement:
   - q4-n16-k12
   - q4-n17-k9
   - q4-n18-k12
+  cell_bounds:
+  - cell_id: q4-n4-k0
+    q: 4
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 3, family n+k=4 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n6-k0
+    q: 4
+    n: 6
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 3, family n+k=6 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n6-k2
+    q: 4
+    n: 6
+    k: 2
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=8 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n9-k3
+    q: 4
+    n: 9
+    k: 3
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=12 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n10-k0
+    q: 4
+    n: 10
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table 3, family n+k=10 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n10-k4
+    q: 4
+    n: 10
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=14 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n11-k5
+    q: 4
+    n: 11
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=16 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n12-k6
+    q: 4
+    n: 12
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=18 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n12-k8
+    q: 4
+    n: 12
+    k: 8
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=20 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n14-k8
+    q: 4
+    n: 14
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=22 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n14-k10
+    q: 4
+    n: 14
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=24 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n16-k12
+    q: 4
+    n: 16
+    k: 12
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=28 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n17-k9
+    q: 4
+    n: 17
+    k: 9
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=26 (lower entry); construction credited in the table to an earlier source
+  - cell_id: q4-n18-k12
+    q: 4
+    n: 18
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table 3, family n+k=30 (lower entry); construction credited in the table to an earlier source
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Table 3 of arXiv:1907.07733: codes with the listed d exist (d_lower) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Currently 12/14 linked
+      grid-slice bounds are discharged in cells/; the remaining 2 uncertified bound(s) remain L0 literature-cited.'
   summary: 'Table 3: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 14 cell(s),
-    cited at L0 (not rechecked).'
+    12/14 claimed bound(s) certified in cells/ (2 remaining at L0).'
 status: literature-cited
 highest_trust_level: L0
 verifications: []

@@ -11,20 +11,69 @@ source:
   accessed: '2026-12-05'
   locator: Theorem 13 (see per-cell locators)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q3-n10-k6
   - q4-n17-k13
+  cell_bounds:
+  - cell_id: q3-n10-k6
+    q: 3
+    n: 10
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 13 with q=3, d=3
+  - cell_id: q4-n17-k13
+    q: 4
+    n: 17
+    k: 13
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 13 with q=4, d=3
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Theorem 13 of arXiv:1502.05267: codes with the listed d exist (d_lower) for
-      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      each linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked
+      grid-slice bound (2/2) is discharged by an assumption-free certified cell bound in cells/ (weakest
+      trust L2).'
   summary: 'Theorem 13: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 2 cell(s),
-    cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 2 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:9e1ca8c8e13b01cda2b948be50c95a8f7ba13a5d0610ab72e0c4bbeb1e777efe
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 2 finite grid-slice lower bound(s) from arXiv:1502.05267 (theorem-13-lower-bounds) are
+      matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n10-k6
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:25ebb12622677cc1e1d64b7eacb22e31d7cc7f49f2a98e34c691cb2e0c3ebddf
+    - cell_id: q4-n17-k13
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:2ba3a382346d64b3e132e26718c2ab8c25b55b5341d1821b0d9e67d74b1cb6f5
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-07T00:00:00Z'
 disputes: []

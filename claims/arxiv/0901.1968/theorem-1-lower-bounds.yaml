@@ -14,7 +14,7 @@ source:
   accessed: '2026-12-05'
   locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n)
 statement:
-  kind: family_classification
+  kind: bound_table
   linked_cells:
   - q2-n5-k1
   - q2-n6-k1
@@ -42,16 +42,425 @@ statement:
   - q2-n28-k21
   - q2-n29-k22
   - q2-n30-k23
+  cell_bounds:
+  - cell_id: q2-n5-k1
+    q: 2
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=4
+  - cell_id: q2-n6-k1
+    q: 2
+    n: 6
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=5
+  - cell_id: q2-n7-k1
+    q: 2
+    n: 7
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n8-k3
+    q: 2
+    n: 8
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=5
+  - cell_id: q2-n9-k3
+    q: 2
+    n: 9
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n10-k4
+    q: 2
+    n: 10
+    k: 4
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n11-k5
+    q: 2
+    n: 11
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n12-k6
+    q: 2
+    n: 12
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n13-k7
+    q: 2
+    n: 13
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n14-k8
+    q: 2
+    n: 14
+    k: 8
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n15-k9
+    q: 2
+    n: 15
+    k: 9
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n16-k10
+    q: 2
+    n: 16
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n17-k11
+    q: 2
+    n: 17
+    k: 11
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n18-k11
+    q: 2
+    n: 18
+    k: 11
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n19-k12
+    q: 2
+    n: 19
+    k: 12
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n20-k13
+    q: 2
+    n: 20
+    k: 13
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n21-k15
+    q: 2
+    n: 21
+    k: 15
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=6
+  - cell_id: q2-n22-k15
+    q: 2
+    n: 22
+    k: 15
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n23-k16
+    q: 2
+    n: 23
+    k: 16
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n24-k17
+    q: 2
+    n: 24
+    k: 17
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n25-k18
+    q: 2
+    n: 25
+    k: 18
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n26-k19
+    q: 2
+    n: 26
+    k: 19
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n27-k20
+    q: 2
+    n: 27
+    k: 20
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n28-k21
+    q: 2
+    n: 28
+    k: 21
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n29-k22
+    q: 2
+    n: 29
+    k: 22
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
+  - cell_id: q2-n30-k23
+    q: 2
+    n: 30
+    k: 23
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Theorem 1 (existence of [[n, n - r, 3]] iff r >= ceil(log2(3n+1)) + eps_n); r_min=7
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Theorem 1 of arXiv:0901.1968: codes with the listed d exist (d_lower) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked grid-slice
+      bound (26/26) is discharged by an assumption-free certified cell bound in cells/ (weakest trust
+      L2).'
   summary: 'Theorem 1: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 26 cell(s),
-    cited at L0 (not rechecked).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 26 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:0156b6cc139c5337c05ecb1e539db36cb4f35b1aa16be8abb3ab4e392b299abf
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 26 finite grid-slice lower bound(s) from arXiv:0901.1968 (theorem-1-lower-bounds) are
+      matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n5_k1_d_lower
+    - cell_id: q2-n6-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n6_k1_d_lower
+    - cell_id: q2-n7-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n7_k1_d_lower
+    - cell_id: q2-n8-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n8_k3_d_lower
+    - cell_id: q2-n9-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n9_k3_d_lower
+    - cell_id: q2-n10-k4
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:48a07297746f7ab6bba41349141e3226e6843d9f5ebd154ef16a3ff17ca67534
+    - cell_id: q2-n11-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:441038874d503207c0464dcd50ebf2ba8db46936b8a1ee000f5c1a57d083d146
+    - cell_id: q2-n12-k6
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:875f8ca667b66ea2f02d43eabf87bb84bab95a9f7c841beb61906b402ca98f2d
+    - cell_id: q2-n13-k7
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:afc30963358078fccce1ae87c8a6c5d9e3dde349cb4fac3604a84b4011ded69e
+    - cell_id: q2-n14-k8
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:c7958d2850ca6b6c3165c992e10d9c6d52f38d492328afab96a719ef674da617
+    - cell_id: q2-n15-k9
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:294ae12083612531942f6728d409f716511301629d46d08bd4eca8c3f1bc669a
+    - cell_id: q2-n16-k10
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ea6b269e27150ff7c9c02921a5a1632981bb5e6682227f3d6a1234a2a32578c6
+    - cell_id: q2-n17-k11
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:3bc51c3e29abc09802e916d246a25acee5838dae8c595be7fc1672f49feddded
+    - cell_id: q2-n18-k11
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:5c3d7190e0e377d069da6f0331b067780d0a34e6e1d36b6616c5d67abd697ce3
+    - cell_id: q2-n19-k12
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:9c951ff586558e9036506edc04f5a5482c347d986f4a7b730c41685169fec74c
+    - cell_id: q2-n20-k13
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0095f1b093dd53df8ef0221336ff34fc1e34069aa3add57e8e679b96e4f90975
+    - cell_id: q2-n21-k15
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:772b2c759b71adda78a405bfc93a6390496027b4a451f8476a23af860d027ab0
+    - cell_id: q2-n22-k15
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:1b3d3a17e7d8c14f1ca543d65ade76adc2d0e0df54c5414d7e9d158c237dab72
+    - cell_id: q2-n23-k16
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:6c6e198de95ac810389e440ff82fbc18ae00b3a039b491fafd46ca580353d2b4
+    - cell_id: q2-n24-k17
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:cddbc935c50c947173e2888bca1c294dc3461fc2dc5cb35144238ffbc7e935b4
+    - cell_id: q2-n25-k18
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ba63f3a3181d7f334a004f03b9ea764408a092b3c53a1755d15fa57f842f387f
+    - cell_id: q2-n26-k19
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:2cd54f7efecba1b5185a00ef9a62dafad709dfa11ebffaae0a30ced68ae789af
+    - cell_id: q2-n27-k20
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:7cbf7606689a33ef4d3d08c189a4c10f5788896c8bf117844f6391f7c47b886c
+    - cell_id: q2-n28-k21
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:651c7c604466aa0b06f0005bebe2c97a9c8e22f1a32f19409de831ab604d41de
+    - cell_id: q2-n29-k22
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:64e028f29a246941879c7e03f15c819862a6003f634220a7e0838dabd026e920
+    - cell_id: q2-n30-k23
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:86308eb238a0202df7fe12df57d92b1ef239503a22b92411049565213a0d359f
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-07T00:00:00Z'
 disputes: []

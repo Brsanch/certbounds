@@ -1216,6 +1216,17 @@ def run_certification(repo_root: Path) -> int:
     if second_pass:
         raise RuntimeError(f"Fixpoint check failed: {len(second_pass)} proposals remaining on second pass")
     print("Propagation backfill fixpoint verified (0 remaining proposals).")
+    if (repo_root / "evidence" / "literature" / "papers.yaml").is_file():
+        import importlib.util
+
+        sync_spec = importlib.util.spec_from_file_location(
+            "sync_literature_claims", REPO_ROOT / "scripts" / "sync_literature_claims.py"
+        )
+        if sync_spec is not None and sync_spec.loader is not None:
+            sync_mod = importlib.util.module_from_spec(sync_spec)
+            sync_spec.loader.exec_module(sync_mod)
+            sync_res = sync_mod.sync_literature_claims(repo_root, write=True)
+            print(f"Synced literature claims: {len(sync_res['certified_claims'])} certified.")
     return 0
 
 

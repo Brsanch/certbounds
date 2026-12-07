@@ -333,6 +333,7 @@ def import_literature(root: Path, *, write: bool = True) -> dict:
             claims_meta[(paper["arxiv"], claim["slug"])] = (paper, claim)
 
     linked: dict[tuple[str, str], set[str]] = defaultdict(set)
+    claim_rows_by_key: dict[tuple[str, str], list[dict[str, str]]] = defaultdict(list)
     paper_keys_used: set[str] = set()
     for row in in_scope:
         paper = papers[row["paper_key"]]
@@ -341,6 +342,41 @@ def import_literature(root: Path, *, write: bool = True) -> dict:
         paper_keys_used.add(row["paper_key"])
         q, n, k = int(row["q"]), int(row["n"]), int(row["k"])
         linked[(paper["arxiv"], row["claim_slug"])].add(_cell_id(q, n, k))
+        claim_rows_by_key[(paper["arxiv"], row["claim_slug"])].append(row)
+
+    def _expected_bound_table_rows(rows_for_claim: list[dict[str, str]]) -> list[dict[str, Any]]:
+        by_pair: dict[tuple[str, str], list[dict[str, str]]] = defaultdict(list)
+        for r in rows_for_claim:
+            by_pair[(_cell_id(int(r["q"]), int(r["n"]), int(r["k"])), r["direction"])].append(r)
+        ordered_pairs = sorted(
+            by_pair.items(),
+            key=lambda kv: (
+                *(int(x) for x in _CELL_ID_RE.fullmatch(kv[0][0]).groups()),  # type: ignore[union-attr]
+                0 if kv[0][1] == "lower" else 1,
+            ),
+        )
+        expected_rows: list[dict[str, Any]] = []
+        for (cid, direction), grp in ordered_pairs:
+            vals = [int(r["value"]) for r in grp]
+            target = max(vals) if direction == "lower" else min(vals)
+            chosen = min((r for r in grp if int(r["value"]) == target), key=lambda r: r["record_id"])
+            qn, nn, kn = int(chosen["q"]), int(chosen["n"]), int(chosen["k"])
+            note = chosen.get("note", "").strip()
+            loc = (chosen["locator"].strip() + (f"; {note}" if note else ""))[:CREDIT_MAX]
+            expected_rows.append(
+                {
+                    "cell_id": cid,
+                    "q": qn,
+                    "n": nn,
+                    "k": kn,
+                    "direction": direction,
+                    "value": target,
+                    "code_family": str(chosen.get("code_family") or "additive_stabilizer"),
+                    "distance_mode": str(chosen.get("distance_mode") or ("pure" if kn == 0 else "degenerate")),
+                    "locator": loc,
+                }
+            )
+        return expected_rows
 
     claim_files: list[str] = []
     paper_files: list[str] = []
@@ -350,12 +386,35 @@ def import_literature(root: Path, *, write: bool = True) -> dict:
         paper, meta = claims_meta[(arxiv, slug)]
         ordered = sorted(cell_ids, key=lambda c: tuple(int(x) for x in _CELL_ID_RE.fullmatch(c).groups()))  # type: ignore[union-attr]
         mode = "pure" if all(c.endswith("-k0") for c in ordered) else "degenerate"
+        source_dict = {
+            "arxiv": arxiv,
+            "title": paper["title"],
+            "authors": list(paper["authors"]),
+            "year": paper["year"],
+            "accessed": accessed,
+            "locator": meta["locator"],
+        }
+        rel = f"claims/arxiv/{arxiv}/{slug}.yaml"
+        claim_files.append(rel)
+        current = root / rel
+        if current.is_file():
+            existing_claim = yaml.safe_load(current.read_text(encoding="utf-8"))
+            if (
+                isinstance(existing_claim, dict)
+                and existing_claim.get("claim_id") == f"arxiv:{arxiv}#{slug}"
+                and existing_claim.get("source") == source_dict
+                and isinstance(existing_claim.get("statement"), dict)
+                and existing_claim["statement"].get("kind") == "bound_table"
+                and existing_claim["statement"].get("linked_cells") == ordered
+                and existing_claim["statement"].get("cell_bounds")
+                == _expected_bound_table_rows(claim_rows_by_key[(arxiv, slug)])
+            ):
+                continue
         rec = {
             "schema_version": SCHEMA_VERSION,
             "record_type": "paper_claim",
             "claim_id": f"arxiv:{arxiv}#{slug}",
-            "source": {"arxiv": arxiv, "title": paper["title"], "authors": list(paper["authors"]),
-                       "year": paper["year"], "accessed": accessed, "locator": meta["locator"]},
+            "source": source_dict,
             "statement": {
                 "kind": meta["kind"],
                 "linked_cells": ordered,
@@ -368,10 +427,7 @@ def import_literature(root: Path, *, write: bool = True) -> dict:
             "verifications": [],
             "disputes": [],
         }
-        rel = f"claims/arxiv/{arxiv}/{slug}.yaml"
-        claim_files.append(rel)
         text = _dump(rec)
-        current = root / rel
         if not current.is_file() or current.read_bytes() != text.encode("utf-8"):
             writes[rel] = text
 

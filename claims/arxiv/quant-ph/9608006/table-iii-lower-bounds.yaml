@@ -13,7 +13,7 @@ source:
   accessed: '2026-12-05'
   locator: Table III (see per-cell locators)
 statement:
-  kind: general_bound_theorem
+  kind: bound_table
   linked_cells:
   - q2-n3-k0
   - q2-n3-k1
@@ -477,15 +477,4175 @@ statement:
   - q2-n30-k21
   - q2-n30-k22
   - q2-n30-k23
+  cell_bounds:
+  - cell_id: q2-n3-k0
+    q: 2
+    n: 3
+    k: 0
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=3, column k=0
+  - cell_id: q2-n3-k1
+    q: 2
+    n: 3
+    k: 1
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=3, column k=1
+  - cell_id: q2-n3-k2
+    q: 2
+    n: 3
+    k: 2
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=3, column k=2
+  - cell_id: q2-n3-k3
+    q: 2
+    n: 3
+    k: 3
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=3, column k=3
+  - cell_id: q2-n4-k0
+    q: 2
+    n: 4
+    k: 0
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=4, column k=0
+  - cell_id: q2-n4-k1
+    q: 2
+    n: 4
+    k: 1
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=4, column k=1
+  - cell_id: q2-n4-k2
+    q: 2
+    n: 4
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=4, column k=2
+  - cell_id: q2-n4-k3
+    q: 2
+    n: 4
+    k: 3
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=4, column k=3
+  - cell_id: q2-n4-k4
+    q: 2
+    n: 4
+    k: 4
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=4, column k=4
+  - cell_id: q2-n5-k0
+    q: 2
+    n: 5
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=5, column k=0
+  - cell_id: q2-n5-k1
+    q: 2
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=5, column k=1; lower-bound construction note 'h' (see Notes on Table III)
+  - cell_id: q2-n5-k2
+    q: 2
+    n: 5
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=5, column k=2
+  - cell_id: q2-n5-k3
+    q: 2
+    n: 5
+    k: 3
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=5, column k=3
+  - cell_id: q2-n5-k4
+    q: 2
+    n: 5
+    k: 4
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=5, column k=4
+  - cell_id: q2-n5-k5
+    q: 2
+    n: 5
+    k: 5
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=5, column k=5
+  - cell_id: q2-n6-k0
+    q: 2
+    n: 6
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=6, column k=0; lower-bound construction note 'a' (see Notes on Table III)
+  - cell_id: q2-n6-k1
+    q: 2
+    n: 6
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=6, column k=1
+  - cell_id: q2-n6-k2
+    q: 2
+    n: 6
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=6, column k=2
+  - cell_id: q2-n6-k3
+    q: 2
+    n: 6
+    k: 3
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=6, column k=3
+  - cell_id: q2-n6-k4
+    q: 2
+    n: 6
+    k: 4
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=6, column k=4
+  - cell_id: q2-n6-k5
+    q: 2
+    n: 6
+    k: 5
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=6, column k=5
+  - cell_id: q2-n6-k6
+    q: 2
+    n: 6
+    k: 6
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=6, column k=6
+  - cell_id: q2-n7-k0
+    q: 2
+    n: 7
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=7, column k=0
+  - cell_id: q2-n7-k1
+    q: 2
+    n: 7
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=7, column k=1; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n7-k2
+    q: 2
+    n: 7
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=7, column k=2
+  - cell_id: q2-n7-k3
+    q: 2
+    n: 7
+    k: 3
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=7, column k=3
+  - cell_id: q2-n7-k4
+    q: 2
+    n: 7
+    k: 4
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=7, column k=4
+  - cell_id: q2-n7-k5
+    q: 2
+    n: 7
+    k: 5
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=7, column k=5
+  - cell_id: q2-n7-k6
+    q: 2
+    n: 7
+    k: 6
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=7, column k=6
+  - cell_id: q2-n7-k7
+    q: 2
+    n: 7
+    k: 7
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=7, column k=7
+  - cell_id: q2-n8-k0
+    q: 2
+    n: 8
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=8, column k=0; lower-bound construction note 'b' (see Notes on Table III)
+  - cell_id: q2-n8-k1
+    q: 2
+    n: 8
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=8, column k=1; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n8-k2
+    q: 2
+    n: 8
+    k: 2
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=8, column k=2; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n8-k3
+    q: 2
+    n: 8
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=8, column k=3; lower-bound construction note 'f' (see Notes on Table III)
+  - cell_id: q2-n8-k4
+    q: 2
+    n: 8
+    k: 4
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=8, column k=4
+  - cell_id: q2-n8-k5
+    q: 2
+    n: 8
+    k: 5
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=8, column k=5
+  - cell_id: q2-n8-k6
+    q: 2
+    n: 8
+    k: 6
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=8, column k=6
+  - cell_id: q2-n8-k7
+    q: 2
+    n: 8
+    k: 7
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=8, column k=7
+  - cell_id: q2-n8-k8
+    q: 2
+    n: 8
+    k: 8
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=8, column k=8
+  - cell_id: q2-n9-k0
+    q: 2
+    n: 9
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=9, column k=0
+  - cell_id: q2-n9-k1
+    q: 2
+    n: 9
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=9, column k=1; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n9-k2
+    q: 2
+    n: 9
+    k: 2
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=9, column k=2; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n9-k3
+    q: 2
+    n: 9
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=9, column k=3; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n9-k4
+    q: 2
+    n: 9
+    k: 4
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=9, column k=4
+  - cell_id: q2-n9-k5
+    q: 2
+    n: 9
+    k: 5
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=9, column k=5
+  - cell_id: q2-n9-k6
+    q: 2
+    n: 9
+    k: 6
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=9, column k=6
+  - cell_id: q2-n9-k7
+    q: 2
+    n: 9
+    k: 7
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=9, column k=7
+  - cell_id: q2-n9-k8
+    q: 2
+    n: 9
+    k: 8
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=9, column k=8
+  - cell_id: q2-n9-k9
+    q: 2
+    n: 9
+    k: 9
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=9, column k=9
+  - cell_id: q2-n10-k0
+    q: 2
+    n: 10
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=10, column k=0; lower-bound construction note 'b' (see Notes on Table III)
+  - cell_id: q2-n10-k1
+    q: 2
+    n: 10
+    k: 1
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=10, column k=1
+  - cell_id: q2-n10-k2
+    q: 2
+    n: 10
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=10, column k=2
+  - cell_id: q2-n10-k3
+    q: 2
+    n: 10
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=10, column k=3; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n10-k4
+    q: 2
+    n: 10
+    k: 4
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=10, column k=4; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n10-k5
+    q: 2
+    n: 10
+    k: 5
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=10, column k=5
+  - cell_id: q2-n10-k6
+    q: 2
+    n: 10
+    k: 6
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=10, column k=6
+  - cell_id: q2-n10-k7
+    q: 2
+    n: 10
+    k: 7
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=10, column k=7
+  - cell_id: q2-n10-k8
+    q: 2
+    n: 10
+    k: 8
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=10, column k=8
+  - cell_id: q2-n10-k9
+    q: 2
+    n: 10
+    k: 9
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=10, column k=9
+  - cell_id: q2-n10-k10
+    q: 2
+    n: 10
+    k: 10
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=10, column k=10
+  - cell_id: q2-n11-k0
+    q: 2
+    n: 11
+    k: 0
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=11, column k=0
+  - cell_id: q2-n11-k1
+    q: 2
+    n: 11
+    k: 1
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=1
+  - cell_id: q2-n11-k2
+    q: 2
+    n: 11
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=2
+  - cell_id: q2-n11-k3
+    q: 2
+    n: 11
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=3; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n11-k4
+    q: 2
+    n: 11
+    k: 4
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=4; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n11-k5
+    q: 2
+    n: 11
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=5; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n11-k6
+    q: 2
+    n: 11
+    k: 6
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=6
+  - cell_id: q2-n11-k7
+    q: 2
+    n: 11
+    k: 7
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=7
+  - cell_id: q2-n11-k8
+    q: 2
+    n: 11
+    k: 8
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=8
+  - cell_id: q2-n11-k9
+    q: 2
+    n: 11
+    k: 9
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=9
+  - cell_id: q2-n11-k10
+    q: 2
+    n: 11
+    k: 10
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=10
+  - cell_id: q2-n11-k11
+    q: 2
+    n: 11
+    k: 11
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=11, column k=11
+  - cell_id: q2-n12-k0
+    q: 2
+    n: 12
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=12, column k=0; lower-bound construction note 'e' (see Notes on Table III)
+  - cell_id: q2-n12-k1
+    q: 2
+    n: 12
+    k: 1
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=1
+  - cell_id: q2-n12-k2
+    q: 2
+    n: 12
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=2
+  - cell_id: q2-n12-k3
+    q: 2
+    n: 12
+    k: 3
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=3
+  - cell_id: q2-n12-k4
+    q: 2
+    n: 12
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=4; lower-bound construction note 'i' (see Notes on Table III)
+  - cell_id: q2-n12-k5
+    q: 2
+    n: 12
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=5; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n12-k6
+    q: 2
+    n: 12
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=6; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n12-k7
+    q: 2
+    n: 12
+    k: 7
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=7
+  - cell_id: q2-n12-k8
+    q: 2
+    n: 12
+    k: 8
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=8
+  - cell_id: q2-n12-k9
+    q: 2
+    n: 12
+    k: 9
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=9
+  - cell_id: q2-n12-k10
+    q: 2
+    n: 12
+    k: 10
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=10
+  - cell_id: q2-n12-k11
+    q: 2
+    n: 12
+    k: 11
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=11
+  - cell_id: q2-n12-k12
+    q: 2
+    n: 12
+    k: 12
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=12, column k=12
+  - cell_id: q2-n13-k0
+    q: 2
+    n: 13
+    k: 0
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=13, column k=0
+  - cell_id: q2-n13-k1
+    q: 2
+    n: 13
+    k: 1
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=1
+  - cell_id: q2-n13-k2
+    q: 2
+    n: 13
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=2
+  - cell_id: q2-n13-k3
+    q: 2
+    n: 13
+    k: 3
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=3
+  - cell_id: q2-n13-k4
+    q: 2
+    n: 13
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=4
+  - cell_id: q2-n13-k5
+    q: 2
+    n: 13
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=5
+  - cell_id: q2-n13-k6
+    q: 2
+    n: 13
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=6; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n13-k7
+    q: 2
+    n: 13
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=7; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n13-k8
+    q: 2
+    n: 13
+    k: 8
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=8
+  - cell_id: q2-n13-k9
+    q: 2
+    n: 13
+    k: 9
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=9
+  - cell_id: q2-n13-k10
+    q: 2
+    n: 13
+    k: 10
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=10
+  - cell_id: q2-n13-k11
+    q: 2
+    n: 13
+    k: 11
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=11
+  - cell_id: q2-n13-k12
+    q: 2
+    n: 13
+    k: 12
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=12
+  - cell_id: q2-n13-k13
+    q: 2
+    n: 13
+    k: 13
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=13, column k=13
+  - cell_id: q2-n14-k0
+    q: 2
+    n: 14
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=14, column k=0; lower-bound construction note 'b' (see Notes on Table III)
+  - cell_id: q2-n14-k1
+    q: 2
+    n: 14
+    k: 1
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=1
+  - cell_id: q2-n14-k2
+    q: 2
+    n: 14
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=2
+  - cell_id: q2-n14-k3
+    q: 2
+    n: 14
+    k: 3
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=3
+  - cell_id: q2-n14-k4
+    q: 2
+    n: 14
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=4
+  - cell_id: q2-n14-k5
+    q: 2
+    n: 14
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=5
+  - cell_id: q2-n14-k6
+    q: 2
+    n: 14
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=6; lower-bound construction note 'i' (see Notes on Table III)
+  - cell_id: q2-n14-k7
+    q: 2
+    n: 14
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=7; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n14-k8
+    q: 2
+    n: 14
+    k: 8
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=8; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n14-k9
+    q: 2
+    n: 14
+    k: 9
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=9
+  - cell_id: q2-n14-k10
+    q: 2
+    n: 14
+    k: 10
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=10
+  - cell_id: q2-n14-k11
+    q: 2
+    n: 14
+    k: 11
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=11
+  - cell_id: q2-n14-k12
+    q: 2
+    n: 14
+    k: 12
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=12
+  - cell_id: q2-n14-k13
+    q: 2
+    n: 14
+    k: 13
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=13
+  - cell_id: q2-n14-k14
+    q: 2
+    n: 14
+    k: 14
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=14, column k=14
+  - cell_id: q2-n15-k0
+    q: 2
+    n: 15
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=15, column k=0; lower-bound construction note 'c' (see Notes on Table III)
+  - cell_id: q2-n15-k1
+    q: 2
+    n: 15
+    k: 1
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=1
+  - cell_id: q2-n15-k2
+    q: 2
+    n: 15
+    k: 2
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=2
+  - cell_id: q2-n15-k3
+    q: 2
+    n: 15
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=3
+  - cell_id: q2-n15-k4
+    q: 2
+    n: 15
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=4; lower-bound construction note 'g' (see Notes on Table III)
+  - cell_id: q2-n15-k5
+    q: 2
+    n: 15
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=5
+  - cell_id: q2-n15-k6
+    q: 2
+    n: 15
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=6
+  - cell_id: q2-n15-k7
+    q: 2
+    n: 15
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=7; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n15-k8
+    q: 2
+    n: 15
+    k: 8
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=8; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n15-k9
+    q: 2
+    n: 15
+    k: 9
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=9; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n15-k10
+    q: 2
+    n: 15
+    k: 10
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=10
+  - cell_id: q2-n15-k11
+    q: 2
+    n: 15
+    k: 11
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=11
+  - cell_id: q2-n15-k12
+    q: 2
+    n: 15
+    k: 12
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=12
+  - cell_id: q2-n15-k13
+    q: 2
+    n: 15
+    k: 13
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=13
+  - cell_id: q2-n15-k14
+    q: 2
+    n: 15
+    k: 14
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=14
+  - cell_id: q2-n15-k15
+    q: 2
+    n: 15
+    k: 15
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=15, column k=15
+  - cell_id: q2-n16-k0
+    q: 2
+    n: 16
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=16, column k=0; lower-bound construction note 'b' (see Notes on Table III)
+  - cell_id: q2-n16-k1
+    q: 2
+    n: 16
+    k: 1
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=1
+  - cell_id: q2-n16-k2
+    q: 2
+    n: 16
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=2
+  - cell_id: q2-n16-k3
+    q: 2
+    n: 16
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=3
+  - cell_id: q2-n16-k4
+    q: 2
+    n: 16
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=4
+  - cell_id: q2-n16-k5
+    q: 2
+    n: 16
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=5
+  - cell_id: q2-n16-k6
+    q: 2
+    n: 16
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=6
+  - cell_id: q2-n16-k7
+    q: 2
+    n: 16
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=7
+  - cell_id: q2-n16-k8
+    q: 2
+    n: 16
+    k: 8
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=8; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n16-k9
+    q: 2
+    n: 16
+    k: 9
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=9; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n16-k10
+    q: 2
+    n: 16
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=10; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n16-k11
+    q: 2
+    n: 16
+    k: 11
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=11
+  - cell_id: q2-n16-k12
+    q: 2
+    n: 16
+    k: 12
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=12
+  - cell_id: q2-n16-k13
+    q: 2
+    n: 16
+    k: 13
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=13
+  - cell_id: q2-n16-k14
+    q: 2
+    n: 16
+    k: 14
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=14
+  - cell_id: q2-n16-k15
+    q: 2
+    n: 16
+    k: 15
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=15
+  - cell_id: q2-n16-k16
+    q: 2
+    n: 16
+    k: 16
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=16, column k=16
+  - cell_id: q2-n17-k0
+    q: 2
+    n: 17
+    k: 0
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=17, column k=0
+  - cell_id: q2-n17-k1
+    q: 2
+    n: 17
+    k: 1
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=1
+  - cell_id: q2-n17-k2
+    q: 2
+    n: 17
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=2
+  - cell_id: q2-n17-k3
+    q: 2
+    n: 17
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=3
+  - cell_id: q2-n17-k4
+    q: 2
+    n: 17
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=4
+  - cell_id: q2-n17-k5
+    q: 2
+    n: 17
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=5
+  - cell_id: q2-n17-k6
+    q: 2
+    n: 17
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=6
+  - cell_id: q2-n17-k7
+    q: 2
+    n: 17
+    k: 7
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=7
+  - cell_id: q2-n17-k8
+    q: 2
+    n: 17
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=8
+  - cell_id: q2-n17-k9
+    q: 2
+    n: 17
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=9; lower-bound construction note 'j' (see Notes on Table III)
+  - cell_id: q2-n17-k10
+    q: 2
+    n: 17
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=10; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n17-k11
+    q: 2
+    n: 17
+    k: 11
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=11; lower-bound construction note 'v' (see Notes on Table III)
+  - cell_id: q2-n17-k12
+    q: 2
+    n: 17
+    k: 12
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=12
+  - cell_id: q2-n17-k13
+    q: 2
+    n: 17
+    k: 13
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=13
+  - cell_id: q2-n17-k14
+    q: 2
+    n: 17
+    k: 14
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=14
+  - cell_id: q2-n17-k15
+    q: 2
+    n: 17
+    k: 15
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=15
+  - cell_id: q2-n17-k16
+    q: 2
+    n: 17
+    k: 16
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=16
+  - cell_id: q2-n17-k17
+    q: 2
+    n: 17
+    k: 17
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=17, column k=17
+  - cell_id: q2-n18-k0
+    q: 2
+    n: 18
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=18, column k=0; lower-bound construction note 'b' (see Notes on Table III)
+  - cell_id: q2-n18-k1
+    q: 2
+    n: 18
+    k: 1
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=1
+  - cell_id: q2-n18-k2
+    q: 2
+    n: 18
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=2
+  - cell_id: q2-n18-k3
+    q: 2
+    n: 18
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=3
+  - cell_id: q2-n18-k4
+    q: 2
+    n: 18
+    k: 4
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=4
+  - cell_id: q2-n18-k5
+    q: 2
+    n: 18
+    k: 5
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=5
+  - cell_id: q2-n18-k6
+    q: 2
+    n: 18
+    k: 6
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=6; lower-bound construction note 'g' (see Notes on Table III)
+  - cell_id: q2-n18-k7
+    q: 2
+    n: 18
+    k: 7
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=7
+  - cell_id: q2-n18-k8
+    q: 2
+    n: 18
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=8
+  - cell_id: q2-n18-k9
+    q: 2
+    n: 18
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=9
+  - cell_id: q2-n18-k10
+    q: 2
+    n: 18
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=10; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n18-k11
+    q: 2
+    n: 18
+    k: 11
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=11; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n18-k12
+    q: 2
+    n: 18
+    k: 12
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=12
+  - cell_id: q2-n18-k13
+    q: 2
+    n: 18
+    k: 13
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=13
+  - cell_id: q2-n18-k14
+    q: 2
+    n: 18
+    k: 14
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=14
+  - cell_id: q2-n18-k15
+    q: 2
+    n: 18
+    k: 15
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=15
+  - cell_id: q2-n18-k16
+    q: 2
+    n: 18
+    k: 16
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=16
+  - cell_id: q2-n18-k17
+    q: 2
+    n: 18
+    k: 17
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=17
+  - cell_id: q2-n18-k18
+    q: 2
+    n: 18
+    k: 18
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=18, column k=18
+  - cell_id: q2-n19-k0
+    q: 2
+    n: 19
+    k: 0
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=19, column k=0
+  - cell_id: q2-n19-k1
+    q: 2
+    n: 19
+    k: 1
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=1
+  - cell_id: q2-n19-k2
+    q: 2
+    n: 19
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=2
+  - cell_id: q2-n19-k3
+    q: 2
+    n: 19
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=3
+  - cell_id: q2-n19-k4
+    q: 2
+    n: 19
+    k: 4
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=4
+  - cell_id: q2-n19-k5
+    q: 2
+    n: 19
+    k: 5
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=5
+  - cell_id: q2-n19-k6
+    q: 2
+    n: 19
+    k: 6
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=6
+  - cell_id: q2-n19-k7
+    q: 2
+    n: 19
+    k: 7
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=7
+  - cell_id: q2-n19-k8
+    q: 2
+    n: 19
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=8
+  - cell_id: q2-n19-k9
+    q: 2
+    n: 19
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=9
+  - cell_id: q2-n19-k10
+    q: 2
+    n: 19
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=10
+  - cell_id: q2-n19-k11
+    q: 2
+    n: 19
+    k: 11
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=11; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n19-k12
+    q: 2
+    n: 19
+    k: 12
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=12; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n19-k13
+    q: 2
+    n: 19
+    k: 13
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=13
+  - cell_id: q2-n19-k14
+    q: 2
+    n: 19
+    k: 14
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=14
+  - cell_id: q2-n19-k15
+    q: 2
+    n: 19
+    k: 15
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=15
+  - cell_id: q2-n19-k16
+    q: 2
+    n: 19
+    k: 16
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=16
+  - cell_id: q2-n19-k17
+    q: 2
+    n: 19
+    k: 17
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=17
+  - cell_id: q2-n19-k18
+    q: 2
+    n: 19
+    k: 18
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=18
+  - cell_id: q2-n19-k19
+    q: 2
+    n: 19
+    k: 19
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=19, column k=19
+  - cell_id: q2-n20-k0
+    q: 2
+    n: 20
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=20, column k=0; lower-bound construction note 'b' (see Notes on Table III)
+  - cell_id: q2-n20-k1
+    q: 2
+    n: 20
+    k: 1
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=1
+  - cell_id: q2-n20-k2
+    q: 2
+    n: 20
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=2
+  - cell_id: q2-n20-k3
+    q: 2
+    n: 20
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=3
+  - cell_id: q2-n20-k4
+    q: 2
+    n: 20
+    k: 4
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=4
+  - cell_id: q2-n20-k5
+    q: 2
+    n: 20
+    k: 5
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=5
+  - cell_id: q2-n20-k6
+    q: 2
+    n: 20
+    k: 6
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=6
+  - cell_id: q2-n20-k7
+    q: 2
+    n: 20
+    k: 7
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=7
+  - cell_id: q2-n20-k8
+    q: 2
+    n: 20
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=8
+  - cell_id: q2-n20-k9
+    q: 2
+    n: 20
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=9
+  - cell_id: q2-n20-k10
+    q: 2
+    n: 20
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=10; lower-bound construction note 'g' (see Notes on Table III)
+  - cell_id: q2-n20-k11
+    q: 2
+    n: 20
+    k: 11
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=11
+  - cell_id: q2-n20-k12
+    q: 2
+    n: 20
+    k: 12
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=12; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n20-k13
+    q: 2
+    n: 20
+    k: 13
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=13; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n20-k14
+    q: 2
+    n: 20
+    k: 14
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=14
+  - cell_id: q2-n20-k15
+    q: 2
+    n: 20
+    k: 15
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=15
+  - cell_id: q2-n20-k16
+    q: 2
+    n: 20
+    k: 16
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=16
+  - cell_id: q2-n20-k17
+    q: 2
+    n: 20
+    k: 17
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=17
+  - cell_id: q2-n20-k18
+    q: 2
+    n: 20
+    k: 18
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=18
+  - cell_id: q2-n20-k19
+    q: 2
+    n: 20
+    k: 19
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=19
+  - cell_id: q2-n20-k20
+    q: 2
+    n: 20
+    k: 20
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=20, column k=20
+  - cell_id: q2-n21-k0
+    q: 2
+    n: 21
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=21, column k=0; lower-bound construction note 'c' (see Notes on Table III)
+  - cell_id: q2-n21-k1
+    q: 2
+    n: 21
+    k: 1
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=1
+  - cell_id: q2-n21-k2
+    q: 2
+    n: 21
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=2
+  - cell_id: q2-n21-k3
+    q: 2
+    n: 21
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=3
+  - cell_id: q2-n21-k4
+    q: 2
+    n: 21
+    k: 4
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=4
+  - cell_id: q2-n21-k5
+    q: 2
+    n: 21
+    k: 5
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=5
+  - cell_id: q2-n21-k6
+    q: 2
+    n: 21
+    k: 6
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=6
+  - cell_id: q2-n21-k7
+    q: 2
+    n: 21
+    k: 7
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=7
+  - cell_id: q2-n21-k8
+    q: 2
+    n: 21
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=8
+  - cell_id: q2-n21-k9
+    q: 2
+    n: 21
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=9
+  - cell_id: q2-n21-k10
+    q: 2
+    n: 21
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=10
+  - cell_id: q2-n21-k11
+    q: 2
+    n: 21
+    k: 11
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=11; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n21-k12
+    q: 2
+    n: 21
+    k: 12
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=12
+  - cell_id: q2-n21-k13
+    q: 2
+    n: 21
+    k: 13
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=13; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n21-k14
+    q: 2
+    n: 21
+    k: 14
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=14; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n21-k15
+    q: 2
+    n: 21
+    k: 15
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=15; lower-bound construction note 'h' (see Notes on Table III)
+  - cell_id: q2-n21-k16
+    q: 2
+    n: 21
+    k: 16
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=16
+  - cell_id: q2-n21-k17
+    q: 2
+    n: 21
+    k: 17
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=17
+  - cell_id: q2-n21-k18
+    q: 2
+    n: 21
+    k: 18
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=18
+  - cell_id: q2-n21-k19
+    q: 2
+    n: 21
+    k: 19
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=19
+  - cell_id: q2-n21-k20
+    q: 2
+    n: 21
+    k: 20
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=20
+  - cell_id: q2-n21-k21
+    q: 2
+    n: 21
+    k: 21
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=21, column k=21
+  - cell_id: q2-n22-k0
+    q: 2
+    n: 22
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=22, column k=0; lower-bound construction note 'b' (see Notes on Table III)
+  - cell_id: q2-n22-k1
+    q: 2
+    n: 22
+    k: 1
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=1
+  - cell_id: q2-n22-k2
+    q: 2
+    n: 22
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=2
+  - cell_id: q2-n22-k3
+    q: 2
+    n: 22
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=3
+  - cell_id: q2-n22-k4
+    q: 2
+    n: 22
+    k: 4
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=4
+  - cell_id: q2-n22-k5
+    q: 2
+    n: 22
+    k: 5
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=5
+  - cell_id: q2-n22-k6
+    q: 2
+    n: 22
+    k: 6
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=6
+  - cell_id: q2-n22-k7
+    q: 2
+    n: 22
+    k: 7
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=7
+  - cell_id: q2-n22-k8
+    q: 2
+    n: 22
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=8
+  - cell_id: q2-n22-k9
+    q: 2
+    n: 22
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=9
+  - cell_id: q2-n22-k10
+    q: 2
+    n: 22
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=10
+  - cell_id: q2-n22-k11
+    q: 2
+    n: 22
+    k: 11
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=11
+  - cell_id: q2-n22-k12
+    q: 2
+    n: 22
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=12; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n22-k13
+    q: 2
+    n: 22
+    k: 13
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=13
+  - cell_id: q2-n22-k14
+    q: 2
+    n: 22
+    k: 14
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=14; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n22-k15
+    q: 2
+    n: 22
+    k: 15
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=15; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n22-k16
+    q: 2
+    n: 22
+    k: 16
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=16
+  - cell_id: q2-n22-k17
+    q: 2
+    n: 22
+    k: 17
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=17
+  - cell_id: q2-n22-k18
+    q: 2
+    n: 22
+    k: 18
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=18
+  - cell_id: q2-n22-k19
+    q: 2
+    n: 22
+    k: 19
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=19
+  - cell_id: q2-n22-k20
+    q: 2
+    n: 22
+    k: 20
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=20
+  - cell_id: q2-n22-k21
+    q: 2
+    n: 22
+    k: 21
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=21
+  - cell_id: q2-n22-k22
+    q: 2
+    n: 22
+    k: 22
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=22, column k=22
+  - cell_id: q2-n23-k0
+    q: 2
+    n: 23
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=23, column k=0; lower-bound construction note 'c' (see Notes on Table III)
+  - cell_id: q2-n23-k1
+    q: 2
+    n: 23
+    k: 1
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=1
+  - cell_id: q2-n23-k2
+    q: 2
+    n: 23
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=2
+  - cell_id: q2-n23-k3
+    q: 2
+    n: 23
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=3
+  - cell_id: q2-n23-k4
+    q: 2
+    n: 23
+    k: 4
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=4
+  - cell_id: q2-n23-k5
+    q: 2
+    n: 23
+    k: 5
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=5
+  - cell_id: q2-n23-k6
+    q: 2
+    n: 23
+    k: 6
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=6
+  - cell_id: q2-n23-k7
+    q: 2
+    n: 23
+    k: 7
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=7
+  - cell_id: q2-n23-k8
+    q: 2
+    n: 23
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=8
+  - cell_id: q2-n23-k9
+    q: 2
+    n: 23
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=9
+  - cell_id: q2-n23-k10
+    q: 2
+    n: 23
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=10
+  - cell_id: q2-n23-k11
+    q: 2
+    n: 23
+    k: 11
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=11
+  - cell_id: q2-n23-k12
+    q: 2
+    n: 23
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=12; lower-bound construction note 'c' (see Notes on Table III)
+  - cell_id: q2-n23-k13
+    q: 2
+    n: 23
+    k: 13
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=13; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n23-k14
+    q: 2
+    n: 23
+    k: 14
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=14
+  - cell_id: q2-n23-k15
+    q: 2
+    n: 23
+    k: 15
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=15; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n23-k16
+    q: 2
+    n: 23
+    k: 16
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=16; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n23-k17
+    q: 2
+    n: 23
+    k: 17
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=17
+  - cell_id: q2-n23-k18
+    q: 2
+    n: 23
+    k: 18
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=18
+  - cell_id: q2-n23-k19
+    q: 2
+    n: 23
+    k: 19
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=19
+  - cell_id: q2-n23-k20
+    q: 2
+    n: 23
+    k: 20
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=20
+  - cell_id: q2-n23-k21
+    q: 2
+    n: 23
+    k: 21
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=21
+  - cell_id: q2-n23-k22
+    q: 2
+    n: 23
+    k: 22
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=22
+  - cell_id: q2-n23-k23
+    q: 2
+    n: 23
+    k: 23
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=23, column k=23
+  - cell_id: q2-n24-k0
+    q: 2
+    n: 24
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=24, column k=0; lower-bound construction note 'b' (see Notes on Table III)
+  - cell_id: q2-n24-k1
+    q: 2
+    n: 24
+    k: 1
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=1
+  - cell_id: q2-n24-k2
+    q: 2
+    n: 24
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=2
+  - cell_id: q2-n24-k3
+    q: 2
+    n: 24
+    k: 3
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=3
+  - cell_id: q2-n24-k4
+    q: 2
+    n: 24
+    k: 4
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=4
+  - cell_id: q2-n24-k5
+    q: 2
+    n: 24
+    k: 5
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=5
+  - cell_id: q2-n24-k6
+    q: 2
+    n: 24
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=6
+  - cell_id: q2-n24-k7
+    q: 2
+    n: 24
+    k: 7
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=7
+  - cell_id: q2-n24-k8
+    q: 2
+    n: 24
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=8
+  - cell_id: q2-n24-k9
+    q: 2
+    n: 24
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=9
+  - cell_id: q2-n24-k10
+    q: 2
+    n: 24
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=10
+  - cell_id: q2-n24-k11
+    q: 2
+    n: 24
+    k: 11
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=11
+  - cell_id: q2-n24-k12
+    q: 2
+    n: 24
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=12
+  - cell_id: q2-n24-k13
+    q: 2
+    n: 24
+    k: 13
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=13
+  - cell_id: q2-n24-k14
+    q: 2
+    n: 24
+    k: 14
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=14; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n24-k15
+    q: 2
+    n: 24
+    k: 15
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=15
+  - cell_id: q2-n24-k16
+    q: 2
+    n: 24
+    k: 16
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=16; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n24-k17
+    q: 2
+    n: 24
+    k: 17
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=17; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n24-k18
+    q: 2
+    n: 24
+    k: 18
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=18
+  - cell_id: q2-n24-k19
+    q: 2
+    n: 24
+    k: 19
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=19
+  - cell_id: q2-n24-k20
+    q: 2
+    n: 24
+    k: 20
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=20
+  - cell_id: q2-n24-k21
+    q: 2
+    n: 24
+    k: 21
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=21
+  - cell_id: q2-n24-k22
+    q: 2
+    n: 24
+    k: 22
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=22
+  - cell_id: q2-n24-k23
+    q: 2
+    n: 24
+    k: 23
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=24, column k=23
+  - cell_id: q2-n25-k0
+    q: 2
+    n: 25
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=25, column k=0; lower-bound construction note 'c' (see Notes on Table III)
+  - cell_id: q2-n25-k1
+    q: 2
+    n: 25
+    k: 1
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=1; lower-bound construction note 'd' (see Notes on Table III)
+  - cell_id: q2-n25-k2
+    q: 2
+    n: 25
+    k: 2
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=2
+  - cell_id: q2-n25-k3
+    q: 2
+    n: 25
+    k: 3
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=3
+  - cell_id: q2-n25-k4
+    q: 2
+    n: 25
+    k: 4
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=4
+  - cell_id: q2-n25-k5
+    q: 2
+    n: 25
+    k: 5
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=5
+  - cell_id: q2-n25-k6
+    q: 2
+    n: 25
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=6
+  - cell_id: q2-n25-k7
+    q: 2
+    n: 25
+    k: 7
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=7
+  - cell_id: q2-n25-k8
+    q: 2
+    n: 25
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=8
+  - cell_id: q2-n25-k9
+    q: 2
+    n: 25
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=9
+  - cell_id: q2-n25-k10
+    q: 2
+    n: 25
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=10
+  - cell_id: q2-n25-k11
+    q: 2
+    n: 25
+    k: 11
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=11
+  - cell_id: q2-n25-k12
+    q: 2
+    n: 25
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=12
+  - cell_id: q2-n25-k13
+    q: 2
+    n: 25
+    k: 13
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=13
+  - cell_id: q2-n25-k14
+    q: 2
+    n: 25
+    k: 14
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=14
+  - cell_id: q2-n25-k15
+    q: 2
+    n: 25
+    k: 15
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=15; lower-bound construction note 'g' (see Notes on Table III)
+  - cell_id: q2-n25-k16
+    q: 2
+    n: 25
+    k: 16
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=16
+  - cell_id: q2-n25-k17
+    q: 2
+    n: 25
+    k: 17
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=17; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n25-k18
+    q: 2
+    n: 25
+    k: 18
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=18; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n25-k19
+    q: 2
+    n: 25
+    k: 19
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=19
+  - cell_id: q2-n25-k20
+    q: 2
+    n: 25
+    k: 20
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=20
+  - cell_id: q2-n25-k21
+    q: 2
+    n: 25
+    k: 21
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=21
+  - cell_id: q2-n25-k22
+    q: 2
+    n: 25
+    k: 22
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=22
+  - cell_id: q2-n25-k23
+    q: 2
+    n: 25
+    k: 23
+    direction: lower
+    value: 1
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=25, column k=23
+  - cell_id: q2-n26-k0
+    q: 2
+    n: 26
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=26, column k=0
+  - cell_id: q2-n26-k1
+    q: 2
+    n: 26
+    k: 1
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=1
+  - cell_id: q2-n26-k2
+    q: 2
+    n: 26
+    k: 2
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=2
+  - cell_id: q2-n26-k3
+    q: 2
+    n: 26
+    k: 3
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=3
+  - cell_id: q2-n26-k4
+    q: 2
+    n: 26
+    k: 4
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=4
+  - cell_id: q2-n26-k5
+    q: 2
+    n: 26
+    k: 5
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=5
+  - cell_id: q2-n26-k6
+    q: 2
+    n: 26
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=6
+  - cell_id: q2-n26-k7
+    q: 2
+    n: 26
+    k: 7
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=7
+  - cell_id: q2-n26-k8
+    q: 2
+    n: 26
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=8
+  - cell_id: q2-n26-k9
+    q: 2
+    n: 26
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=9
+  - cell_id: q2-n26-k10
+    q: 2
+    n: 26
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=10
+  - cell_id: q2-n26-k11
+    q: 2
+    n: 26
+    k: 11
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=11
+  - cell_id: q2-n26-k12
+    q: 2
+    n: 26
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=12
+  - cell_id: q2-n26-k13
+    q: 2
+    n: 26
+    k: 13
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=13
+  - cell_id: q2-n26-k14
+    q: 2
+    n: 26
+    k: 14
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=14
+  - cell_id: q2-n26-k15
+    q: 2
+    n: 26
+    k: 15
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=15
+  - cell_id: q2-n26-k16
+    q: 2
+    n: 26
+    k: 16
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=16; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n26-k17
+    q: 2
+    n: 26
+    k: 17
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=17
+  - cell_id: q2-n26-k18
+    q: 2
+    n: 26
+    k: 18
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=18; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n26-k19
+    q: 2
+    n: 26
+    k: 19
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=19; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n26-k20
+    q: 2
+    n: 26
+    k: 20
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=20
+  - cell_id: q2-n26-k21
+    q: 2
+    n: 26
+    k: 21
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=21
+  - cell_id: q2-n26-k22
+    q: 2
+    n: 26
+    k: 22
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=22
+  - cell_id: q2-n26-k23
+    q: 2
+    n: 26
+    k: 23
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=26, column k=23
+  - cell_id: q2-n27-k0
+    q: 2
+    n: 27
+    k: 0
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=27, column k=0
+  - cell_id: q2-n27-k1
+    q: 2
+    n: 27
+    k: 1
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=1
+  - cell_id: q2-n27-k2
+    q: 2
+    n: 27
+    k: 2
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=2
+  - cell_id: q2-n27-k3
+    q: 2
+    n: 27
+    k: 3
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=3
+  - cell_id: q2-n27-k4
+    q: 2
+    n: 27
+    k: 4
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=4
+  - cell_id: q2-n27-k5
+    q: 2
+    n: 27
+    k: 5
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=5
+  - cell_id: q2-n27-k6
+    q: 2
+    n: 27
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=6
+  - cell_id: q2-n27-k7
+    q: 2
+    n: 27
+    k: 7
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=7
+  - cell_id: q2-n27-k8
+    q: 2
+    n: 27
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=8
+  - cell_id: q2-n27-k9
+    q: 2
+    n: 27
+    k: 9
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=9
+  - cell_id: q2-n27-k10
+    q: 2
+    n: 27
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=10
+  - cell_id: q2-n27-k11
+    q: 2
+    n: 27
+    k: 11
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=11
+  - cell_id: q2-n27-k12
+    q: 2
+    n: 27
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=12
+  - cell_id: q2-n27-k13
+    q: 2
+    n: 27
+    k: 13
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=13
+  - cell_id: q2-n27-k14
+    q: 2
+    n: 27
+    k: 14
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=14
+  - cell_id: q2-n27-k15
+    q: 2
+    n: 27
+    k: 15
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=15
+  - cell_id: q2-n27-k16
+    q: 2
+    n: 27
+    k: 16
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=16
+  - cell_id: q2-n27-k17
+    q: 2
+    n: 27
+    k: 17
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=17; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n27-k18
+    q: 2
+    n: 27
+    k: 18
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=18
+  - cell_id: q2-n27-k19
+    q: 2
+    n: 27
+    k: 19
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=19; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n27-k20
+    q: 2
+    n: 27
+    k: 20
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=20; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n27-k21
+    q: 2
+    n: 27
+    k: 21
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=21
+  - cell_id: q2-n27-k22
+    q: 2
+    n: 27
+    k: 22
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=22
+  - cell_id: q2-n27-k23
+    q: 2
+    n: 27
+    k: 23
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=27, column k=23
+  - cell_id: q2-n28-k0
+    q: 2
+    n: 28
+    k: 0
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=28, column k=0
+  - cell_id: q2-n28-k1
+    q: 2
+    n: 28
+    k: 1
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=1
+  - cell_id: q2-n28-k2
+    q: 2
+    n: 28
+    k: 2
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=2
+  - cell_id: q2-n28-k3
+    q: 2
+    n: 28
+    k: 3
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=3
+  - cell_id: q2-n28-k4
+    q: 2
+    n: 28
+    k: 4
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=4
+  - cell_id: q2-n28-k5
+    q: 2
+    n: 28
+    k: 5
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=5
+  - cell_id: q2-n28-k6
+    q: 2
+    n: 28
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=6
+  - cell_id: q2-n28-k7
+    q: 2
+    n: 28
+    k: 7
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=7
+  - cell_id: q2-n28-k8
+    q: 2
+    n: 28
+    k: 8
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=8; lower-bound construction note 'u' (see Notes on Table III)
+  - cell_id: q2-n28-k9
+    q: 2
+    n: 28
+    k: 9
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=9
+  - cell_id: q2-n28-k10
+    q: 2
+    n: 28
+    k: 10
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=10
+  - cell_id: q2-n28-k11
+    q: 2
+    n: 28
+    k: 11
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=11
+  - cell_id: q2-n28-k12
+    q: 2
+    n: 28
+    k: 12
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=12
+  - cell_id: q2-n28-k13
+    q: 2
+    n: 28
+    k: 13
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=13
+  - cell_id: q2-n28-k14
+    q: 2
+    n: 28
+    k: 14
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=14; lower-bound construction note 'g' (see Notes on Table III)
+  - cell_id: q2-n28-k15
+    q: 2
+    n: 28
+    k: 15
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=15
+  - cell_id: q2-n28-k16
+    q: 2
+    n: 28
+    k: 16
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=16
+  - cell_id: q2-n28-k17
+    q: 2
+    n: 28
+    k: 17
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=17
+  - cell_id: q2-n28-k18
+    q: 2
+    n: 28
+    k: 18
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=18; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n28-k19
+    q: 2
+    n: 28
+    k: 19
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=19
+  - cell_id: q2-n28-k20
+    q: 2
+    n: 28
+    k: 20
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=20; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n28-k21
+    q: 2
+    n: 28
+    k: 21
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=21; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n28-k22
+    q: 2
+    n: 28
+    k: 22
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=22
+  - cell_id: q2-n28-k23
+    q: 2
+    n: 28
+    k: 23
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=28, column k=23
+  - cell_id: q2-n29-k0
+    q: 2
+    n: 29
+    k: 0
+    direction: lower
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=29, column k=0
+  - cell_id: q2-n29-k1
+    q: 2
+    n: 29
+    k: 1
+    direction: lower
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=1
+  - cell_id: q2-n29-k2
+    q: 2
+    n: 29
+    k: 2
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=2
+  - cell_id: q2-n29-k3
+    q: 2
+    n: 29
+    k: 3
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=3
+  - cell_id: q2-n29-k4
+    q: 2
+    n: 29
+    k: 4
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=4
+  - cell_id: q2-n29-k5
+    q: 2
+    n: 29
+    k: 5
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=5
+  - cell_id: q2-n29-k6
+    q: 2
+    n: 29
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=6
+  - cell_id: q2-n29-k7
+    q: 2
+    n: 29
+    k: 7
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=7
+  - cell_id: q2-n29-k8
+    q: 2
+    n: 29
+    k: 8
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=8
+  - cell_id: q2-n29-k9
+    q: 2
+    n: 29
+    k: 9
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=9
+  - cell_id: q2-n29-k10
+    q: 2
+    n: 29
+    k: 10
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=10
+  - cell_id: q2-n29-k11
+    q: 2
+    n: 29
+    k: 11
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=11
+  - cell_id: q2-n29-k12
+    q: 2
+    n: 29
+    k: 12
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=12
+  - cell_id: q2-n29-k13
+    q: 2
+    n: 29
+    k: 13
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=13
+  - cell_id: q2-n29-k14
+    q: 2
+    n: 29
+    k: 14
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=14
+  - cell_id: q2-n29-k15
+    q: 2
+    n: 29
+    k: 15
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=15
+  - cell_id: q2-n29-k16
+    q: 2
+    n: 29
+    k: 16
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=16
+  - cell_id: q2-n29-k17
+    q: 2
+    n: 29
+    k: 17
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=17
+  - cell_id: q2-n29-k18
+    q: 2
+    n: 29
+    k: 18
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=18
+  - cell_id: q2-n29-k19
+    q: 2
+    n: 29
+    k: 19
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=19
+  - cell_id: q2-n29-k20
+    q: 2
+    n: 29
+    k: 20
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=20
+  - cell_id: q2-n29-k21
+    q: 2
+    n: 29
+    k: 21
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=21; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n29-k22
+    q: 2
+    n: 29
+    k: 22
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=22; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n29-k23
+    q: 2
+    n: 29
+    k: 23
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=29, column k=23
+  - cell_id: q2-n30-k0
+    q: 2
+    n: 30
+    k: 0
+    direction: lower
+    value: 12
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table III, row n=30, column k=0; lower-bound construction note 'b' (see Notes on Table III)
+  - cell_id: q2-n30-k1
+    q: 2
+    n: 30
+    k: 1
+    direction: lower
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=1
+  - cell_id: q2-n30-k2
+    q: 2
+    n: 30
+    k: 2
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=2
+  - cell_id: q2-n30-k3
+    q: 2
+    n: 30
+    k: 3
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=3
+  - cell_id: q2-n30-k4
+    q: 2
+    n: 30
+    k: 4
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=4
+  - cell_id: q2-n30-k5
+    q: 2
+    n: 30
+    k: 5
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=5
+  - cell_id: q2-n30-k6
+    q: 2
+    n: 30
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=6
+  - cell_id: q2-n30-k7
+    q: 2
+    n: 30
+    k: 7
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=7
+  - cell_id: q2-n30-k8
+    q: 2
+    n: 30
+    k: 8
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=8
+  - cell_id: q2-n30-k9
+    q: 2
+    n: 30
+    k: 9
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=9
+  - cell_id: q2-n30-k10
+    q: 2
+    n: 30
+    k: 10
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=10
+  - cell_id: q2-n30-k11
+    q: 2
+    n: 30
+    k: 11
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=11
+  - cell_id: q2-n30-k12
+    q: 2
+    n: 30
+    k: 12
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=12
+  - cell_id: q2-n30-k13
+    q: 2
+    n: 30
+    k: 13
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=13
+  - cell_id: q2-n30-k14
+    q: 2
+    n: 30
+    k: 14
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=14
+  - cell_id: q2-n30-k15
+    q: 2
+    n: 30
+    k: 15
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=15
+  - cell_id: q2-n30-k16
+    q: 2
+    n: 30
+    k: 16
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=16
+  - cell_id: q2-n30-k17
+    q: 2
+    n: 30
+    k: 17
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=17
+  - cell_id: q2-n30-k18
+    q: 2
+    n: 30
+    k: 18
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=18
+  - cell_id: q2-n30-k19
+    q: 2
+    n: 30
+    k: 19
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=19
+  - cell_id: q2-n30-k20
+    q: 2
+    n: 30
+    k: 20
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=20; lower-bound construction note 'g' (see Notes on Table III)
+  - cell_id: q2-n30-k21
+    q: 2
+    n: 30
+    k: 21
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=21
+  - cell_id: q2-n30-k22
+    q: 2
+    n: 30
+    k: 22
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=22; lower-bound construction note 's' (see Notes on Table III)
+  - cell_id: q2-n30-k23
+    q: 2
+    n: 30
+    k: 23
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table III, row n=30, column k=23; lower-bound construction note 's' (see Notes on Table III)
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Table III of arXiv:quant-ph/9608006: codes with the listed d exist (d_lower)
-      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Literature-cited
-      only, never counted as certified.'
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Currently
+      403/462 linked grid-slice bounds are discharged in cells/; the remaining 59 uncertified bound(s)
+      remain L0 literature-cited.'
   summary: 'Table III: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 462 cell(s),
-    cited at L0 (not rechecked).'
+    403/462 claimed bound(s) certified in cells/ (59 remaining at L0).'
 status: literature-cited
 highest_trust_level: L0
 verifications: []

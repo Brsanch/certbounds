@@ -396,6 +396,10 @@ def _extract_referenced_parent_cell_ids(data: dict[str, Any]) -> list[str]:
                 cert = ver["certificate"]
                 if cert.get("certificate_kind") == "propagation_step":
                     out.extend(_premise_ids(cert))
+                elif cert.get("certificate_kind") == "cell_registry_discharge":
+                    for dc in cert.get("discharged_cells") or []:
+                        if isinstance(dc, dict) and isinstance(dc.get("cell_id"), str):
+                            out.append(dc["cell_id"])
     return out
 
 
@@ -503,6 +507,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
 
     diagnostics: list[Diagnostic] = []
     verified_cert_paths: set[Path] = set()
+    cells_cache: dict[Path, tuple[dict[str, tuple[str, dict[str, Any]]], list[Diagnostic]]] = {}
 
     def _run_math_once(cp: Path, extra_cert_dir: Path | None) -> None:
         if _is_forbidden_cert_location(cp, repo_root):
@@ -554,6 +559,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
 
         pending_parent_cell_ids: list[str] = []
         last_inferred_cert_dir: Path | None = args.certificates_dir
+        checked_target_paths: set[Path] = set()
 
         for p in target_files:
             inferred_cert_dir = args.certificates_dir
@@ -571,6 +577,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
                             break
             if inferred_cert_dir is not None:
                 last_inferred_cert_dir = inferred_cert_dir
+            checked_target_paths.add(p.resolve())
             diagnostics.extend(
                 check_file(
                     p,
@@ -580,6 +587,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
                     cert_dir=inferred_cert_dir,
                     require_certificates=True,
                     allow_meta_exempt=False,
+                    cells_cache=cells_cache,
                 )
             )
             if p.name.endswith(".cert.json"):
@@ -600,7 +608,15 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
 
         if cell_sources:
             prop_sources = _expand_cell_propagation_sources(cell_sources, repo_root)
-            cells, load_diags = load_cells_from_directories(prop_sources, repo_root=repo_root)
+            if len(prop_sources) == 1 and prop_sources[0].is_dir():
+                ckey = prop_sources[0].resolve()
+                if ckey in cells_cache:
+                    cells, load_diags = cells_cache[ckey]
+                else:
+                    cells, load_diags = load_cells_from_directories(prop_sources, repo_root=repo_root)
+                    cells_cache[ckey] = (cells, load_diags)
+            else:
+                cells, load_diags = load_cells_from_directories(prop_sources, repo_root=repo_root)
             diagnostics.extend(load_diags)
             if cells:
                 diagnostics.extend(validate_propagation_graph(cells))
@@ -613,6 +629,20 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
                     parent_label, parent_cell = cells[pid]
                     cand_path = repo_root / parent_label
                     anchor_path = cand_path if cand_path.exists() else Path(parent_label)
+                    if anchor_path.is_file() and anchor_path.resolve() not in checked_target_paths:
+                        checked_target_paths.add(anchor_path.resolve())
+                        diagnostics.extend(
+                            check_file(
+                                anchor_path,
+                                repo_root=repo_root,
+                                bundle=bundle,
+                                venue_hashes=venue_hashes,
+                                cert_dir=last_inferred_cert_dir,
+                                require_certificates=True,
+                                allow_meta_exempt=False,
+                                cells_cache=cells_cache,
+                            )
+                        )
                     parent_cert_roots = _discover_cert_roots(
                         anchor_path, repo_root, last_inferred_cert_dir
                     )
@@ -651,6 +681,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
                 cert_dir=args.certificates_dir,
                 require_certificates=not is_example,
                 allow_meta_exempt=True,
+                cells_cache=cells_cache,
             )
         )
         if not is_example and fp.name.endswith((".yaml", ".yml")):
@@ -676,6 +707,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
                         cert_dir=args.certificates_dir,
                         require_certificates=True,
                         allow_meta_exempt=False,
+                        cells_cache=cells_cache,
                     )
                 )
                 if p.name.endswith((".yaml", ".yml")):
@@ -705,13 +737,37 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
         m2_fixture_root / "cells",
     ):
         if cell_dir.is_dir():
-            cells, load_diags = load_cells_from_directories([cell_dir], repo_root=repo_root)
+            ckey = cell_dir.resolve()
+            if ckey in cells_cache:
+                cells, load_diags = cells_cache[ckey]
+            else:
+                cells, load_diags = load_cells_from_directories([cell_dir], repo_root=repo_root)
             diagnostics.extend(load_diags)
             diagnostics.extend(validate_propagation_graph(cells))
             if cell_dir == repo_root / "cells":
                 from certbounds.lean_replay import replay_diagnostics
 
                 diagnostics.extend(replay_diagnostics(repo_root, cells))
+
+    # 3b. Literature claims sync drift check against cells/
+    sync_script = repo_root / "scripts" / "sync_literature_claims.py"
+    if sync_script.is_file() and (repo_root / "evidence" / "literature" / "papers.yaml").is_file():
+        import importlib.util
+
+        sync_spec = importlib.util.spec_from_file_location("sync_literature_claims", sync_script)
+        if sync_spec is not None and sync_spec.loader is not None:
+            sync_mod = importlib.util.module_from_spec(sync_spec)
+            sync_spec.loader.exec_module(sync_mod)
+            sync_res = sync_mod.sync_literature_claims(repo_root, write=False)
+            for stale_rel in sync_res.get("changed_files", []):
+                diagnostics.append(
+                    Diagnostic(
+                        stale_rel,
+                        "/",
+                        "literature_claims_out_of_sync",
+                        "Claim file is out of sync with cells/; run scripts/sync_literature_claims.py",
+                    )
+                )
 
     # Optional commit range / PR metadata policy checks
     if args.commit_range:
@@ -800,6 +856,15 @@ def _cmd_propagate(args: argparse.Namespace, repo_root: Path) -> int:
                     print(e, file=sys.stderr)
                 return 1
             print("OK: propagation graph re-checked after backfill")
+            sync_script = repo_root / "scripts" / "sync_literature_claims.py"
+            if sync_script.is_file() and (repo_root / "evidence" / "literature" / "papers.yaml").is_file():
+                import importlib.util
+
+                sync_spec = importlib.util.spec_from_file_location("sync_literature_claims", sync_script)
+                if sync_spec is not None and sync_spec.loader is not None:
+                    sync_mod = importlib.util.module_from_spec(sync_spec)
+                    sync_spec.loader.exec_module(sync_mod)
+                    sync_mod.sync_literature_claims(repo_root, write=True)
     return 0
 
 

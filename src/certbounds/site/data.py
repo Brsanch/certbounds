@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import copy
 import csv
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 import io
 from pathlib import Path
 import re
 import subprocess
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 from certbounds.schemas import load_structured_file
+from certbounds.semantics import find_discharging_cell_bound, is_subfamily_of
 from certbounds.site.citations import bibliography_source, collect_citations, normalize_identifier
 from certbounds.site.left_to_certify import BestBound, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, SlotProblem, compute_left_to_certify, status_counts
 
@@ -519,6 +520,13 @@ def weakest_trust_level(cell: CellSummary, problem: SlotProblem) -> str | None:
     return min(present, key=lambda level: TRUST_RANK[level])
 
 
+def _empty_status_counts() -> dict[str, int]:
+    out = {"total": 0}
+    for st in CLAIM_STATUSES:
+        out[st] = 0
+    return out
+
+
 @dataclass(frozen=True)
 class PaperBundle:
     """A paper.yaml header paired with all its sorted claim records."""
@@ -534,6 +542,7 @@ class PaperBundle:
     html_url: str
     entry_kind: str = "scored"  # "scored" | "cited"
     supported_cells: tuple[str, ...] = ()
+    bound_counts: dict[str, int] = field(default_factory=_empty_status_counts)
 
 
 @dataclass(frozen=True)
@@ -801,11 +810,270 @@ def _paper_matches_citation(paper: PaperBundle, kind: str, identifier: str) -> b
     return bool(raw) and normalize_identifier(kind, str(raw)) == identifier
 
 
+def _has_reproduced_l1_cell_bound(
+    cell_record: Mapping[str, Any] | None,
+    *,
+    direction: str,
+    claimed_value: int,
+    code_family: str,
+    distance_mode: str,
+    subfamily: str | None = None,
+) -> bool:
+    if not isinstance(cell_record, Mapping):
+        return False
+    claimed = cell_record.get("claimed")
+    if not isinstance(claimed, Mapping):
+        return False
+    side = "d_lower" if direction == "lower" else "d_upper"
+    entry = claimed.get(side)
+    if not isinstance(entry, Mapping) or entry.get("trust_level") != "L1":
+        return False
+    val = entry.get("value")
+    if not isinstance(val, int) or isinstance(val, bool):
+        return False
+    sc = entry.get("scope")
+    if not isinstance(sc, Mapping) or sc.get("assumptions"):
+        return False
+    c_fam = sc.get("code_family")
+    c_mode = sc.get("distance_mode")
+    c_sub = sc.get("subfamily")
+    if not isinstance(c_fam, str) or not isinstance(c_mode, str):
+        return False
+    if direction == "lower":
+        if val < claimed_value or not is_subfamily_of(c_fam, code_family):
+            return False
+        if subfamily is not None and c_sub != subfamily:
+            return False
+        if distance_mode == "pure" and c_mode != "pure":
+            return False
+    else:
+        if val > claimed_value or not is_subfamily_of(code_family, c_fam):
+            return False
+        if c_sub is not None and c_sub != subfamily:
+            return False
+        if distance_mode == "degenerate" and c_mode != "degenerate":
+            return False
+    return True
+
+
+def compute_claim_bound_progress(
+    claim: Mapping[str, Any],
+    cells_by_id: Mapping[str, CellSummary],
+) -> dict[str, int]:
+    """Compute live cell-bound certification counts for a paper_claim against cells_by_id."""
+    out = _empty_status_counts()
+    status = str(claim.get("status", "literature-cited"))
+    stmt = claim.get("statement") or {}
+    kind = stmt.get("kind")
+    declared = stmt.get("declared_scope") or {}
+    d_fam = str(declared.get("code_family") or "additive_stabilizer")
+    d_mode = str(declared.get("distance_mode") or "degenerate")
+    d_sub = str(declared["subfamily"]) if isinstance(declared.get("subfamily"), str) else None
+
+    if kind == "bound_table" and isinstance(stmt.get("cell_bounds"), list):
+        cell_bounds = stmt["cell_bounds"]
+        for cb in cell_bounds:
+            if not isinstance(cb, Mapping):
+                continue
+            cid = str(cb.get("cell_id", ""))
+            direction = str(cb.get("direction", "lower"))
+            val = int(cb.get("value", 1))
+            cb_fam = str(cb.get("code_family") or d_fam)
+            cb_mode = str(cb.get("distance_mode") or d_mode)
+            cs = cells_by_id.get(cid)
+            rec = cs.record if cs is not None else None
+            out["total"] += 1
+            if (
+                find_discharging_cell_bound(
+                    rec,
+                    direction=direction,
+                    claimed_value=val,
+                    code_family=cb_fam,
+                    distance_mode=cb_mode,
+                    subfamily=d_sub,
+                )
+                is not None
+            ):
+                out["certified"] += 1
+            elif _has_reproduced_l1_cell_bound(
+                rec,
+                direction=direction,
+                claimed_value=val,
+                code_family=cb_fam,
+                distance_mode=cb_mode,
+                subfamily=d_sub,
+            ):
+                out["reproduced"] += 1
+            elif status == "could-not-reproduce":
+                out["could-not-reproduce"] += 1
+            else:
+                out["literature-cited"] += 1
+        return out
+
+    params = stmt.get("parameters")
+    if isinstance(params, Mapping) and all(k in params for k in ("q", "n", "k")):
+        out["total"] = 1
+        if status in CLAIM_STATUSES and status != "literature-cited":
+            out[status] = 1
+            return out
+        cid = f"q{params['q']}-n{params['n']}-k{params['k']}"
+        cs = cells_by_id.get(cid)
+        rec = cs.record if cs is not None else None
+        sides_checked = 0
+        sides_cert = 0
+        sides_rep = 0
+        for side_key, direction in (("d_lower", "lower"), ("d_upper", "upper")):
+            if params.get(side_key) is None:
+                continue
+            sides_checked += 1
+            val = int(params[side_key])
+            if (
+                find_discharging_cell_bound(
+                    rec,
+                    direction=direction,
+                    claimed_value=val,
+                    code_family=d_fam,
+                    distance_mode=d_mode,
+                    subfamily=d_sub,
+                )
+                is not None
+            ):
+                sides_cert += 1
+            elif _has_reproduced_l1_cell_bound(
+                rec,
+                direction=direction,
+                claimed_value=val,
+                code_family=d_fam,
+                distance_mode=d_mode,
+                subfamily=d_sub,
+            ):
+                sides_rep += 1
+        if sides_checked > 0 and sides_cert == sides_checked:
+            out["certified"] = 1
+        elif sides_checked > 0 and (sides_cert + sides_rep) == sides_checked:
+            out["reproduced"] = 1
+        else:
+            out["literature-cited"] = 1
+        return out
+
+    linked = [str(cid) for cid in stmt.get("linked_cells") or []]
+    if not linked:
+        out["total"] = 1
+        out[status if status in CLAIM_STATUSES else "literature-cited"] = 1
+        return out
+
+    out["total"] = len(linked)
+    if status in {"certified", "reproduced", "could-not-reproduce"}:
+        out[status] = len(linked)
+        return out
+    for cid in linked:
+        cs = cells_by_id.get(cid)
+        if cs is not None and cs.is_exact_certified:
+            out["certified"] += 1
+        else:
+            out["literature-cited"] += 1
+    return out
+
+
+def _source_matches_id(src: Mapping[str, Any], kind: str, identifier: str) -> bool:
+    raw = src.get(kind)
+    return bool(raw) and normalize_identifier(kind, str(raw)) == identifier
+
+
+def _certified_block_cites_id(cell_record: Mapping[str, Any], kind: str, identifier: str) -> bool:
+    """Return True iff an active certified or subfamily bound on `cell_record` directly cites (kind, identifier)."""
+    candidates: list[Mapping[str, Any]] = []
+    cert_blk = cell_record.get("certified")
+    if isinstance(cert_blk, Mapping):
+        for side_key in ("d_lower", "d_upper"):
+            if isinstance(cert_blk.get(side_key), Mapping):
+                candidates.append(cert_blk[side_key])
+    for sub in cell_record.get("subfamily_bounds") or []:
+        if isinstance(sub, Mapping) and isinstance(sub.get("bound"), Mapping):
+            candidates.append(sub["bound"])
+    for bound in candidates:
+        scid = bound.get("source_claim_id")
+        if isinstance(scid, str) and scid.startswith(f"{kind}:"):
+            raw_id = scid[len(kind) + 1 :].split("#", 1)[0]
+            if normalize_identifier(kind, raw_id) == identifier:
+                return True
+        credits = bound.get("credits")
+        if isinstance(credits, Mapping):
+            for bucket in ("construction", "verification", "curation"):
+                for person in credits.get(bucket) or []:
+                    if isinstance(person, Mapping) and _source_matches_id(person, kind, identifier):
+                        return True
+    return False
+
+
+def compute_cited_paper_bound_counts(
+    kind: str,
+    identifier: str,
+    supported_cells: Sequence[str],
+    cells_by_id: Mapping[str, CellSummary],
+) -> dict[str, int]:
+    """Compute live cell-bound certification status for a cited-but-unscored paper."""
+    out = _empty_status_counts()
+    for cid in supported_cells:
+        cs = cells_by_id.get(cid)
+        rec = cs.record if cs is not None else None
+        if not isinstance(rec, Mapping):
+            continue
+        matched_claimed_side = False
+        claimed = rec.get("claimed")
+        if isinstance(claimed, Mapping):
+            for side_key, direction in (("d_lower", "lower"), ("d_upper", "upper")):
+                entry = claimed.get(side_key)
+                if not isinstance(entry, Mapping):
+                    continue
+                sources = entry.get("sources") or []
+                if not any(
+                    isinstance(s, Mapping) and _source_matches_id(s, kind, identifier)
+                    for s in sources
+                ):
+                    continue
+                matched_claimed_side = True
+                out["total"] += 1
+                val = int(entry.get("value", 1))
+                sc = entry.get("scope") if isinstance(entry.get("scope"), Mapping) else {}
+                fam = str(sc.get("code_family") or rec.get("default_family") or "additive_stabilizer")
+                mode = str(sc.get("distance_mode") or ("pure" if cs and cs.k == 0 else "degenerate"))
+                sub = str(sc["subfamily"]) if isinstance(sc.get("subfamily"), str) else None
+                if (
+                    find_discharging_cell_bound(
+                        rec,
+                        direction=direction,
+                        claimed_value=val,
+                        code_family=fam,
+                        distance_mode=mode,
+                        subfamily=sub,
+                    )
+                    is not None
+                ):
+                    out["certified"] += 1
+                elif _has_reproduced_l1_cell_bound(
+                    rec,
+                    direction=direction,
+                    claimed_value=val,
+                    code_family=fam,
+                    distance_mode=mode,
+                    subfamily=sub,
+                ):
+                    out["reproduced"] += 1
+                else:
+                    out["literature-cited"] += 1
+        if not matched_claimed_side and cs is not None:
+            if _certified_block_cites_id(rec, kind, identifier):
+                out["total"] += 1
+                out["certified"] += 1
+    return out
+
+
 def _attach_cited_papers(
     cells_by_id: dict[str, CellSummary],
     papers_list: list[PaperBundle],
 ) -> list[PaperBundle]:
-    """Add cited-but-unscored papers and attach the cells each paper supports."""
+    """Add cited-but-unscored papers and attach the cells and live bound progress each paper supports."""
     cell_records = {cid: c.record for cid, c in cells_by_id.items() if c.record is not None}
     extra = [pb.paper_record for pb in papers_list]
     extra.extend(claim for pb in papers_list for claim in pb.claims)
@@ -819,18 +1087,35 @@ def _attach_cited_papers(
             if _paper_matches_citation(paper, citation.kind, citation.identifier):
                 cells.update(citation.cell_ids)
                 matched.add(key)
+        bound_counts = _empty_status_counts()
         for claim in paper.claims:
             statement = claim.get("statement") or {}
             cells.update(str(cid) for cid in statement.get("linked_cells", []))
-        enriched.append(replace(paper, entry_kind="scored", supported_cells=tuple(sorted(cells))))
+            c_prog = compute_claim_bound_progress(claim, cells_by_id)
+            bound_counts["total"] += c_prog["total"]
+            for st in CLAIM_STATUSES:
+                bound_counts[st] += c_prog[st]
+        enriched.append(
+            replace(
+                paper,
+                entry_kind="scored",
+                supported_cells=tuple(sorted(cells)),
+                bound_counts=bound_counts,
+            )
+        )
 
     cited: list[PaperBundle] = []
     for key, citation in citations.items():
         if key in matched:
             continue
-        counts = {"total": 0}
-        for status in CLAIM_STATUSES:
-            counts[status] = 0
+        counts = _empty_status_counts()
+        sorted_cells = tuple(sorted(citation.cell_ids))
+        bound_counts = compute_cited_paper_bound_counts(
+            citation.kind,
+            citation.identifier,
+            sorted_cells,
+            cells_by_id,
+        )
         cited.append(
             PaperBundle(
                 paper_key=citation.paper_key,
@@ -847,7 +1132,8 @@ def _attach_cited_papers(
                 api_url=f"/api/papers/{citation.paper_key}.json",
                 html_url=f"/papers/{citation.paper_key}/index.html",
                 entry_kind="cited",
-                supported_cells=tuple(sorted(citation.cell_ids)),
+                supported_cells=sorted_cells,
+                bound_counts=bound_counts,
             )
         )
 
@@ -899,10 +1185,13 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
     slots_per_q = _v1_grid_slots_count()
 
     claims_by_status: dict[str, int] = {st: 0 for st in CLAIM_STATUSES}
+    paper_bounds_by_status: dict[str, int] = {st: 0 for st in CLAIM_STATUSES}
     for pb in dataset.papers:
         for st in CLAIM_STATUSES:
             claims_by_status[st] += pb.counts[st]
+            paper_bounds_by_status[st] += pb.bound_counts[st]
     claims_total = sum(claims_by_status.values())
+    paper_bounds_total = sum(paper_bounds_by_status.values())
 
     totals = _cell_stats_for_subset(all_cells)
     totals["cells_in_v1_grid"] = len(v1_cells)
@@ -910,6 +1199,8 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
     totals["papers_total"] = len(dataset.papers)
     totals["claims_total"] = claims_total
     totals["claims_by_status"] = claims_by_status
+    totals["paper_bounds_total"] = paper_bounds_total
+    totals["paper_bounds_by_status"] = paper_bounds_by_status
 
     by_q: dict[str, Any] = {}
     for q in V1_Q_VALUES:
@@ -926,6 +1217,7 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
         {
             "api_url": pb.api_url,
             "authors": list(pb.paper_record.get("source", {}).get("authors") or []),
+            "bound_counts": dict(pb.bound_counts),
             "claim_counts": dict(pb.counts),
             "display_id": pb.display_id,
             "html_url": pb.html_url,
@@ -1021,7 +1313,10 @@ def build_left_to_certify_rows(dataset: SiteDataset) -> list[dict[str, Any]]:
              **s.to_dict(), "grid_anchor_url": f"/q{s.q}/index.html#cell={s.cell_id}"} for s in slots]
 
 
-def _literature_cited_sort_key(claim: dict[str, Any]) -> tuple[tuple[int, int, int, int, str], dict[str, int | None]]:
+def _literature_cited_sort_key(
+    claim: dict[str, Any],
+    cells_by_id: Mapping[str, CellSummary] | None = None,
+) -> tuple[tuple[int, int, int, int, str], dict[str, int | None]]:
     inf = 10**9
     year = int(claim["source"]["year"])
     claim_id = str(claim["claim_id"])
@@ -1034,6 +1329,34 @@ def _literature_cited_sort_key(claim: dict[str, Any]) -> tuple[tuple[int, int, i
         assert d_raw is not None
         d = int(d_raw)
         return (q, n, d, -year, claim_id), {"q": q, "n": n, "d": d, "year": year}
+
+    cell_bounds = statement.get("cell_bounds")
+    if isinstance(cell_bounds, list) and cell_bounds:
+        undischarged_triples: list[tuple[int, int, int]] = []
+        all_triples: list[tuple[int, int, int]] = []
+        for cb in cell_bounds:
+            if not isinstance(cb, Mapping):
+                continue
+            triple = (int(cb["q"]), int(cb["n"]), int(cb["value"]))
+            all_triples.append(triple)
+            if cells_by_id is not None:
+                cs = cells_by_id.get(str(cb.get("cell_id", "")))
+                rec = cs.record if cs is not None else None
+                if (
+                    find_discharging_cell_bound(
+                        rec,
+                        direction=str(cb.get("direction", "lower")),
+                        claimed_value=int(cb["value"]),
+                        code_family=str(cb.get("code_family") or "additive_stabilizer"),
+                        distance_mode=str(cb.get("distance_mode") or "degenerate"),
+                    )
+                    is None
+                ):
+                    undischarged_triples.append(triple)
+        chosen = undischarged_triples if undischarged_triples else all_triples
+        if chosen:
+            min_q, min_n, min_d = min(chosen)
+            return (min_q, min_n, min_d, -year, claim_id), {"q": min_q, "n": min_n, "d": min_d, "year": year}
 
     parsed_links = [
         parsed
@@ -1053,7 +1376,7 @@ def build_literature_cited_feed(dataset: SiteDataset) -> dict[str, Any]:
         for rec in pb.claims:
             if rec.get("status") != "literature-cited":
                 continue
-            sort_tuple, sort_key_obj = _literature_cited_sort_key(rec)
+            sort_tuple, sort_key_obj = _literature_cited_sort_key(rec, dataset.cells_by_id)
             rows.append(
                 (
                     sort_tuple,
@@ -1196,6 +1519,7 @@ def build_paper_feed(paper: PaperBundle) -> dict[str, Any]:
         "html_url": paper.html_url,
         "paper": paper.paper_record,
         "counts": dict(paper.counts),
+        "bound_counts": dict(paper.bound_counts),
         "claims": list(paper.claims),
         "entry_kind": paper.entry_kind,
         "supported_cells": list(paper.supported_cells),
