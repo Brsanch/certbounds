@@ -231,6 +231,8 @@ def test_css_chip_rules_and_legacy_state_removal(css):
     }
     for swatch, (bg, fg) in pairs.items():
         _paint(rules.get(f".quick-chip.{swatch}", {}), bg, fg)
+        _paint(rules.get(f".paper-cell-chip.{swatch}", {}), bg, fg)
+        _paint(rules.get(f".cell-badge.{swatch}", {}), bg, fg)
 
 
 def test_css_side_treatments_and_gap_contrast(css):

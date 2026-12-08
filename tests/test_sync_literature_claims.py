@@ -370,9 +370,15 @@ def test_papers_index_and_scorecards_reflect_live_certified_counts(tmp_path: Pat
     papers_html = (out_dir / "papers" / "index.html").read_text(encoding="utf-8")
     assert f"{idx['totals']['claims_by_status']['certified']} certified" in papers_html
     assert "Cell bounds certified:" in papers_html
+    assert "Claims (theorems/tables):" in papers_html
+    assert "Individual [[n, k]] bounds:" in papers_html
+    assert "Cell chip colors (grid key):" in papers_html
+    assert "Claims vs. cell bounds:" in papers_html
     assert "168/168 cell bounds certified" in papers_html  # arXiv:quant-ph/0508070
     assert "868/937 cell bounds certified" in papers_html  # arXiv:quant-ph/9608006
     assert "1/1 cited bounds certified" in papers_html  # cited classic 1996 single-code papers
+    assert 'class="paper-cell-chip cell-closed" data-cell-swatch="cell-closed"' in papers_html
+    assert 'class="paper-cell-chip cell-gap-1" data-cell-swatch="cell-gap-1"' in papers_html
 
     crss_html = (out_dir / "papers" / "arxiv" / "quant-ph" / "9608006" / "index.html").read_text(
         encoding="utf-8"
@@ -380,3 +386,9 @@ def test_papers_index_and_scorecards_reflect_live_certified_counts(tmp_path: Pat
     assert "403/462 bounds certified" in crss_html
     assert "452/462 bounds certified" in crss_html
     assert "13/13 bounds certified" in crss_html
+    assert "Claims (theorems/tables):" in crss_html
+    assert "Individual [[n, k]] bounds:" in crss_html
+    assert "Cell chip colors (grid key):" in crss_html
+    assert 'class="paper-cell-chip cell-closed" data-cell-swatch="cell-closed"' in crss_html
+    assert 'class="cell-badge cell-closed" data-cell-swatch="cell-closed"' in crss_html
+    assert 'class="cell-badge cell-gap-1" data-cell-swatch="cell-gap-1"' in crss_html

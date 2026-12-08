@@ -26,6 +26,7 @@ from certbounds.site.data import (
     PaperBundle,
     SiteDataset,
     cell_pretty_url_path,
+    gap_fill_bucket,
     grid_fill,
     grid_legend_key,
     public_text,
@@ -437,17 +438,113 @@ def _paper_scorecard_dataset_description(paper: PaperBundle) -> str:
     )
 
 
-def _render_supported_cells_html(paper: PaperBundle, *, base: str) -> str:
+def _cell_chip_fill(dataset: SiteDataset, cell_id: str) -> tuple[str, str, str]:
+    """Return (swatch_css_class, legend_label, tooltip_text) for a cell chip using grid_fill."""
+    slot = dataset.left_to_certify.get(cell_id)
+    if slot is not None:
+        fill = grid_fill(slot)
+        if slot.d_lower is not None and slot.d_upper is not None:
+            if slot.d_lower.value == slot.d_upper.value:
+                bounds_str = f"d = {slot.d_lower.value}"
+            else:
+                bounds_str = f"{slot.d_lower.value} \u2264 d \u2264 {slot.d_upper.value}"
+        elif slot.d_lower is not None:
+            bounds_str = f"d \u2265 {slot.d_lower.value} (upper unknown)"
+        elif slot.d_upper is not None:
+            bounds_str = f"d \u2264 {slot.d_upper.value} (lower unknown)"
+        else:
+            bounds_str = "bounds unknown"
+        return fill.swatch, fill.label, f"{cell_id}: {bounds_str} \u00b7 {fill.label}"
+
+    cs = dataset.cells_by_id.get(cell_id)
+    if cs is not None:
+        if cs.is_exact_certified and not cs.has_gap:
+            lbl = "Exact, machine-checked (L2/L3)"
+            return "cell-closed", lbl, f"{cell_id}: d = {cs.certified_d_lower} \u00b7 {lbl}"
+        lowers = [v for v in (cs.certified_d_lower, cs.claimed_d_lower) if v is not None]
+        uppers = [v for v in (cs.certified_d_upper, cs.claimed_d_upper) if v is not None]
+        best_dl = max(lowers) if lowers else None
+        best_du = min(uppers) if uppers else None
+        if best_dl is not None and best_du is not None:
+            gap = best_du - best_dl
+            if gap == 0:
+                lbl = "Closed in literature only, needs result"
+                return "cell-closed-literature", lbl, f"{cell_id}: d = {best_dl} \u00b7 {lbl}"
+            if gap >= 1:
+                bucket = gap_fill_bucket(gap)
+                lbl, sw = bucket if bucket is not None else ("Gap 5+", "cell-gap-5plus")
+                return sw, lbl, f"{cell_id}: {best_dl} \u2264 d \u2264 {best_du} \u00b7 {lbl}"
+            lbl = PROBLEM_STATUS_LABELS["open_unknown"]
+            return "cell-unknown", lbl, f"{cell_id}: bounds inverted \u00b7 {lbl}"
+        if best_dl is not None:
+            lbl = PROBLEM_STATUS_LABELS["open_upper_unknown"]
+            return "cell-upper-unknown", lbl, f"{cell_id}: d \u2265 {best_dl} \u00b7 {lbl}"
+        lbl = PROBLEM_STATUS_LABELS["open_unknown"]
+        return "cell-unknown", lbl, f"{cell_id}: bounds unknown \u00b7 {lbl}"
+
+    return "", "", cell_id
+
+
+def _render_papers_legend_html(
+    dataset: SiteDataset,
+    *,
+    papers: Sequence[PaperBundle] | None = None,
+) -> str:
+    fill_legend: list[tuple[str, str]] = list(grid_legend_key())
+    seen_fill: set[tuple[str, str]] = set(fill_legend)
+    for pb in (papers if papers is not None else dataset.papers):
+        cell_ids = list(pb.supported_cells)
+        for claim in pb.claims:
+            stmt = claim.get("statement") or {}
+            for lid in stmt.get("linked_cells") or ():
+                cell_ids.append(str(lid))
+        for cid in cell_ids:
+            swatch, lbl, _ = _cell_chip_fill(dataset, cid)
+            if not swatch:
+                continue
+            pair = (swatch, lbl)
+            if pair not in seen_fill:
+                seen_fill.add(pair)
+                fill_legend.append(pair)
+    swatches_html = "".join(
+        f'<span class="status-key"><span class="status-swatch {_e(css)}" aria-hidden="true"></span>{_e(label)}</span>'
+        for css, label in fill_legend
+    )
+    return (
+        '  <div class="legend-row" aria-label="Cell chip color legend">\n'
+        '    <span class="legend-format">Cell chip colors (grid key):</span>\n'
+        f"    {swatches_html}\n"
+        "  </div>\n"
+        '  <p class="legend-note">'
+        "<strong>Claims vs. cell bounds:</strong> "
+        "A <strong>claim</strong> is a theorem, construction, or multi-cell table extracted from a paper &mdash; "
+        "a multi-cell table is marked <code>certified</code> only once <strong>every</strong> entry in that table is certified. "
+        "<strong>Cell bounds certified (X/Y)</strong> counts the individual <code>[[n, k]]</code> bounds across claims and cited entries "
+        "already matched or strengthened by L2/L3 certificates on the grid."
+        "</p>"
+    )
+
+
+def _render_supported_cells_html(
+    paper: PaperBundle,
+    *,
+    dataset: SiteDataset,
+    base: str,
+) -> str:
     if not paper.supported_cells:
         return ""
     chips: list[str] = []
     for cell_id in paper.supported_cells:
+        swatch, _, tip = _cell_chip_fill(dataset, cell_id)
+        cls = f"paper-cell-chip {swatch}".rstrip()
+        swatch_attr = f' data-cell-swatch="{_e(swatch)}"' if swatch else ""
+        title_attr = f' title="{_e(tip)}"'
         parsed = parse_cell_id(cell_id)
         if parsed is None:
-            chips.append(f'<span class="paper-cell-chip">{_e(cell_id)}</span>')
+            chips.append(f'<span class="{_e(cls)}"{swatch_attr}{title_attr}>{_e(cell_id)}</span>')
             continue
         href = f"{base}{cell_pretty_url_path(*parsed).lstrip('/')}"
-        chips.append(f'<a class="paper-cell-chip" href="{_e(href)}">{_e(cell_id)}</a>')
+        chips.append(f'<a class="{_e(cls)}"{swatch_attr}{title_attr} href="{_e(href)}">{_e(cell_id)}</a>')
     noun = "cell" if len(paper.supported_cells) == 1 else "cells"
     return (
         f'<div class="paper-cell-list" aria-label="Cells this paper supports">'
@@ -1580,16 +1677,22 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
     # Linked cell badges jumping straight to the grid/drawer
     cell_badges: list[str] = []
     for linked_id in stmt.get("linked_cells", []):
-        parsed = parse_cell_id(str(linked_id))
+        lid_str = str(linked_id)
+        parsed = parse_cell_id(lid_str)
         if parsed and parsed[0] in V1_Q_VALUES and V1_N_MIN <= parsed[1] <= V1_N_MAX:
-            href = f"{base}q{parsed[0]}/index.html#cell={quote(str(linked_id), safe='')}"
-        elif parsed and str(linked_id) in dataset.cells_by_id:
+            href = f"{base}q{parsed[0]}/index.html#cell={quote(lid_str, safe='')}"
+        elif parsed and lid_str in dataset.cells_by_id:
             href = f"{base}q{parsed[0]}/n{parsed[1]}/k{parsed[2]}/"
-        elif str(linked_id) in dataset.cells_by_id:
-            href = f"{base}cells/{quote(str(linked_id), safe='')}/index.html"
+        elif lid_str in dataset.cells_by_id:
+            href = f"{base}cells/{quote(lid_str, safe='')}/index.html"
         else:
             href = f"{base}index.html"
-        cell_badges.append(f'<a class="cell-badge" href="{_e(href)}">{_e(linked_id)} &rarr;</a>')
+        swatch, _, tip = _cell_chip_fill(dataset, lid_str)
+        cls = f"cell-badge {swatch}".rstrip()
+        swatch_attr = f' data-cell-swatch="{_e(swatch)}"' if swatch else ""
+        cell_badges.append(
+            f'<a class="{_e(cls)}"{swatch_attr} title="{_e(tip)}" href="{_e(href)}">{_e(linked_id)} &rarr;</a>'
+        )
 
     # Verifications
     ver_html = ""
@@ -1715,6 +1818,23 @@ def _render_paper_count_pills(counts: dict[str, int]) -> str:
     )
 
 
+def _render_paper_counts_rows(*, claims_pills_html: str, bounds_pill_html: str) -> str:
+    rows = [
+        '<div class="paper-counts-row">'
+        '<span class="counts-row-label">Claims (theorems/tables):</span>'
+        f"{claims_pills_html}"
+        "</div>"
+    ]
+    if bounds_pill_html:
+        rows.append(
+            '<div class="paper-counts-row">'
+            '<span class="counts-row-label">Individual [[n, k]] bounds:</span>'
+            f"{bounds_pill_html}"
+            "</div>"
+        )
+    return "".join(rows)
+
+
 def render_paper_scorecard_page(
     dataset: SiteDataset,
     paper: PaperBundle,
@@ -1753,12 +1873,12 @@ def render_paper_scorecard_page(
     credit_note = src.get("credit_note")
     note_html = f'<div class="meta-line">{_e(public_text(credit_note))}</div>' if isinstance(credit_note, str) and credit_note else ""
 
-    cells_html = _render_supported_cells_html(paper, base=base)
+    cells_html = _render_supported_cells_html(paper, dataset=dataset, base=base)
     cited = paper.entry_kind == "cited"
     if cited:
-        counts_html = (
-            '<span class="pill pill-muted">Not yet scored</span>'
-            + _render_bound_progress_pill(paper.bound_counts, noun="cited bounds")
+        counts_html = _render_paper_counts_rows(
+            claims_pills_html='<span class="pill pill-muted">Not yet scored</span>',
+            bounds_pill_html=_render_bound_progress_pill(paper.bound_counts, noun="cited bounds"),
         )
         sub = "Cited in CertBounds records (venue-neutral) &middot; No extracted claims scorecard yet"
         main_section = f"""    <section aria-label="Cells this paper supports">
@@ -1766,9 +1886,9 @@ def render_paper_scorecard_page(
 {cells_html}
     </section>"""
     else:
-        counts_html = (
-            _render_paper_count_pills(paper.counts)
-            + _render_bound_progress_pill(paper.bound_counts, noun="cell bounds")
+        counts_html = _render_paper_counts_rows(
+            claims_pills_html=_render_paper_count_pills(paper.counts),
+            bounds_pill_html=_render_bound_progress_pill(paper.bound_counts, noun="cell bounds"),
         )
         sub = "Identifier-indexed claims view (venue-neutral) &middot; Click any cell badge to jump to grid"
         claims_html = "\n".join(_render_claim_card(c, dataset=dataset, base=base) for c in paper.claims)
@@ -1798,6 +1918,8 @@ def render_paper_scorecard_page(
   <div class="meta-line" style="margin-bottom: 12px;">
     <a href="{_e(base)}papers/index.html">&larr; All indexed papers</a>
   </div>
+
+{_render_papers_legend_html(dataset, papers=(paper,))}
 
   <main>
     <section class="paper-header-card">
@@ -1873,16 +1995,16 @@ def render_papers_index_page(
             heading += f" ({_e(year)})"
         title_html = f'<div class="paper-title">{_e(title)}</div>' if title else ""
         if pb.entry_kind == "cited":
-            counts_html = (
-                '<span class="pill pill-muted">Not yet scored</span>'
-                + _render_bound_progress_pill(pb.bound_counts, noun="cited bounds")
+            counts_html = _render_paper_counts_rows(
+                claims_pills_html='<span class="pill pill-muted">Not yet scored</span>',
+                bounds_pill_html=_render_bound_progress_pill(pb.bound_counts, noun="cited bounds"),
             )
             link_label = "Open cited entry (not yet scored)"
             article_cls = "paper-summary-card paper-cited"
         else:
-            counts_html = (
-                _render_paper_count_pills(pb.counts)
-                + _render_bound_progress_pill(pb.bound_counts, noun="cell bounds")
+            counts_html = _render_paper_counts_rows(
+                claims_pills_html=_render_paper_count_pills(pb.counts),
+                bounds_pill_html=_render_bound_progress_pill(pb.bound_counts, noun="cell bounds"),
             )
             link_label = f"Open scorecard ({pb.counts['total']} claims)"
             article_cls = "paper-summary-card paper-scored"
@@ -1895,7 +2017,7 @@ def render_papers_index_page(
           <a href="{_e(href)}">{_e(link_label)} &rarr;</a>
           &middot; <a class="mono" href="{_e(api_href)}">{_e(pb.api_url)}</a>
         </div>
-        {_render_supported_cells_html(pb, base=base)}
+        {_render_supported_cells_html(pb, dataset=dataset, base=base)}
       </div>
       <div class="paper-counts">
         {counts_html}
@@ -1909,7 +2031,14 @@ def render_papers_index_page(
         else '<div class="empty-q-banner">No paper claim bundles are currently committed under <code>claims/</code>.</div>'
     )
 
+    top_counts_html = _render_paper_counts_rows(
+        claims_pills_html=_render_paper_count_pills(totals),
+        bounds_pill_html=_render_bound_progress_pill(bounds_totals, noun="cell bounds"),
+    )
+
     body = f"""{_render_nav_chrome(base=base, active_nav="papers", active_q=None)}
+
+{_render_papers_legend_html(dataset)}
 
   <div class="stats-strip">
     <div class="stats-counts">
@@ -1921,7 +2050,7 @@ def render_papers_index_page(
       <span>Identifier-indexed, venue-neutral</span>
     </div>
     <div class="paper-counts">
-      {_render_paper_count_pills(totals)}
+      {top_counts_html}
     </div>
   </div>
 
