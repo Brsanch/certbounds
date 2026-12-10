@@ -485,6 +485,42 @@ def _cell_chip_fill(dataset: SiteDataset, cell_id: str) -> tuple[str, str, str]:
     return "", "", cell_id
 
 
+def _paper_cell_tally(dataset: SiteDataset, paper: PaperBundle) -> list[tuple[str, str, int]]:
+    """Return (swatch_css_class, legend_label, count) for a paper's supported-cell chips.
+
+    Uses the same ``_cell_chip_fill`` source as the chips themselves, so the tally and the
+    chips can never disagree. Cells with an empty swatch are skipped; entries follow the grid
+    legend order, then any other swatch in first-seen order. Zero-count entries are omitted.
+    """
+    counts: dict[str, int] = {}
+    labels: dict[str, str] = {}
+    for cell_id in paper.supported_cells:
+        swatch, label, _ = _cell_chip_fill(dataset, cell_id)
+        if not swatch:
+            continue
+        counts[swatch] = counts.get(swatch, 0) + 1
+        labels.setdefault(swatch, label)
+    tally: list[tuple[str, str, int]] = []
+    emitted: set[str] = set()
+    for swatch, _ in grid_legend_key():
+        count = counts.get(swatch, 0)
+        if count > 0:
+            tally.append((swatch, labels[swatch], count))
+            emitted.add(swatch)
+    for swatch, count in counts.items():
+        if swatch not in emitted:
+            tally.append((swatch, labels[swatch], count))
+    return tally
+
+
+def _render_paper_cells_tally_html(tally: Sequence[tuple[str, str, int]]) -> str:
+    return "".join(
+        f'<span class="status-key"><span class="status-swatch {_e(css)}" aria-hidden="true"></span>'
+        f"{_e(count)} {_e(label)}</span>"
+        for css, label, count in tally
+    )
+
+
 def _render_papers_legend_html(
     dataset: SiteDataset,
     *,
@@ -1818,18 +1854,41 @@ def _render_paper_count_pills(counts: dict[str, int]) -> str:
     )
 
 
-def _render_paper_counts_rows(*, claims_pills_html: str, bounds_pill_html: str) -> str:
+def _published_bounds_note(n_cells: int, *, scored: bool) -> str:
+    cell_noun = "cell" if n_cells == 1 else "cells"
+    note = f"published bounds across {n_cells} {cell_noun}"
+    if scored:
+        note += " (lower and upper counted separately; a table claim is certified only when every entry is)"
+    return note
+
+
+def _render_paper_counts_rows(
+    *,
+    claims_pills_html: str,
+    bounds_pill_html: str,
+    cells_tally_html: str = "",
+    bounds_note: str = "",
+) -> str:
     rows = [
         '<div class="paper-counts-row">'
         '<span class="counts-row-label">Claims (theorems/tables):</span>'
         f"{claims_pills_html}"
         "</div>"
     ]
+    if cells_tally_html:
+        rows.append(
+            '<div class="paper-counts-row paper-cells-tally">'
+            '<span class="counts-row-label">Cells (chip colors):</span>'
+            f"{cells_tally_html}"
+            "</div>"
+        )
     if bounds_pill_html:
+        note_html = f'<span class="counts-row-note">{_e(bounds_note)}</span>' if bounds_note else ""
         rows.append(
             '<div class="paper-counts-row">'
             '<span class="counts-row-label">Individual [[n, k]] bounds:</span>'
             f"{bounds_pill_html}"
+            f"{note_html}"
             "</div>"
         )
     return "".join(rows)
@@ -1875,10 +1934,14 @@ def render_paper_scorecard_page(
 
     cells_html = _render_supported_cells_html(paper, dataset=dataset, base=base)
     cited = paper.entry_kind == "cited"
+    cells_tally_html = _render_paper_cells_tally_html(_paper_cell_tally(dataset, paper))
+    n_cells = len(paper.supported_cells)
     if cited:
         counts_html = _render_paper_counts_rows(
             claims_pills_html='<span class="pill pill-muted">Not yet scored</span>',
             bounds_pill_html=_render_bound_progress_pill(paper.bound_counts, noun="cited bounds"),
+            cells_tally_html=cells_tally_html,
+            bounds_note=_published_bounds_note(n_cells, scored=False),
         )
         sub = "Cited in CertBounds records (venue-neutral) &middot; No extracted claims scorecard yet"
         main_section = f"""    <section aria-label="Cells this paper supports">
@@ -1889,6 +1952,8 @@ def render_paper_scorecard_page(
         counts_html = _render_paper_counts_rows(
             claims_pills_html=_render_paper_count_pills(paper.counts),
             bounds_pill_html=_render_bound_progress_pill(paper.bound_counts, noun="cell bounds"),
+            cells_tally_html=cells_tally_html,
+            bounds_note=_published_bounds_note(n_cells, scored=True),
         )
         sub = "Identifier-indexed claims view (venue-neutral) &middot; Click any cell badge to jump to grid"
         claims_html = "\n".join(_render_claim_card(c, dataset=dataset, base=base) for c in paper.claims)
@@ -1994,10 +2059,14 @@ def render_papers_index_page(
         if year:
             heading += f" ({_e(year)})"
         title_html = f'<div class="paper-title">{_e(title)}</div>' if title else ""
+        cells_tally_html = _render_paper_cells_tally_html(_paper_cell_tally(dataset, pb))
+        n_cells = len(pb.supported_cells)
         if pb.entry_kind == "cited":
             counts_html = _render_paper_counts_rows(
                 claims_pills_html='<span class="pill pill-muted">Not yet scored</span>',
                 bounds_pill_html=_render_bound_progress_pill(pb.bound_counts, noun="cited bounds"),
+                cells_tally_html=cells_tally_html,
+                bounds_note=_published_bounds_note(n_cells, scored=False),
             )
             link_label = "Open cited entry (not yet scored)"
             article_cls = "paper-summary-card paper-cited"
@@ -2005,6 +2074,8 @@ def render_papers_index_page(
             counts_html = _render_paper_counts_rows(
                 claims_pills_html=_render_paper_count_pills(pb.counts),
                 bounds_pill_html=_render_bound_progress_pill(pb.bound_counts, noun="cell bounds"),
+                cells_tally_html=cells_tally_html,
+                bounds_note=_published_bounds_note(n_cells, scored=True),
             )
             link_label = f"Open scorecard ({pb.counts['total']} claims)"
             article_cls = "paper-summary-card paper-scored"

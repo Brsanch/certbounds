@@ -983,6 +983,16 @@ code,
   margin-right: 2px;
 }
 
+.paper-cells-tally {
+  gap: 4px 10px;
+}
+
+.counts-row-note {
+  flex-basis: 100%;
+  font-size: 11px;
+  color: var(--lumi-muted);
+}
+
 @media (max-width: 780px) {
   .paper-counts {
     align-items: flex-start;
