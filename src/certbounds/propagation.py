@@ -654,13 +654,23 @@ def validate_propagation_graph(
             if isinstance(cert, Mapping) and cert.get("certificate_kind") == "lean_theorem":
                 # A propagation replay promoted to L3 keeps the purity of the recorded lower
                 # step it superseded (the Lean replay node carries the same purity in its
-                # Meta); otherwise promoting a premise would orphan its L2 children.
+                # Meta); otherwise promoting a premise would orphan its L2 children.  The
+                # family lattice does not show two existential bounds share a witness, so the
+                # Lean bound inherits purity from a historical step only in the exact same
+                # code_family, with a declared string family on each side (a missing or
+                # malformed scope matches nothing, including when both sides lack a family).
+                lean_scope = bound.get("scope")
+                lean_family = lean_scope.get("code_family") if isinstance(lean_scope, Mapping) else None
                 purity_visiting.add(key)
                 for h_dir, h_ptr, h_bound in _iter_history_certified_bounds(cells[cell_id][1]):
                     h_cert = h_bound.get("certificate", {})
+                    h_scope = h_bound.get("scope")
+                    h_family = h_scope.get("code_family") if isinstance(h_scope, Mapping) else None
                     if (h_dir == "lower" and isinstance(h_cert, Mapping)
                             and h_cert.get("certificate_kind") == "propagation_step"
-                            and h_bound.get("value") == bound.get("value")):
+                            and h_bound.get("value") == bound.get("value")
+                            and isinstance(lean_family, str) and isinstance(h_family, str)
+                            and lean_family == h_family):
                         h_purity = chain_pure_to(cell_id, h_ptr, h_bound, True)
                         if h_purity is not None:
                             result = max(result, h_purity)

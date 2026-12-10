@@ -1478,6 +1478,15 @@ def validate_cell_semantics(
                 )
             )
         cert_kind = cert_ptr.get("certificate_kind")
+        if bound.get("trust_level") == "L3" and cert_kind == "propagation_step":
+            diagnostics.append(
+                Diagnostic(
+                    display_path,
+                    entry_ptr + "/certificate/certificate_kind",
+                    "l3_propagation_step_not_allowed",
+                    "L3 cell bounds cannot use propagation_step certificates. Use a Lean-backed certificate.",
+                )
+            )
         if cert_kind == "lp_farkas_exact" and direction != "upper":
             diagnostics.append(
                 Diagnostic(

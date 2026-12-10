@@ -274,7 +274,7 @@
               "certificate": {
                 "required": ["certificate_kind"],
                 "properties": {
-                  "certificate_kind": { "enum": ["lean_theorem", "closed_form_bound", "propagation_step", "cell_registry_discharge"] },
+                  "certificate_kind": { "enum": ["lean_theorem", "closed_form_bound", "cell_registry_discharge"] },
                   "discharged_cells": {
                     "items": {
                       "properties": {
