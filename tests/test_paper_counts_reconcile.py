@@ -78,6 +78,7 @@ def test_paper_counts_reconcile_index_card_and_scorecard(
     top, cards = index.split('<main class="paper-list">', 1)
     assert "paper-cells-tally" not in top
     assert "counts-row-note" not in top
+    assert "Claims (theorems/tables):" in top
 
     _, card = cards.split(f'data-paper-id="{escape(paper.display_id)}">', 1)
     card, _ = card.split("</article>", 1)
@@ -87,14 +88,14 @@ def test_paper_counts_reconcile_index_card_and_scorecard(
         "(lower and upper counted separately; a table claim is certified only when every entry is)"
     )
     pill = f'{paper.bound_counts["certified"]}/{paper.bound_counts["total"]} cell bounds certified'
-    claims_label = "Claims (theorems/tables):"
+    claims_block_start = '<div class="paper-claims"><span class="counts-row-label">Claims:</span>'
     bounds_label = "Individual [[n, k]] bounds:"
 
     for name, page in (("index card", card), ("scorecard", scorecard)):
         tally = re.search(TALLY_ROW, page, re.S)
         assert tally is not None, f"{name} is missing the cell tally row"
         assert '<span class="counts-row-label">Cells (chip colors):</span>' in tally[1]
-        assert page.index(claims_label) < tally.start() < page.index(bounds_label)
+        assert page.index(claims_block_start) < tally.start() < page.index(bounds_label)
         bounds_row = page.split(bounds_label, 1)[1].split("</div>", 1)[0]
         note_html = f'<span class="counts-row-note">{note}</span>'
         assert pill in bounds_row

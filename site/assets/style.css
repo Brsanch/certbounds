@@ -983,6 +983,29 @@ code,
   margin-right: 2px;
 }
 
+.paper-claims {
+  align-self: stretch;
+  display: grid;
+  gap: 4px;
+}
+
+.paper-claim-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 12px;
+}
+
+.paper-claim-label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.paper-claim-coverage {
+  color: var(--lumi-muted);
+}
+
 .paper-cells-tally {
   gap: 4px 10px;
 }

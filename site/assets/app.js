@@ -625,6 +625,13 @@
         });
       });
     });
+
+    const allButton = document.querySelector('[data-status-filter="all"]');
+    if (allButton) {
+      document.querySelectorAll('.paper-claim-label a[href^="#"]').forEach(function (link) {
+        link.addEventListener("click", function () { allButton.click(); });
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", function () {

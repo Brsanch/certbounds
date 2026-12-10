@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import json
 import re
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 from urllib.parse import quote
 from xml.sax.saxutils import escape as xml_escape
 
@@ -1670,14 +1670,21 @@ def render_cell_page(
     )
 
 
-def _status_pill_html(status: str, trust_level: str) -> str:
-    if status == "certified":
-        return f'<span class="pill pill-pos">CERTIFIED &middot; {_e(trust_level)}</span>'
-    if status == "reproduced":
-        return f'<span class="pill pill-pri">REPRODUCED &middot; {_e(trust_level)}</span>'
-    if status == "could-not-reproduce":
-        return f'<span class="pill pill-warn">COULD-NOT-REPRODUCE &middot; {_e(trust_level)}</span>'
-    return f'<span class="pill pill-muted">LITERATURE-CITED &middot; {_e(trust_level)}</span>'
+_CLAIM_PILL_CLASSES = {
+    "certified": "pill-pos",
+    "reproduced": "pill-pri",
+    "literature-cited": "pill-muted",
+    "could-not-reproduce": "pill-warn",
+}
+
+
+def _status_pill_html(status: str, trust_level: str | None = None) -> str:
+    css_class = _CLAIM_PILL_CLASSES.get(status, "pill-muted")
+    text = _e(status)
+    if trust_level is not None:
+        detail_status = status if status in _CLAIM_PILL_CLASSES else "literature-cited"
+        text = f"{_e(detail_status.upper())} &middot; {_e(trust_level)}"
+    return f'<span class="pill {_e(css_class)}">{text}</span>'
 
 
 def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str) -> str:
@@ -1854,6 +1861,79 @@ def _render_paper_count_pills(counts: dict[str, int]) -> str:
     )
 
 
+_PAPER_CLAIM_STATUS_COPY = {
+    "certified": "checked by a machine-checked certificate in CertBounds",
+    "reproduced": "recomputed independently, not yet machine-checked",
+    "literature-cited": "stated in the paper; not yet checked in CertBounds",
+    "could-not-reproduce": "could not be reproduced in CertBounds",
+}
+_BOUND_SUMMARY_LABEL = re.compile(r"^([^:]+):\s+((?:lower|upper) bounds)\b")
+
+
+def _paper_claim_label(claim: dict[str, Any]) -> str:
+    summary = (claim.get("statement") or {}).get("summary") or ""
+    match = _BOUND_SUMMARY_LABEL.match(summary.strip())
+    if match and match[1].strip():
+        return public_text(f"{match[1].strip()} {match[2]}")
+
+    locator = ((claim.get("source") or {}).get("locator") or "").strip()
+    # Remove a file suffix while retaining the paper location preceding it.
+    for separator in re.finditer(r" and (\S+)", locator):
+        if any(marker in separator[1] for marker in ("/", ".json", ".py")):
+            locator = locator[:separator.start()].rstrip(" ,")
+            break
+
+    slug = str(claim.get("claim_id") or "").partition("#")[2]
+    return public_text(locator).strip() or slug.replace("-", " ")
+
+
+def _paper_claim_coverage(claim: dict[str, Any], progress: dict[str, int]) -> str:
+    statement = claim.get("statement") or {}
+    total = progress["total"]
+    if statement.get("kind") != "bound_table" or not isinstance(statement.get("cell_bounds"), list) or total == 0:
+        return _PAPER_CLAIM_STATUS_COPY[str(claim["status"])]
+
+    certified = progress["certified"]
+    cited = progress["literature-cited"]
+    reproduced = progress["reproduced"]
+    failed = progress["could-not-reproduce"]
+    noun = "entry" if total == 1 else "entries"
+    parts = [f"{certified} of {total} {noun} certified"]
+    if cited == total:
+        parts.append("cited from the paper")
+    elif cited and cited == total - certified:
+        parts.append("the rest cited from the paper")
+    elif cited:
+        parts.append(f"{cited} cited from the paper")
+    if reproduced:
+        parts.append(f"{reproduced} reproduced")
+    if failed:
+        parts.append(f"{failed} could not be reproduced")
+    return "; ".join(parts)
+
+
+def _render_paper_claims_block(
+    claims: Sequence[dict[str, Any]], *, cells_by_id: Mapping[str, CellSummary], link_prefix: str,
+) -> str:
+    lines = ['<div class="paper-claims"><span class="counts-row-label">Claims:</span>']
+    for claim in claims:
+        label = _e(_paper_claim_label(claim))
+        claim_id = str(claim.get("claim_id") or "")
+        if claim_id.partition("#")[2]:
+            href = f"{link_prefix}#{claim_anchor_slug(claim_id)}"
+            label = f'<a href="{_e(href)}">{label}</a>'
+        progress = compute_claim_bound_progress(claim, cells_by_id)
+        lines.append(
+            '<div class="paper-claim-line">'
+            f'<span class="paper-claim-label">{label}</span> '
+            f'{_status_pill_html(str(claim["status"]))} '
+            f'<span class="paper-claim-coverage">{_e(_paper_claim_coverage(claim, progress))}</span>'
+            '</div>'
+        )
+    lines.append("</div>")
+    return "\n".join(lines)
+
+
 def _published_bounds_note(n_cells: int, *, scored: bool) -> str:
     cell_noun = "cell" if n_cells == 1 else "cells"
     note = f"published bounds across {n_cells} {cell_noun}"
@@ -1864,16 +1944,19 @@ def _published_bounds_note(n_cells: int, *, scored: bool) -> str:
 
 def _render_paper_counts_rows(
     *,
-    claims_pills_html: str,
     bounds_pill_html: str,
+    claims_pills_html: str = "",
+    claims_block_html: str = "",
     cells_tally_html: str = "",
     bounds_note: str = "",
 ) -> str:
     rows = [
-        '<div class="paper-counts-row">'
-        '<span class="counts-row-label">Claims (theorems/tables):</span>'
-        f"{claims_pills_html}"
-        "</div>"
+        claims_block_html or (
+            '<div class="paper-counts-row">'
+            '<span class="counts-row-label">Claims (theorems/tables):</span>'
+            f"{claims_pills_html}"
+            "</div>"
+        )
     ]
     if cells_tally_html:
         rows.append(
@@ -1950,7 +2033,7 @@ def render_paper_scorecard_page(
     </section>"""
     else:
         counts_html = _render_paper_counts_rows(
-            claims_pills_html=_render_paper_count_pills(paper.counts),
+            claims_block_html=_render_paper_claims_block(paper.claims, cells_by_id=dataset.cells_by_id, link_prefix=""),
             bounds_pill_html=_render_bound_progress_pill(paper.bound_counts, noun="cell bounds"),
             cells_tally_html=cells_tally_html,
             bounds_note=_published_bounds_note(n_cells, scored=True),
@@ -2072,7 +2155,7 @@ def render_papers_index_page(
             article_cls = "paper-summary-card paper-cited"
         else:
             counts_html = _render_paper_counts_rows(
-                claims_pills_html=_render_paper_count_pills(pb.counts),
+                claims_block_html=_render_paper_claims_block(pb.claims, cells_by_id=dataset.cells_by_id, link_prefix=href),
                 bounds_pill_html=_render_bound_progress_pill(pb.bound_counts, noun="cell bounds"),
                 cells_tally_html=cells_tally_html,
                 bounds_note=_published_bounds_note(n_cells, scored=True),

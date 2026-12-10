@@ -368,9 +368,10 @@ def test_papers_index_and_scorecards_reflect_live_certified_counts(tmp_path: Pat
     assert idx["totals"]["paper_bounds_total"] >= 1720
 
     papers_html = (out_dir / "papers" / "index.html").read_text(encoding="utf-8")
+    top, _ = papers_html.split('<main class="paper-list">', 1)
     assert f"{idx['totals']['claims_by_status']['certified']} certified" in papers_html
     assert "Cell bounds certified:" in papers_html
-    assert "Claims (theorems/tables):" in papers_html
+    assert "Claims (theorems/tables):" in top
     assert "Individual [[n, k]] bounds:" in papers_html
     assert "Cell chip colors (grid key):" in papers_html
     assert "Claims vs. cell bounds:" in papers_html
@@ -386,7 +387,7 @@ def test_papers_index_and_scorecards_reflect_live_certified_counts(tmp_path: Pat
     assert "403/462 bounds certified" in crss_html
     assert "452/462 bounds certified" in crss_html
     assert "13/13 bounds certified" in crss_html
-    assert "Claims (theorems/tables):" in crss_html
+    assert '<div class="paper-claims"><span class="counts-row-label">Claims:</span>' in crss_html
     assert "Individual [[n, k]] bounds:" in crss_html
     assert "Cell chip colors (grid key):" in crss_html
     assert 'class="paper-cell-chip cell-closed" data-cell-swatch="cell-closed"' in crss_html
