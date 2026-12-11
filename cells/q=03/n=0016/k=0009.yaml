@@ -16,11 +16,19 @@ certified:
       distance_mode: pure
       assumptions: []
       proves: Linear stabilizer with simultaneous block shifts. Full rank on every support of size 3 excludes
-        all nonzero normalizer words of weight below 4 for [[16, 9]]_3.
+        all nonzero normalizer words of weight below 4 for [[16, 9]]_3. This witness is equivalent
+        to Mohamed Farhan S.'s length-16 construction under a coordinate permutation and local
+        Clifford transformations.
     certificate:
       certificate_kind: stabilizer_cut_rank
       artifact_id: sha256:d23bd83aa36ca63d6ff8f08cda1865d27a4b39eb20beeaaa315750ffbdc97f48
     credits:
+      construction:
+      - name: Mohamed Farhan S.
+        role: human
+        orcid: 0009-0009-9870-5028
+        doi: 10.5281/zenodo.23295497
+        source_ref: qec_d4_records_2026-10/qutrit/q3_16_9_4.txt (equivalent construction)
       verification:
       - name: Codex
         role: agent
