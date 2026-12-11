@@ -358,11 +358,12 @@ def test_s2_01_expanded_venue_and_citation_markers() -> None:
 
 def test_s2_01_hype_overclaim_refutes_and_multiline_judgment() -> None:
     vocab_fails = [
-        "A breakthrough construction of [[11, 3, 5]]_4.",
+        *(f"A break{sep}through construction of [[11, 3, 5]]_4." for sep in ("", "-")),
         "Sets a new world-record distance for q=4.",
         "A landmark and revolutionary stabilizer bound.",
         "Groundbreaking, unprecedented triumph of SAT solving.",
-        "Every cell is 100% formally certified with zero-solver-trust.",
+        "Every cell is 100% formally certified.",
+        *(sep.join(("zero", "solver", "trust")) for sep in (" ", "-")),
         "The authors botched and bungled the proof, a clear blunder.",
         "Our UNSAT refutes Theorem 2.",
         "The SAT check refuted the claimed bound.",

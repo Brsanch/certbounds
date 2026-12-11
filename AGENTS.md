@@ -54,7 +54,7 @@ Then (the first command is also `make test`):
 
 ## SAT / CnC / proof-certificate pre-flight
 
-Before planning or launching any SAT, cube-and-conquer, LRAT/DRAT, or PB proof run, run the cost estimator under reslock and log its GO/NO-GO JSON. Do not use ad hoc size or time estimates. Usage: `/Volumes/4TB SD/ClaudeCode/research-ops/scripts/CNC_ESTIMATE.md`. The tool is `/Volumes/4TB SD/ClaudeCode/research-ops/scripts/cnc_estimate.py` (exits 70 if not under reslock). Example: `reslock run --cpu 4 --purpose "cnc estimate <route>" -- python3 "/Volumes/4TB SD/ClaudeCode/research-ops/scripts/cnc_estimate.py" run ... --out est.json`.
+Before planning or launching any SAT, cube-and-conquer, LRAT/DRAT, or PB proof run, run the portfolio cost estimator under the machine-wide resource lease and log its GO/NO-GO JSON. Do not use ad hoc size or time estimates. Follow `research-ops/scripts/CNC_ESTIMATE.md` from the portfolio root. The estimator `research-ops/scripts/cnc_estimate.py` exits 70 without the required lease.
 Reuse the already-built verified-checker toolchain; do not rebuild it:
 - `cake_pb_cnf` in `~/src/cakepb/cnf`
 - VeriPB 3 in `~/src/VeriPB3`
