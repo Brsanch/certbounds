@@ -118,8 +118,7 @@ def test_shortening_and_literature_stay_distinct(site_dataset):
     certified = site_dataset.left_to_certify["q2-n17-k6"]
     assert certified.problem_status == "exact_certified"
     assert certified.d_lower.value == certified.d_upper.value == 4
-    for cid, cap in [("q2-n13-k5", 3), ("q2-n14-k3", 4),
-                     ("q3-n11-k3", 4), ("q3-n11-k5", 3)]:
+    for cid, cap in [("q3-n11-k0", 5), ("q3-n11-k2", 4), ("q3-n15-k0", 7)]:
         slot = site_dataset.left_to_certify[cid]
         assert slot.d_upper.value == cap
         assert slot.d_upper.kind == "literature"
@@ -153,4 +152,19 @@ def test_two_block_qutrit_witness_and_weight_seven_word(repo_root):
     z = [sum(c * r["z"][i] for c, r in zip(x, graph_rows, strict=True)) % 3 for i in range(16)]
     assert sum(bool(a or b) for a, b in zip(x, z, strict=True)) == 7
     cert["parameters"]["d_target"] = 8
+    assert verify_certificate_math(cert)
+
+
+@pytest.mark.parametrize("q", [3, 4])
+def test_extension_and_odd_field_syndromes(q):
+    cert = graph(q, "0000", 2)
+    cert["parameters"]["k"] = 2
+    # The two checks commute. Each site sees independent X and Z checks.
+    z = [1, 2, 1, 2]
+    cert["stabilizer"] = {"linearity": "fq_linear", "generators": [
+        {"x": [1]*4, "z": [0]*4}, {"x": [0]*4, "z": z}]}
+    assert not verify_certificate_math(cert)
+    z[:] = [1, 2 if q == 3 else 1, 0, 0]
+    assert any("syndrome" in e.message for e in verify_certificate_math(cert))
+    z[2:] = [1, 0]
     assert verify_certificate_math(cert)

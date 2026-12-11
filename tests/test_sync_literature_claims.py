@@ -41,8 +41,8 @@ def test_committed_literature_claims_in_sync_with_cells() -> None:
     res = sync_fn(REPO_ROOT, write=False)
     assert res["changed_files"] == [], f"Stale claim files: {res['changed_files']}"
     assert len(res["claim_files"]) == 29
-    assert len(res["certified_claims"]) >= 23
-    assert res["bounds_certified"] >= 1618
+    assert len(res["certified_claims"]) == 29
+    assert res["bounds_certified"] == 1706
     assert res["bounds_total"] == 1706
     assert "arxiv:1306.2879#fig-7-lower-bounds" in res["certified_claims"]
 
@@ -375,7 +375,7 @@ def test_papers_index_and_scorecards_reflect_live_certified_counts(built_repo_si
     assert "Cell chip colors (grid key):" in papers_html
     assert "Claims vs. cell bounds:" in papers_html
     assert "168/168 cell bounds certified" in papers_html  # arXiv:quant-ph/0508070
-    assert "934/937 cell bounds certified" in papers_html  # arXiv:quant-ph/9608006
+    assert "937/937 cell bounds certified" in papers_html  # arXiv:quant-ph/9608006
     assert "1/1 cell bounds certified" in papers_html  # scored classic 1996 single-code papers
     assert 'class="paper-cell-chip cell-closed" data-cell-swatch="cell-closed"' in papers_html
     assert 'class="paper-cell-chip cell-gap-1" data-cell-swatch="cell-gap-1"' in papers_html
@@ -383,8 +383,7 @@ def test_papers_index_and_scorecards_reflect_live_certified_counts(built_repo_si
     crss_html = (out_dir / "papers" / "arxiv" / "quant-ph" / "9608006" / "index.html").read_text(
         encoding="utf-8"
     )
-    assert "462/462 bounds certified" in crss_html
-    assert "459/462 bounds certified" in crss_html
+    assert crss_html.count("462/462 bounds certified") >= 2
     assert "13/13 bounds certified" in crss_html
     assert '<div class="paper-claims"><span class="counts-row-label">Claims:</span>' in crss_html
     assert "Individual [[n, k]] bounds:" in crss_html

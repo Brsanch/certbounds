@@ -1,4 +1,4 @@
-"""Exact pure-distance checks for graph states and binary stabilizers."""
+"""Exact pure-distance checks for graph states and linear stabilizers."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from math import comb
 from typing import Any, Iterator
 
 from certbounds.diagnostics import Diagnostic
-from certbounds.stabilizer import FiniteField, validate_stabilizer_tableau
+from certbounds.stabilizer import FiniteField, rref_fp, validate_stabilizer_tableau
 
 KIND = "stabilizer_cut_rank"
 
@@ -102,13 +102,21 @@ def _graph_failure(graph: list[list[int]], field: FiniteField, t: int) -> str | 
     return None
 
 
-def _binary_failure(rows: list[list[int]], n: int, t: int) -> str | None:
-    # Columns in the binary tableau are interleaved X_i,Z_i. Restriction
-    # followed by the local symplectic swap has the same column rank.
-    columns = [sum(row[j] << i for i, row in enumerate(rows)) for j in range(2 * n)]
+def _syndrome_failure(rows: list[list[int]], field: FiniteField, n: int, t: int) -> str | None:
+    """Test the expanded prime-field tableau. Local trace/symplectic blocks are invertible."""
+    width = 2 * field.m
+    columns = list(zip(*rows, strict=True))
+    if field.p == 2:
+        packed = [sum(x << i for i, x in enumerate(col)) for col in columns]
     for sites in combinations(range(n), t):
-        if not _binary_independent(columns[2 * i + j] for i in sites for j in (0, 1)):
-            return f"binary syndrome on {sites} has rank below {2 * t}"
+        indices = [width * i + j for i in sites for j in range(width)]
+        if field.p == 2:
+            independent = _binary_independent(packed[j] for j in indices)
+        else:
+            _, pivots = rref_fp([columns[j] for j in indices], field.p)
+            independent = len(pivots) == width * t
+        if not independent:
+            return f"syndrome on {sites} has rank below {width * t} over GF({field.p})"
     return None
 
 
@@ -131,8 +139,8 @@ def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]
     if graph:
         if k or (q != 2 and comb(n, d - 1) > 1_000_000):
             return fail("unsupported graph parameters")
-    elif q != 2 or stab.get("linearity") != "fq_linear" or comb(n, d - 1) > 1_000_000:
-        return fail("expected a graph or a binary linear stabilizer")
+    elif stab.get("linearity") != "fq_linear" or comb(n, d - 1) > 1_000_000:
+        return fail("expected a graph or a linear stabilizer")
     validated, errors = validate_stabilizer_tableau(
         cert.get("field_spec", {}), params, stab, display_path=display_path
     )
@@ -141,5 +149,5 @@ def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]
     if graph:
         error = _graph_failure([r["z"] for r in stab["generators"]], validated.field, d - 1)
     else:
-        error = _binary_failure(validated.g_tilde, n, d - 1)
+        error = _syndrome_failure(validated.g_tilde, validated.field, n, d - 1)
     return fail(error) if error else []

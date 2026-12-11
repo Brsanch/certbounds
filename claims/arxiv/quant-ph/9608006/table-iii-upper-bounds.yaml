@@ -4650,12 +4650,2801 @@ statement:
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Table III of arXiv:quant-ph/9608006: no code exceeds the listed d (d_upper)
-      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Currently
-      459/462 linked grid-slice bounds are discharged in cells/; the remaining 3 uncertified bound(s)
-      remain L0 literature-cited.'
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked
+      grid-slice bound (462/462) is discharged by an assumption-free certified cell bound in cells/ (weakest
+      trust L2).'
   summary: 'Table III: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 462 cell(s),
-    459/462 claimed bound(s) certified in cells/ (3 remaining at L0).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 462 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:af4e9af0c6a6d1c6ff0c4defe2a48f7a4b325ced0f053114d175c7393f9de15b
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 462 finite grid-slice upper bound(s) from arXiv:quant-ph/9608006 (table-iii-upper-bounds)
+      are matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n3-k0
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:3c795bb50d979b13571dc6762e0557da1009bf94c7adc6dad741873f6b5d0537
+    - cell_id: q2-n3-k1
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:53d836b389dfad11bbd4f6a3c62f2f9d34cfe6fbd4704b781c7fd3b5d575dc4a
+    - cell_id: q2-n3-k2
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n3_k2_d_upper
+    - cell_id: q2-n3-k3
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n3_k3_d_upper
+    - cell_id: q2-n4-k0
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:878d5a421b62ab9a1d4878b828496fe2a0b4fc1fb24f3d17b67c6b3272a839af
+    - cell_id: q2-n4-k1
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n4_k1_d_upper
+    - cell_id: q2-n4-k2
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n4_k2_d_upper
+    - cell_id: q2-n4-k3
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n4_k3_d_upper
+    - cell_id: q2-n4-k4
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n4_k4_d_upper
+    - cell_id: q2-n5-k0
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n5_k0_d_upper
+    - cell_id: q2-n5-k1
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n5_k1_d_upper
+    - cell_id: q2-n5-k2
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n5_k2_d_upper
+    - cell_id: q2-n5-k3
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:b65c8283cfae00e1dda103700fc90f6bfc54ab51498a3012d15479a8531fbeb9
+    - cell_id: q2-n5-k4
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n5_k4_d_upper
+    - cell_id: q2-n5-k5
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n5_k5_d_upper
+    - cell_id: q2-n6-k0
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n6_k0_d_upper
+    - cell_id: q2-n6-k1
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n6_k1_d_upper
+    - cell_id: q2-n6-k2
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:2b496db496b0c87de93bfdddbaa1804f6ee5cd6c4a814c33319b00a964c5af30
+    - cell_id: q2-n6-k3
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:91426e5ee0d23af40294d540a2a34addfaac881f3f4d9bdac480630ec76c4ea6
+    - cell_id: q2-n6-k4
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:aa905a900f704dce63a80dc00f92b4bf81dd134739047cc41f00f8dc01c954de
+    - cell_id: q2-n6-k5
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n6_k5_d_upper
+    - cell_id: q2-n6-k6
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n6_k6_d_upper
+    - cell_id: q2-n7-k0
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:f8f9b33972dd40cc1b665d6ffe8d0e88d7e510262b4ae3f06ff958ffc0f2abc1
+    - cell_id: q2-n7-k1
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:3a3964f61cccfb493d0ad4f2beb3003833089dacfa0cbe214feda4dfaff9feb9
+    - cell_id: q2-n7-k2
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:2d085e43be8b3911dcf710fb30c844d149d44984545c729adc8fdb25ca1bc2b1
+    - cell_id: q2-n7-k3
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:22df70b8dfb8617ad4da0feb56517cabdb180260357058fd52cb06d37860d811
+    - cell_id: q2-n7-k4
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n7_k4_d_upper
+    - cell_id: q2-n7-k5
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:e3b8e97e5abfc537793bc7833dd1862c8e9658493e06672adbdd3101502d9e7c
+    - cell_id: q2-n7-k6
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n7_k6_d_upper
+    - cell_id: q2-n7-k7
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n7_k7_d_upper
+    - cell_id: q2-n8-k0
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:7c36f3daf44332d9709ee414fe45398eb5dc5830070ba7ac257c0e6bff3d5bb9
+    - cell_id: q2-n8-k1
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:b83c00a7fd921dfd91c1bf7fbf232e051d3eae77badbfe7dd72a56ccd8fe7095
+    - cell_id: q2-n8-k2
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0278182259a0490ca9ba89f5771e5214520a26029f2aad9c10127ef9a02fbc63
+    - cell_id: q2-n8-k3
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n8_k3_d_upper
+    - cell_id: q2-n8-k4
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:f7592c4026f21e597bbccd9a2f73493b0f5d63d3ff3a72e5a47d3f3ab2faabaa
+    - cell_id: q2-n8-k5
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:61fc42d89949f13ae85f5351400a4b36076bad71ce73ee11fee79e5a9aa101ba
+    - cell_id: q2-n8-k6
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:1dffdcc95520aea3635254aaaa2d75122beb9a6a3c4e9c3042530e19c35c9eed
+    - cell_id: q2-n8-k7
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n8_k7_d_upper
+    - cell_id: q2-n8-k8
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n8_k8_d_upper
+    - cell_id: q2-n9-k0
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:4c3ee30f4759defce5259854df3f42168a64c21a5c7b2d8b7498ca0d9fce0c1d
+    - cell_id: q2-n9-k1
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:95ce37909ae9670e0645eb0d1aa69bf75ff7733f6491de3919271252213b1e4a
+    - cell_id: q2-n9-k2
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:b78209063fed379018dfaf4ca2d82aa0f7c2575ae31ea9bef893cb0f92c51f92
+    - cell_id: q2-n9-k3
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:8613a5af2935015b40ae39bf0e94519e7874cc165684b12290498b1e2ee6cd2d
+    - cell_id: q2-n9-k4
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:da1048cd346b7a97f98861df6fe0f1f818e8eb79ac8e63e83bcc2fb5a8db9d6d
+    - cell_id: q2-n9-k5
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:256dadde024017c9c35c4ba9bc8c9b3912928d4996ad96b685d65db25c7eee97
+    - cell_id: q2-n9-k6
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:847bdf9b5c55e5d60b61e8502b99b7c7899ea04daac1517d7a8cabdd7e0980eb
+    - cell_id: q2-n9-k7
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:f869cd95b502783c4fb5e983ab84a49f16b50c2292909c0861fd9d0b3ff8d040
+    - cell_id: q2-n9-k8
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n9_k8_d_upper
+    - cell_id: q2-n9-k9
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n9_k9_d_upper
+    - cell_id: q2-n10-k0
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:4cf2acfee47383b836efb5eb553aa4db94a70d4afb7f76af73f787b537b1f11a
+    - cell_id: q2-n10-k1
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:6a305c14f2efa520c44f2156f26f0dc9a0794311e7d3c23b18eb475d01f47b21
+    - cell_id: q2-n10-k2
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:5da6b14e46bd84d88da1b881fcca09aafcd231a4b87cd80f7965719ac6cc5848
+    - cell_id: q2-n10-k3
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0c627d994d95c44dbd7b21ff2db0ff0e5949bba402239c34d0270895e466a0ab
+    - cell_id: q2-n10-k4
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:2c179752bf43d591ad06f835485821e44ddcfb242652c6759a60e403ed3105d7
+    - cell_id: q2-n10-k5
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:506c0b8bec7634a1635ee73b1c3593dedad77cbbf5e8cc92ed5c4eeb1a9da915
+    - cell_id: q2-n10-k6
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:2907b3e0d968870f3f109d116814c747d56be1a3ad41449f200483607d45fac0
+    - cell_id: q2-n10-k7
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:19ad5f334465ac98dea65daeac691afa92c54092dec5014abc0062ad62cb2f15
+    - cell_id: q2-n10-k8
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:647433c145b30d3e81301ea97fa07a4b9db34b1b0b9984171177c1495da7d907
+    - cell_id: q2-n10-k9
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n10_k9_d_upper
+    - cell_id: q2-n10-k10
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n10_k10_d_upper
+    - cell_id: q2-n11-k0
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:cda1c2be419b7ed2129eea8f888deee088d75e9d336e4993dd40b1e53d3f2924
+    - cell_id: q2-n11-k1
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:d56df49fa8888a72216f13be2ad60d08e755687eb5c87400fbd681c6c228e543
+    - cell_id: q2-n11-k2
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:269bb2ec9ec05e0c433a4551b72bbd6584882c5e3e897f09ae50d541f90a6fba
+    - cell_id: q2-n11-k3
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:2b8129c8a818e57a4da26d982608dc6d5bef4864353f4cefd7f608341c811135
+    - cell_id: q2-n11-k4
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:c7706602f4009b002a7f00797e463d8e0681b35c25a8a7977d1828561f0df95c
+    - cell_id: q2-n11-k5
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:4a8e15ca2fe2bf4b381f7c152a6ad9dd00fb5c698344b01e781a8d2465708982
+    - cell_id: q2-n11-k6
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:1473cc9def294adc68a33461d8f6fd4bfb78cf53aeab62fe806f3c3cafaaa1bc
+    - cell_id: q2-n11-k7
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:b0ee250eacc554d57d3610808a85e2ab2b992c148e2667d129c85c0eb6a21131
+    - cell_id: q2-n11-k8
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:feb3bad0399ef70427fd878d5d7b98e58ad31d120bc6923f35578aaf47b496b2
+    - cell_id: q2-n11-k9
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:50c2ac0defe165a52ba2ea96236c689101d7fd2fbedba10d07a79a79a489b560
+    - cell_id: q2-n11-k10
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n11_k10_d_upper
+    - cell_id: q2-n11-k11
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n11_k11_d_upper
+    - cell_id: q2-n12-k0
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:3ae026d392614bd93ddedb4beaae3b15f98651389b65fcbd5a4d9262dc1d9675
+    - cell_id: q2-n12-k1
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:d0fe70cda5559c235b68f36b6c973abd3e6e65d10439dc23aee62afb0ca8b848
+    - cell_id: q2-n12-k2
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9a9eb1237f8826fce48947f82ab482b29f1b678946cc1c082a7708952332ca8e
+    - cell_id: q2-n12-k3
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:1c6eb03cf70d847b1e2b4c840a1d65a821150f71603507bc35d28dd8f66108f1
+    - cell_id: q2-n12-k4
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:aa70f4e785913a2baedfc5381ca6004b8f0585587aa9380ae2fe84a9c1ab2dce
+    - cell_id: q2-n12-k5
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:e6d27e999e18ce45d95dee46391dfc7ad47da6c24afda2d516074e4236035dd8
+    - cell_id: q2-n12-k6
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:8d7f2ae11ad21f9f199181ca475dded975391baa54fba832f6b355216c9fc7dd
+    - cell_id: q2-n12-k7
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:40825289f79abbe7a817abfc906ccfddfd59d105b4029cbf5c0519e229194b31
+    - cell_id: q2-n12-k8
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:f4ef4468be5058b30d0b1fbc9cd65ffd69a02e1b669177c5c00864eea56fa2b9
+    - cell_id: q2-n12-k9
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:c0fd08a42e538231657067d821a17712da1f55d6b341dc17a6d6f987b9c415b6
+    - cell_id: q2-n12-k10
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:1da0cd344cc437ef63ab6ef0525010fcdf63fd58806d6a60ee9addfc4bef8a4a
+    - cell_id: q2-n12-k11
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n12_k11_d_upper
+    - cell_id: q2-n12-k12
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n12_k12_d_upper
+    - cell_id: q2-n13-k0
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:38350b879affe5da79724e368f4841c23d7fa4b05906f5e81fa89405f47e0f5d
+    - cell_id: q2-n13-k1
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:de3ee93123778158cb4c1d0a524e52440e6c9d0bbd553741b2bcfebfcdb3ff1e
+    - cell_id: q2-n13-k2
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:06fe200adca7b54cdc1c37733c332bc8212a3f1ed6a864baca8d6b3ecb217b90
+    - cell_id: q2-n13-k3
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:164aec0b62df5b1787243d940510f965a91b12e0cffb180337e135e1749160c3
+    - cell_id: q2-n13-k4
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:04cd41a8faa58e2d9e9a516059f6b17f898cdf52673a1346b33689e2c8b14be9
+    - cell_id: q2-n13-k5
+      direction: upper
+      claimed_value: 4
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:490c1ff393254240e757fc31462433814bdc5dc4d625d03ce0605e1d16aec167
+    - cell_id: q2-n13-k6
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:601a05ab65e45024b01155e874e266c9b94ab809e3c567aed5052e3ec93ffdc7
+    - cell_id: q2-n13-k7
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:44c56210dd941a883e0fef9e46ecfa04a901027ca1cb717f5fd1c86583bf0fdb
+    - cell_id: q2-n13-k8
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:0222e85bef3650f72d5af62e09ca87aebb9e9dcd9b8ea6861a854012f060f9ff
+    - cell_id: q2-n13-k9
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:890e3c0965659b338d1f5480e6073031b189151e67f7a95ee2399bbe8dcde62a
+    - cell_id: q2-n13-k10
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:15d2b5a7622f73fb1f2871c5fa80969bcd9ce72316390a4220f87d63b19d7bd4
+    - cell_id: q2-n13-k11
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:8ad0bf5191eb594722b743514c9c17e02e8caba175fde34fff1998449f2891b6
+    - cell_id: q2-n13-k12
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n13_k12_d_upper
+    - cell_id: q2-n13-k13
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n13_k13_d_upper
+    - cell_id: q2-n14-k0
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:9493da0c53935d8192ac10c689a05ddd337653d8724a34d7426cb45b189c4b11
+    - cell_id: q2-n14-k1
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:776a3e166d24c0f4d969241d15a98bf742f36a42a00ee96dd57780dc51e9d762
+    - cell_id: q2-n14-k2
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:da0705b7877447ee14ef744f9566017b1055a7798e89724d6aec7ffb8ad75b66
+    - cell_id: q2-n14-k3
+      direction: upper
+      claimed_value: 5
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:1ef16f12e6d751163e0854011b5a9661e5fa608bddc7b7460e44cb6a0ea44037
+    - cell_id: q2-n14-k4
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9bd0311a9ba6e8a5d48fd50ae13bdc0a9b8fc98246795fb051c59f968a2dc9d6
+    - cell_id: q2-n14-k5
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:63e42ff5574b0fd4361ea4fccf0de7e01b84272613c6850f4a195ea013917710
+    - cell_id: q2-n14-k6
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:2d408f1708ad7cd7883f4eb3d857a050c7e868cbb65ca82686dc37e03718d3ff
+    - cell_id: q2-n14-k7
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:6be008fd1012981324f979dd4009dca4195a00e4acae50b299f5a764987bdb97
+    - cell_id: q2-n14-k8
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ec6f2c3ace71d566060bc872ee63f72988d8ee872dbc1091eb3f17d4a8f03d24
+    - cell_id: q2-n14-k9
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:2ab22d40448a64daa9ea070392324574a89f2ab7eacc0428f14af9db545a914f
+    - cell_id: q2-n14-k10
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:a8d12b4bf35f44fd5a33f183d74180d33edcf6d5a5949f0273d7569f646f4788
+    - cell_id: q2-n14-k11
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:a1f1cd8da339c7329a056a2635025faeb3edd789a766a7fe007186b026d8e8be
+    - cell_id: q2-n14-k12
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:5caffa27b656003ec579fb7e07804206ec25f7e47ffbd314753a750a7541ac2c
+    - cell_id: q2-n14-k13
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n14_k13_d_upper
+    - cell_id: q2-n14-k14
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n14_k14_d_upper
+    - cell_id: q2-n15-k0
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:789e1431b0b16b86dbe462f3d706f965abce5b7ea15ced664fd70a53f040e0a4
+    - cell_id: q2-n15-k1
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:a656e90759737d038881fad9f593dc48498a6df6f1e1096bd3acbd616297c724
+    - cell_id: q2-n15-k2
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:9514292cb90cf2b2c914d547d56867d38caead89049451f00cc2aed486dd0c28
+    - cell_id: q2-n15-k3
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:a9d0e226341b88e85981cb9b8a50b79400a8370654aecedee2af6c8c93858645
+    - cell_id: q2-n15-k4
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:a700c57f3e5e175fda29ac07b097e2d460ae03980cfbc1afea398a8ff43fe448
+    - cell_id: q2-n15-k5
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:fe7e0e3a815910f0fd18bdc7b272804466a066693c9d0e41dd06de235a19e69a
+    - cell_id: q2-n15-k6
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:3ee55dc2cdbd8ffdf62047b2fe2f67351457f0aea1882e39d975e40fbd3325d3
+    - cell_id: q2-n15-k7
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:d77be6c14fc94a1d72742625e77030d6c748eac2b9dfe0be6f2812c9f7f352fb
+    - cell_id: q2-n15-k8
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ce99e83b68acdda196eba910aeb8b5d10fc50a5e0291be79ee0eb132f8c3ba2a
+    - cell_id: q2-n15-k9
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:a6b3bd91b233d88b6fbae71341c8740b486f5d2ba213ebe555e35b5410a43bb6
+    - cell_id: q2-n15-k10
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:3b523bf35f701b26528e6c6109829b44da2f8c22f74a7476c3142bbd81e66a92
+    - cell_id: q2-n15-k11
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:8bc71538b9a876a708f9227c0b20b39bc35e2d5c04934d26596445b5292c6cd9
+    - cell_id: q2-n15-k12
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:f0be281a0127cd4aa9991921526e0ac5dbce7d3cfb3d4421eb7d73a4cb4db39d
+    - cell_id: q2-n15-k13
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:54acf3096f67eca9d473d3027ed7a05116a755b098ac8fef4e19b012f61e3190
+    - cell_id: q2-n15-k14
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n15_k14_d_upper
+    - cell_id: q2-n15-k15
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n15_k15_d_upper
+    - cell_id: q2-n16-k0
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:925334e4ca244fbd75e6e9ed67c7187041d777847a8a9f49050dc67f52f0434c
+    - cell_id: q2-n16-k1
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:0e9ba794119e13781f4d5ad8ee0f9e86e64d0fe2389c55d65ae407d0b0b77247
+    - cell_id: q2-n16-k2
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:ee0fbb85d9c60be7b3270ad58443e0ba1511e161ed3dfb5359da5f741d93d3e4
+    - cell_id: q2-n16-k3
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:7411987c542db5f4bb9990fe362f437fe93e711fa22f810c1186d4976f34c4bd
+    - cell_id: q2-n16-k4
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:b94a4fb2930c1ed3215a272f52a7dbfb72a42d9d491975f211b3beb644bfc200
+    - cell_id: q2-n16-k5
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:6dcd14197f976e0af25683d8d3748ebcd13bb0165b2987525447856aa7014659
+    - cell_id: q2-n16-k6
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9682c79a81507e7506c0aef8f9b9ca3eb1cc43468c1a29cfad6d49a4069f6605
+    - cell_id: q2-n16-k7
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:57c4eb4aaff67156ffe94345baadf967989cf8739c6bcff13e34b6502790cdbd
+    - cell_id: q2-n16-k8
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:b5811fba45e1fe3440331e99fbe178f57fc24e94efd3255ee37b1ace397e9ad0
+    - cell_id: q2-n16-k9
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:6f723d2bece74373bf33f4f04d4d4222ec9446070a1ea25f542f65304cf98fbf
+    - cell_id: q2-n16-k10
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:a61d8a9e58f6b744110d72f459617c2ef5a93ac8f841b8850a5e63e765aa866f
+    - cell_id: q2-n16-k11
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:9525603023859f9f93f403b96aa02448aa79d0b19beeeeb18fb6087597287af9
+    - cell_id: q2-n16-k12
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:465bb2ef226c47faa502ebdf5d4a74af620031609536565843cdf2ffbfbf7b55
+    - cell_id: q2-n16-k13
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:819e9a6a4737c6f7ab2cad84e0fda819d05058443b87ac64248589214e009201
+    - cell_id: q2-n16-k14
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:05809c2da721c44fa85e9318bf788967620cd36aada31ce3506eed074ea95500
+    - cell_id: q2-n16-k15
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n16_k15_d_upper
+    - cell_id: q2-n16-k16
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n16_k16_d_upper
+    - cell_id: q2-n17-k0
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:9f5d0b872898764aac3087fd890d33bd5bb7d9de3cea38ac8f2796947e4b7eab
+    - cell_id: q2-n17-k1
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:99925f15cd24567bf89d84657bd4149c38804e363420b1e773992ca21107f3fb
+    - cell_id: q2-n17-k2
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:f2bc3099fd35db4517fb4dffc1c0deee9207e6948a175cb80f4079bb6321433d
+    - cell_id: q2-n17-k3
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:dc45e4a642d1458fc81235d74e6218734b57087a71a9e525e77537ac621f794d
+    - cell_id: q2-n17-k4
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:1405a5f14f87feed2b75a6d72170a8e8fc6edf61ca95a897e2b6ce44b0ce9ba0
+    - cell_id: q2-n17-k5
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:3564150e45de11b7318aff88e61a7f69a72c69c6b9917a5595abbeb39f6b1e01
+    - cell_id: q2-n17-k6
+      direction: upper
+      claimed_value: 5
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:33ef9f2b1b3ad07e9b4b7aa4721606e366159290fb52866621eb2862da2b32a8
+    - cell_id: q2-n17-k7
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:98c946fd7255ff2026d17d1375ac97e86c9a4dbc36b995c1c118d87015ba935c
+    - cell_id: q2-n17-k8
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:7f63493ba54de0c62b181cbe14505200023495f8d256a9c3de12f21a611c4278
+    - cell_id: q2-n17-k9
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9403c284f2627fa6c87b1d9b60042e5930a4ae8f5874223d4b659af1327227df
+    - cell_id: q2-n17-k10
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:accb592c17396d8f715d425c31b617485e3ef6d75d08f5f1213d72a2c64a27c1
+    - cell_id: q2-n17-k11
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:7881a361a54009205edd5a43de88e3a54abb82819c3117a3a216903a05fa867e
+    - cell_id: q2-n17-k12
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:efc23306039f1598aa3351af0fd7b8af89b8e578fff771e79b73c038d277c980
+    - cell_id: q2-n17-k13
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:0eee1215d4363b3642c6c7cb1817115e30b9d2878fdc7fabf5673ba186384fd6
+    - cell_id: q2-n17-k14
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:14b5450cd2c0d77efba231b5591544e144fab0211132f5a0c3e2dd995273e4e5
+    - cell_id: q2-n17-k15
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:1d676d8584b633ed2aa69e20b3a5604ed847aa34803f0e47a43855d4e1b56495
+    - cell_id: q2-n17-k16
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n17_k16_d_upper
+    - cell_id: q2-n17-k17
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n17_k17_d_upper
+    - cell_id: q2-n18-k0
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:5d027c7538874b5b12594d5ecd20fad6dcc71a097afda338340b9431789e7691
+    - cell_id: q2-n18-k1
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:56f6ddda4f0e4a356650d196162ea9720c101e10554c2c98816ece9337a0a2e9
+    - cell_id: q2-n18-k2
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:3cdddd9011af9bfd2dd8c1384c2e06e5d8810cbcf7e513f83184665d11352bb0
+    - cell_id: q2-n18-k3
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:323684bd2853c989a9649981db7ac2cd5a5a023ff248e9ec5c628a49b776e5cb
+    - cell_id: q2-n18-k4
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:a7132dca0bb6ba06e807c17cb65a9f39465192f80784d7a342922b4dff015f20
+    - cell_id: q2-n18-k5
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:8af0ab2b786b18d42f7a772a0806d20905c988e1c8c6d87c6258e67f9eacabbb
+    - cell_id: q2-n18-k6
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:d422ce3f07e50b9565545735be596f5732e36aa41c9428b0ff090cfc1726dc80
+    - cell_id: q2-n18-k7
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:6bd31b2ed6b899c9dde3bfebabcaa5336b8f48d8f1039c43adcc4e8b330317a8
+    - cell_id: q2-n18-k8
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:75c5940637ade78964d000861c1d5f7ad24816b420d15874027e3ef55f80c9a6
+    - cell_id: q2-n18-k9
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9d0e0130d74c69405fddcc82be6bf0ed79c2f536a40ea29e62393b303d4c7a13
+    - cell_id: q2-n18-k10
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:edc8a6c67b63f482f3c90de277be7e43b04b52fbfd20fe172d7bd49b8a766474
+    - cell_id: q2-n18-k11
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:7252c6361a2c1863d3bb7b175aeca336dffcb0067eafd1fae2d864fa47390820
+    - cell_id: q2-n18-k12
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:6a072e2af0a79f353a96f35c2ad8459d6641d38373f04a6c29db14f353171449
+    - cell_id: q2-n18-k13
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:9c0b532a1e5d115845ee1cb25a8359929a634e7bc0477b4f41aa390d46d7cd76
+    - cell_id: q2-n18-k14
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:bb06e9695b7b7c670b0116b6304141a8c2e3d98ba6defe366db386752cea023c
+    - cell_id: q2-n18-k15
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:d9485b9b5f3f321384fc3df7a637b1903547ff3ca8b5afc0b3af6689495c65b9
+    - cell_id: q2-n18-k16
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:fb5e219a8223e3b4f2f5aa46e1e774c53eda6e6763c475f034d3894ce165eff6
+    - cell_id: q2-n18-k17
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n18_k17_d_upper
+    - cell_id: q2-n18-k18
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n18_k18_d_upper
+    - cell_id: q2-n19-k0
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:9573bf0d6ea658d944d657d4a23b93250dd2328d9e4894aa192ddb68f9c7c4e5
+    - cell_id: q2-n19-k1
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:0a0661e24c2072ca9ec0e44b9724bfefc115fe2566c6dff8da021f43cd072980
+    - cell_id: q2-n19-k2
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:e4065e6701b87ac8cf03bc12ead6837742e3d33c3ac5a10c388366d8daf8e52b
+    - cell_id: q2-n19-k3
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:04a21580da331f01cd1dab905dd46ec628840e921dc2e562c9ce496de1d06da1
+    - cell_id: q2-n19-k4
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:527539b7b3c1ab281b150289dc48a909b672feb1d91790130fa14177b429d35a
+    - cell_id: q2-n19-k5
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:d83aab484ce35a5ab987686ca2cb52f8d69cb7e06095b41c1f2584fcdf2fbeb3
+    - cell_id: q2-n19-k6
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:5aad6c692784fe83edbbaf74759cf0c4781df1f65f9569c23ae7cac438323ef2
+    - cell_id: q2-n19-k7
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:c1ae8da5f76d754b94da82fbf05c12d5fd5b98bc7e0e375bb8de8268d1da1761
+    - cell_id: q2-n19-k8
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:ba897b3a450f291da3c2084da9773b0d78d149e5e3d28d8b619705cc6acae4b7
+    - cell_id: q2-n19-k9
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:ddc49bf72988457792e4918f940ffe2ddcde74af35fb439e649b182defa9c06e
+    - cell_id: q2-n19-k10
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:8824e952ad9dd2baf84fa36dbd779b7c6b516184c3433013bdf8f03e4e277d72
+    - cell_id: q2-n19-k11
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:10b467bf1865aa0b79bad23a3fe9ef5a3778fa5c4eb30efb315b425ad4dcfb49
+    - cell_id: q2-n19-k12
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:5121a14085da5361912e3064f10cc1765f86b66d6ea2edee570ccc40c0765b52
+    - cell_id: q2-n19-k13
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:d357ab43bd7ba0c5d7709f8693c963a7943c5b120e47a80f555567d9733c619e
+    - cell_id: q2-n19-k14
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:081d771dc0371a448119f785a1b26b934f019a022473e6af58fcc43d9d3142d3
+    - cell_id: q2-n19-k15
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:dcdbcde2e83bfdb5c5d70ee14424e1877ef390269fe4d2cba060db790ad190a9
+    - cell_id: q2-n19-k16
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:990823cca4fe5db80a7a54a7593cfc032d75b9dc53b2e0031498c8ebef632c55
+    - cell_id: q2-n19-k17
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:cca5ec7de57061ce229544eecb6c25b6773126fcb3225d2b3950721d4b408d74
+    - cell_id: q2-n19-k18
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n19_k18_d_upper
+    - cell_id: q2-n19-k19
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n19_k19_d_upper
+    - cell_id: q2-n20-k0
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:3faed122975cf2a7476d9c60a59349512f9384647dc63a7e7791add8a535cf23
+    - cell_id: q2-n20-k1
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:8f31b0aa858f2f0b7920e14e947f9709401bf92a89cbf2b77cae70bfc6b84f72
+    - cell_id: q2-n20-k2
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:d58254f057404c01e670f1e293e823bc1e960729771468feb88f4d719f38ec67
+    - cell_id: q2-n20-k3
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:77e412fb386dae55f617171aeefabca7c8e11bae0c95c502d5b40b4f76630d40
+    - cell_id: q2-n20-k4
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:d0562f52d424e36c3437a3cf62e33adcbb0069660e127729d765dbbf19c37885
+    - cell_id: q2-n20-k5
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:02db71807644e78b9342ac498e51ec433298f2201dc0d7d2b39cfe451a99239a
+    - cell_id: q2-n20-k6
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:a41b31591ddfb879fc3c03fe3b5a18a2ff115fccaa829c0d8b7ee55f42e681c9
+    - cell_id: q2-n20-k7
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:72e4c994965c39f2005cb57dd8eed909f851ab8be0805e8ef8cf40b87f2a374e
+    - cell_id: q2-n20-k8
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:da676abaeb5adf9e25baf0a9616c9a9e4bbb940d93498c5aa31343337388a723
+    - cell_id: q2-n20-k9
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:14d7756afaf60cb9739b34c9cd96536c3b1878b03a85d64fa6c518fc39a869d0
+    - cell_id: q2-n20-k10
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:b2da86898f64d19515f3b03e475ecad72239dc3510d04c5972054294f1f1b316
+    - cell_id: q2-n20-k11
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:27fea5cede193abb1c5ac51b5bd7584263431a1ae82bb00e5d5f9683868d1824
+    - cell_id: q2-n20-k12
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:a5f66d90dc530b83550034b1f993cda9b4a4094d0b9c7cad4a9b79c4492da515
+    - cell_id: q2-n20-k13
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:7af26e6def7d9979e31c48db107328a79a2957dbe42e90b5acc0a606dfbd9089
+    - cell_id: q2-n20-k14
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:e0d08f49cb0a0e2693074497fb10bb2df99bf9e7489f9e4709def5fa0460c43d
+    - cell_id: q2-n20-k15
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:7e6ac182bd05a65a4b9c8c7b313f259a70654823c64e456cce1846fdaff561fb
+    - cell_id: q2-n20-k16
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:885885650fc1d9b4425533cbf63ea0b809d7cf81623f4b8e54df87f06326fd56
+    - cell_id: q2-n20-k17
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:38a8b675d049883d3ec9c13a94bbf8600179d0c4886708e1a343ac022aa24490
+    - cell_id: q2-n20-k18
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:8f12c1ad290e4ee21f6124e9cbdd20e4664838e77c06f76766199fbffa97d012
+    - cell_id: q2-n20-k19
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n20_k19_d_upper
+    - cell_id: q2-n20-k20
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n20_k20_d_upper
+    - cell_id: q2-n21-k0
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:6d154b909ec4e16efcb961782d1aeaef17e81e5e1290ed6b52ed6e481a95808b
+    - cell_id: q2-n21-k1
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:94ee0056fdaf6afd27a8f67803ed6ef241d837d7b41f3c159f83ddeed5e668a5
+    - cell_id: q2-n21-k2
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:cdb6c485d59ab396761c9248cbbe1b75b52c5a2d216ff5a5415a7e21cca32d39
+    - cell_id: q2-n21-k3
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:02ec19eb9abbf165f83408f21d2a1f8c02f09fb67f6ee8f97eb7c27e24ae1c97
+    - cell_id: q2-n21-k4
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:cd300d5575a8857ffa9dc81649aaf37079fb030bb77c31831e55edb4f299d427
+    - cell_id: q2-n21-k5
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:5c58e7a9b829a47c2b36e44b0fdcd34fffeba9319ca68f1dba02733cfa209fd6
+    - cell_id: q2-n21-k6
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:2852bc95b3e883ea1ddd6a2878dbfd0cc504abc28a08c1bc1cf69f358ece4511
+    - cell_id: q2-n21-k7
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:19e43a5647bfc166798a42f0a94067b5eb56394faaab80ea33878774feac681e
+    - cell_id: q2-n21-k8
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:b4ff6bb96377018b50a52d310796229a231fb1f975999a719f6da0a70b07ea09
+    - cell_id: q2-n21-k9
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:2a7de313ef47dfb05a92fd3adca401e4fcca5ad9fcf8a2bdd778e5ea67c07401
+    - cell_id: q2-n21-k10
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:b13ef8844e65ead7cca7f60e6118dba654759009c38026caf2ddf00d1a367b93
+    - cell_id: q2-n21-k11
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:89cbb7e3f32d3ce1e0eadae16ce225069012c37311b249b75b9eed892d19c6ae
+    - cell_id: q2-n21-k12
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:72d841e6dd3dab5857c8f45cec3c2f057ade9062f8c97be1b52e124f6cfea3fc
+    - cell_id: q2-n21-k13
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ad37f3082a8c62a879dedea6340d63ddf46750a77efb4a7d5f1186a386332850
+    - cell_id: q2-n21-k14
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:c59de6a05fb49b67f1fa487336e6ee0587c3dbe18b20aab0de343ad55ec58e2d
+    - cell_id: q2-n21-k15
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:41c82799f43768f1685750ffdde112ce4ac5170d6b17cd59951a9a46800aacd8
+    - cell_id: q2-n21-k16
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:35529660e0e3437c44a2073da3e5e0bb21c1b0837df4fbc0e081018514751722
+    - cell_id: q2-n21-k17
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:fded04b618ddd9e36e1201ad24dee602313ec9bb0a9f00edf1d7176bb9805713
+    - cell_id: q2-n21-k18
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:2fb418837e4d03b1ba2bd576c43f5ca4c37436903c4aa56a0bff954b7a61f60f
+    - cell_id: q2-n21-k19
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:68952c6bfef5a588ea39a15e30145a74dd6f3992bc7d559a4bfb3ec274930322
+    - cell_id: q2-n21-k20
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n21_k20_d_upper
+    - cell_id: q2-n21-k21
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n21_k21_d_upper
+    - cell_id: q2-n22-k0
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:7180889477e923bc03c03118e45fefebcf23ef8a843e547c90d97fceb4ba0bf0
+    - cell_id: q2-n22-k1
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:26dde5f0d7fc261bc48fdc71a7fe831de3b8cbcfae3ffa1ef074c97fd1cd4e3a
+    - cell_id: q2-n22-k2
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:4baafb158f2e5a6619e96b586bf957cb0416d74edec86001b1f25493443566af
+    - cell_id: q2-n22-k3
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:780e41e6b66f5d92b863d448e34b31bb71e827dad43b576006aab78534546ced
+    - cell_id: q2-n22-k4
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:9aeff5b22ac0d99fb2e518816c0d16afa65fa375f45f87113fca268ff67b4b85
+    - cell_id: q2-n22-k5
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:aed73e0633f6a9e8dfa5537f66b86d03bfc732c1812539d72f45ec5b8dc49574
+    - cell_id: q2-n22-k6
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:6071f6256a4d10c701f3d60e5301dc0a57e8dc2a4abe9c617b340f9d924e3a5e
+    - cell_id: q2-n22-k7
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:1790e23f234e665ea6d3d8ff09997ac5fc64df56730d122f8c6edfa0f859c549
+    - cell_id: q2-n22-k8
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:4c62d56c79f516c8035ace76173456f439e3869ca541db4d641f5bef27bfc572
+    - cell_id: q2-n22-k9
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:4d989ea5c59c6f9681a5a737edec1dc1e5a51a5ed4454b60721c28baa8598920
+    - cell_id: q2-n22-k10
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:75a1579d1dc7f2053f352be7e690d34b770f1bd2d2e55d3e198ac72d5f65d240
+    - cell_id: q2-n22-k11
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:6fe9bc5cb7a76a94f3944c4a515bff6b9935e510b757ad974b97b4a3864dbfb2
+    - cell_id: q2-n22-k12
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:1a5fbbd21e2cd5c0a183481184842bb836593509cd0b7007e01c7a941d4d1232
+    - cell_id: q2-n22-k13
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:ec2202308530fc6675e8546a2d4c82c98d6f6e04ab68e9201988ca46e795ff9c
+    - cell_id: q2-n22-k14
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:4e0af1a3579afc6d5adb03629a848c0b864f4f35c09e54d6b5b6245925489b34
+    - cell_id: q2-n22-k15
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:15be0014f3ed72bf951a929d3f28525fcf849b075cf18787ec3f8bb606c8f947
+    - cell_id: q2-n22-k16
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:4c2fe898ca141a0a6696326401ffa0d68f3ee2b099d122b8ef89e1b459d12198
+    - cell_id: q2-n22-k17
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:3e33b5d72c38869751d1c0dc6b540daa9b3892a9bb5b0840bac6cb315c789d45
+    - cell_id: q2-n22-k18
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:d31519ff886e768c9e0f8fbfbd175472e8a41af9cddf815987553bab24d0dc6c
+    - cell_id: q2-n22-k19
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:6c8a22b27572e030e16c4117531f1d977362b71f7179ae9e8be913f5752d5f83
+    - cell_id: q2-n22-k20
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:36eb673f30abc379f1161ea280441dabc6cdc12a91d6e0d09fd5eed05fa86fde
+    - cell_id: q2-n22-k21
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n22_k21_d_upper
+    - cell_id: q2-n22-k22
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n22_k22_d_upper
+    - cell_id: q2-n23-k0
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:4c365fdbcf6e475cc571faa6b85d888127b152296a226d0cf05aea2e80587665
+    - cell_id: q2-n23-k1
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:2f6fd7a787324a989a2cc3650a4bc5d028b17abae78045de4bcd0d3a9c80b467
+    - cell_id: q2-n23-k2
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:69994d0c636123bafdb34c306d90ef9a1c4854cb3a00f6bf865ec0c0ac738832
+    - cell_id: q2-n23-k3
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:5c82a8ac7c9e53ba007816de05a04df37392e3840782fdb3536551150f456cff
+    - cell_id: q2-n23-k4
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:b35e8b536a1c2a3a6f0ee290cc90e3f2237050b72f22c9b1f34495d2aff2d2d4
+    - cell_id: q2-n23-k5
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:cf3ac37bff6ffc2161651d75cf317f3658ac9c3def2e468ca9193b650fd4e649
+    - cell_id: q2-n23-k6
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:825a75dc892e9ae7b8f55bc5a2c1f0203b935769666daad8dd25a40adccb4f08
+    - cell_id: q2-n23-k7
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:d3c00ab73658f8a40e0ec3096fa75f13c6f37035958dd6e25e029c1c50052049
+    - cell_id: q2-n23-k8
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:535a7b7140606829274e1df3ae682c95ce898f0c7fb9d44ea72cd010438df7f8
+    - cell_id: q2-n23-k9
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:2f4f889199ee6514e0586fa939b6718526f08ae891acf280dc85ee81d62a3f81
+    - cell_id: q2-n23-k10
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:fd1e039175781a2fc24bdae79601dbc15de0f26997f3d3ab8b6ce4c9c7baf257
+    - cell_id: q2-n23-k11
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:673f44a4dc693e46b89b23f28fc0600b8b02872e9eb0bb1250dad6e6c22dbef1
+    - cell_id: q2-n23-k12
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:bfe4c0cc96d21003cb810276fe79daeea0f17db4f9f6e72346444c84db369572
+    - cell_id: q2-n23-k13
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:13561553f4d2c970116983a5f321572be5c0f344b4ab2cdabdedccb2cb240f34
+    - cell_id: q2-n23-k14
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:39fcd2b1aa42e0838e342990cad0259872b96f965c5b7b31a664b8cea0f44080
+    - cell_id: q2-n23-k15
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:54affe7bc9cc3434120289fd4542ca95e4b57beb66868f45f1ef64992b443c31
+    - cell_id: q2-n23-k16
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:f30e100e6d2e76dd0c668cad3bc6bd4569c6704b450a50dcf6deb52cb065f7a7
+    - cell_id: q2-n23-k17
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:40619d1372a9c2057614e6a1548616efaea0b6bfa94d7d0108abede9c2130891
+    - cell_id: q2-n23-k18
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:9884ee9599b50d5a9faf77014eef049002eec3d0ea0d6d85dedb5f62959893f6
+    - cell_id: q2-n23-k19
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:b8c1b1d976ee73997b1516090fdc9a209a2b030b1ef3ed35193d455e0e0d00a0
+    - cell_id: q2-n23-k20
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:57a390281aeedfe2f62348baf816d776e618062c710df431af634f97812c4c71
+    - cell_id: q2-n23-k21
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:e008fcdd797b23f34afd306fbf0d28d0cffb6038d3780fa23c5374825f729b29
+    - cell_id: q2-n23-k22
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n23_k22_d_upper
+    - cell_id: q2-n23-k23
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n23_k23_d_upper
+    - cell_id: q2-n24-k0
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:8e7dd4af3e5e71cdc128a24e275a1b8a9677c8488697c46908ed0833887ca963
+    - cell_id: q2-n24-k1
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:5d45b8be2fcc1107171dde0c43f378eb7431864c16209297a866b136a1a49827
+    - cell_id: q2-n24-k2
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:97a3105742f64c829a3024fc2fc31e14e2d9e616482c91eae84e125609d9f7a6
+    - cell_id: q2-n24-k3
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:43724de48e8f73852a7345b6996f31553a3b6e99c316fc19d3465d010e192f47
+    - cell_id: q2-n24-k4
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:b4004cb1e415c97b4ac3fb1edd31dbe8ded3a2b3b33ceee3b70d2c49e3dada8b
+    - cell_id: q2-n24-k5
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:429a6024bdbb2f81df871dcc53a3afc2ac2370174bd7126a1add365b0ae01a7f
+    - cell_id: q2-n24-k6
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:bc243f30db7c6494bbbc690b5e44b769fa83cf1e97073c414a47e03606f3aa9d
+    - cell_id: q2-n24-k7
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:966d910b71dc3c07d8accf75549342c0440e8bc8c3a57b4dae1d8915abee5e27
+    - cell_id: q2-n24-k8
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:88649a98bdad439619875b050f7045aa83a1c6a005f8d71b85d330ebe1c51b36
+    - cell_id: q2-n24-k9
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:698e4e84c5be3ac9a97aa337a65c91a85023cbd999518215697fe5345aaeb574
+    - cell_id: q2-n24-k10
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:25071a4616752ec1a1349c4bad5c243c2daecdbbbb3726533499f3c4e1498386
+    - cell_id: q2-n24-k11
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:b524a6a353f18bee069097b38f7c4df2dd991434ff67bb11b2bfd027f36d122f
+    - cell_id: q2-n24-k12
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:ef022a2efa158a297653f44e92d55a0b976df5d6fd03f24c1f1ecdf0cb87b81e
+    - cell_id: q2-n24-k13
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:5ad4dec505e2017d9a96c726b245c8f919a287c03ebb2de02068b753988382eb
+    - cell_id: q2-n24-k14
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:8ac13335acc779853d66657ab99d9cfdc0e1062b8385c69ca221b76c535ed3cb
+    - cell_id: q2-n24-k15
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:28bde74bf2b178143be790b707a48ce6c3ad828b33dea70e3948f8aab6d348ab
+    - cell_id: q2-n24-k16
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:b2a6d334f8135ff94bd7c4935571e2ac7af082440fb179cd282cf673e496b566
+    - cell_id: q2-n24-k17
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:91c719529ad6c3c01e335a58f83a17dc56c0b4c05dbe034768056d569629dfaa
+    - cell_id: q2-n24-k18
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:8293e2e459fbc0c01825058550d4263155e4f9b5804dd4ecba52bb94016d9c98
+    - cell_id: q2-n24-k19
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:2b11dfef6b96ab84cac29e6693a58adc4a235251dfbffb22ff7449b3ce78c1fa
+    - cell_id: q2-n24-k20
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:293485839fa9979734b3c4d28f567b7d61e97d827dbca48a38893e50db3c1357
+    - cell_id: q2-n24-k21
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:768c64c546e14f721667d1f7068f68a44e1255ba763c2ffac96f9b6b04d38790
+    - cell_id: q2-n24-k22
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:d50376db609d7fade4abe1d15c217866419720727e58d94d64a8474919b2e025
+    - cell_id: q2-n24-k23
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Cells.q2_n24_k23_d_upper
+    - cell_id: q2-n25-k0
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:2974ce47c39291a12a3ddde00cab544d671be82f1baf914c00e2cf0ba079bb63
+    - cell_id: q2-n25-k1
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:84d3cc7fb26bfc392f896cd95d9ab1d6c7943c88f19794ccf2608766aa278d48
+    - cell_id: q2-n25-k2
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:e93f662e0363415e99990c2ce71829e4a192425d7097b73471d06e57a5d8255f
+    - cell_id: q2-n25-k3
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:9a9e5a1772a87c4794acb71a0a7f5b6d9c882c11bcc135b151028d8d1c50ee23
+    - cell_id: q2-n25-k4
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:77594328401aec876cda8a3c10f720c2b527ff73ab042ccec2626f2d8e43a349
+    - cell_id: q2-n25-k5
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:43754357344c8b844828560aea6209df47829c1e64218b234367d337f74c3924
+    - cell_id: q2-n25-k6
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:c9edb02f9cf99c869d98ef3d9de4577790ca4444447578155a65862756aa7cc9
+    - cell_id: q2-n25-k7
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:919aa5e7b5f05fabf14293fc6e2ebce21d5d440c38178441d7a3eb8f70785dd0
+    - cell_id: q2-n25-k8
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:79a25e46526deb5bda53a2800e3d55236566e8b63c68401ba8f23cd5c3e8e00b
+    - cell_id: q2-n25-k9
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:c342b311f05cda35318de2c9e9dfb39bacc4fef245fcc6d98b243de26cad4a29
+    - cell_id: q2-n25-k10
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:86a4fb3353ea318207eb60e61457ced90e1e0d6ae620c48e95a57d68d3ce4fea
+    - cell_id: q2-n25-k11
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:a7e6420f427f7f19d51486408e8a5acebd07196558c2ed279379552cd123a5ee
+    - cell_id: q2-n25-k12
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:911e12cceaeeb545f1416c91cd22855c32b34f657108fde25964f5104ee5f98c
+    - cell_id: q2-n25-k13
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:dc53ffea6a09de9f75ea3a28d20663a05b33c625ed668fb2d7c24c32f0887a8a
+    - cell_id: q2-n25-k14
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:181cd8314b63e29fc505ee034448872a9852db9e1ea00cfca2b5c361124687de
+    - cell_id: q2-n25-k15
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9e339bb0e78d3bc72b0c7ee3ade34f9777c3259027e94f14ad4a6925466ce977
+    - cell_id: q2-n25-k16
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:447eef8be64d53f65a983520123f1802d9fb12daac3d5be1f0249086450892f2
+    - cell_id: q2-n25-k17
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:c86f1ecc6694a0637eacdc98e61594ea19c5831109c5a9a5d271351dd77754d9
+    - cell_id: q2-n25-k18
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:b0a58a4d894c8683ba8ba8e726a934b2b3dd2c63316305090dbaab855c38a5cb
+    - cell_id: q2-n25-k19
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:3b26374942d0130fe917e86d93f98cfaa9a2201d546df7f0eab4be90295f2c0a
+    - cell_id: q2-n25-k20
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:87e9a3b661de0df1cfe3248c537014e9c3efe23e607e4fbf74904e796ac192a4
+    - cell_id: q2-n25-k21
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:ae21cb9496b34ab22db6d9dd3024f4a3d699a7013be5d4fe0a10ab29e4f72e0b
+    - cell_id: q2-n25-k22
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:e6322f0ad5290fca6f2eba88bb6f12223a09d6658923bdb3233b167829932131
+    - cell_id: q2-n25-k23
+      direction: upper
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:2ba6bbaa573ec0ea268389226c424741e9dc2be05ca41980016f43bb65f50ef4
+    - cell_id: q2-n26-k0
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:deeb8addc548ebb034d183cd67f5d955a616370c3f210ab0a98a7e1adf50bd51
+    - cell_id: q2-n26-k1
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:3e2f3a18e4fdbc6dbe5105e606f94caf172f667571fdfdb146a67d1e208a4e0d
+    - cell_id: q2-n26-k2
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:005857cbb9f7500045ebe793bd8da26efbb0ab2da6ea624518447f5680cddec2
+    - cell_id: q2-n26-k3
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:69946c44174b787bb55b27e2d5d23aa8b0a74daecf02805ebd65c47847f4d468
+    - cell_id: q2-n26-k4
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:731a889ca773f80b01207ee42d3589eeca76d2bd086dba3945f6d00ac721f92c
+    - cell_id: q2-n26-k5
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:897352a4170b0191c418e6e2aa49845ea85811970272f44b6f3d7bbdb9504388
+    - cell_id: q2-n26-k6
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:c9fa9646090e400f777c6a1a3a00ff700175350d6e11ece4392e7930771f613f
+    - cell_id: q2-n26-k7
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:7a6b32287acb83a69bea87262983a446d5911231f367f3b60f66997fd3724ba5
+    - cell_id: q2-n26-k8
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:92a5ae864977a427a4199357b67dd561d1fb11aa8b9d1d42ee1bcdd45eb6dc2f
+    - cell_id: q2-n26-k9
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:d5685683d624ae437c9fb438452f8111aac7b670b20a4af4b5a3b284c61adf9f
+    - cell_id: q2-n26-k10
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:f4f24e2535ea409e1241e4f53754feb13ac7539f02483c997974f13d8de30afa
+    - cell_id: q2-n26-k11
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:31e3ffa26751f3ec8e045e427943e4c62eeb9025663da7fcbe18ae6aafb309b4
+    - cell_id: q2-n26-k12
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:6a55e2316b216b084f8cf9c26ebc3381af1795638d0248076a9701b5be7d5089
+    - cell_id: q2-n26-k13
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:73735953b02ab0cb7ea57bb3459e0560ba275db5dc54b12ba675ff50dac017ab
+    - cell_id: q2-n26-k14
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:52a6022cb71bf5b993465f5af068e85609064f5e30bb49070cf065372bbcecf7
+    - cell_id: q2-n26-k15
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:cd8001509c8c04f079da85a99b5297a5c0e8a2520eaad98f6e42267b25ade168
+    - cell_id: q2-n26-k16
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9ae1fae43f4811bd7b471b01e62386d43b95580fdc0fcdda8383d3b7ca1c0c08
+    - cell_id: q2-n26-k17
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9791ed16cf40cfb4c7fcb283af76f99dc0e7341077e6ecf13e3978e3e22abeff
+    - cell_id: q2-n26-k18
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:6868e53f004565e07bdd333eddca02a100e9d2477b7f618ac8a2fafb577f31a2
+    - cell_id: q2-n26-k19
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:382b50c16dbf29cbf556dc99f1e3b9fb19b04fd982814aa6aeb96a67a193285f
+    - cell_id: q2-n26-k20
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:7484e0026307da65710e2ddefb8ea438e12c0671aa61a2d5e106f4c6a6e6d99c
+    - cell_id: q2-n26-k21
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:6f04a0cc14cb352fe8333760181e86fd35f92fcf8c7335cefabacf1a593c67bc
+    - cell_id: q2-n26-k22
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:1620b88b8e04d7979768dad49757cc34dfc05cd66e40802a183edef87af0dd23
+    - cell_id: q2-n26-k23
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:8ed1260508f0d9be8393d51178dadc5739ce8f5a1b1dd4c30fc8873a5fa29627
+    - cell_id: q2-n27-k0
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:3d93736c5b89376ce784da5db9bae0e63bdab0d2025c9f459c5d420d26e4878c
+    - cell_id: q2-n27-k1
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:5fe98041ca6a742812eb8a257ffbef8ca1baca5fd84053ce66d25c9731a3aa3f
+    - cell_id: q2-n27-k2
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:1a8fbe5d6728121f9e795bf032578032d9678aef2c1d85080e0cc94a8a36643b
+    - cell_id: q2-n27-k3
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:f9fbf02b4929bc49f256f1fb951a7949fcfe8d884f463a54d72f9efe9c3301c3
+    - cell_id: q2-n27-k4
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:4dbf47572b6dfaa5745ecebfe3f94de4e815ae90ba1f17b1b6d50d422e6a94df
+    - cell_id: q2-n27-k5
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:b2c44f6471a5ebf85af0b47758ae35c1f67c392c630978156fadb2a16447de24
+    - cell_id: q2-n27-k6
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:9ffcca878756cdd5f062fe2b65dc61b9cd64526f59a93c065b49129bff6adb4b
+    - cell_id: q2-n27-k7
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:221d27c71489d44ffd8262d43f3a644126e25184ea54128f01d566fc0062d550
+    - cell_id: q2-n27-k8
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:b1e818b0069a93e4baa7ab8c6cab7e9cf6a6889ce792b25248286a6bbcd817d2
+    - cell_id: q2-n27-k9
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:b24bf0bf859d79ff7568b3026464f3b90fa9b8073dc461e721e1880b056b5a0a
+    - cell_id: q2-n27-k10
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:6cf8531441065564e9caa57403e31e7a96c28e05058f6060d58ad1447c251b0b
+    - cell_id: q2-n27-k11
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:322e47be7cb8a5d8a8fec5488f62ef209061698c67799f92d950586962f436a8
+    - cell_id: q2-n27-k12
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:0bbd2ee148f4bcedd2b4944caf32a7cf3a7410d96e4c859363f5d65fad20bda7
+    - cell_id: q2-n27-k13
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:134175755cab48603dc135437d15afb2230ae4f033f47772d1e5e6d0375d40f3
+    - cell_id: q2-n27-k14
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:eea97ce2c487987e7214835f1d06924a280360213959cc1e2bf7b2e88127b4c7
+    - cell_id: q2-n27-k15
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:f1f2cfb7defd5f3f38215bae05f0b70dd375a752a081711d7c85faa626ff92a4
+    - cell_id: q2-n27-k16
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:edb316cdf68a881609495c39ad18d5a7d567aa1fdc996a880078bd36c538240b
+    - cell_id: q2-n27-k17
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:8f2a2822ccf0cc0afcc609f251c235a77ec85dbb99b0e7f8407e8affe90050d9
+    - cell_id: q2-n27-k18
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:3e3dd2d5e87ab295a8a6ebb3dc86bad05a15fc9fd747c75ec38dd39846825b06
+    - cell_id: q2-n27-k19
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:50e18accebd137cfe74fbbdd5e21ba9f24720e91962a451ea0bc8847ac5c1c7e
+    - cell_id: q2-n27-k20
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ce13112fb45056c6cecd669637c651ee50d374a90026a3efd24e4c034173ba6e
+    - cell_id: q2-n27-k21
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:866361df44dd423c7c0df87d6806594d151abf351c32fdb2f271bea64440bd7d
+    - cell_id: q2-n27-k22
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:84282f6cedcd5ba5f64961a731660c46f89e5390790f0e954268a8afaf763afc
+    - cell_id: q2-n27-k23
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:c722186ae06c1a7702d0f5c1098e70822de5548a89a1c5a853c1f1c8faef6526
+    - cell_id: q2-n28-k0
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:84550261c36a878120810d94ccadad07f686e8253f016cbf1088ee2f130673fe
+    - cell_id: q2-n28-k1
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:28bfec0d70981f2afd15fc8179350db15a9c8116bbb56304d2834338e43161b2
+    - cell_id: q2-n28-k2
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:003a2b990c06d345023f5750d3e0fbccb6e2d213f9728451194ea38ca532715d
+    - cell_id: q2-n28-k3
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:b7289c3cfcaf7398b541ca8db13a7b9512e5e1ae7c214750418015cc43a63a45
+    - cell_id: q2-n28-k4
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:a528c335c621264742cb2a1f712effe512cd67b99e4c16260602811490311ec3
+    - cell_id: q2-n28-k5
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:70dc6c8fce91dfa9303871829ec95ad48397b2837d4b2d55dbc2ff0cb6b7cd71
+    - cell_id: q2-n28-k6
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:1a72950264e12faa348a89eb9910daf56ea1d293324eac6526c44d2ca13ce2c3
+    - cell_id: q2-n28-k7
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:c700661e3b1f329906074d66812a4eeb2f774f6ee908d1c32e22653f9c4932c3
+    - cell_id: q2-n28-k8
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:452003e2c489d87602b0e9e59e3a1d817d18bf01c9527c20ac26adbc74624881
+    - cell_id: q2-n28-k9
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:c96292758755f08c59feb187e67111c5981b31449eb1b953aab18394c3eac49f
+    - cell_id: q2-n28-k10
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:6e58e322553ab070d795bb4c81d2a6bf0fbe355ee881ffa90f5912ec40eba190
+    - cell_id: q2-n28-k11
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:9452bbc6f7e6993390c0c45ab4af90b5ac702327192d42c73e6d529ed1e98cd0
+    - cell_id: q2-n28-k12
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:f764bfa0fb80ced84a156c717d097092e8636819e84b5b2cd69c19a5e7b27524
+    - cell_id: q2-n28-k13
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:404a09116f43440d275404ef706dfbc012bdba1e550cbbb590b106989ac412ed
+    - cell_id: q2-n28-k14
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:6e79651860ed1250bc069a143ed5df660fc1aa694fdbc498f30b1a4f58e47365
+    - cell_id: q2-n28-k15
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:f3ea31d95981d7d864ebe8fdba63b970665add33f31f90684df57f4e18b2e9d0
+    - cell_id: q2-n28-k16
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:8bbf650727203070b6cea78140028ae75b2b7c0c67d0c024babe81e2bb7cc5c3
+    - cell_id: q2-n28-k17
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:6f502968ed9985313e071003df25c985991f75ee84c685d8f17b18514b07343c
+    - cell_id: q2-n28-k18
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:8a782b3069d2107e205a971124f5b5e04e6033ef1594c384c26545793fb25330
+    - cell_id: q2-n28-k19
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:3f444a5be78b5908368fea0c473cb412550b0167079c4ce270e3c1dcac451b95
+    - cell_id: q2-n28-k20
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:c369a4bf6fbe205a959f38cf3b574c7275a00efd1132980dc7b3ca0c8e482b24
+    - cell_id: q2-n28-k21
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:e94b42118d7ba399aefac57f5b0bc0e8ad594bfa4e768f4340d72be1a8ebd2b1
+    - cell_id: q2-n28-k22
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:93b1bce58500ee54daa1612cf770a508ae119fe0f4fd94dc88e899c12e6e054b
+    - cell_id: q2-n28-k23
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:1d6f3ac3b061ab134a0065e845f369782ed2133489912c8eeb73fcad373b1d86
+    - cell_id: q2-n29-k0
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:7aef8172dcf15176d6a4f9d12b7843b8256f661049b85940e2eb68dc9dfd8a69
+    - cell_id: q2-n29-k1
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:c0377f716efc7186537643c666e7d44ad80e0a57151907b88f81592dcede6ea6
+    - cell_id: q2-n29-k2
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:b4132f0e77670d6e6ef764ef63347b54c15512c68f5880352a304e033d52676b
+    - cell_id: q2-n29-k3
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:51ebac5af260acd24263d3db6e790e6a96181739bb93429984d4818c682220e1
+    - cell_id: q2-n29-k4
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:1e370f969a082585793599fb318d26dafd60d7186a9f2b24dd9582a35d2b7067
+    - cell_id: q2-n29-k5
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:41640e29b57b95b052a2747da831e31f5dd7043d183d781beb4b0bfab884f9bc
+    - cell_id: q2-n29-k6
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:3802fe46e384c9d8087485969fd05c1b6646a1493ac75cee0261e1c41319b839
+    - cell_id: q2-n29-k7
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:2650f57eaafc93be2adc43f393902815df99dfa9d616c586134e5d49b7c2a4f6
+    - cell_id: q2-n29-k8
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:9ef5f1f8d620327856e309280f43958b517f11827da24c56e926646f0c96c310
+    - cell_id: q2-n29-k9
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:243030e713ca13599ca66f30e4ac300dc058843df96fdb892f5d173f05c0eb77
+    - cell_id: q2-n29-k10
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:dbc8efa38d2b4bae6aefb8d9dd44b6a4c5e39a1ca48d77b85a1a4316c1b241f9
+    - cell_id: q2-n29-k11
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:74da3ec96ff6ebd16a253f6a01faefefc5c195fb0d41e6c490f06571275b5eb8
+    - cell_id: q2-n29-k12
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:5fe5944319e2f136e8b2c0c845d06d65169f64ee4bf3d70d83783d879f0464ed
+    - cell_id: q2-n29-k13
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:4469dd91a231c280afa46c8e526dfd7c60116d619f321f481da6f1a67c04bcb8
+    - cell_id: q2-n29-k14
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:37358fc6c2c02352924c9a02df7324f4f72926df4c43005e4bace2b5fb0ea230
+    - cell_id: q2-n29-k15
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:0508296b7826da165d292bd2249de8598d0c2243fa7eb36fc49a99a24a1ed880
+    - cell_id: q2-n29-k16
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:337fc89bfec65b72fca5593f7b4fc2e494eef1657749c7b651d4b71a9cb8f41f
+    - cell_id: q2-n29-k17
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:5a19cc4622e61c8a32241fa9ded4919d9137506c5e69ea4c98e72eaf8dd472fb
+    - cell_id: q2-n29-k18
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:b2efdfe517076bf8acb7b26395f10004dd477c71d93ee137221849bdaf18bf5d
+    - cell_id: q2-n29-k19
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:eaa977373ac3609453a7b8e894782dcb4eb1332333017a2425a11a7c4c311833
+    - cell_id: q2-n29-k20
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:a09c1b57f4ae4c346caee652a27531faad167f4b0fe9c808a605755c19e2626b
+    - cell_id: q2-n29-k21
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:22746c9445ba488176284d29f7daf91245495f4940ec00aa30644c4d7102e4f7
+    - cell_id: q2-n29-k22
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:5e2441506f36aacb9bb45889eb0e7e01332116b3fbf87205a4eb927e5d99a119
+    - cell_id: q2-n29-k23
+      direction: upper
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:a7dea8a9d96907710a72e4513a7daaef222eca7f4d379402d691bae16224d07b
+    - cell_id: q2-n30-k0
+      direction: upper
+      claimed_value: 12
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:04f1f58edf51a5500e1d2bcd73c894d6c7dd1b7d0f436a87909438b70857817c
+    - cell_id: q2-n30-k1
+      direction: upper
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:d353f602a88f683157baf4bcaa7b0759662f6b3533b789e9d69afa6591fd0207
+    - cell_id: q2-n30-k2
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:f19c48fde4652d2114e186acf3cc19e867c389282b439c03c06afcedf5ec434c
+    - cell_id: q2-n30-k3
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:e049d223c0d277ed06f2accdaa18fb3a5a34101d006deae6e91811e53e8c8c61
+    - cell_id: q2-n30-k4
+      direction: upper
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:0ef287d29291891fdf4d544975eec6e992218439a7c85ca70abf8cc781752b51
+    - cell_id: q2-n30-k5
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:ad27064a3db6fddc90bcfa297b7df7728c1fbb223660852edb835964ee7f3e58
+    - cell_id: q2-n30-k6
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:49e2671281196b70db3c2960ca62228acc44e1c0c4f6d3dc756aa8ae0ed7b8e6
+    - cell_id: q2-n30-k7
+      direction: upper
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:a99fe062ae7bdd2c2c652ca6e94dabac03636ad95737daba54dd8ed0f67b34e0
+    - cell_id: q2-n30-k8
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:64c493b2c005ba788ecc6955f077da14c3ae2d62a7b4091675faf5a1001960c6
+    - cell_id: q2-n30-k9
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:e855da96724d170c7fba2ab587dbc4a6ebba8d4181f508ee4c078831c24d5cfe
+    - cell_id: q2-n30-k10
+      direction: upper
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:146ebcbb34de4300d28335bf343d51ff4e66b55edec9b43ba5e5049a3a20aad6
+    - cell_id: q2-n30-k11
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:cd791f1ad35392520173772fb257dc8899b8096e4da54ace49519cbf1f7b9ef1
+    - cell_id: q2-n30-k12
+      direction: upper
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:ffa8b4eb4480b8b8d0eeb879c99c7861d2411a2c5cf389f4d7be2397cdffb590
+    - cell_id: q2-n30-k13
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:e1c542a559b7f2334cbffff8554b188c855cd694659998540b653ad88f4ee3c9
+    - cell_id: q2-n30-k14
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:7bdb523dff2e32a301fcf208c1dc360871328876548734671d9a1413047beda2
+    - cell_id: q2-n30-k15
+      direction: upper
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:669dad9d9bea8de6d7bbf1273355be6dc5b35dea0071b8f65941b70c74d2faae
+    - cell_id: q2-n30-k16
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:b247043066503f364204ada6735a1937a46f47db9a0068d7b91d23af48253b52
+    - cell_id: q2-n30-k17
+      direction: upper
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:4765e6a8112d00f3eb979248b953f98402743311674a92a1f2065b404e37e3e5
+    - cell_id: q2-n30-k18
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:56f77f2034b2643205f87eac09b62021092c4fa4458bf1be46931a3ae85fb5e0
+    - cell_id: q2-n30-k19
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9aaf56b79b041ecffc909f11f418c0a41615625fe9061ea2a9b715321e14d108
+    - cell_id: q2-n30-k20
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:0a3771fc738152cf33076dd3551e54caa87b8246c52168f93fb623fc7554726c
+    - cell_id: q2-n30-k21
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:82118365f2b657fec5d9e60292dbfef572873f2e3cb1c1f3dc8e4cecc3613407
+    - cell_id: q2-n30-k22
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:c09fa17feb701e333ba4845b8c859d66fc7bb83a42752824be51605d7d982950
+    - cell_id: q2-n30-k23
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0f52064321e4f06e5a4b754ac40b7045553405299a057c15527b89d3b96bfa74
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-11T22:05:00Z'
 disputes: []

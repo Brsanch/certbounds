@@ -90,8 +90,8 @@ def build_cases(n: int, k: int, d: int) -> list[LpRows]:
     return cases
 
 
-def cases_sha256(cases: Sequence[LpRows]) -> str:
-    data = [PROFILE, *map(rows_sha256, cases)]
+def cases_sha256(cases: Sequence[LpRows], profile: str = PROFILE) -> str:
+    data = [profile, *map(rows_sha256, cases)]
     return "sha256:" + hashlib.sha256(json.dumps(data, separators=(",", ":")).encode()).hexdigest()
 
 

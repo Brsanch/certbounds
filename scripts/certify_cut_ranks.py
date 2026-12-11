@@ -143,7 +143,7 @@ def two_block_graph():
     return 3, 16, 0, 7, {"linearity": "graph_state_fq", "generators": rows}
 
 
-def install(witnesses, stamp: str) -> int:
+def install(witnesses, stamp: str, *, source_label: str | None = None) -> int:
     bundle = load_schema_bundle(default_schemas_dir())
     updates = []
     for seed in witnesses:
@@ -168,6 +168,8 @@ def install(witnesses, stamp: str) -> int:
             source = "Direct binary syndrome check of a shortening of the length-30 circulant state"
         if (q, n) == (3, 16):
             source = "Two-block graph construction over GF(3) with exhaustive cut checks"
+        if source_label is not None:
+            source = source_label
         entry = {
             "value": d, "trust_level": "L2", "verification_id": digest,
             "scope": {

@@ -86,14 +86,14 @@ def test_lower_witness_obligation_is_collected_and_cells_module_unchanged() -> N
     active = [g for g in got if g[1] == "/certified/d_lower"]
     hist_l3 = [g for g in got if g[1].startswith("/history/")]
     # Every L3 lower declaration remains accounted for across active + superseded history:
-    # 47 active + 25 history = 72 on q = 4, 436 active + 59 history = 495 on q = 3,
+    # 36 active + 36 history = 72 on q = 4, 362 active + 133 history = 495 on q = 3,
     # and 26 active + 242 history = 268 on q = 2.
-    assert len([g for g in active if g[0].startswith("q4-")]) == 47
-    assert len([g for g in active if g[0].startswith("q3-")]) == 436
+    assert len([g for g in active if g[0].startswith("q4-")]) == 36
+    assert len([g for g in active if g[0].startswith("q3-")]) == 362
     assert len([g for g in active if g[0].startswith("q2-")]) == 26
-    assert len(active) == 509
-    assert len([g for g in hist_l3 if g[0].startswith("q4-")]) == 25
-    assert len([g for g in hist_l3 if g[0].startswith("q3-")]) == 59
+    assert len(active) == 424
+    assert len([g for g in hist_l3 if g[0].startswith("q4-")]) == 36
+    assert len([g for g in hist_l3 if g[0].startswith("q3-")]) == 133
     assert len([g for g in hist_l3 if g[0].startswith("q2-")]) == 242
     assert len(got) == 835
     rendered = lean_l3.render_cells_module(obligations)
@@ -359,7 +359,7 @@ def test_superseded_history_l3_uses_its_own_statement() -> None:
     assert ("q4-n9-k4", REPLAY_DECL, REPLAY_STMT, 2) in tuples
     # Superseded L3 d >= 2 replay record where active bound is now strictly larger L2 at d = 3:
     assert ("q4-n5-k0", "CertBounds.LinearReplay.q4_n5_k0_f4_linear", "CertBounds.F4Linear.LinearPureLowerBound 5 0 2", 2) in tuples
-    assert len(hist) == 326
+    assert len(hist) == 411
 
 
 def _replay_obligation(

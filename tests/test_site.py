@@ -540,7 +540,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
         cell_links = re.findall(r'class="grid-cell[^"]*"', grid_html)
         assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
 
-    # Derive all 764 exact-certified cells independently from raw YAML and verify every cell page
+    # Derive all 780 exact-certified cells independently from raw YAML and verify every cell page
     # renders EXACT d = v iff its certified d_lower and d_upper match (and keep historical anchors pinned).
     yaml_exact: dict[str, int] = {}
     for cell_summary in site_dataset.cells_by_id.values():
@@ -555,7 +555,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 764
+    assert len(yaml_exact) == 780
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
@@ -960,8 +960,7 @@ def test_grid_fill_legend_badges_and_record_disclosure(
     # Literature ceilings still carry L0 after certification of every literature floor.
     # formerly uncertified right-edge pairs (q4-n17-k14..15, q3-n10-k7..8, q2-n26..28-k24) are now L2/L3 exact.
     for q_idx, pair in (
-        (2, ("q2-n13-k5", "q2-n15-k4")),
-        (3, ("q3-n11-k3", "q3-n11-k5")),
+        (3, ("q3-n11-k0", "q3-n11-k2")),
     ):
         page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
         for cid in pair:
@@ -972,7 +971,7 @@ def test_grid_fill_legend_badges_and_record_disclosure(
     for q_idx, pair in (
         (4, ("q4-n17-k14", "q4-n17-k15")),
         (3, ("q3-n10-k7", "q3-n10-k8", "q3-n16-k2")),
-        (2, ("q2-n26-k24", "q2-n27-k24", "q2-n28-k24", "q2-n27-k8")),
+        (2, ("q2-n26-k24", "q2-n27-k24", "q2-n28-k24", "q2-n27-k8", "q2-n15-k4", "q2-n13-k5")),
     ):
         page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
         for cid in pair:
@@ -1078,10 +1077,10 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
         assert m is not None, cid
         assert f'data-trust-level="{expected_badge[cid]}"' in m.group(0), cid
 
-    # Literature upper on q3-n11-k3 sets the badge to L0 with ^lit;
-    # q3-n10-k2 and q3-n12-k2 carry L3 replayed lowers and L2 general LP Farkas upper bounds (badge L2, no ^lit).
+    # Literature upper on q3-n11-k2 sets the badge to L0 with ^lit;
+    # The two projection ceilings carry L2 upper bounds (badge L2, no ^lit).
     q3 = (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
-    for cid in ("q3-n11-k3",):
+    for cid in ("q3-n11-k2",):
         cell = dataset.cells_by_id[cid]
         assert cell.certified_d_lower_trust == "L3", cid
         assert weakest_trust_level(cell, dataset.left_to_certify[cid]) == "L0", cid
@@ -1090,7 +1089,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
         assert 'data-trust-level="L0"' in m.group(0), cid
         assert '<span class="tier-badge tier-L0"' in m.group(1), cid
         assert "<sup>lit</sup>" in m.group(1), cid
-    for cid in ("q3-n10-k2", "q3-n12-k2"):
+    for cid in ("q3-n10-k2", "q3-n11-k3", "q3-n11-k5"):
         cell = dataset.cells_by_id[cid]
         assert cell.certified_d_lower_trust == "L3", cid
         assert weakest_trust_level(cell, dataset.left_to_certify[cid]) == "L2", cid
@@ -1098,6 +1097,11 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
         assert m is not None, cid
         assert 'data-trust-level="L2"' in m.group(0), cid
         assert "<sup>lit</sup>" not in m.group(1), cid
+
+    # A stronger L2 witness can supersede an L3 replay.
+    cell = dataset.cells_by_id["q3-n12-k2"]
+    assert cell.certified_d_lower_trust == "L2" and cell.certified_d_lower == 5
+    assert weakest_trust_level(cell, dataset.left_to_certify["q3-n12-k2"]) == "L2"
 
     # No cell with an L3 lower and a theorem-backed upper shows L0.
     for cell in dataset.cells_by_id.values():
@@ -1174,7 +1178,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
         assert 'data-trust-level="L0"' in m.group(0), cid
 
     # (b) Certified lower meeting a literature upper is closed-in-literature, not Certified L2/L3.
-    for cid in ("q3-n11-k2", "q3-n11-k5", "q3-n15-k0"):
+    for cid in ("q3-n11-k2", "q3-n11-k0", "q3-n15-k0"):
         problem = dataset.left_to_certify[cid]
         assert problem.problem_status == "closed_literature_needs_result", cid
         assert PROBLEM_STATUS_LABELS[problem.problem_status] == "Closed in literature, needs result"

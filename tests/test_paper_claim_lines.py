@@ -122,8 +122,8 @@ def _scorecard(dataset: SiteDataset, paper: PaperBundle) -> str:
 def test_real_paper_claim_lines(dataset: SiteDataset, index: str) -> None:
     paper = next(paper for paper in dataset.papers if paper.paper_key == "arxiv/quant-ph/9608006")
     labels = ["Section 4 lower bounds", "Table III lower bounds", "Table III upper bounds"]
-    statuses = ["certified", "certified", "literature-cited"]
-    suffixes = ["", "", "; the rest cited from the paper"]
+    statuses = ["certified"] * 3
+    suffixes = [""] * 3
     top, _ = index.split('<main class="paper-list">', 1)
     assert AGGREGATE_LABEL in top
 

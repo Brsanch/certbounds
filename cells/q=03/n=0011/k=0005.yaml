@@ -16,10 +16,10 @@ certified:
       distance_mode: degenerate
       assumptions: []
       proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 3 for [[11, 5]]_3 (CertBounds.Spec.LowerBound
-        3 1 11 5 3: there is an additive stabilizer code where every element of N(S) \ S has weight >= 3),
-        by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in subcode q3-n11-k6
-        -> q3-n11-k5, starting from the Lean seed q3-n11-k6; each step applies a kernel-checked rule lemma;
-        standard axioms only.'
+        3 1 11 5 3: there is an additive stabilizer code where every element of N(S) \ S has weight >=
+        3), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in subcode
+        q3-n11-k6 -> q3-n11-k5, starting from the Lean seed q3-n11-k6; each step applies a kernel-checked
+        rule lemma; standard axioms only.'
     certificate:
       certificate_kind: lean_theorem
       lean_decl: CertBounds.Replay.q3_n11_k5_d_lower
@@ -30,25 +30,22 @@ certified:
         role: system
     verified_at: '2026-12-11T00:00:00Z'
   d_upper:
-    value: 4
-    trust_level: L3
-    verification_id: lean:CertBounds.Cells.q3_n11_k5_d_upper
+    value: 3
+    trust_level: L2
+    verification_id: sha256:536606d0e74c78d62e137c0039e6632f29ecfa4950186753c25f91c0abc5f8a0
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
-        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[11, 5]]_3 gives d
-        <= 4.
+      proves: Ternary projection constraints and exact Farkas duals exclude [[11, 5, d]]_3 with d >= 4.
     certificate:
-      certificate_kind: closed_form_bound
-      bound_formula: quantum_singleton
-      lean_decl: CertBounds.Cells.q3_n11_k5_d_upper
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:536606d0e74c78d62e137c0039e6632f29ecfa4950186753c25f91c0abc5f8a0
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
-        role: system
-    verified_at: '2026-12-03T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-11T22:01:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-07T00:00:00Z'
@@ -98,4 +95,26 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-07T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-11T22:01:00Z'
+  bound:
+    value: 4
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q3_n11_k5_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[11, 5]]_3 gives d
+        <= 4.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q3_n11_k5_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
 disputes: []

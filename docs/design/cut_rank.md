@@ -28,11 +28,48 @@ checker visits every support without symmetry reduction and enforces a
 limit of 100,000 supports. In particular the two-block length-16 qutrit
 witness requires all 8,008 six-site cuts.
 
-For binary linear stabilizers the checker also accepts a general tableau,
-including positive k. On T the syndrome map has matrix given by the
-`2t` columns for those sites, with X and Z swapped locally. Column swaps
-preserve rank. Full column rank on **every** such support therefore excludes
-all nonzero normalizer words of weight below d, including stabilizer words.
+For a linear stabilizer over GF(q), including positive k, let q = p^m.
+Expand the generators into their prime-field basis, including every
+basis multiple. At each site there are 2m columns. The trace-symplectic
+syndrome map differs from this tableau by an invertible local change
+of coordinates. Indeed the field trace pairing is nondegenerate and
+the symplectic swap with one sign change is invertible. Thus on every
+set of t sites rank 2mt over GF(p) excludes all nonzero normalizer words
+there, including stabilizers. The characteristic-two check uses packed
+binary elimination even over GF(4). The qutrit check uses GF(3) elimination.
+
+## Short linear codes
+
+The matrices in `scripts/certify_short_codes.py` were found by searching
+tableaux of the form [X | XG] with G symmetric. Symmetry gives isotropy
+because XGXᵀ is symmetric. Simultaneously rotate the full blocks of
+length L, leaving any trailing site fixed. We took the row space of X
+invariant under this permutation and chose entries of G constant on
+its orbits on unordered pairs. The table lists the resulting pure
+witnesses. The final column counts normalizer words at the target
+distance by independent enumeration and the MacWilliams transform.
+
+| q | n | k | d | L | Fixed sites | Words at d |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 16 | 7 | 4 | 8 | 0 | 452 |
+| 3 | 12 | 2 | 5 | 3 | 0 | 486 |
+| 3 | 12 | 5 | 4 | 6 | 0 | 1224 |
+| 3 | 14 | 6 | 4 | 7 | 0 | 686 |
+| 3 | 15 | 4 | 5 | 5 | 0 | 540 |
+| 3 | 15 | 7 | 4 | 7 | 1 | 938 |
+| 3 | 16 | 5 | 5 | 5 | 1 | 790 |
+| 3 | 16 | 9 | 4 | 8 | 0 | 4120 |
+| 4 | 15 | 5 | 5 | 5 | 0 | 2613 |
+| 4 | 16 | 3 | 6 | 4 | 0 | 1344 |
+| 4 | 16 | 6 | 5 | 5 | 1 | 3423 |
+
+Only the explicit matrices are needed. The checker examines every
+support for these witnesses, independently of the shift symmetry.
+Run `.venv/bin/python scripts/certify_short_codes.py` to rebuild them
+together with the [refined binary](refined_shadow.md),
+[binary section](binary_sections.md) and [ternary projection](ternary_projection.md)
+upper certificates. All bounds concern registry coverage. They make
+no claim to priority.
 
 ## Replay and trust
 

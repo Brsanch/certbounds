@@ -74,25 +74,22 @@ certified:
         role: system
     verified_at: '2026-12-07T00:00:00Z'
   d_upper:
-    value: 4
+    value: 3
     trust_level: L2
-    verification_id: sha256:a6d7b621ac4ab4c76199e82962d180fba23939568a190228e9a2196d78293f35
+    verification_id: sha256:d77be6c14fc94a1d72742625e77030d6c748eac2b9dfe0be6f2812c9f7f352fb
     scope:
-      code_family: general_quantum
+      code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
-        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=15, K=2^7,
-        d>=5))_2 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
-        certifying d_upper = 4.
+      proves: Refined integral shadow and exact Farkas cases exclude [[15, 7, d]]_2 with d >= 4.
     certificate:
       certificate_kind: lp_farkas_exact
-      artifact_id: sha256:a6d7b621ac4ab4c76199e82962d180fba23939568a190228e9a2196d78293f35
+      artifact_id: sha256:d77be6c14fc94a1d72742625e77030d6c748eac2b9dfe0be6f2812c9f7f352fb
     credits:
       verification:
-      - name: CertBounds lp_farkas_exact checker
-        role: system
-    verified_at: '2026-12-06T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-11T21:53:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-04T23:00:00Z'
@@ -165,4 +162,26 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-11T21:53:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:a6d7b621ac4ab4c76199e82962d180fba23939568a190228e9a2196d78293f35
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=15, K=2^7,
+        d>=5))_2 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
+        certifying d_upper = 4.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:a6d7b621ac4ab4c76199e82962d180fba23939568a190228e9a2196d78293f35
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
 disputes: []

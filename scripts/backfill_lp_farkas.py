@@ -111,7 +111,7 @@ def _solve_farkas_highs(rows: LpRows) -> tuple[list[int], list[int]] | str | Non
     """Fast L1 HiGHS dual solve + exact active-basis Fraction rationalization."""
     if not _HAS_SCIPY:
         return "FALLBACK"
-    m_eq, m_ub, ncol = len(rows.eq_rows), len(rows.ub_rows), rows.n + 1
+    m_eq, m_ub, ncol = len(rows.eq_rows), len(rows.ub_rows), rows.width
     e_mat = _np.array(rows.eq_rows, dtype=float)
     u_mat = _np.array(rows.ub_rows, dtype=float)
     b_eq = _np.array(rows.eq_rhs, dtype=float)
@@ -185,8 +185,8 @@ def _solve_farkas_highs(rows: LpRows) -> tuple[list[int], list[int]] | str | Non
 
 def solve_farkas_fraction_simplex(rows: LpRows) -> tuple[list[int], list[int]] | None:
     """Pure-stdlib exact Fraction Dual Phase-I simplex solver."""
-    m_eq, m_ub, ncol = len(rows.eq_rows), len(rows.ub_rows), rows.n + 1
-    if rows.eq_rows[0] != [1] + [0] * rows.n or rows.eq_rhs[0] != 1:
+    m_eq, m_ub, ncol = len(rows.eq_rows), len(rows.ub_rows), rows.width
+    if rows.eq_rows[0] != [1] + [0] * (rows.width - 1) or rows.eq_rhs[0] != 1:
         raise ValueError("Expected row 0 to normalize A_0 = 1")
     n_free = m_eq - 1
     n_nonneg = m_ub + ncol

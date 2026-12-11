@@ -34,6 +34,11 @@ class LpRows:
     ub_rhs: list[int]
     k: int = 0
     profile: str = PROFILE
+    variables: int | None = None
+
+    @property
+    def width(self) -> int:
+        return self.n + 1 if self.variables is None else self.variables
 
 
 def _canonical_row(coeffs: list[int], rhs: int) -> tuple[list[int], int]:
@@ -241,14 +246,14 @@ def verify_farkas(
         if len(rhs) != len(matrix) or any(type(value) is not int for value in rhs):
             return False, f"invalid {label} right-hand sides"
         if any(
-            len(row) != rows.n + 1 or any(type(value) is not int for value in row)
+            len(row) != rows.width or any(type(value) is not int for value in row)
             for row in matrix
         ):
             return False, f"invalid {label} coefficient rows"
     if any(value < 0 for value in y_ub):
         return False, "y_ub entries must be nonnegative"
 
-    for c in range(rows.n + 1):
+    for c in range(rows.width):
         value = sum(y * row[c] for y, row in zip(y_eq, rows.eq_rows))
         value += sum(y * row[c] for y, row in zip(y_ub, rows.ub_rows))
         if value < 0:

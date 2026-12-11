@@ -757,14 +757,14 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_l3_lower
     assert not any(cells[cid]["parameters"]["k"] >= cells[cid]["parameters"]["n"] - 1
                    and cells[cid]["parameters"]["n"] > 1 for cid in q2_l3_lower)
-    # q = 3: 59 of the 495 Lean bounds are now in history after stronger L2 results.
+    # q = 3: 133 of the 495 Lean bounds are now in history after stronger L2 results.
     q3_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q3-")}
-    assert len(q3_l3_lower) == 436
+    assert len(q3_l3_lower) == 362
     assert {"q3-n2-k0", "q3-n6-k0", "q3-n11-k2", "q3-n15-k0", "q3-n15-k3"} <= q3_l3_lower
-    # q = 4: 47 active L3 nodes remain (superseded replay nodes moved to history,
+    # q = 4: 36 active L3 nodes remain (superseded replay nodes moved to history,
     # including q4-n9-k3 superseded by L2 [[9, 3, 4]]_4).
     q4_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q4-")}
-    assert len(q4_l3_lower) == 47
+    assert len(q4_l3_lower) == 36
     assert {"q4-n2-k0", "q4-n3-k0", "q4-n3-k1", "q4-n4-k0", "q4-n9-k1", "q4-n11-k2", "q4-n11-k3"} <= q4_l3_lower
     for claim_id, claim in claims.items():
         assert claim["highest_trust_level"] in {"L0", "L1", "L2", "L3"}, f"{claim_id} unexpected trust level"

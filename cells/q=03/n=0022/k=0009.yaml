@@ -8,27 +8,28 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 3
-    trust_level: L3
-    verification_id: lean:CertBounds.Replay.q3_n22_k9_d_lower
+    value: 4
+    trust_level: L2
+    verification_id: prop:dsum-q3-n6-k0-and-q3-n16-k9-to-q3-n22-k9
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 3 for [[22, 9]]_3 (CertBounds.Spec.LowerBound
-        3 1 22 9 3: there is an additive stabilizer code where every element of N(S) \ S has weight >= 3),
-        by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
-        q3-n7-k3 + q3-n15-k6 -> q3-n22-k9 (6 recorded steps in all), starting from the Lean seed q3-n10-k0;
-        each step applies a kernel-checked rule lemma; standard axioms only.'
+      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q3-n6-k0 and q3-n16-k9
+        (stabilizers on disjoint coordinate blocks) yields degenerate fq_linear_stabilizer [[22, 9, >=4]]_3;
+        checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
-      certificate_kind: lean_theorem
-      lean_decl: CertBounds.Replay.q3_n22_k9_d_lower
-      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
+      certificate_kind: propagation_step
+      propagation:
+        rule: direct_sum
+        direction: lower
+        parent_cell_id: q3-n6-k0
+        second_parent_cell_id: q3-n16-k9
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
+      - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-11T00:00:00Z'
+    verified_at: '2026-12-11T21:53:00Z'
   d_upper:
     value: 7
     trust_level: L3
@@ -74,4 +75,28 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-04T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-11T21:53:00Z'
+    bound:
+      value: 3
+      trust_level: L3
+      verification_id: lean:CertBounds.Replay.q3_n22_k9_d_lower
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 3 for [[22, 9]]_3 (CertBounds.Spec.LowerBound
+          3 1 22 9 3: there is an additive stabilizer code where every element of N(S) \ S has weight >=
+          3), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
+          q3-n7-k3 + q3-n15-k6 -> q3-n22-k9 (6 recorded steps in all), starting from the Lean seed q3-n10-k0;
+          each step applies a kernel-checked rule lemma; standard axioms only.'
+      certificate:
+        certificate_kind: lean_theorem
+        lean_decl: CertBounds.Replay.q3_n22_k9_d_lower
+        lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
+      credits:
+        verification:
+        - name: CertBounds L3 Lean comparator
+          role: system
+      verified_at: '2026-12-11T00:00:00Z'
 disputes: []
