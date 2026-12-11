@@ -71,6 +71,36 @@ together with the [refined binary](refined_shadow.md),
 upper certificates. All bounds concern registry coverage. They make
 no claim to priority.
 
+## Cyclic ideals and symplectic neighbors
+
+Run `.venv/bin/python scripts/certify_cyclic_neighbors.py` after the
+short-code script above. It reconstructs six cyclic tableaux and two
+symplectic neighbors, checks their full sets of cuts and applies the
+same propagation rules.
+
+For a cyclic seed let X consist of the first n−k shifts of the
+coefficient vector of a monic divisor g of degree k of tⁿ−1. These
+rows are independent by their distinct polynomial degrees. For a
+symmetric circulant matrix G with zero diagonal, take Z = XG as
+before. The search enumerates g and the first floor(n/2) off-diagonal
+entries of G. Since G commutes with shifts, storing the first row of
+each of X and Z suffices for replay. This includes repeated-root
+cases, for example g = 1 + t² for the binary length-14 code.
+
+For neighbor search choose a vector u nonzero at two sites, one
+inside a failing cut and one outside. For a nonzero field element c,
+replace every row v by
+
+```
+v + c (x_v · z_u − z_v · x_u) u .
+```
+
+This is invertible with inverse obtained by negating c. The cross
+terms in the alternating form cancel and the self-pairing of u is
+zero. Thus each step preserves dimension and commutation. We keep
+moves that do not increase the number of deficient cuts. We make
+no symmetry assumption about the final tableau.
+
 ## Replay and trust
 
 The trusted computation is the Python tableau validator, support enumeration

@@ -360,8 +360,8 @@ def test_q3_literature_closure_and_singleton_tie_break():
         (11, 3): (4, "exact_certified"),
         (11, 5): (3, "exact_certified"),
         (12, 4): (4, "exact_certified"),
-        (13, 3): (5, "certified"),
-        (14, 2): (6, "certified"),
+        (13, 3): (5, "exact_certified"),
+        (14, 2): (6, "exact_certified"),
     }
     for (n, k), (value, status) in tighter_lp_upper.items():
         slot = dataset.left_to_certify[f"q3-n{n}-k{k}"]
@@ -564,15 +564,15 @@ def test_registry_status_counts_and_lower_kinds():
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
     # After cut-rank replay, propagation and the additional literature ceilings,
     # all 1,485 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
-    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 339, 3: 220, 4: 221}
+    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 340, 3: 225, 4: 221}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {
-            "exact_certified": 339,
-            "certified": 156,
+            "exact_certified": 340,
+            "certified": 155,
         },
         3: {
-            "exact_certified": 220,
-            "certified": 272,
+            "exact_certified": 225,
+            "certified": 267,
             "closed_literature_needs_result": 3,
         },
         4: {

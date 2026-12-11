@@ -168,3 +168,26 @@ def test_extension_and_odd_field_syndromes(q):
     assert any("syndrome" in e.message for e in verify_certificate_math(cert))
     z[2:] = [1, 0]
     assert verify_certificate_math(cert)
+
+
+def test_cyclic_and_neighbor_tableaux_match_certified_bounds(repo_root, monkeypatch):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_cyclic_neighbors import seeds
+    from scripts.certify_cut_ranks import certificate
+    from certbounds.semantics import jcs_sha256
+
+    targets = set()
+    for q, n, k, d, matrix in seeds():
+        path = repo_root / f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml"
+        bound = yaml.safe_load(path.read_bytes())["certified"]["d_lower"]
+        proof = certificate(q, n, k, d, matrix)
+        assert not verify_certificate_math(proof)
+        assert bound["value"] == d
+        assert bound["certificate"]["artifact_id"] == jcs_sha256(proof)
+        proof["parameters"]["d_target"] = d + 1
+        assert verify_certificate_math(proof)
+        targets.add((q, n, k, d))
+    assert targets == {
+        (2, 14, 2, 5), (3, 13, 3, 5), (3, 13, 6, 4), (3, 14, 2, 6),
+        (3, 14, 3, 5), (3, 16, 6, 5), (4, 14, 4, 5), (4, 15, 3, 6),
+    }

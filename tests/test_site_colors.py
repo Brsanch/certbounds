@@ -366,14 +366,14 @@ def test_built_open_sides_keep_their_displayed_kind(grids, site_dataset):
     assert parsed.cells["q4-n17-k0"]["data-trust-level"] == "L0"
     _assert_open_markup(source, page, "q4-n30-k3", "cell-gap cell-gap-5plus", "side-chk", "side-chk", [])
     source, page = grids[3]
-    # q3-n13-k3 now carries an L2 general LP Farkas upper 5 alongside its L2 lower 4; exercise
+    # Use the live 4–5 interval at q3-n14-k4 and exercise
     # checked lower / literature upper gap-1 markup on a synthetic slot override as well.
-    _assert_open_markup(source, page, "q3-n13-k3", "cell-gap cell-gap-1", "side-chk", "side-chk", [])
+    _assert_open_markup(source, page, "q3-n14-k4", "cell-gap cell-gap-1", "side-chk", "side-chk", [])
     dataset = site_dataset
-    orig = dataset.left_to_certify["q3-n13-k3"]
+    orig = dataset.left_to_certify["q3-n14-k4"]
     syn_slot = replace(orig, d_upper=BestBound(orig.d_upper.value, "literature", "original paper"))
-    syn_src = render_grid_page(replace(dataset, left_to_certify={**dataset.left_to_certify, "q3-n13-k3": syn_slot}), 3, base="../")
-    _assert_open_markup(syn_src, _GridMarkup(syn_src), "q3-n13-k3", "cell-gap cell-gap-1", "side-chk", "side-lit", ["lit"])
+    syn_src = render_grid_page(replace(dataset, left_to_certify={**dataset.left_to_certify, "q3-n14-k4": syn_slot}), 3, base="../")
+    _assert_open_markup(syn_src, _GridMarkup(syn_src), "q3-n14-k4", "cell-gap cell-gap-1", "side-chk", "side-lit", ["lit"])
 
 
 def test_rendered_computed_upper_is_neutral_next_to_checked_lower(site_dataset):
