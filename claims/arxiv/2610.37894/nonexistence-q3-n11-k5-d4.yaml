@@ -1,0 +1,31 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2610.37894#nonexistence-q3-n11-k5-d4
+source:
+  arxiv: '2610.37894'
+  title: Twisted Fourier Analysis of Quantum Weight Enumerators
+  authors:
+  - Ching-Yi Lai
+  year: 2026
+  accessed: '2026-12-11'
+  locator: Section VI-D, qutrit quantum MDS codes, weight-9 reference
+statement:
+  kind: nonexistence_bound
+  linked_cells:
+  - q3-n11-k5
+  parameters:
+    q: 3
+    n: 11
+    k: 5
+    d_upper: 3
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The paper excludes [[11, 5, 4]]_3 stabilizer codes. This literature claim has no independent
+      certificate in the registry.
+  summary: Upper bound d <= 3 for [[11, 5]]_3 stabilizer codes.
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

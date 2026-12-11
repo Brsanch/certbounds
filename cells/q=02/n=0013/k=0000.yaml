@@ -74,25 +74,23 @@ certified:
         role: system
     verified_at: '2026-12-07T00:00:00Z'
   d_upper:
-    value: 6
+    value: 5
     trust_level: L2
-    verification_id: sha256:40d9a7edf8f5561a8aac611c64e96bba9f62949e74b5d57d58ac8e787fa89a84
+    verification_id: sha256:38350b879affe5da79724e368f4841c23d7fa4b05906f5e81fa89405f47e0f5d
     scope:
-      code_family: general_quantum
+      code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
-        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of pure ((n=13, K=1, d>=7))_2 quantum codes
-        (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper =
-        6.
+      proves: Exact Farkas contradictions in every binary stabilizer case exclude [[13, 0, d]]_2 with
+        d >= 6.
     certificate:
       certificate_kind: lp_farkas_exact
-      artifact_id: sha256:40d9a7edf8f5561a8aac611c64e96bba9f62949e74b5d57d58ac8e787fa89a84
+      artifact_id: sha256:38350b879affe5da79724e368f4841c23d7fa4b05906f5e81fa89405f47e0f5d
     credits:
       verification:
-      - name: CertBounds lp_farkas_exact checker
-        role: system
-    verified_at: '2026-12-06T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-11T21:09:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-04T23:00:00Z'
@@ -163,4 +161,26 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-11T21:09:00Z'
+  bound:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:40d9a7edf8f5561a8aac611c64e96bba9f62949e74b5d57d58ac8e787fa89a84
+    scope:
+      code_family: general_quantum
+      distance_mode: pure
+      assumptions: []
+      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
+        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of pure ((n=13, K=1, d>=7))_2 quantum codes
+        (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper =
+        6.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:40d9a7edf8f5561a8aac611c64e96bba9f62949e74b5d57d58ac8e787fa89a84
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
 disputes: []

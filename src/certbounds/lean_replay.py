@@ -270,7 +270,7 @@ def recorded_lower_chain_step(cell: Mapping[str, Any]) -> tuple[str, ...] | None
     if isinstance(active, Mapping):
         cert = active.get("certificate") or {}
         kind = cert.get("certificate_kind")
-        if kind == "stabilizer_and_lrat":
+        if kind in {"stabilizer_and_lrat", "stabilizer_cut_rank"}:
             return None
         if kind == "propagation_step":
             p = cert.get("propagation") or {}
@@ -282,7 +282,7 @@ def recorded_lower_chain_step(cell: Mapping[str, Any]) -> tuple[str, ...] | None
         kind = cert.get("certificate_kind")
         if kind == "lean_theorem":
             continue
-        if kind == "stabilizer_and_lrat":
+        if kind in {"stabilizer_and_lrat", "stabilizer_cut_rank"}:
             return None
         if kind == "propagation_step":
             p = cert.get("propagation") or {}

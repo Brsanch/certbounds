@@ -757,14 +757,14 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_l3_lower
     assert not any(cells[cid]["parameters"]["k"] >= cells[cid]["parameters"]["n"] - 1
                    and cells[cid]["parameters"]["n"] > 1 for cid in q2_l3_lower)
-    # q = 3: all 495 cells are active L3 nodes (123 Lean seeds + 372 derived in ReplayQ3).
+    # q = 3: 59 of the 495 Lean bounds are now in history after stronger L2 results.
     q3_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q3-")}
-    assert len(q3_l3_lower) == 495
+    assert len(q3_l3_lower) == 436
     assert {"q3-n2-k0", "q3-n6-k0", "q3-n11-k2", "q3-n15-k0", "q3-n15-k3"} <= q3_l3_lower
-    # q = 4: 54 active L3 nodes remain at optimal distance (the 16 suboptimal replay nodes moved to history,
+    # q = 4: 47 active L3 nodes remain (superseded replay nodes moved to history,
     # including q4-n9-k3 superseded by L2 [[9, 3, 4]]_4).
     q4_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q4-")}
-    assert len(q4_l3_lower) == 54
+    assert len(q4_l3_lower) == 47
     assert {"q4-n2-k0", "q4-n3-k0", "q4-n3-k1", "q4-n4-k0", "q4-n9-k1", "q4-n11-k2", "q4-n11-k3"} <= q4_l3_lower
     for claim_id, claim in claims.items():
         assert claim["highest_trust_level"] in {"L0", "L1", "L2", "L3"}, f"{claim_id} unexpected trust level"
@@ -1032,7 +1032,7 @@ def _certified(cell_id: str) -> dict:
 
 
 def test_q4_k1_row_and_small_k0_values_are_pinned() -> None:
-    """The q = 4 k = 1 row carries [[13, 1, 6]]_4 forward; the k = 0 puncturings and the small
+    """The q = 4 k = 1 row reaches 7 by shortening [[16, 0, 8]]_4; the k = 0 puncturings and the small
     Lean-seeded rows are pinned by value and trust (the seeds [[13, 1, 6]]_4 and [[14, 0, 7]]_4 are
     L2 stabilizer + LRAT certificates, so their descendants stay L2)."""
     seed = _certified("q4-n13-k1")["d_lower"]
@@ -1040,7 +1040,7 @@ def test_q4_k1_row_and_small_k0_values_are_pinned() -> None:
     for n in range(14, 31):
         low = _certified(f"q4-n{n}-k1")["d_lower"]
         assert (low["value"], low["trust_level"], low["certificate"]["certificate_kind"]) == (
-            6, "L2", "propagation_step"), n
+            6 if n == 14 else 7, "L2", "propagation_step"), n
     low13 = _certified("q4-n13-k0")["d_lower"]
     assert (low13["value"], low13["trust_level"], low13["scope"]["distance_mode"]) == (6, "L2", "pure")
     assert low13["certificate"]["propagation"]["rule"] == "puncturing"

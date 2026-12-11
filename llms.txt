@@ -23,8 +23,8 @@
 1. Check open PRs before running heavy search: `gh pr list --state open --search "q<q>-n<n>-k<k>"`
 2. Code witness vs. cell bound:
    - A commuting logical operator L outside S of weight w (`stabilizer_and_logical_cap`) proves d(C) <= w for THAT specific code only (outcome `upper_bound_verified` or `upper_capped`, never `confirmed`). Never submit it as `certified.d_upper` on a grid cell.
-   - Raising `certified.d_lower` requires explicit commuting generators + `stabilizer_and_lrat` (checked by cake_lpr against CI-generated DIMACS CNF) or `lean_theorem` / `propagation_step` (`direction: "lower"`).
-   - Lowering `certified.d_upper` requires universal nonexistence across `scope.code_family` (`class_nonexistence_lrat`; `lp_farkas_exact`, an exact integer Farkas dual against MacWilliams plus shadow-inequality rows that CI regenerates, valid for the code family it states; `lean_theorem`; `closed_form_bound`; or `propagation_step` with `direction: "upper"` and `distance_mode: "degenerate"`).
+   - Raise `certified.d_lower` via `stabilizer_and_lrat` (cake_lpr), pure L2 `stabilizer_cut_rank` (docs/design/cut_rank.md), `lean_theorem` or lower `propagation_step`.
+   - Universal `certified.d_upper` proofs must cover `scope.code_family`. Use `class_nonexistence_lrat`, `lp_farkas_exact` (binary_stabilizer_cases_v1 covers additive binary stabilizers only), `lean_theorem`, `closed_form_bound` or upper `propagation_step` with `distance_mode: "degenerate"`.
    - Other accepted certificate kinds, not used to lower a cell's `certified.d_upper`: `reproducible_run` (L1 pinned container rerun; not an official L2/L3 record).
 3. Scope honesty (`scope.code_family` & `scope.distance_mode`):
    - When k == 0 (stabilizer / graph / AME states), `distance_mode` MUST be `"pure"` (since N(S) = S); `graph_state` is valid only when k == 0.

@@ -177,7 +177,7 @@
             "certificate": {
               "required": ["certificate_kind"],
               "properties": {
-                "certificate_kind": { "enum": ["stabilizer_and_lrat", "propagation_step", "lean_theorem"] },
+                "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_cut_rank", "propagation_step", "lean_theorem"] },
                 "propagation": { "properties": { "direction": { "const": "lower" } } }
               }
             }

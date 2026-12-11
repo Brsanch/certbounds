@@ -52,27 +52,23 @@ claimed:
         not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 5
+    value: 8
     trust_level: L2
-    verification_id: prop:puncture-q2-n24-k0-to-q2-n23-k0
+    verification_id: sha256:a59757b127927c96437a8f254668b4ef431aebf07b9e235eb66c4ed331c54884
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Verified puncturing (lower) propagation from CI-certified premise cell q2-n24-k0 yields
-        pure fq_linear_stabilizer [[23, 0, >=5]]_2; checked by the CertBounds propagation validator (spec
-        4.1.2).
+      proves: Circulant graph witness for parameters in arXiv:0801.3773, Table 6. Full rank on every support
+        of size 7 excludes all nonzero normalizer words of weight below 8 for [[23, 0]]_2.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: puncturing
-        direction: lower
-        parent_cell_id: q2-n24-k0
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:a59757b127927c96437a8f254668b4ef431aebf07b9e235eb66c4ed331c54884
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-07T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-11T20:55:00Z'
   d_upper:
     value: 9
     trust_level: L2
@@ -165,4 +161,28 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-11T20:55:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:puncture-q2-n24-k0-to-q2-n23-k0
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Verified puncturing (lower) propagation from CI-certified premise cell q2-n24-k0 yields
+        pure fq_linear_stabilizer [[23, 0, >=5]]_2; checked by the CertBounds propagation validator (spec
+        4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: puncturing
+        direction: lower
+        parent_cell_id: q2-n24-k0
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
 disputes: []

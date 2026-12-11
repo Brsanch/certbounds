@@ -1,0 +1,47 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2610.37894#nonexistence-q2-n17-k6-d5
+source:
+  arxiv: '2610.37894'
+  title: Twisted Fourier Analysis of Quantum Weight Enumerators
+  authors:
+  - Ching-Yi Lai
+  year: 2026
+  accessed: '2026-12-11'
+  locator: Section VII-A1, Table III and Lemma 14
+statement:
+  kind: nonexistence_bound
+  linked_cells:
+  - q2-n17-k6
+  parameters:
+    q: 2
+    n: 17
+    k: 6
+    d_upper: 4
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The paper excludes [[17, 6, 5]]_2 stabilizer codes.
+  summary: Upper bound d <= 4 for [[17, 6]]_2 stabilizer codes.
+status: certified
+highest_trust_level: L2
+verifications:
+- outcome: confirmed
+  trust_level: L2
+  verification_id: sha256:33ef9f2b1b3ad07e9b4b7aa4721606e366159290fb52866621eb2862da2b32a8
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Exact Farkas contradictions in every binary stabilizer case exclude [[17, 6, d]]_2 with d
+      >= 5.
+  certificate:
+    certificate_kind: lp_farkas_exact
+    artifact_id: sha256:33ef9f2b1b3ad07e9b4b7aa4721606e366159290fb52866621eb2862da2b32a8
+  credits:
+    verification:
+    - name: Codex
+      role: agent
+  verified_at: '2026-12-11T21:17:00Z'
+disputes: []

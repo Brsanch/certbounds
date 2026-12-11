@@ -8,27 +8,26 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L2
-    verification_id: prop:lengthen-q4-n15-k2-to-q4-n16-k2
+    verification_id: prop:shorten-q4-n17-k1-to-q4-n16-k2
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n15-k2 yields
-        degenerate fq_linear_stabilizer [[16, 2, >=5]]_4; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Verified shortening (lower) propagation from CI-certified premise cell q4-n17-k1 yields degenerate
+        fq_linear_stabilizer [[16, 2, >=6]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
-        rule: lengthening
+        rule: shortening
         direction: lower
-        parent_cell_id: q4-n15-k2
+        parent_cell_id: q4-n17-k1
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-11T20:55:00Z'
   d_upper:
     value: 8
     trust_level: L3
@@ -47,5 +46,29 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-11T20:55:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:lengthen-q4-n15-k2-to-q4-n16-k2
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n15-k2 yields
+          degenerate fq_linear_stabilizer [[16, 2, >=5]]_4; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q4-n15-k2
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

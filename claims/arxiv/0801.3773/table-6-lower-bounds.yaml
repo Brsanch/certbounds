@@ -435,11 +435,269 @@ statement:
     distance_mode: pure
     assumptions: []
     proves: 'As stated in Table 6 of arXiv:0801.3773: codes with the listed d exist (d_lower) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Currently 27/40 linked
-      grid-slice bounds are discharged in cells/; the remaining 13 uncertified bound(s) remain L0 literature-cited.'
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked grid-slice
+      bound (40/40) is discharged by an assumption-free certified cell bound in cells/ (weakest trust
+      L2).'
   summary: 'Table 6: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3, q=4), 40 cell(s),
-    27/40 claimed bound(s) certified in cells/ (13 remaining at L0).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 40 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:2dc4747e6b714026f754d673d6ac656173bf100b3b5906e8b6df9c98ec794b2d
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: All 40 finite grid-slice lower bound(s) from arXiv:0801.3773 (table-6-lower-bounds) are matched
+      or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n2-k0
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n2_k0_d_lower
+    - cell_id: q3-n3-k0
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n3_k0_d_lower
+    - cell_id: q3-n4-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n4_k0_d_lower
+    - cell_id: q3-n5-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n5_k0_d_lower
+    - cell_id: q3-n6-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n6_k0_d_lower
+    - cell_id: q3-n7-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n7_k0_d_lower
+    - cell_id: q3-n8-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n8_k0_d_lower
+    - cell_id: q3-n9-k0
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n9_k0_d_lower
+    - cell_id: q3-n10-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n10_k0_d_lower
+    - cell_id: q3-n11-k0
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n11_k0_d_lower
+    - cell_id: q3-n12-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n12_k0_d_lower
+    - cell_id: q3-n13-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n13_k0_d_lower
+    - cell_id: q3-n14-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n14_k0_d_lower
+    - cell_id: q3-n15-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 7
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n15_k0_d_lower
+    - cell_id: q3-n16-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:890d154e370445ade9646fa40739408c2eff21699bf9bc9c53cccf6be6a0d5a9
+    - cell_id: q3-n17-k0
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:puncture-q3-n18-k0-to-q3-n17-k0
+    - cell_id: q3-n18-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:ce9e1e738400fdae68143b232edf6a34f2a9d755990ea123eeb79b85a5fb53c0
+    - cell_id: q3-n19-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:6adb6451c800a4063a75f5e9cf03171fa90897ff94a660fa158ce5f70399d899
+    - cell_id: q3-n20-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:51129291622d3fd03a680635b6b20a13fddd7bd0f233335f84777e6a8a6bcd43
+    - cell_id: q3-n21-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: prop:puncture-q3-n22-k0-to-q3-n21-k0
+    - cell_id: q3-n22-k0
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:02dd2c21a4993e2549bb5b20ed24b1ac9dccd9562c11d95043ab947be4ee25b4
+    - cell_id: q3-n23-k0
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:959e381f7d1673213949e73b8922f6d42c1f273a91f889fd5a5e39d7a1ae1f25
+    - cell_id: q3-n24-k0
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:5c0393bb22b733c5287b9151701efd6391cebc477f479fba8548fe78e7fe55d3
+    - cell_id: q4-n2-k0
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q4_n2_k0_hermitian
+    - cell_id: q4-n3-k0
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.LinearReplay.q4_n3_k0_f4_linear
+    - cell_id: q4-n4-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q4_n4_k0_hermitian
+    - cell_id: q4-n5-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q4-n6-k0-to-q4-n5-k0
+    - cell_id: q4-n6-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:720540b34f7baff9eae9887cdd775eca507c4f7505adc8465321e6876fd2ea44
+    - cell_id: q4-n7-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:712abd28a171295f372be7192a4f6d6cdad3a04ca9879547cd704ce00c9885f3
+    - cell_id: q4-n8-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.LinearReplay.q4_n8_k0_f4_linear
+    - cell_id: q4-n9-k0
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.LinearReplay.q4_n9_k0_f4_linear
+    - cell_id: q4-n10-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:7ce5e88707ce61c8f2d0de13025f60355aee5fa4e3b377e775d7e61a3247388e
+    - cell_id: q4-n11-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:4e6f645072cbaab43b73fc9ffec7ec7ee4e8d8b6d38ff3b252dedaf9e6d899b6
+    - cell_id: q4-n12-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:0eec138e3f144d01556f08126e8cb891680ecee064e10c9680493aee32ded5e1
+    - cell_id: q4-n13-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:puncture-q4-n14-k0-to-q4-n13-k0
+    - cell_id: q4-n14-k0
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:e2f9f05038160b3a82753f5799eedae2eb65e84c2c3f9afd2d337f709f2cc252
+    - cell_id: q4-n15-k0
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:puncture-q4-n16-k0-to-q4-n15-k0
+    - cell_id: q4-n16-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:988f96a5d31365b8fa4fc3d9b58141787f1dff1b38564eaf88c674c525810206
+    - cell_id: q4-n17-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:4fd2eac7da069e252c90931ec6d7c0e9feaea9e36623cfce5d923c6e27ace2c5
+    - cell_id: q4-n18-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:9ec410d4e460a6b838ff8c0a7e0d339ae710daa59228c477c7e65bf9c2151981
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-11T21:20:00Z'
 disputes: []

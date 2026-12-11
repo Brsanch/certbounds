@@ -4641,12 +4641,2801 @@ statement:
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Table III of arXiv:quant-ph/9608006: codes with the listed d exist (d_lower)
-      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Currently
-      420/462 linked grid-slice bounds are discharged in cells/; the remaining 42 uncertified bound(s)
-      remain L0 literature-cited.'
+      for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked
+      grid-slice bound (462/462) is discharged by an assumption-free certified cell bound in cells/ (weakest
+      trust L2).'
   summary: 'Table III: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 462 cell(s),
-    420/462 claimed bound(s) certified in cells/ (42 remaining at L0).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 462 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:ec14efe4b01819218235474e2633a3706781fd047da58f3463a8310b450c47f6
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 462 finite grid-slice lower bound(s) from arXiv:quant-ph/9608006 (table-iii-lower-bounds)
+      are matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n3-k0
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:aa0cadf3740b0d182386dcb6ac419c845f5ace045da9b6390efd83a27c69943c
+    - cell_id: q2-n3-k1
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:ddbf3c16b7f2876951ba981c349a4b01573602842e19e6c46aab273b4cc9aac1
+    - cell_id: q2-n3-k2
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:1fe588353e1be2438e73adcb043f6df934b394489b9a28811426d1f3b77cfc09
+    - cell_id: q2-n3-k3
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:f07c820783210b5fe6b4cd60cda8e0565caca13142a7f6856e16293828036087
+    - cell_id: q2-n4-k0
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n4_k0_d_lower
+    - cell_id: q2-n4-k1
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n4_k1_d_lower
+    - cell_id: q2-n4-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n4_k2_d_lower
+    - cell_id: q2-n4-k3
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:be37ee3c9e5cb7c7648a833367b6549d1c4da8d938f318bd2f222c0f0f1aa6e0
+    - cell_id: q2-n4-k4
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:db1a5be552b39b5e23f09585ddc0513129f457de5d2e9226a5d9651cf7345ec7
+    - cell_id: q2-n5-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n5_k0_d_lower
+    - cell_id: q2-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n5_k1_d_lower
+    - cell_id: q2-n5-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n5_k2_d_lower
+    - cell_id: q2-n5-k3
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:900de0e8b35324746aa905b2a27274ec16d4a09a0cb9ebfd2488746feab565eb
+    - cell_id: q2-n5-k4
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:048051040f301103aadd6668584068c8b858de63ab1201fc6cfada36f70b9094
+    - cell_id: q2-n5-k5
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:a5cc94e9cf6036a2cf75d1a7653ff538a62ccff16c3f0ffac48ddcc943ba39b9
+    - cell_id: q2-n6-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n6_k0_d_lower
+    - cell_id: q2-n6-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n6_k1_d_lower
+    - cell_id: q2-n6-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n6_k2_d_lower
+    - cell_id: q2-n6-k3
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n6-k4-to-q2-n6-k3
+    - cell_id: q2-n6-k4
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:c8f66d7d7efb25b21f72cfb45318eb208458d1fd4cb7699416abdd50ab53e29f
+    - cell_id: q2-n6-k5
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:6ce9ee7fab37c3c007855225ae18f0b2978bb0ab71a7898a51bfa84740f35f80
+    - cell_id: q2-n6-k6
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:ab50156102e7c7097ac3f224ea80270e77bcb2ba69880641df47aa8a51806861
+    - cell_id: q2-n7-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n7_k0_d_lower
+    - cell_id: q2-n7-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n7_k1_d_lower
+    - cell_id: q2-n7-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n7_k2_d_lower
+    - cell_id: q2-n7-k3
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n7_k3_d_lower
+    - cell_id: q2-n7-k4
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n7_k4_d_lower
+    - cell_id: q2-n7-k5
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:f90a8bb358afc6790c06463fa3f45d509a94f472fd0735b17a8bdb9d29cfa341
+    - cell_id: q2-n7-k6
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:6fbf308b9a9c16ce87d3121096da6fc5ec2ace0ddfe1308d2f9dab9663bec5c0
+    - cell_id: q2-n7-k7
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:be3069b2ac07791211fd0d9600ae2bb5415f8e7830ccee61cb5ac389acb06139
+    - cell_id: q2-n8-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:68bbea70b64c81b982803854792b4f644a851946b914896421851224ad401c67
+    - cell_id: q2-n8-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n8_k1_d_lower
+    - cell_id: q2-n8-k2
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n8_k2_d_lower
+    - cell_id: q2-n8-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n8_k3_d_lower
+    - cell_id: q2-n8-k4
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n8_k4_d_lower
+    - cell_id: q2-n8-k5
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n8-k6-to-q2-n8-k5
+    - cell_id: q2-n8-k6
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:525ac2bef726064b2e04760d644ad5d21a6f28d4d16a8ec1ed846eaca9d19626
+    - cell_id: q2-n8-k7
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:c70d93986e667a0d8e2cb8e37a3dc25444eb43ff5183e20ea22ae23ec3fd6533
+    - cell_id: q2-n8-k8
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:abcb86f424a8389e40722748e068a5ecc661f06d71116edeb559e7ccd12d0208
+    - cell_id: q2-n9-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:c641db6c342584792c87d1f4aa993ce208bc892ba0195c1e7b059e0d0de2dc3c
+    - cell_id: q2-n9-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n9_k1_d_lower
+    - cell_id: q2-n9-k2
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n9_k2_d_lower
+    - cell_id: q2-n9-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n9_k3_d_lower
+    - cell_id: q2-n9-k4
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n9_k4_d_lower
+    - cell_id: q2-n9-k5
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n10-k4-to-q2-n9-k5
+    - cell_id: q2-n9-k6
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n8-k6-to-q2-n9-k6
+    - cell_id: q2-n9-k7
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:7d90fd59659a48417196c328615a989f45a31f6f1c9041ca36c273c0253b99e2
+    - cell_id: q2-n9-k8
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:0294ae64772324e13ef6a4ffcf5f5fdcaf09d27289c6abf7701f88c5b74eb221
+    - cell_id: q2-n9-k9
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:97cd2212c5f5d64ad37c639a527277d9cefd210e003c79f5f8e8e555ae3caab7
+    - cell_id: q2-n10-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n11-k0-to-q2-n10-k0
+    - cell_id: q2-n10-k1
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n11-k1-to-q2-n10-k1
+    - cell_id: q2-n10-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n11-k1-to-q2-n10-k2
+    - cell_id: q2-n10-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n10_k3_d_lower
+    - cell_id: q2-n10-k4
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:48a07297746f7ab6bba41349141e3226e6843d9f5ebd154ef16a3ff17ca67534
+    - cell_id: q2-n10-k5
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n11-k5-to-q2-n10-k5
+    - cell_id: q2-n10-k6
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n10-k7-to-q2-n10-k6
+    - cell_id: q2-n10-k7
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n10-k8-to-q2-n10-k7
+    - cell_id: q2-n10-k8
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:84fcaef4608d0886c60da62548c5b6953b52683f86c985ad7b3cf08bf03d7950
+    - cell_id: q2-n10-k9
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:16c2904b2aaf04900402ee5d873a2159e26a9322f5bd2f84716d2ce17951c3c9
+    - cell_id: q2-n10-k10
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:e4e9e99b932fba5043d9b1f304fc9e50e047eda2266460cd1fb5e3cef0461e67
+    - cell_id: q2-n11-k0
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n12-k0-to-q2-n11-k0
+    - cell_id: q2-n11-k1
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n12-k0-to-q2-n11-k1
+    - cell_id: q2-n11-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n10-k2-to-q2-n11-k2
+    - cell_id: q2-n11-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n11_k3_d_lower
+    - cell_id: q2-n11-k4
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n12-k4-to-q2-n11-k4
+    - cell_id: q2-n11-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:441038874d503207c0464dcd50ebf2ba8db46936b8a1ee000f5c1a57d083d146
+    - cell_id: q2-n11-k6
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n11_k6_d_lower
+    - cell_id: q2-n11-k7
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n12-k6-to-q2-n11-k7
+    - cell_id: q2-n11-k8
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n10-k8-to-q2-n11-k8
+    - cell_id: q2-n11-k9
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:234ef8790d3f8b0d803a22402b8f8246a624c72e21d07c5c354017a841edbeeb
+    - cell_id: q2-n11-k10
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:e1a5db1790ace6ece523fbf48bcfe2aadbad1e8d336fe941d720e40306107a41
+    - cell_id: q2-n11-k11
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:36fe0f1fbf6e225d2a6be8ee44cd7f2db971797698ec1d57c3d6902a9102e258
+    - cell_id: q2-n12-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:17eb5b6acdbae5a8513ca6e01fa8b1c7e02c11112dd60b45a66e812941c7ee2d
+    - cell_id: q2-n12-k1
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n11-k1-to-q2-n12-k1
+    - cell_id: q2-n12-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n12-k3-to-q2-n12-k2
+    - cell_id: q2-n12-k3
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n12-k4-to-q2-n12-k3
+    - cell_id: q2-n12-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9a749e5dbc11a2607a941811a598ba5ad1c3d6b94263bb5f4bec71f6c6ac05a2
+    - cell_id: q2-n12-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n12-k6-to-q2-n12-k5
+    - cell_id: q2-n12-k6
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:875f8ca667b66ea2f02d43eabf87bb84bab95a9f7c841beb61906b402ca98f2d
+    - cell_id: q2-n12-k7
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n13-k7-to-q2-n12-k7
+    - cell_id: q2-n12-k8
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n12-k9-to-q2-n12-k8
+    - cell_id: q2-n12-k9
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n12-k10-to-q2-n12-k9
+    - cell_id: q2-n12-k10
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:174f19b19b9bfcc2a333856114f3ebd697b8ff707eea69bb373bd4d6db3732d4
+    - cell_id: q2-n12-k11
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:4d170e4a290ef180032efedc62ab0fdce4667851d643a3376dcb603df817a0e0
+    - cell_id: q2-n12-k12
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:c985f47c624e26c776ecc51b88af0820836684b6177c5d1e4283b80a954e1726
+    - cell_id: q2-n13-k0
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n14-k0-to-q2-n13-k0
+    - cell_id: q2-n13-k1
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n14-k0-to-q2-n13-k1
+    - cell_id: q2-n13-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n14-k1-to-q2-n13-k2
+    - cell_id: q2-n13-k3
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n12-k3-to-q2-n13-k3
+    - cell_id: q2-n13-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n12-k4-to-q2-n13-k4
+    - cell_id: q2-n13-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n14-k5-to-q2-n13-k5
+    - cell_id: q2-n13-k6
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n14-k6-to-q2-n13-k6
+    - cell_id: q2-n13-k7
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:afc30963358078fccce1ae87c8a6c5d9e3dde349cb4fac3604a84b4011ded69e
+    - cell_id: q2-n13-k8
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n14-k8-to-q2-n13-k8
+    - cell_id: q2-n13-k9
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n14-k8-to-q2-n13-k9
+    - cell_id: q2-n13-k10
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n12-k10-to-q2-n13-k10
+    - cell_id: q2-n13-k11
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:4cda60abc5ce265df0ca44625c7adceb3fc0da24f18f20f38f3a1a96ca95feb8
+    - cell_id: q2-n13-k12
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:19ef6f4754277f09efa53917e32f2c0ec626fbf13b9740f2a61707c68b3af0a4
+    - cell_id: q2-n13-k13
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:0e9f8742b931f7ee3b77c7b60c8306eee86a73c2f6cd6f3333b0c69aabcac726
+    - cell_id: q2-n14-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:74419f70dc5ddeae1f87aac7efa78beba595422b32e5e89ca929472a59cf5f7c
+    - cell_id: q2-n14-k1
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n15-k0-to-q2-n14-k1
+    - cell_id: q2-n14-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n15-k2-to-q2-n14-k2
+    - cell_id: q2-n14-k3
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n15-k3-to-q2-n14-k3
+    - cell_id: q2-n14-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n14-k5-to-q2-n14-k4
+    - cell_id: q2-n14-k5
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n14-k6-to-q2-n14-k5
+    - cell_id: q2-n14-k6
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:c76916b9358eee560a5cd4c9c20a5b47d385dd3fd79452b8590cfeaba832e9cb
+    - cell_id: q2-n14-k7
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n14-k8-to-q2-n14-k7
+    - cell_id: q2-n14-k8
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:c7958d2850ca6b6c3165c992e10d9c6d52f38d492328afab96a719ef674da617
+    - cell_id: q2-n14-k9
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n15-k9-to-q2-n14-k9
+    - cell_id: q2-n14-k10
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n14-k11-to-q2-n14-k10
+    - cell_id: q2-n14-k11
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n14-k12-to-q2-n14-k11
+    - cell_id: q2-n14-k12
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:f7704215e3c6b267dd221ac7d09d49fe1bf6e7de1edd759d35f52c360673dc2f
+    - cell_id: q2-n14-k13
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:3a17e7abc024b1da8207ae391c129602e81b3be0fe6c2ebcbcf51d0d860e4f51
+    - cell_id: q2-n14-k14
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:41d96f829c48764c96353234d3a5acd339df55b816be88ba1a79a22f04565fb3
+    - cell_id: q2-n15-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:c8df55cea23475ef9e57f361f982282f3b39eca34358e45dd4f390e33af4cbe7
+    - cell_id: q2-n15-k1
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n16-k1-to-q2-n15-k1
+    - cell_id: q2-n15-k2
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n16-k2-to-q2-n15-k2
+    - cell_id: q2-n15-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n16-k2-to-q2-n15-k3
+    - cell_id: q2-n15-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n15-k5-to-q2-n15-k4
+    - cell_id: q2-n15-k5
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:050d4526f06dc55548f6b81cf074890ca2ba9c5ffd820c738d38e50b86949253
+    - cell_id: q2-n15-k6
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n14-k6-to-q2-n15-k6
+    - cell_id: q2-n15-k7
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n15-k8-to-q2-n15-k7
+    - cell_id: q2-n15-k8
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n15-k9-to-q2-n15-k8
+    - cell_id: q2-n15-k9
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:294ae12083612531942f6728d409f716511301629d46d08bd4eca8c3f1bc669a
+    - cell_id: q2-n15-k10
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n16-k10-to-q2-n15-k10
+    - cell_id: q2-n15-k11
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n16-k10-to-q2-n15-k11
+    - cell_id: q2-n15-k12
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n14-k12-to-q2-n15-k12
+    - cell_id: q2-n15-k13
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:b62018d74e843fa63c54324c8eeb53a9b9c5262f79451af2896b0a52807aaf25
+    - cell_id: q2-n15-k14
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:1434bfa8ece51f83e0106ea156c566a8515f41afe05583bff50d0ccae2f14d40
+    - cell_id: q2-n15-k15
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:0413e78a5faa9bfa5c2b123fef9736796c965ad339b94ae4d108d2fc6982a416
+    - cell_id: q2-n16-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n17-k0-to-q2-n16-k0
+    - cell_id: q2-n16-k1
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n17-k1-to-q2-n16-k1
+    - cell_id: q2-n16-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n17-k1-to-q2-n16-k2
+    - cell_id: q2-n16-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n15-k3-to-q2-n16-k3
+    - cell_id: q2-n16-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n17-k3-to-q2-n16-k4
+    - cell_id: q2-n16-k5
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n15-k5-to-q2-n16-k5
+    - cell_id: q2-n16-k6
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n15-k6-to-q2-n16-k6
+    - cell_id: q2-n16-k7
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n17-k7-to-q2-n16-k7
+    - cell_id: q2-n16-k8
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n17-k8-to-q2-n16-k8
+    - cell_id: q2-n16-k9
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n17-k9-to-q2-n16-k9
+    - cell_id: q2-n16-k10
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ea6b269e27150ff7c9c02921a5a1632981bb5e6682227f3d6a1234a2a32578c6
+    - cell_id: q2-n16-k11
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n17-k11-to-q2-n16-k11
+    - cell_id: q2-n16-k12
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n16-k13-to-q2-n16-k12
+    - cell_id: q2-n16-k13
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n16-k14-to-q2-n16-k13
+    - cell_id: q2-n16-k14
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:7365e679fa97fc5130b905819bcd551e29a79b75f6c01e06904c40cf91f398cb
+    - cell_id: q2-n16-k15
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:c72d3749166f2b1d7e14167f15aa27a159fd549883bb8356125f52705270a793
+    - cell_id: q2-n16-k16
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:f46fc6f6af0c988fb1e9a25068ccc1fafde1e74c4634d53ced46f0382110fc99
+    - cell_id: q2-n17-k0
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n18-k0-to-q2-n17-k0
+    - cell_id: q2-n17-k1
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n18-k0-to-q2-n17-k1
+    - cell_id: q2-n17-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n16-k2-to-q2-n17-k2
+    - cell_id: q2-n17-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n18-k2-to-q2-n17-k3
+    - cell_id: q2-n17-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n18-k4-to-q2-n17-k4
+    - cell_id: q2-n17-k5
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n18-k5-to-q2-n17-k5
+    - cell_id: q2-n17-k6
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n18-k6-to-q2-n17-k6
+    - cell_id: q2-n17-k7
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n17-k8-to-q2-n17-k7
+    - cell_id: q2-n17-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n17-k9-to-q2-n17-k8
+    - cell_id: q2-n17-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:47f41f76926ecd9d1504b98b83e40e41c9550d31a470b6f2320cfae7ae841f09
+    - cell_id: q2-n17-k10
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n17-k11-to-q2-n17-k10
+    - cell_id: q2-n17-k11
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:3bc51c3e29abc09802e916d246a25acee5838dae8c595be7fc1672f49feddded
+    - cell_id: q2-n17-k12
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n18-k11-to-q2-n17-k12
+    - cell_id: q2-n17-k13
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n16-k13-to-q2-n17-k13
+    - cell_id: q2-n17-k14
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n16-k14-to-q2-n17-k14
+    - cell_id: q2-n17-k15
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:017fb879d93c4a3fc3c97675cc47a13aa934136d822c01fc1c4546068de508d7
+    - cell_id: q2-n17-k16
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:76c2abb8e7df50e6a9395bac2755ee7ef4b117429e994f85080ea5d58d08ade1
+    - cell_id: q2-n17-k17
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:7a7fecce2efeff7ba2f75d287cbd415677298b83b45f70683be310e0d4a18876
+    - cell_id: q2-n18-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:ef16349d424238d6ceb34b67987a4418dad6b23c34aa967b0a45723baedbdd3b
+    - cell_id: q2-n18-k1
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n17-k1-to-q2-n18-k1
+    - cell_id: q2-n18-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n19-k1-to-q2-n18-k2
+    - cell_id: q2-n18-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n18-k4-to-q2-n18-k3
+    - cell_id: q2-n18-k4
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n18-k5-to-q2-n18-k4
+    - cell_id: q2-n18-k5
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n18-k6-to-q2-n18-k5
+    - cell_id: q2-n18-k6
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:a4523a607837aefd091b3ddb0b9c41cc92d17a633a077ef6957f41a6f8942f3e
+    - cell_id: q2-n18-k7
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n17-k7-to-q2-n18-k7
+    - cell_id: q2-n18-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n17-k8-to-q2-n18-k8
+    - cell_id: q2-n18-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n17-k9-to-q2-n18-k9
+    - cell_id: q2-n18-k10
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n18-k11-to-q2-n18-k10
+    - cell_id: q2-n18-k11
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:5c3d7190e0e377d069da6f0331b067780d0a34e6e1d36b6616c5d67abd697ce3
+    - cell_id: q2-n18-k12
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n19-k12-to-q2-n18-k12
+    - cell_id: q2-n18-k13
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n18-k14-to-q2-n18-k13
+    - cell_id: q2-n18-k14
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n18-k15-to-q2-n18-k14
+    - cell_id: q2-n18-k15
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n18-k16-to-q2-n18-k15
+    - cell_id: q2-n18-k16
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:cf4d84943d58ee1ed8a5ebf54b2c6f804d2404a105d4e5a9f66b7ef32bae3040
+    - cell_id: q2-n18-k17
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:b5d9eb926ec77c68a92b3fb58a68a785511ad401e145a76fdcb0a8ddddb13752
+    - cell_id: q2-n18-k18
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:4fd833ffe45057b462747716b7fe68876922f09bd974fd806cde3eda4c09e5ce
+    - cell_id: q2-n19-k0
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n20-k0-to-q2-n19-k0
+    - cell_id: q2-n19-k1
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n20-k0-to-q2-n19-k1
+    - cell_id: q2-n19-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k2-to-q2-n19-k2
+    - cell_id: q2-n19-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k3-to-q2-n19-k3
+    - cell_id: q2-n19-k4
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k4-to-q2-n19-k4
+    - cell_id: q2-n19-k5
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k5-to-q2-n19-k5
+    - cell_id: q2-n19-k6
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k6-to-q2-n19-k6
+    - cell_id: q2-n19-k7
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k7-to-q2-n19-k7
+    - cell_id: q2-n19-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k8-to-q2-n19-k8
+    - cell_id: q2-n19-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k9-to-q2-n19-k9
+    - cell_id: q2-n19-k10
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n20-k10-to-q2-n19-k10
+    - cell_id: q2-n19-k11
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n19-k12-to-q2-n19-k11
+    - cell_id: q2-n19-k12
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:9c951ff586558e9036506edc04f5a5482c347d986f4a7b730c41685169fec74c
+    - cell_id: q2-n19-k13
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n20-k13-to-q2-n19-k13
+    - cell_id: q2-n19-k14
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n20-k13-to-q2-n19-k14
+    - cell_id: q2-n19-k15
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k15-to-q2-n19-k15
+    - cell_id: q2-n19-k16
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k16-to-q2-n19-k16
+    - cell_id: q2-n19-k17
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:d4f4ba0fa151d8bbd08b445568d37d0e22fb048cb5c901f08441f734b955d22c
+    - cell_id: q2-n19-k18
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:6caad56872d8361f974ab15331f60debcbb09c91895eeeb93d91089ee1881830
+    - cell_id: q2-n19-k19
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:9ac68072d3b4272b6b8ecf0757c7e2862ad1f4b97d9290d8915be338ea4efbeb
+    - cell_id: q2-n20-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:e09853095be233168beae3353801967a269690888fefc09f48a2fb2ff69270fd
+    - cell_id: q2-n20-k1
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n19-k1-to-q2-n20-k1
+    - cell_id: q2-n20-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n19-k2-to-q2-n20-k2
+    - cell_id: q2-n20-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n19-k3-to-q2-n20-k3
+    - cell_id: q2-n20-k4
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n19-k4-to-q2-n20-k4
+    - cell_id: q2-n20-k5
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n19-k5-to-q2-n20-k5
+    - cell_id: q2-n20-k6
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n19-k6-to-q2-n20-k6
+    - cell_id: q2-n20-k7
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n20-k8-to-q2-n20-k7
+    - cell_id: q2-n20-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n20-k9-to-q2-n20-k8
+    - cell_id: q2-n20-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n20-k10-to-q2-n20-k9
+    - cell_id: q2-n20-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:2e8e8e38fda500ac001155a7d6be009f8143f2ec2b17e0735d8de3bcd59a130f
+    - cell_id: q2-n20-k11
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n21-k11-to-q2-n20-k11
+    - cell_id: q2-n20-k12
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n20-k13-to-q2-n20-k12
+    - cell_id: q2-n20-k13
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0095f1b093dd53df8ef0221336ff34fc1e34069aa3add57e8e679b96e4f90975
+    - cell_id: q2-n20-k14
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n21-k14-to-q2-n20-k14
+    - cell_id: q2-n20-k15
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n21-k15-to-q2-n20-k15
+    - cell_id: q2-n20-k16
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n20-k17-to-q2-n20-k16
+    - cell_id: q2-n20-k17
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n20-k18-to-q2-n20-k17
+    - cell_id: q2-n20-k18
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:4fe9918c947ac577ef8371956f951147b925e5bc39e79ce83ee184436ea9a1a5
+    - cell_id: q2-n20-k19
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:e8c039f6a273dcd1db4b7d02d61eb071b5ee56653cad401e3e2efe2e6210707d
+    - cell_id: q2-n20-k20
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:88a5e1b985769d67f10effcf6876b35bb71f54b81319db0939bb3ba26066af7f
+    - cell_id: q2-n21-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:546eb3a207b01b6b44e4487b617a2ff11f7259fd6821f52e0fee52d26e2808d3
+    - cell_id: q2-n21-k1
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n20-k1-to-q2-n21-k1
+    - cell_id: q2-n21-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n20-k2-to-q2-n21-k2
+    - cell_id: q2-n21-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n20-k3-to-q2-n21-k3
+    - cell_id: q2-n21-k4
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n20-k4-to-q2-n21-k4
+    - cell_id: q2-n21-k5
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n20-k5-to-q2-n21-k5
+    - cell_id: q2-n21-k6
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n20-k6-to-q2-n21-k6
+    - cell_id: q2-n21-k7
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n21-k8-to-q2-n21-k7
+    - cell_id: q2-n21-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n21-k9-to-q2-n21-k8
+    - cell_id: q2-n21-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n21-k10-to-q2-n21-k9
+    - cell_id: q2-n21-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n21-k11-to-q2-n21-k10
+    - cell_id: q2-n21-k11
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:b209b4e5772ddd8826fdfd3bf89239a5d242750233bcffdcbbe05f85f0c136ab
+    - cell_id: q2-n21-k12
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n22-k12-to-q2-n21-k12
+    - cell_id: q2-n21-k13
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n21-k14-to-q2-n21-k13
+    - cell_id: q2-n21-k14
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n21-k15-to-q2-n21-k14
+    - cell_id: q2-n21-k15
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:772b2c759b71adda78a405bfc93a6390496027b4a451f8476a23af860d027ab0
+    - cell_id: q2-n21-k16
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n22-k15-to-q2-n21-k16
+    - cell_id: q2-n21-k17
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n20-k17-to-q2-n21-k17
+    - cell_id: q2-n21-k18
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n20-k18-to-q2-n21-k18
+    - cell_id: q2-n21-k19
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:848691c414d72c8b75f40f2f06a414711558495b915839227e532056c4868240
+    - cell_id: q2-n21-k20
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:47d07638ed96dbb7c512114f4fab8ddf656a0a0439a5146fb4f5fa2215deb05f
+    - cell_id: q2-n21-k21
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:e7c915ed0a18de4098b63aa9e7674e7adc186864eae5f9df2a6ea5c52b7e8860
+    - cell_id: q2-n22-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:e75f532fee61f173d9ef85bfb586ea4fd5813b27a003b70da86a9939442c99d1
+    - cell_id: q2-n22-k1
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n21-k1-to-q2-n22-k1
+    - cell_id: q2-n22-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n21-k2-to-q2-n22-k2
+    - cell_id: q2-n22-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n21-k3-to-q2-n22-k3
+    - cell_id: q2-n22-k4
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n21-k4-to-q2-n22-k4
+    - cell_id: q2-n22-k5
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n21-k5-to-q2-n22-k5
+    - cell_id: q2-n22-k6
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n21-k6-to-q2-n22-k6
+    - cell_id: q2-n22-k7
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n22-k8-to-q2-n22-k7
+    - cell_id: q2-n22-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n22-k9-to-q2-n22-k8
+    - cell_id: q2-n22-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n22-k10-to-q2-n22-k9
+    - cell_id: q2-n22-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n22-k11-to-q2-n22-k10
+    - cell_id: q2-n22-k11
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n22-k12-to-q2-n22-k11
+    - cell_id: q2-n22-k12
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:512a20306a4eea9913a94e850871c412d49cb0b36c3c0568d0f4e0d4503b0431
+    - cell_id: q2-n22-k13
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n23-k13-to-q2-n22-k13
+    - cell_id: q2-n22-k14
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n22-k15-to-q2-n22-k14
+    - cell_id: q2-n22-k15
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:1b3d3a17e7d8c14f1ca543d65ade76adc2d0e0df54c5414d7e9d158c237dab72
+    - cell_id: q2-n22-k16
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n23-k16-to-q2-n22-k16
+    - cell_id: q2-n22-k17
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n22-k18-to-q2-n22-k17
+    - cell_id: q2-n22-k18
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n22-k19-to-q2-n22-k18
+    - cell_id: q2-n22-k19
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n22-k20-to-q2-n22-k19
+    - cell_id: q2-n22-k20
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:583cffa05a9925883bc1051f00cdd91ab2450e8d9a0b54c254cf42bd6f3edd4d
+    - cell_id: q2-n22-k21
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:8c5b6824c59a71ce0198003632b2876337d131e8242c6bfe94de5650e558141b
+    - cell_id: q2-n22-k22
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:8512be02c8a5c02aa809851eabbd441172907c097e4582bc0db6b2d6aa3ac360
+    - cell_id: q2-n23-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:a59757b127927c96437a8f254668b4ef431aebf07b9e235eb66c4ed331c54884
+    - cell_id: q2-n23-k1
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n22-k1-to-q2-n23-k1
+    - cell_id: q2-n23-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n22-k2-to-q2-n23-k2
+    - cell_id: q2-n23-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n22-k3-to-q2-n23-k3
+    - cell_id: q2-n23-k4
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n22-k4-to-q2-n23-k4
+    - cell_id: q2-n23-k5
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n22-k5-to-q2-n23-k5
+    - cell_id: q2-n23-k6
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n22-k6-to-q2-n23-k6
+    - cell_id: q2-n23-k7
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n24-k6-to-q2-n23-k7
+    - cell_id: q2-n23-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n23-k9-to-q2-n23-k8
+    - cell_id: q2-n23-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n23-k10-to-q2-n23-k9
+    - cell_id: q2-n23-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n23-k11-to-q2-n23-k10
+    - cell_id: q2-n23-k11
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n23-k12-to-q2-n23-k11
+    - cell_id: q2-n23-k12
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n23-k13-to-q2-n23-k12
+    - cell_id: q2-n23-k13
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:1af82663eda8fce85eca1fac268808540526654792fd61a7745393253d0545e8
+    - cell_id: q2-n23-k14
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n24-k14-to-q2-n23-k14
+    - cell_id: q2-n23-k15
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n23-k16-to-q2-n23-k15
+    - cell_id: q2-n23-k16
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:6c6e198de95ac810389e440ff82fbc18ae00b3a039b491fafd46ca580353d2b4
+    - cell_id: q2-n23-k17
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n24-k17-to-q2-n23-k17
+    - cell_id: q2-n23-k18
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n24-k17-to-q2-n23-k18
+    - cell_id: q2-n23-k19
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n22-k19-to-q2-n23-k19
+    - cell_id: q2-n23-k20
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n22-k20-to-q2-n23-k20
+    - cell_id: q2-n23-k21
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:530225f15565a98023d734c7f7449c6034c9748df9d2ed633b3deee327dfcf3f
+    - cell_id: q2-n23-k22
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:d560fe029686aaee0b7a400af95b960c018f24372aa4f20b7132bf597ac18a12
+    - cell_id: q2-n23-k23
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:9619377eead6795d3651a691187b0985995bfd026ffe182c79f5a3e8bddf7299
+    - cell_id: q2-n24-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:905b037008d6da7ffd5efaae6f70ee2aade03161972b18c19696bedca5172703
+    - cell_id: q2-n24-k1
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n25-k1-to-q2-n24-k1
+    - cell_id: q2-n24-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n23-k2-to-q2-n24-k2
+    - cell_id: q2-n24-k3
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k4-to-q2-n24-k3
+    - cell_id: q2-n24-k4
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k5-to-q2-n24-k4
+    - cell_id: q2-n24-k5
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k6-to-q2-n24-k5
+    - cell_id: q2-n24-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:3b1f76933da06db26be71dca25fe802efdb137cd5fe0c2c2487783af5420a5b7
+    - cell_id: q2-n24-k7
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n23-k7-to-q2-n24-k7
+    - cell_id: q2-n24-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k9-to-q2-n24-k8
+    - cell_id: q2-n24-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k10-to-q2-n24-k9
+    - cell_id: q2-n24-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k11-to-q2-n24-k10
+    - cell_id: q2-n24-k11
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k12-to-q2-n24-k11
+    - cell_id: q2-n24-k12
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k13-to-q2-n24-k12
+    - cell_id: q2-n24-k13
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k14-to-q2-n24-k13
+    - cell_id: q2-n24-k14
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:3fd641f625f03636ba4dfa604f14eff3692676d70f0f89b8c59a4f1d8947a726
+    - cell_id: q2-n24-k15
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n25-k15-to-q2-n24-k15
+    - cell_id: q2-n24-k16
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k17-to-q2-n24-k16
+    - cell_id: q2-n24-k17
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:cddbc935c50c947173e2888bca1c294dc3461fc2dc5cb35144238ffbc7e935b4
+    - cell_id: q2-n24-k18
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n25-k18-to-q2-n24-k18
+    - cell_id: q2-n24-k19
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k20-to-q2-n24-k19
+    - cell_id: q2-n24-k20
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k21-to-q2-n24-k20
+    - cell_id: q2-n24-k21
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n24-k22-to-q2-n24-k21
+    - cell_id: q2-n24-k22
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:747f6720ec51a11b958c456d0b6efcb6d9bf6bedd0515c0b4e65357b25f6b816
+    - cell_id: q2-n24-k23
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:348dc2d6391cde76ce53ce3445a12bd891187ec4fc6eb1576a1d460afc54fad5
+    - cell_id: q2-n25-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:5e83cd54b2998a9c942f19b10ffb1f30dddedfd54deeb163b47430205beb48a4
+    - cell_id: q2-n25-k1
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:a18f6c734186a38e7c44e16954424fe20ba1ed5b03e46c769aba0af77e1247cf
+    - cell_id: q2-n25-k2
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k3-to-q2-n25-k2
+    - cell_id: q2-n25-k3
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k4-to-q2-n25-k3
+    - cell_id: q2-n25-k4
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k5-to-q2-n25-k4
+    - cell_id: q2-n25-k5
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:cfc8ea1b019db72b0c9c2ab10632f01b2bb12a2aefc9016c69389e3a9d15a8d1
+    - cell_id: q2-n25-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n24-k6-to-q2-n25-k6
+    - cell_id: q2-n25-k7
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n24-k7-to-q2-n25-k7
+    - cell_id: q2-n25-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k9-to-q2-n25-k8
+    - cell_id: q2-n25-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k10-to-q2-n25-k9
+    - cell_id: q2-n25-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k11-to-q2-n25-k10
+    - cell_id: q2-n25-k11
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k12-to-q2-n25-k11
+    - cell_id: q2-n25-k12
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k13-to-q2-n25-k12
+    - cell_id: q2-n25-k13
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k14-to-q2-n25-k13
+    - cell_id: q2-n25-k14
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k15-to-q2-n25-k14
+    - cell_id: q2-n25-k15
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:e1ae674bc3853be0d9980897186d3063a1ae82ad10b8fbf0ae2d80028a374efc
+    - cell_id: q2-n25-k16
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n26-k16-to-q2-n25-k16
+    - cell_id: q2-n25-k17
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n25-k18-to-q2-n25-k17
+    - cell_id: q2-n25-k18
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ba63f3a3181d7f334a004f03b9ea764408a092b3c53a1755d15fa57f842f387f
+    - cell_id: q2-n25-k19
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n26-k19-to-q2-n25-k19
+    - cell_id: q2-n25-k20
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n26-k19-to-q2-n25-k20
+    - cell_id: q2-n25-k21
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n24-k21-to-q2-n25-k21
+    - cell_id: q2-n25-k22
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n24-k22-to-q2-n25-k22
+    - cell_id: q2-n25-k23
+      direction: lower
+      claimed_value: 1
+      certified_value: 1
+      trust_level: L2
+      cell_verification_id: sha256:0c717b0be3aadf2cec40dce8482dfcb5db88da2732c4ac4cf041b051d8295d8a
+    - cell_id: q2-n26-k0
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n27-k0-to-q2-n26-k0
+    - cell_id: q2-n26-k1
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n25-k1-to-q2-n26-k1
+    - cell_id: q2-n26-k2
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k3-to-q2-n26-k2
+    - cell_id: q2-n26-k3
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k4-to-q2-n26-k3
+    - cell_id: q2-n26-k4
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:1bbefcd139f46585caca2f3654da2c79705c8a8762a15a815ada4266e65c219d
+    - cell_id: q2-n26-k5
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n25-k5-to-q2-n26-k5
+    - cell_id: q2-n26-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n25-k6-to-q2-n26-k6
+    - cell_id: q2-n26-k7
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n25-k7-to-q2-n26-k7
+    - cell_id: q2-n26-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k9-to-q2-n26-k8
+    - cell_id: q2-n26-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k10-to-q2-n26-k9
+    - cell_id: q2-n26-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k11-to-q2-n26-k10
+    - cell_id: q2-n26-k11
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k12-to-q2-n26-k11
+    - cell_id: q2-n26-k12
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k13-to-q2-n26-k12
+    - cell_id: q2-n26-k13
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k14-to-q2-n26-k13
+    - cell_id: q2-n26-k14
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k15-to-q2-n26-k14
+    - cell_id: q2-n26-k15
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k16-to-q2-n26-k15
+    - cell_id: q2-n26-k16
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:d2696ed4c1bee311c5a0c8a92a18e7175f61f9d5657a4ff2e9fbe365c6de894b
+    - cell_id: q2-n26-k17
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n27-k17-to-q2-n26-k17
+    - cell_id: q2-n26-k18
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k19-to-q2-n26-k18
+    - cell_id: q2-n26-k19
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:2cd54f7efecba1b5185a00ef9a62dafad709dfa11ebffaae0a30ced68ae789af
+    - cell_id: q2-n26-k20
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n27-k20-to-q2-n26-k20
+    - cell_id: q2-n26-k21
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k22-to-q2-n26-k21
+    - cell_id: q2-n26-k22
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k23-to-q2-n26-k22
+    - cell_id: q2-n26-k23
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n26-k24-to-q2-n26-k23
+    - cell_id: q2-n27-k0
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n28-k0-to-q2-n27-k0
+    - cell_id: q2-n27-k1
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n26-k1-to-q2-n27-k1
+    - cell_id: q2-n27-k2
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n27-k3-to-q2-n27-k2
+    - cell_id: q2-n27-k3
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n28-k2-to-q2-n27-k3
+    - cell_id: q2-n27-k4
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n26-k4-to-q2-n27-k4
+    - cell_id: q2-n27-k5
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n26-k5-to-q2-n27-k5
+    - cell_id: q2-n27-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n26-k6-to-q2-n27-k6
+    - cell_id: q2-n27-k7
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n26-k7-to-q2-n27-k7
+    - cell_id: q2-n27-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n28-k8-to-q2-n27-k8
+    - cell_id: q2-n27-k9
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n28-k8-to-q2-n27-k9
+    - cell_id: q2-n27-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n27-k11-to-q2-n27-k10
+    - cell_id: q2-n27-k11
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n27-k12-to-q2-n27-k11
+    - cell_id: q2-n27-k12
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n27-k13-to-q2-n27-k12
+    - cell_id: q2-n27-k13
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n27-k14-to-q2-n27-k13
+    - cell_id: q2-n27-k14
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n27-k15-to-q2-n27-k14
+    - cell_id: q2-n27-k15
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n27-k16-to-q2-n27-k15
+    - cell_id: q2-n27-k16
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n27-k17-to-q2-n27-k16
+    - cell_id: q2-n27-k17
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:0eed35fd061796942307791341f6ed42162a662778f2aa3b407f1095ac32ec99
+    - cell_id: q2-n27-k18
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n28-k18-to-q2-n27-k18
+    - cell_id: q2-n27-k19
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n27-k20-to-q2-n27-k19
+    - cell_id: q2-n27-k20
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:7cbf7606689a33ef4d3d08c189a4c10f5788896c8bf117844f6391f7c47b886c
+    - cell_id: q2-n27-k21
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n28-k21-to-q2-n27-k21
+    - cell_id: q2-n27-k22
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n28-k21-to-q2-n27-k22
+    - cell_id: q2-n27-k23
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n26-k23-to-q2-n27-k23
+    - cell_id: q2-n28-k0
+      direction: lower
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n29-k0-to-q2-n28-k0
+    - cell_id: q2-n28-k1
+      direction: lower
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n29-k0-to-q2-n28-k1
+    - cell_id: q2-n28-k2
+      direction: lower
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n29-k1-to-q2-n28-k2
+    - cell_id: q2-n28-k3
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n27-k3-to-q2-n28-k3
+    - cell_id: q2-n28-k4
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n27-k4-to-q2-n28-k4
+    - cell_id: q2-n28-k5
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n27-k5-to-q2-n28-k5
+    - cell_id: q2-n28-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n27-k6-to-q2-n28-k6
+    - cell_id: q2-n28-k7
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k8-to-q2-n28-k7
+    - cell_id: q2-n28-k8
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:24ffca62052da233a20d6c156cae7697eb555068c559a094eff3838d2b903130
+    - cell_id: q2-n28-k9
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k10-to-q2-n28-k9
+    - cell_id: q2-n28-k10
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k11-to-q2-n28-k10
+    - cell_id: q2-n28-k11
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k12-to-q2-n28-k11
+    - cell_id: q2-n28-k12
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k13-to-q2-n28-k12
+    - cell_id: q2-n28-k13
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k14-to-q2-n28-k13
+    - cell_id: q2-n28-k14
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:75ab9bdef3843e529243d64ab0e5c90bd9ea6447d52019e3447d8d2a938ff7ee
+    - cell_id: q2-n28-k15
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k16-to-q2-n28-k15
+    - cell_id: q2-n28-k16
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k17-to-q2-n28-k16
+    - cell_id: q2-n28-k17
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k18-to-q2-n28-k17
+    - cell_id: q2-n28-k18
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:6ab37e8a4e9bfc5571c41bd2a9640ea35eecac0a95c6f233261c46804ac5e2ca
+    - cell_id: q2-n28-k19
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k20-to-q2-n28-k19
+    - cell_id: q2-n28-k20
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k21-to-q2-n28-k20
+    - cell_id: q2-n28-k21
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:651c7c604466aa0b06f0005bebe2c97a9c8e22f1a32f19409de831ab604d41de
+    - cell_id: q2-n28-k22
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n29-k22-to-q2-n28-k22
+    - cell_id: q2-n28-k23
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n28-k24-to-q2-n28-k23
+    - cell_id: q2-n29-k0
+      direction: lower
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n30-k0-to-q2-n29-k0
+    - cell_id: q2-n29-k1
+      direction: lower
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n30-k0-to-q2-n29-k1
+    - cell_id: q2-n29-k2
+      direction: lower
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k2-to-q2-n29-k2
+    - cell_id: q2-n29-k3
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k3-to-q2-n29-k3
+    - cell_id: q2-n29-k4
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k4-to-q2-n29-k4
+    - cell_id: q2-n29-k5
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k5-to-q2-n29-k5
+    - cell_id: q2-n29-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k6-to-q2-n29-k6
+    - cell_id: q2-n29-k7
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n29-k8-to-q2-n29-k7
+    - cell_id: q2-n29-k8
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k8-to-q2-n29-k8
+    - cell_id: q2-n29-k9
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k9-to-q2-n29-k9
+    - cell_id: q2-n29-k10
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k10-to-q2-n29-k10
+    - cell_id: q2-n29-k11
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k11-to-q2-n29-k11
+    - cell_id: q2-n29-k12
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k12-to-q2-n29-k12
+    - cell_id: q2-n29-k13
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k13-to-q2-n29-k13
+    - cell_id: q2-n29-k14
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k14-to-q2-n29-k14
+    - cell_id: q2-n29-k15
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k15-to-q2-n29-k15
+    - cell_id: q2-n29-k16
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k16-to-q2-n29-k16
+    - cell_id: q2-n29-k17
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k17-to-q2-n29-k17
+    - cell_id: q2-n29-k18
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k18-to-q2-n29-k18
+    - cell_id: q2-n29-k19
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n30-k19-to-q2-n29-k19
+    - cell_id: q2-n29-k20
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n30-k20-to-q2-n29-k20
+    - cell_id: q2-n29-k21
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n29-k22-to-q2-n29-k21
+    - cell_id: q2-n29-k22
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:64e028f29a246941879c7e03f15c819862a6003f634220a7e0838dabd026e920
+    - cell_id: q2-n29-k23
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n30-k23-to-q2-n29-k23
+    - cell_id: q2-n30-k0
+      direction: lower
+      claimed_value: 12
+      certified_value: 12
+      trust_level: L2
+      cell_verification_id: sha256:d180f52a7e1d49b181d1be5e4cb9aa560207aca0be8ed847daf664ddf2b7a7c1
+    - cell_id: q2-n30-k1
+      direction: lower
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k1-to-q2-n30-k1
+    - cell_id: q2-n30-k2
+      direction: lower
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k2-to-q2-n30-k2
+    - cell_id: q2-n30-k3
+      direction: lower
+      claimed_value: 9
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k3-to-q2-n30-k3
+    - cell_id: q2-n30-k4
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k4-to-q2-n30-k4
+    - cell_id: q2-n30-k5
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k5-to-q2-n30-k5
+    - cell_id: q2-n30-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k6-to-q2-n30-k6
+    - cell_id: q2-n30-k7
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k7-to-q2-n30-k7
+    - cell_id: q2-n30-k8
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k8-to-q2-n30-k8
+    - cell_id: q2-n30-k9
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k9-to-q2-n30-k9
+    - cell_id: q2-n30-k10
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k10-to-q2-n30-k10
+    - cell_id: q2-n30-k11
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k11-to-q2-n30-k11
+    - cell_id: q2-n30-k12
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k12-to-q2-n30-k12
+    - cell_id: q2-n30-k13
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k13-to-q2-n30-k13
+    - cell_id: q2-n30-k14
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n29-k14-to-q2-n30-k14
+    - cell_id: q2-n30-k15
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n30-k16-to-q2-n30-k15
+    - cell_id: q2-n30-k16
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n30-k17-to-q2-n30-k16
+    - cell_id: q2-n30-k17
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n30-k18-to-q2-n30-k17
+    - cell_id: q2-n30-k18
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n30-k19-to-q2-n30-k18
+    - cell_id: q2-n30-k19
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n30-k20-to-q2-n30-k19
+    - cell_id: q2-n30-k20
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:f20f90d29f6d3c2265f945856370cda93ed1cb7e09a601c34aef008921e4ec94
+    - cell_id: q2-n30-k21
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n30-k22-to-q2-n30-k21
+    - cell_id: q2-n30-k22
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n30-k23-to-q2-n30-k22
+    - cell_id: q2-n30-k23
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:86308eb238a0202df7fe12df57d92b1ef239503a22b92411049565213a0d359f
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-11T20:55:00Z'
 disputes: []

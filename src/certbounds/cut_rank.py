@@ -1,0 +1,145 @@
+"""Exact pure-distance checks for graph states and binary stabilizers."""
+
+from __future__ import annotations
+
+from itertools import combinations
+from math import comb
+from typing import Any, Iterator
+
+from certbounds.diagnostics import Diagnostic
+from certbounds.stabilizer import FiniteField, validate_stabilizer_tableau
+
+KIND = "stabilizer_cut_rank"
+
+
+def cyclic_supports(n: int, weight: int) -> Iterator[tuple[tuple[int, ...], int]]:
+    """Fixed-weight binary necklaces, paired with their least rotation periods.
+
+    Prefixes of necklaces extend by copying the symbol one period back, or
+    increasing that symbol and starting a new period. Only periods dividing n
+    give complete necklaces. The weight test prunes impossible prefixes.
+    """
+    bits = [0] * (n + 1)
+    sites: list[int] = []
+
+    def extend(i: int, period: int) -> Iterator[tuple[tuple[int, ...], int]]:
+        if not 0 <= weight - len(sites) <= n - i + 1:
+            return
+        if i > n:
+            if n % period == 0:
+                yield tuple(sites), period
+            return
+        repeat = bits[i - period]
+        if repeat == 0:
+            bits[i] = 0
+            yield from extend(i + 1, period)
+        bits[i] = 1
+        sites.append(i - 1)
+        yield from extend(i + 1, period if repeat else i)
+        sites.pop()
+
+    yield from extend(1, 1)
+
+
+def _binary_independent(vectors) -> bool:
+    pivots: dict[int, int] = {}
+    for v in vectors:
+        while v:
+            p = v.bit_length()
+            if p not in pivots:
+                pivots[p] = v
+                break
+            v ^= pivots[p]
+        else:
+            return False
+    return True
+
+
+def _graph_failure(graph: list[list[int]], field: FiniteField, t: int) -> str | None:
+    """Check every cut Gamma[T, T-complement] up to verified cyclic shifts."""
+    n = len(graph)
+    circulant = all(row == graph[0][-i:] + graph[0][:-i] for i, row in enumerate(graph))
+    if not circulant and comb(n, t) > 100_000:
+        return "the noncirculant graph exceeds the exhaustive support limit"
+    q = field.q
+    packed = [sum(v << j for j, v in enumerate(row)) for row in graph] if q == 2 else []
+    # At most 4^3 entries. Factor out field arithmetic from the elimination loop.
+    sub = [[[field.sub(x, field.mul(c, y)) for y in range(q)] for x in range(q)]
+           for c in range(q)]
+    div = [[field.mul(x, field.inv(y)) if y else 0 for y in range(q)] for x in range(q)]
+
+    def full_rank(sites: tuple[int, ...]) -> bool:
+        if packed:
+            mask = ~sum(1 << i for i in sites)
+            return _binary_independent(packed[i] & mask for i in sites)
+        outside = [j for j in range(n) if j not in sites]
+        pivots: dict[int, list[int]] = {}
+        for i in sites:
+            row = [graph[i][j] for j in outside]
+            for j, v in enumerate(row):
+                if not v:
+                    continue
+                if j not in pivots:
+                    pivots[j] = row
+                    break
+                pivot = pivots[j]
+                table = sub[div[v][pivot[j]]]
+                for col in range(j, len(row)):
+                    row[col] = table[row[col]][pivot[col]]
+            else:
+                return False
+        return True
+
+    covered = 0
+    supports = (cyclic_supports(n, t) if circulant else
+                ((sites, 1) for sites in combinations(range(n), t)))
+    for sites, period in supports:
+        if not full_rank(sites):
+            return f"graph cut {sites} has rank below {t}"
+        covered += period
+    if covered != comb(n, t):
+        return f"incomplete support coverage ({covered} of {comb(n, t)})"
+    return None
+
+
+def _binary_failure(rows: list[list[int]], n: int, t: int) -> str | None:
+    # Columns in the binary tableau are interleaved X_i,Z_i. Restriction
+    # followed by the local symplectic swap has the same column rank.
+    columns = [sum(row[j] << i for i, row in enumerate(rows)) for j in range(2 * n)]
+    for sites in combinations(range(n), t):
+        if not _binary_independent(columns[2 * i + j] for i in sites for j in (0, 1)):
+            return f"binary syndrome on {sites} has rank below {2 * t}"
+    return None
+
+
+def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]:
+    """Validate the actual tableau before applying either rank criterion."""
+    def fail(message: str) -> list[Diagnostic]:
+        return [Diagnostic(display_path, "/stabilizer", "invalid_cut_rank", message)]
+
+    params = cert.get("parameters")
+    stab = cert.get("stabilizer")
+    if not isinstance(params, dict) or not isinstance(stab, dict):
+        return fail("missing parameters or stabilizer")
+    q, n, k, d = (params.get(key) for key in ("q", "n", "k", "d_target"))
+    if (cert.get("certificate_kind") != KIND or params.get("distance_mode") != "pure"
+            or any(type(x) is not int for x in (q, n, k, d))
+            or q not in (2, 3, 4) or not 2 <= n <= 30 or not 0 <= k < n
+            or not 2 <= d <= 12 or 2 * (d - 1) > n - k):
+        return fail("invalid pure cut-rank parameters")
+    graph = stab.get("linearity") == "graph_state_fq"
+    if graph:
+        if k or (q != 2 and comb(n, d - 1) > 1_000_000):
+            return fail("unsupported graph parameters")
+    elif q != 2 or stab.get("linearity") != "fq_linear" or comb(n, d - 1) > 1_000_000:
+        return fail("expected a graph or a binary linear stabilizer")
+    validated, errors = validate_stabilizer_tableau(
+        cert.get("field_spec", {}), params, stab, display_path=display_path
+    )
+    if errors or validated is None:
+        return errors or fail("tableau validation failed")
+    if graph:
+        error = _graph_failure([r["z"] for r in stab["generators"]], validated.field, d - 1)
+    else:
+        error = _binary_failure(validated.g_tilde, n, d - 1)
+    return fail(error) if error else []

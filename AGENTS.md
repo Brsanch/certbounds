@@ -41,7 +41,7 @@ Then (the first command is also `make test`):
 ## Soundness (summary)
 
 - A per-code logical cap (`stabilizer_and_logical_cap`) is not a cell `certified.d_upper`.
-- Raising `certified.d_lower` needs `stabilizer_and_lrat`, a lower `propagation_step`, or `lean_theorem`.
+- Raising `certified.d_lower` needs `stabilizer_and_lrat`, an exact pure L2 `stabilizer_cut_rank`, a lower `propagation_step`, or `lean_theorem`.
 - Lowering `certified.d_upper` needs a universal certificate: `class_nonexistence_lrat`, `lp_farkas_exact`, `closed_form_bound`, `lean_theorem`, or an upper `propagation_step`.
 - Keep `scope.code_family` and `scope.distance_mode` honest (`pure` when `k == 0`; do not place a narrower family bound on top-level `certified.d_upper`).
 
@@ -59,3 +59,5 @@ Reuse the already-built verified-checker toolchain; do not rebuild it:
 - `cake_pb_cnf` in `~/src/cakepb/cnf`
 - VeriPB 3 in `~/src/VeriPB3`
 - BreakID with VeriPB logging, plus a VeriPB Kissat, in `~/src/certsym-artifact`
+
+Inside the portfolio, follow `team/standards/PLAYBOOK.md` from the portfolio root. Repository rules extend those standards.

@@ -378,6 +378,11 @@ def verify_certificate_math(
     params = cert.get("parameters", {})
     field_spec = cert.get("field_spec", {})
 
+    if kind == "stabilizer_cut_rank":
+        from certbounds.cut_rank import verify_cut_rank
+
+        return verify_cut_rank(cert, display_path)
+
     if kind == "lp_farkas_exact":
         return _validate_lp_farkas(cert, display_path)
 

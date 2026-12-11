@@ -12,6 +12,30 @@
   "oneOf": [
     {
       "properties": {
+        "cert_schema_version": { "const": "1.2" },
+        "certificate_kind": { "const": "stabilizer_cut_rank" },
+        "field_spec": { "$ref": "#/$defs/FieldSpec" },
+        "parameters": {
+          "$ref": "#/$defs/CertParametersBase",
+          "required": ["d_target"],
+          "not": { "required": ["d_upper_witness"] },
+          "properties": {
+            "q": { "enum": [2, 3, 4] },
+            "n": { "minimum": 2, "maximum": 30 },
+            "d_target": { "minimum": 2, "maximum": 12 },
+            "distance_mode": { "const": "pure" }
+          }
+        },
+        "stabilizer": {
+          "$ref": "#/$defs/StabilizerTableau",
+          "properties": { "linearity": { "enum": ["graph_state_fq", "fq_linear"] } }
+        }
+      },
+      "required": ["stabilizer"],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
         "cert_schema_version": {
           "const": "1.2"
         },
@@ -209,7 +233,8 @@
               "type": "string",
               "enum": [
                 "macwilliams_rains_shadow_selfdual_v1",
-                "macwilliams_rains_shadow_general_v1"
+                "macwilliams_rains_shadow_general_v1",
+                "binary_stabilizer_cases_v1"
               ]
             },
             "rows_sha256": {

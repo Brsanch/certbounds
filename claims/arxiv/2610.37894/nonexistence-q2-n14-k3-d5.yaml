@@ -1,0 +1,31 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2610.37894#nonexistence-q2-n14-k3-d5
+source:
+  arxiv: '2610.37894'
+  title: Twisted Fourier Analysis of Quantum Weight Enumerators
+  authors:
+  - Ching-Yi Lai
+  year: 2026
+  accessed: '2026-12-11'
+  locator: Section VII-C1, Lemma 18 and the conclusion following its proof
+statement:
+  kind: nonexistence_bound
+  linked_cells:
+  - q2-n14-k3
+  parameters:
+    q: 2
+    n: 14
+    k: 3
+    d_upper: 4
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The paper excludes [[14, 3, 5]]_2 stabilizer codes. This literature claim has no independent
+      certificate in the registry.
+  summary: Upper bound d <= 4 for [[14, 3]]_2 stabilizer codes.
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

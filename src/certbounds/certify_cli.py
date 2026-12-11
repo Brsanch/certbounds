@@ -469,6 +469,7 @@ def _verify_cert_file_math(
     repo_root: Path,
     extra_cert_dir: Path | None,
     cake_lpr_bin: Path | None,
+    lrat_paths: set[Path],
 ) -> list[Diagnostic]:
     try:
         label = cert_path.resolve().relative_to(repo_root.resolve()).as_posix()
@@ -478,6 +479,8 @@ def _verify_cert_file_math(
     if load_diags or cert_data is None:
         return load_diags
     cert_roots = _discover_cert_roots(cert_path, repo_root, extra_cert_dir)
+    if cert_data.get("certificate_kind") in {"stabilizer_and_lrat", "class_nonexistence_lrat"}:
+        lrat_paths.add(cert_path.resolve())
     return verify_certificate_math(
         cert_data,
         cert_roots=cert_roots,
@@ -507,6 +510,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
 
     diagnostics: list[Diagnostic] = []
     verified_cert_paths: set[Path] = set()
+    lrat_paths: set[Path] = set()
     cells_cache: dict[Path, tuple[dict[str, tuple[str, dict[str, Any]]], list[Diagnostic]]] = {}
     cert_cache: dict[tuple[Path, str, bool], tuple[dict[str, Any] | None, tuple[Diagnostic, ...]]] = {}
 
@@ -523,6 +527,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
                 repo_root=repo_root,
                 extra_cert_dir=extra_cert_dir,
                 cake_lpr_bin=args.cake_lpr,
+                lrat_paths=lrat_paths,
             )
         )
 
@@ -658,7 +663,8 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
                 print(d.format(), file=sys.stderr)
             return 1
         print(
-            f"OK: verified {len(target_files)} file(s), {len(verified_cert_paths)} certificate(s) with cake_lpr"
+            f"OK: verified {len(target_files)} file(s), {len(verified_cert_paths)} certificate(s), "
+            f"{len(lrat_paths)} certificate(s) with cake_lpr"
         )
         return 0
 
@@ -819,7 +825,8 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
 
     print(
         f"OK: schema+policy ({len(repo_files) + len(m2_fixture_files)} files), "
-        f"cake_lpr ({len(verified_cert_paths)} cert(s)), propagation, and mutants ({mutant_summary})"
+        f"{len(verified_cert_paths)} certificates ({len(lrat_paths)} with cake_lpr), "
+        f"propagation, and mutants ({mutant_summary})"
     )
     return 0
 

@@ -28,28 +28,23 @@ claimed:
         (L0, not rechecked).
 certified:
   d_lower:
-    value: 4
-    trust_level: L3
-    verification_id: lean:CertBounds.LinearReplay.q4_n17_k0_f4_linear
+    value: 8
+    trust_level: L2
+    verification_id: sha256:4fd2eac7da069e252c90931ec6d7c0e9feaea9e36623cfce5d923c6e27ace2c5
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: 'Lean 4 kernel-checked F_4-linear pure lower bound d >= 4 for [[17, 0]]_4 (CertBounds.F4Linear.LinearPureLowerBound
-        17 0 4: there is an additive stabilizer code whose stabilizer is closed under multiplication by
-        omega in F_4 and every nonzero stabilizer element has weight >= 4), by the F_4-linear replay (CertBounds.LinearReplay)
-        of the recorded propagation DAG ending in puncturing q4-n18-k0 -> q4-n17-k0 (3 recorded steps
-        in all), starting from the Lean seed q4-n9-k1; every rule is proved to preserve omega-closure;
-        standard axioms only.'
+      proves: Circulant graph witness for parameters in arXiv:0801.3773, Table 6. Full rank on every support
+        of size 7 excludes all nonzero normalizer words of weight below 8 for [[17, 0]]_4.
     certificate:
-      certificate_kind: lean_theorem
-      lean_decl: CertBounds.LinearReplay.q4_n17_k0_f4_linear
-      lean_commit: f334dc2a9f17d201701081d4f000d83e944b3de0
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:4fd2eac7da069e252c90931ec6d7c0e9feaea9e36623cfce5d923c6e27ace2c5
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
-        role: system
-    verified_at: '2026-12-04T23:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-11T20:55:00Z'
   d_upper:
     value: 9
     trust_level: L3
@@ -95,4 +90,29 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-04T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-11T20:55:00Z'
+  bound:
+    value: 4
+    trust_level: L3
+    verification_id: lean:CertBounds.LinearReplay.q4_n17_k0_f4_linear
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: 'Lean 4 kernel-checked F_4-linear pure lower bound d >= 4 for [[17, 0]]_4 (CertBounds.F4Linear.LinearPureLowerBound
+        17 0 4: there is an additive stabilizer code whose stabilizer is closed under multiplication by
+        omega in F_4 and every nonzero stabilizer element has weight >= 4), by the F_4-linear replay (CertBounds.LinearReplay)
+        of the recorded propagation DAG ending in puncturing q4-n18-k0 -> q4-n17-k0 (3 recorded steps
+        in all), starting from the Lean seed q4-n9-k1; every rule is proved to preserve omega-closure;
+        standard axioms only.'
+    certificate:
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.LinearReplay.q4_n17_k0_f4_linear
+      lean_commit: f334dc2a9f17d201701081d4f000d83e944b3de0
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
 disputes: []

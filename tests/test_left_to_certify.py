@@ -339,7 +339,7 @@ def test_certified_lower_meeting_literature_upper_is_closed_literature():
 
 def test_q3_literature_closure_and_singleton_tie_break():
     dataset = load_site_dataset(ROOT)
-    for cid in ("q3-n11-k2", "q3-n15-k0"):
+    for cid in ("q3-n11-k2", "q3-n11-k5", "q3-n15-k0"):
         slot = dataset.left_to_certify[cid]
         assert slot.problem_status == "closed_literature_needs_result", cid
         assert slot.d_lower.kind == "certified"
@@ -352,7 +352,7 @@ def test_q3_literature_closure_and_singleton_tie_break():
     # slots now have an original-paper upper strictly below the Singleton value. They are
     # pinned to that tighter literature upper below instead of being dropped.
     singleton_ties = (
-        (8, 2), (9, 2), (10, 3), (10, 4), (11, 4), (11, 5),
+        (8, 2), (9, 2), (10, 3), (10, 4), (11, 4),
         (12, 3), (13, 2),
     )
     tighter_lp_upper = {
@@ -560,24 +560,23 @@ def test_registry_status_counts_and_lower_kinds():
     dataset = load_site_dataset(ROOT)
     slots = dataset.left_to_certify
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
-    # Post Batch 1 (stabilizer/LRAT anchors + propagation fixpoint) and Batch 2 (general LP Farkas duals):
+    # After cut-rank replay, propagation and the additional literature ceilings,
     # all 1,485 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
-    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 314, 3: 208, 4: 218}
+    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 333, 3: 210, 4: 221}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {
-            "exact_certified": 314,
-            "certified": 160,
-            "closed_literature_needs_result": 21,
+            "exact_certified": 333,
+            "certified": 157,
+            "closed_literature_needs_result": 5,
         },
         3: {
-            "exact_certified": 208,
-            "certified": 281,
-            "closed_literature_needs_result": 6,
+            "exact_certified": 210,
+            "certified": 280,
+            "closed_literature_needs_result": 5,
         },
         4: {
-            "exact_certified": 218,
-            "certified": 276,
-            "closed_literature_needs_result": 1,
+            "exact_certified": 221,
+            "certified": 274,
         },
     }
     assert slots["q3-n10-k2"].problem_status == "exact_certified"

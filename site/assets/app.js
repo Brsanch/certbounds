@@ -56,6 +56,7 @@
   function certKindShort(cert) {
     if (!cert || !cert.certificate_kind) return "certificate";
     const kind = cert.certificate_kind;
+    if (kind === "stabilizer_cut_rank") return "cut rank";
     if (kind === "stabilizer_and_lrat") return "stab+LRAT";
     if (kind === "stabilizer_and_logical_cap") return "logical cap";
     if (kind === "class_nonexistence_lrat") return "class UNSAT";

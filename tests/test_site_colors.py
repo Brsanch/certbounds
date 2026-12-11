@@ -353,11 +353,17 @@ def _assert_open_markup(source, page, cell_id, classes, lower_class, upper_class
 
 def test_built_open_sides_keep_their_displayed_kind(grids, site_dataset):
     source, page = grids[4]
-    # Literature import (/tmp/cblit/CONTRACT.md): q4-n17-k0 now shows an L0 literature lower 8
-    # against its L3 upper 9. The lower chip must be literature, never checked, and the gap
-    # follows the displayed bounds. q4-n30-k3 keeps the checked/checked gap-5+ case.
-    _assert_open_markup(source, page, "q4-n17-k0", "cell-gap cell-gap-1", "side-lit", "side-chk", [])
-    assert page.cells["q4-n17-k0"]["data-trust-level"] == "L0"
+    # The checked circulant now matches the literature lower bound. Keep both
+    # the live case and the old literature-only display under test.
+    _assert_open_markup(source, page, "q4-n17-k0", "cell-gap cell-gap-1", "side-chk", "side-chk", [])
+    assert page.cells["q4-n17-k0"]["data-trust-level"] == "L2"
+    original = site_dataset.left_to_certify["q4-n17-k0"]
+    cited = replace(original, d_lower=BestBound(8, "literature", "original paper"))
+    slots = {**site_dataset.left_to_certify, "q4-n17-k0": cited}
+    html = render_grid_page(replace(site_dataset, left_to_certify=slots), 4, base="../")
+    parsed = _GridMarkup(html)
+    _assert_open_markup(html, parsed, "q4-n17-k0", "cell-gap cell-gap-1", "side-lit", "side-chk", [])
+    assert parsed.cells["q4-n17-k0"]["data-trust-level"] == "L0"
     _assert_open_markup(source, page, "q4-n30-k3", "cell-gap cell-gap-5plus", "side-chk", "side-chk", [])
     source, page = grids[3]
     # q3-n13-k3 now carries an L2 general LP Farkas upper 5 alongside its L2 lower 4; exercise

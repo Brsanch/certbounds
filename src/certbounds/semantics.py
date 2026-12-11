@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import rfc8785
 
-from certbounds import lean_l3, lp_bounds
+from certbounds import binary_lp, lean_l3, lp_bounds
 from certbounds.diagnostics import Diagnostic, json_pointer
 from certbounds.schemas import SchemaBundle, validate_structured_file
 
@@ -359,6 +359,7 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
     profile = proof.get("encoding_profile")
     n, k, d_target = params.get("n"), params.get("k"), params.get("d_target")
 
+    cases = None
     if profile == lp_bounds.PROFILE:
         if (
             not isinstance(field_spec, dict)
@@ -382,6 +383,18 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
                 "lp_farkas_exact requires 2 <= n <= 64, k=0, distance_mode='pure' and 2 <= d_target <= n",
             )]
         rows = lp_bounds.build_rows(3, n, d_target - 1)
+    elif profile == binary_lp.PROFILE:
+        from certbounds.stabilizer import FiniteField
+
+        if (not _is_int(params.get("q")) or params["q"] != 2
+                or params.get("distance_mode") != ("pure" if k == 0 else "degenerate")):
+            return [Diagnostic(display_path, "/parameters", "lp_parameters_invalid",
+                               "Binary stabilizer cases require q=2 and the universal distance mode")]
+        try:
+            FiniteField.from_field_spec(field_spec if isinstance(field_spec, dict) else {}, expected_q=2)
+            cases = binary_lp.build_cases(n, k, d_target)
+        except ValueError as exc:
+            return [Diagnostic(display_path, "/parameters", "lp_parameters_invalid", str(exc))]
     elif profile == lp_bounds.GENERAL_PROFILE:
         from certbounds.stabilizer import FiniteField
 
@@ -425,7 +438,7 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
         )]
 
     diagnostics: list[Diagnostic] = []
-    expected_hash = lp_bounds.rows_sha256(rows)
+    expected_hash = binary_lp.cases_sha256(cases) if cases is not None else lp_bounds.rows_sha256(rows)
     if proof.get("rows_sha256") != expected_hash:
         diagnostics.append(Diagnostic(
             display_path, "/lp_farkas/rows_sha256", "lp_rows_hash_mismatch",
@@ -452,7 +465,10 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
                 f"Unable to parse {label} integer strings: {exc}",
             ))
             return diagnostics
-    valid, reason = lp_bounds.verify_farkas(rows, vectors[0], vectors[1])
+    if cases is not None:
+        valid, reason = binary_lp.verify_cases(cases, *vectors)
+    else:
+        valid, reason = lp_bounds.verify_farkas(rows, *vectors)
     if not valid:
         diagnostics.append(Diagnostic(display_path, "/lp_farkas", "lp_farkas_invalid", reason))
     return diagnostics
@@ -904,7 +920,7 @@ def _check_verification_id_binding(
     entry_ptr: str,
 ) -> list[Diagnostic]:
     cert_kind = cert_ptr.get("certificate_kind")
-    if cert_kind in {"stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "lp_farkas_exact"} or (
+    if cert_kind in {"stabilizer_and_lrat", "stabilizer_cut_rank", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "lp_farkas_exact"} or (
         cert_kind == "reproducible_run" and isinstance(cert_ptr.get("artifact_id"), str)
     ):
         art_id = cert_ptr.get("artifact_id")
@@ -1157,7 +1173,13 @@ def _check_scope_vs_cert(
 
     if cert_kind == "lp_farkas_exact":
         lp_profile = (cert.get("lp_farkas") or {}).get("encoding_profile")
-        if lp_profile == lp_bounds.GENERAL_PROFILE:
+        if lp_profile == binary_lp.PROFILE:
+            if code_family != "additive_stabilizer" or entry_scope.get("subfamily") is not None:
+                diagnostics.append(Diagnostic(
+                    display_path, entry_ptr + "/scope/code_family", "nonexistence_family_mismatch",
+                    "Binary stabilizer cases certify only the additive stabilizer family",
+                ))
+        elif lp_profile == lp_bounds.GENERAL_PROFILE:
             if code_family not in FAMILY_ANCESTORS:
                 diagnostics.append(
                     Diagnostic(
@@ -1510,6 +1532,15 @@ def validate_cell_semantics(
                     "L3 cell bounds cannot use propagation_step certificates. Use a Lean-backed certificate.",
                 )
             )
+        if cert_kind == "stabilizer_cut_rank" and (
+            direction != "lower" or bound.get("trust_level") != "L2"
+            or bound.get("scope", {}).get("distance_mode") != "pure"
+            or bound.get("scope", {}).get("subfamily") is not None
+        ):
+            diagnostics.append(Diagnostic(
+                display_path, entry_ptr + "/certificate/certificate_kind", "cut_rank_scope",
+                "Cut rank requires a pure L2 cell lower bound without a named subfamily",
+            ))
         if cert_kind == "lp_farkas_exact" and direction != "upper":
             diagnostics.append(
                 Diagnostic(
@@ -1547,7 +1578,7 @@ def validate_cell_semantics(
                 )
                 cert_params = cert_data.get("parameters", {})
                 val = bound.get("value")
-                if cert_kind == "stabilizer_and_lrat":
+                if cert_kind in {"stabilizer_and_lrat", "stabilizer_cut_rank"}:
                     if val != cert_params.get("d_target"):
                         diagnostics.append(
                             Diagnostic(
@@ -1558,7 +1589,7 @@ def validate_cell_semantics(
                             )
                         )
                     cert_lrat = cert_data.get("distance_unsat", {}).get("lrat_sha256")
-                    if lrat_id != cert_lrat:
+                    if cert_kind == "stabilizer_and_lrat" and lrat_id != cert_lrat:
                         diagnostics.append(
                             Diagnostic(
                                 display_path,

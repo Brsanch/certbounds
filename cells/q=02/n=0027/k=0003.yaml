@@ -51,26 +51,26 @@ claimed:
         not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 6
+    value: 9
     trust_level: L2
-    verification_id: prop:lengthen-q2-n26-k3-to-q2-n27-k3
+    verification_id: prop:shorten-q2-n28-k2-to-q2-n27-k3
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q2-n26-k3 yields degenerate
-        fq_linear_stabilizer [[27, 3, >=6]]_2; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Verified shortening (lower) propagation from CI-certified premise cell q2-n28-k2 yields degenerate
+        fq_linear_stabilizer [[27, 3, >=9]]_2; checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
-        rule: lengthening
+        rule: shortening
         direction: lower
-        parent_cell_id: q2-n26-k3
+        parent_cell_id: q2-n28-k2
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-07T00:00:00Z'
+    verified_at: '2026-12-11T20:55:00Z'
   d_upper:
     value: 9
     trust_level: L2
@@ -182,6 +182,30 @@ history:
         rule: shortening
         direction: lower
         parent_cell_id: q2-n28-k2
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-11T20:55:00Z'
+  bound:
+    value: 6
+    trust_level: L2
+    verification_id: prop:lengthen-q2-n26-k3-to-q2-n27-k3
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q2-n26-k3 yields
+        degenerate fq_linear_stabilizer [[27, 3, >=6]]_2; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q2-n26-k3
     credits:
       verification:
       - name: CertBounds M3 Checker

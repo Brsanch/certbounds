@@ -179,7 +179,7 @@
           "type": "object",
           "required": ["certificate_kind", "artifact_id"],
           "properties": {
-            "certificate_kind": { "const": "lp_farkas_exact" },
+            "certificate_kind": { "enum": ["lp_farkas_exact", "stabilizer_cut_rank"] },
             "artifact_id": { "$ref": "#/$defs/Sha256Prefixed" }
           },
           "additionalProperties": false
@@ -261,7 +261,7 @@
               "certificate": {
                 "required": ["certificate_kind"],
                 "properties": {
-                  "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "lp_farkas_exact", "propagation_step", "cell_registry_discharge"] }
+                  "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_cut_rank", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "lp_farkas_exact", "propagation_step", "cell_registry_discharge"] }
                 }
               }
             }
@@ -293,7 +293,7 @@
             "properties": {
               "certificate": {
                 "required": ["certificate_kind"],
-                "properties": { "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "lp_farkas_exact", "reproducible_run"] } }
+                "properties": { "certificate_kind": { "enum": ["stabilizer_and_lrat", "stabilizer_cut_rank", "stabilizer_and_logical_cap", "class_nonexistence_lrat", "lp_farkas_exact", "reproducible_run"] } }
               }
             }
           },
@@ -386,7 +386,10 @@
             "outcome": { "type": "string", "enum": ["confirmed", "upper_bound_verified", "upper_capped", "reproduction_mismatch"] },
             "trust_level": { "type": "string", "enum": ["L1", "L2", "L3"] },
             "scope": { "$ref": "#/$defs/Scope" },
-            "certificate": { "$ref": "#/$defs/CertificatePointer" },
+            "certificate": {
+              "$ref": "#/$defs/CertificatePointer",
+              "not": { "properties": { "certificate_kind": { "const": "stabilizer_cut_rank" } } }
+            },
             "rerun_spec": { "$ref": "#/$defs/RerunSpec" },
             "doi": { "$ref": "#/$defs/Doi" },
             "palomar_id": { "$ref": "#/$defs/PalomarId" },

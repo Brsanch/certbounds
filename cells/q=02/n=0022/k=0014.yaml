@@ -75,6 +75,27 @@ certified:
         role: system
     verified_at: '2026-12-07T00:00:00Z'
   d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:4e0af1a3579afc6d5adb03629a848c0b864f4f35c09e54d6b5b6245925489b34
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact Farkas contradictions in every binary stabilizer case exclude [[22, 14, d]]_2 with
+        d >= 4.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:4e0af1a3579afc6d5adb03629a848c0b864f4f35c09e54d6b5b6245925489b34
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-11T21:09:00Z'
+history:
+- direction: upper
+  superseded_at: '2026-12-11T21:09:00Z'
+  bound:
     value: 4
     trust_level: L2
     verification_id: sha256:a318e1e603487175eb9aa5ec313a6a52e0e49a762ba47dd194feb828e8ff5e9b

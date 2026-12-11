@@ -540,7 +540,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
         cell_links = re.findall(r'class="grid-cell[^"]*"', grid_html)
         assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
 
-    # Derive all 740 exact-certified cells independently from raw YAML and verify every cell page
+    # Derive all 764 exact-certified cells independently from raw YAML and verify every cell page
     # renders EXACT d = v iff its certified d_lower and d_upper match (and keep historical anchors pinned).
     yaml_exact: dict[str, int] = {}
     for cell_summary in site_dataset.cells_by_id.values():
@@ -555,7 +555,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 740
+    assert len(yaml_exact) == 764
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
@@ -957,11 +957,11 @@ def test_grid_fill_legend_badges_and_record_disclosure(
     assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in home
     assert "cells with records" in home
 
-    # Propagated-only ^lit cells carry the L0 badge uniformly alongside recorded neighbors;
+    # Literature ceilings still carry L0 after certification of every literature floor.
     # formerly uncertified right-edge pairs (q4-n17-k14..15, q3-n10-k7..8, q2-n26..28-k24) are now L2/L3 exact.
     for q_idx, pair in (
-        (2, ("q2-n27-k8",)),
-        (3, ("q3-n11-k3", "q3-n16-k2")),
+        (2, ("q2-n13-k5", "q2-n15-k4")),
+        (3, ("q3-n11-k3", "q3-n11-k5")),
     ):
         page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
         for cid in pair:
@@ -971,8 +971,8 @@ def test_grid_fill_legend_badges_and_record_disclosure(
             assert '<span class="tier-badge tier-L0"' in m.group(1), cid
     for q_idx, pair in (
         (4, ("q4-n17-k14", "q4-n17-k15")),
-        (3, ("q3-n10-k7", "q3-n10-k8")),
-        (2, ("q2-n26-k24", "q2-n27-k24", "q2-n28-k24")),
+        (3, ("q3-n10-k7", "q3-n10-k8", "q3-n16-k2")),
+        (2, ("q2-n26-k24", "q2-n27-k24", "q2-n28-k24", "q2-n27-k8")),
     ):
         page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
         for cid in pair:
@@ -1052,8 +1052,8 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
     dataset = site_dataset
 
     # Literature import contract (/tmp/cblit/CONTRACT.md): the certified sides stay L2/L3 with the
-    # Singleton upper, but a cell takes its weakest link, so the badge is L0 when an L0 literature
-    # claim beats a certified side (q4-n17-k0), L2 when an L2 stabilizer_and_lrat lower meets the
+    # Singleton upper, but a cell takes its weakest link, so the badge is L2 for cut rank
+    # (q4-n17-k0) and when an L2 stabilizer_and_lrat lower meets the
     # L3 Singleton upper (q4-n9-k3), and L3 when both sides are L3 (q4-n9-k1).
     expected_badge: dict[str, str] = {}
     for cid in ("q4-n9-k1", "q4-n9-k3", "q4-n17-k0"):
@@ -1070,7 +1070,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
         assert weakest_trust_level(cell, problem) == expected_badge[cid], cid
     assert expected_badge["q4-n9-k1"] == "L3"
     assert expected_badge["q4-n9-k3"] == "L2"
-    assert expected_badge["q4-n17-k0"] == "L0"
+    assert expected_badge["q4-n17-k0"] == "L2"
 
     q4 = (out_dir / "q4" / "index.html").read_text(encoding="utf-8")
     for cid in ("q4-n9-k1", "q4-n9-k3", "q4-n17-k0"):
@@ -1078,7 +1078,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
         assert m is not None, cid
         assert f'data-trust-level="{expected_badge[cid]}"' in m.group(0), cid
 
-    # Propagated literature upper on q3-n11-k3 (from q3-n11-k2) sets the badge to L0 with ^lit;
+    # Literature upper on q3-n11-k3 sets the badge to L0 with ^lit;
     # q3-n10-k2 and q3-n12-k2 carry L3 replayed lowers and L2 general LP Farkas upper bounds (badge L2, no ^lit).
     q3 = (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
     for cid in ("q3-n11-k3",):
@@ -1174,14 +1174,14 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
         assert 'data-trust-level="L0"' in m.group(0), cid
 
     # (b) Certified lower meeting a literature upper is closed-in-literature, not Certified L2/L3.
-    for cid in ("q3-n11-k2", "q3-n15-k0"):
+    for cid in ("q3-n11-k2", "q3-n11-k5", "q3-n15-k0"):
         problem = dataset.left_to_certify[cid]
         assert problem.problem_status == "closed_literature_needs_result", cid
         assert PROBLEM_STATUS_LABELS[problem.problem_status] == "Closed in literature, needs result"
 
     # (c) Singleton-tied and LP-tightened q=3 ceilings are recorded and displayed as certified (no ^lit).
     for n, k in (
-        (8, 2), (9, 2), (9, 3), (10, 3), (10, 4), (11, 5), (12, 4), (13, 3), (14, 2),
+        (8, 2), (9, 2), (9, 3), (10, 3), (10, 4), (12, 4), (13, 3), (14, 2),
         (11, 4), (12, 3), (13, 2),
     ):
         cid = f"q3-n{n}-k{k}"

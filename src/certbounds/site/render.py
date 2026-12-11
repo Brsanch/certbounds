@@ -81,6 +81,8 @@ def _cert_kind_short(cert: dict[str, Any] | None) -> str:
     if not isinstance(cert, dict):
         return "certificate"
     kind = str(cert.get("certificate_kind", ""))
+    if kind == "stabilizer_cut_rank":
+        return "cut rank"
     if kind == "stabilizer_and_lrat":
         return "stab+LRAT"
     if kind == "stabilizer_and_logical_cap":
@@ -1410,15 +1412,14 @@ def render_grid_page(
             )
 
         def is_default_chip(c: CellSummary) -> bool:
-            # Candidate inline chips: seed witnesses (a direct stabilizer_and_lrat
-            # certificate on either side) and cells that are exact-certified.
+            # Candidate inline chips: direct stabilizer witnesses and cells that are exact-certified.
             problem = dataset.left_to_certify.get(c.cell_id)
             if problem is not None and problem.problem_status == "exact_certified":
                 return True
             certified = (c.record or {}).get("certified") or {}
             return any(
                 ((certified.get(side) or {}).get("certificate") or {}).get("certificate_kind")
-                == "stabilizer_and_lrat"
+                in {"stabilizer_and_lrat", "stabilizer_cut_rank"}
                 for side in ("d_lower", "d_upper")
             )
 
