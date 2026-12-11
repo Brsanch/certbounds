@@ -757,9 +757,9 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_l3_lower
     assert not any(cells[cid]["parameters"]["k"] >= cells[cid]["parameters"]["n"] - 1
                    and cells[cid]["parameters"]["n"] > 1 for cid in q2_l3_lower)
-    # q = 3: 159 of the 495 Lean bounds are now in history after stronger L2 results.
+    # q = 3: 188 of the 495 Lean bounds are now in history after stronger L2 results.
     q3_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q3-")}
-    assert len(q3_l3_lower) == 336
+    assert len(q3_l3_lower) == 307
     assert {"q3-n2-k0", "q3-n6-k0", "q3-n11-k2", "q3-n15-k0", "q3-n15-k3"} <= q3_l3_lower
     # q = 4: 35 active L3 nodes remain (superseded replay nodes moved to history,
     # including q4-n9-k3 superseded by L2 [[9, 3, 4]]_4).

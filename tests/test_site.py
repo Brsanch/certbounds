@@ -540,7 +540,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
         cell_links = re.findall(r'class="grid-cell[^"]*"', grid_html)
         assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
 
-    # Derive all 789 exact-certified cells independently from raw YAML and verify every cell page
+    # Derive all 794 exact-certified cells independently from raw YAML and verify every cell page
     # renders EXACT d = v iff its certified d_lower and d_upper match (and keep historical anchors pinned).
     yaml_exact: dict[str, int] = {}
     for cell_summary in site_dataset.cells_by_id.values():
@@ -555,7 +555,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 789
+    assert len(yaml_exact) == 794
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
@@ -579,6 +579,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             "q3-n7-k0": 4,
             "q3-n9-k0": 5,
             "q3-n10-k0": 6, "q3-n11-k0": 5, "q3-n14-k7": 4, "q3-n15-k0": 7,
+            "q3-n13-k1": 6, "q3-n18-k10": 4, "q3-n19-k9": 5, "q3-n19-k11": 4, "q3-n20-k10": 5,
             # Item D: L2 lowers propagated from the certified k = 0 anchors meet the L3 Singleton
             # (or the L2 LP Farkas upper at q3-n8-k0).
             "q3-n3-k1": 2, "q3-n4-k1": 2, "q3-n4-k2": 2, "q3-n5-k1": 3, "q3-n5-k2": 2, "q3-n6-k1": 3,

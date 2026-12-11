@@ -143,7 +143,8 @@ def two_block_graph():
     return 3, 16, 0, 7, {"linearity": "graph_state_fq", "generators": rows}
 
 
-def install(witnesses, stamp: str, *, source_label: str | None = None) -> int:
+def install(witnesses, stamp: str, *, source_label: str | None = None,
+            construction: dict[str, str] | None = None) -> int:
     bundle = load_schema_bundle(default_schemas_dir())
     updates = []
     for seed in witnesses:
@@ -182,6 +183,8 @@ def install(witnesses, stamp: str, *, source_label: str | None = None) -> int:
             "credits": {"verification": [{"name": "Codex", "role": "agent"}]},
             "verified_at": stamp,
         }
+        if construction is not None:
+            entry["credits"]["construction"] = [construction]
         key = digest.split(":")[1]
         dest = ROOT / "certificates" / "sha256" / key[:2] / f"{key}.cert.json"
         updates.append((path, entry, dest, cert))

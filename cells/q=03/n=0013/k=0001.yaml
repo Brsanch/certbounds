@@ -29,27 +29,29 @@ claimed:
         (L0, not rechecked).
 certified:
   d_lower:
-    value: 5
-    trust_level: L3
-    verification_id: lean:CertBounds.Replay.q3_n13_k1_d_lower
+    value: 6
+    trust_level: L2
+    verification_id: sha256:258cf5f5f0d6d4270341e4127bf91c9a82cf5f131064e8dfb3b7a1feadf2d1d0
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 5 for [[13, 1]]_3 (CertBounds.Spec.LowerBound
-        3 1 13 1 5: there is an additive stabilizer code where every element of N(S) \ S has weight >= 5),
-        by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in shortening
-        q3-n14-k0 -> q3-n13-k1 (2 recorded steps in all), starting from the Lean seed q3-n15-k0; each step
-        applies a kernel-checked rule lemma; standard axioms only.'
+      proves: Qutrit matrix from Katsutoshi Hashimoto, doi:10.5281/zenodo.24624905, certificates/QECC_q3_n13_k1_d6.json.
+        Full rank on every support of size 5 excludes all nonzero normalizer words of weight below 6 for
+        [[13, 1]]_3.
     certificate:
-      certificate_kind: lean_theorem
-      lean_decl: CertBounds.Replay.q3_n13_k1_d_lower
-      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:258cf5f5f0d6d4270341e4127bf91c9a82cf5f131064e8dfb3b7a1feadf2d1d0
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
-        role: system
-    verified_at: '2026-12-11T00:00:00Z'
+      - name: Codex
+        role: agent
+      construction:
+      - name: Katsutoshi Hashimoto
+        orcid: 0009-0009-8292-5085
+        doi: 10.5281/zenodo.24624905
+        source_ref: certificates/QECC_q3_n13_k1_d6.json
+    verified_at: '2026-12-11T23:35:00Z'
   d_upper:
     value: 6
     trust_level: L2
@@ -117,4 +119,28 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-04T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-11T23:35:00Z'
+    bound:
+      value: 5
+      trust_level: L3
+      verification_id: lean:CertBounds.Replay.q3_n13_k1_d_lower
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 5 for [[13, 1]]_3 (CertBounds.Spec.LowerBound
+          3 1 13 1 5: there is an additive stabilizer code where every element of N(S) \ S has weight >=
+          5), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in shortening
+          q3-n14-k0 -> q3-n13-k1 (2 recorded steps in all), starting from the Lean seed q3-n15-k0; each
+          step applies a kernel-checked rule lemma; standard axioms only.'
+      certificate:
+        certificate_kind: lean_theorem
+        lean_decl: CertBounds.Replay.q3_n13_k1_d_lower
+        lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
+      credits:
+        verification:
+        - name: CertBounds L3 Lean comparator
+          role: system
+      verified_at: '2026-12-11T00:00:00Z'
 disputes: []
