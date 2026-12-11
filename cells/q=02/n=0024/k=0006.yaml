@@ -51,22 +51,21 @@ claimed:
         not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L2
-    verification_id: prop:lengthen-q2-n23-k6-to-q2-n24-k6
+    verification_id: sha256:3b1f76933da06db26be71dca25fe802efdb137cd5fe0c2c2487783af5420a5b7
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q2-n23-k6 yields
-        degenerate fq_linear_stabilizer [[24, 6, >=5]]_2; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Explicit pure fq_linear_stabilizer [[24, 6, >=6]]_2 stabilizer witness (arXiv:quant-ph/9608006
+        Section 6 and Table III (shortened extended QR(29))) checked by stabilizer tableau validation and
+        a cake_lpr-verified binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2) proving no nonzero operator
+        in N(S) has weight <= 5.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q2-n23-k6
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:3b1f76933da06db26be71dca25fe802efdb137cd5fe0c2c2487783af5420a5b7
+      lrat_sha256: sha256:2578bbe3d79f2c4d949bc414654a1ac6d813c12bc72ce3d5e3235c4368cd6740
     credits:
       verification:
       - name: CertBounds M3 Checker
@@ -164,4 +163,28 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-07T00:00:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:lengthen-q2-n23-k6-to-q2-n24-k6
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q2-n23-k6 yields
+        degenerate fq_linear_stabilizer [[24, 6, >=5]]_2; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q2-n23-k6
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
 disputes: []

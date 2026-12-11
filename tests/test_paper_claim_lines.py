@@ -101,8 +101,8 @@ def test_single_statement_coverage_uses_stored_status(status: str, expected: str
 
 
 @pytest.fixture(scope="module")
-def dataset() -> SiteDataset:
-    return load_site_dataset(REPO_ROOT)
+def dataset(site_dataset: SiteDataset) -> SiteDataset:
+    return site_dataset
 
 
 @pytest.fixture(scope="module")
@@ -164,9 +164,23 @@ def test_zenodo_theorem_2_claims_keep_distinct_labels(dataset: SiteDataset) -> N
     assert labels["thm-2-nonexistence-ame-15-3"] == "Theorem 2"
 
 
-def test_cited_paper_keeps_unscored_chip(dataset: SiteDataset, index: str) -> None:
-    paper = next(paper for paper in dataset.papers if paper.entry_kind == "cited")
-    for view in (_index_card(index, paper), _scorecard(dataset, paper)):
+def test_cited_paper_keeps_unscored_chip(dataset: SiteDataset) -> None:
+    from dataclasses import replace as dc_replace
+
+    cited_papers = [p for p in dataset.papers if p.entry_kind == "cited"]
+    if cited_papers:
+        paper = cited_papers[0]
+        ds = dataset
+    else:
+        paper = dc_replace(
+            dataset.papers[0],
+            entry_kind="cited",
+            claims=(),
+            counts={"total": 0, "certified": 0, "reproduced": 0, "literature-cited": 0, "could-not-reproduce": 0},
+        )
+        ds = dc_replace(dataset, papers=(paper,))
+    idx_html = render.render_papers_index_page(ds, base="../")
+    for view in (_index_card(idx_html, paper), _scorecard(ds, paper)):
         assert (
             f'<span class="counts-row-label">{AGGREGATE_LABEL}</span>'
             '<span class="pill pill-muted">Not yet scored</span>'

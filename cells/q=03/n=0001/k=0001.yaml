@@ -9,23 +9,25 @@ default_family: additive_stabilizer
 certified:
   d_lower:
     value: 1
-    trust_level: L2
-    verification_id: sha256:529028afe717c54855bdd8d311e08f42e5549a0d7127cbb3d2dd10c089f8745c
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q3_n1_k1_d_lower
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: >-
-        Trivial [[1, 1, 1]]_3 code: the zero stabilizer (no generators, the full space is encoded), which is F_3-linear. Every nonzero Pauli operator has qudit weight at least 1, so d >= 1. Checked by stabilizer validation and a cake_lpr-verified binary LRAT proof of the distance-1 UNSAT instance.
+      proves: 'Lean 4 kernel-checked degenerate lower bound d >= 1 for [[1, 1]]_3 (CertBounds.Spec.LowerBound
+        3 1 1 1 1: every element of N(S) \ S has weight >= 1), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate, checked by the parametric Z-only diagonal stabilizer construction (CertBounds.Witnesses.Q3Algebraic)
+        in the kernel; standard axioms only.'
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:529028afe717c54855bdd8d311e08f42e5549a0d7127cbb3d2dd10c089f8745c
-      lrat_sha256: sha256:8cd7608dabe9d3657bb3270cd5a679a5b006f753f4eaf378ab90e9f7dc279370
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q3_n1_k1_d_lower
+      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-11T00:00:00Z'
   d_upper:
     value: 1
     trust_level: L3
@@ -45,5 +47,27 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-11T00:00:00Z'
+    bound:
+      value: 1
+      trust_level: L2
+      verification_id: sha256:529028afe717c54855bdd8d311e08f42e5549a0d7127cbb3d2dd10c089f8745c
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: 'Trivial [[1, 1, 1]]_3 code: the zero stabilizer (no generators, the full space is encoded),
+          which is F_3-linear. Every nonzero Pauli operator has qudit weight at least 1, so d >= 1. Checked
+          by stabilizer validation and a cake_lpr-verified binary LRAT proof of the distance-1 UNSAT instance.'
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:529028afe717c54855bdd8d311e08f42e5549a0d7127cbb3d2dd10c089f8745c
+        lrat_sha256: sha256:8cd7608dabe9d3657bb3270cd5a679a5b006f753f4eaf378ab90e9f7dc279370
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

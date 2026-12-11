@@ -47,7 +47,7 @@ statement:
 status: certified
 highest_trust_level: L2
 verifications:
-- verification_id: cells:9e1ca8c8e13b01cda2b948be50c95a8f7ba13a5d0610ab72e0c4bbeb1e777efe
+- verification_id: cells:b2648ef611b26d39e45d884953814c20ba5e35e015d3e37c17df0bd6e9f898e0
   outcome: confirmed
   trust_level: L2
   scope:
@@ -63,8 +63,8 @@ verifications:
       direction: lower
       claimed_value: 3
       certified_value: 3
-      trust_level: L2
-      cell_verification_id: sha256:25ebb12622677cc1e1d64b7eacb22e31d7cc7f49f2a98e34c691cb2e0c3ebddf
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n10_k6_d_lower
     - cell_id: q4-n17-k13
       direction: lower
       claimed_value: 3
@@ -75,5 +75,5 @@ verifications:
     verification:
     - name: CertBounds cell-registry claim verifier
       role: system
-  verified_at: '2026-12-07T00:00:00Z'
+  verified_at: '2026-12-11T00:00:00Z'
 disputes: []

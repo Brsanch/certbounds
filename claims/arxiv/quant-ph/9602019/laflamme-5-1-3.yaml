@@ -1,0 +1,60 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9602019#laflamme-5-1-3
+source:
+  arxiv: quant-ph/9602019
+  title: Perfect Quantum Error Correction Code
+  authors:
+  - Raymond Laflamme
+  - Cesar Miquel
+  - Juan Pablo Paz
+  - Wojciech Hubert Zurek
+  year: 1996
+  accessed: '2026-12-04'
+  locator: Five-qubit perfect [[5, 1, 3]]_2 code construction
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n5-k1
+  cell_bounds:
+  - cell_id: q2-n5-k1
+    q: 2
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Five-qubit code correcting a general one-qubit error, the minimal length
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Construction of the perfect five-qubit code [[5, 1, 3]]_2. Discharged by an assumption-free L3 certified cell bound in cells/.
+  summary: 'Five-qubit [[5, 1, 3]]_2 construction: lower bounds on 1 cell(s), 1/1 claimed bound(s) certified at L3 in cells/.'
+status: certified
+highest_trust_level: L3
+verifications:
+- verification_id: cells:c2fd0811975842500a06f9cddd217a83c68267b6fb10f9bbfc5ddbbd30342c31
+  outcome: confirmed
+  trust_level: L3
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: All 1 finite grid-slice lower bound(s) from arXiv:quant-ph/9602019 (laflamme-5-1-3) are matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L3).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n5_k1_d_lower
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-04T23:00:00Z'
+disputes: []

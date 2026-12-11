@@ -1,0 +1,9 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/9604038
+  title: A Class of Quantum Error-Correcting Codes Saturating the Quantum Hamming Bound
+  authors:
+  - Daniel Gottesman
+  year: 1996
+  accessed: '2026-12-04'

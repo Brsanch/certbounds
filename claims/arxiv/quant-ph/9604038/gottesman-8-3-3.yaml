@@ -1,0 +1,57 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9604038#gottesman-8-3-3
+source:
+  arxiv: quant-ph/9604038
+  title: A Class of Quantum Error-Correcting Codes Saturating the Quantum Hamming Bound
+  authors:
+  - Daniel Gottesman
+  year: 1996
+  accessed: '2026-12-04'
+  locator: Table II [[8, 3, 3]]_2 stabilizer code (j = 3 member of [[2^j, 2^j - j - 2, 3]]_2)
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n8-k3
+  cell_bounds:
+  - cell_id: q2-n8-k3
+    q: 2
+    n: 8
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Codes [[2^j, 2^j - j - 2, 3]]_2; j = 3 gives [[8, 3, 3]]_2 with explicit stabilizer generators
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Construction of the [[8, 3, 3]]_2 stabilizer code saturating the quantum Hamming bound. Discharged by an assumption-free L3 certified cell bound in cells/.
+  summary: 'Table II [[8, 3, 3]]_2 construction: lower bounds on 1 cell(s), 1/1 claimed bound(s) certified at L3 in cells/.'
+status: certified
+highest_trust_level: L3
+verifications:
+- verification_id: cells:62a6ac82cc3094186214b27832f577eade48a8817737bd6c19d192565411ce5d
+  outcome: confirmed
+  trust_level: L3
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: All 1 finite grid-slice lower bound(s) from arXiv:quant-ph/9604038 (gottesman-8-3-3) are matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L3).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n8-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n8_k3_d_lower
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-04T23:00:00Z'
+disputes: []

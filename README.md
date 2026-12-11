@@ -8,13 +8,13 @@ Machine-checked minimum distance bounds for `[[n, k, d]]_q` quantum codes — co
 
 **DOI:** concept [10.5281/zenodo.24740076](https://doi.org/10.5281/zenodo.24740076) (all versions); this version (`v1.0.0`) [10.5281/zenodo.24740085](https://doi.org/10.5281/zenodo.24740085).
 
-**Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), propagation checker, Lean 4 `QeccFarkas` axiom gate, Lean 4 quantum Singleton bound with an L3 declaration comparator, seeded `q=3` and `q=4` cells and paper claims, and deterministic static site generator.
+**Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), exact rational LP Farkas dual checker, propagation checker, Lean 4 `QeccFarkas` axiom gate, Lean 4 quantum Singleton and constructive/replayed witness theorems with an L3 declaration comparator, full `q=2`, `q=3`, and `q=4` (`n ≤ 30`) cell coverage and per-paper claims, and deterministic static site generator.
 
 ## What it is
 
 CertBounds separates literature claims (cited to their original papers) from CI-verified official records. It provides:
 
-- **Grid cells** (`cells/q=QQ/n=NNNN/k=KKKK.yaml`). Each cell keeps two separate layers. `claimed` holds literature or imported bounds. `certified` holds bounds accepted by deterministic CI checkers: `L2` is certificate-checked (stabilizer tableau + LRAT/LPR UNSAT proof, `class_nonexistence_lrat`, or verified propagation), and `L3` is a Lean 4 kernel-checked theorem whose statement CI regenerates from the cell's parameters and compares against the named declaration (currently the quantum Singleton bound for `k ≥ 1` additive stabilizer codes).
+- **Grid cells** (`cells/q=QQ/n=NNNN/k=KKKK.yaml`). Each cell keeps two separate layers. `claimed` holds literature or imported bounds. `certified` holds bounds accepted by deterministic CI checkers: `L2` is certificate-checked (stabilizer tableau + LRAT/LPR UNSAT proof, `class_nonexistence_lrat`, exact rational `lp_farkas_exact` duals, or verified propagation), and `L3` is a Lean 4 kernel-checked theorem whose statement CI regenerates from the cell's parameters and compares against the named declaration (quantum Singleton bounds, constructive stabilizer witnesses, and propagation replay theorems).
 - **Per-paper claims** (`claims/<arxiv|doi>/<id>/...yaml`). Atomic claims from preprints and papers, keyed strictly by persistent identifier (`arXiv`, `DOI`, or repository commit). Each carries a status of `literature-cited`, `reproduced`, `certified`, or `could-not-reproduce`, along with verification records and neutral, evidence-anchored disputes.
 - **Content-addressed certificates** (`certificates/sha256/..` plus SHA-256-pinned GitHub Release `.lrat.zst` assets for oversized proofs), checked in CI by deterministic, fail-closed verifiers.
 
@@ -38,6 +38,7 @@ docs/mockups/ UI wireframes (grid, cell drawer, paper-claims scorecard)
 2. Small-`n` certificate and class-nonexistence checkers, `./certify` CLI, and GitHub Actions CI (`verify` + `lean` jobs).
 3. Seeded `q=3` and `q=4` cells and per-paper claims from `Brsanch/qutrit-stabilizer-ame` and `Brsanch/ququad-qmds-classification` (with `proofs-v1` and `proofs-v2` Release assets).
 4. Deterministic static grid site, per-paper claims scorecards, and machine-readable `/api/*.json` feeds + `llms.txt`.
+5. Full `q ∈ {2, 3, 4}` (`1 ≤ n ≤ 30`) grid coverage (`1,485` cells) and identifier-indexed `arXiv` and `DOI` per-paper claim scorecards.
 
 ## Running the gate and tests
 

@@ -35,24 +35,28 @@ from typing import Any, Iterable, Mapping
 REPLAY_SOURCE = Path("lean/CertBounds/ReplayQ4.lean")
 LINEAR_REPLAY_SOURCE = Path("lean/CertBounds/LinearReplayQ4.lean")
 QUBIT_REPLAY_SOURCE = Path("lean/CertBounds/ReplayQ2.lean")
+QUTRIT_REPLAY_SOURCE = Path("lean/CertBounds/ReplayQ3.lean")
 REPLAY_DECL_PREFIX = "CertBounds.Replay."
 LINEAR_REPLAY_DECL_PREFIX = "CertBounds.LinearReplay."
 SEED_DECL_PREFIX = "CertBounds.Witnesses."
 
 # Statement kind -> (replay source, export namespace prefix).  ``additive`` is the
 # original q = 4 replay (additive-family existence); ``f4_linear`` is the F4-linear
-# refinement; ``additive_q2`` is the qubit replay (``Meta.HoldsAt 2 1``), whose exports
-# share the ``CertBounds.Replay`` namespace.
+# refinement; ``additive_q2`` is the qubit replay (``Meta.HoldsAt 2 1``) and
+# ``additive_q3`` is the qutrit replay (``Meta.HoldsAt 3 1``), whose exports share the
+# ``CertBounds.Replay`` namespace.
 REPLAY_SOURCES: dict[str, tuple[Path, str]] = {
     "additive": (REPLAY_SOURCE, REPLAY_DECL_PREFIX),
     "f4_linear": (LINEAR_REPLAY_SOURCE, LINEAR_REPLAY_DECL_PREFIX),
     "additive_q2": (QUBIT_REPLAY_SOURCE, REPLAY_DECL_PREFIX),
+    "additive_q3": (QUTRIT_REPLAY_SOURCE, REPLAY_DECL_PREFIX),
 }
 # Field (p, m) each replay source must use for every node.
 REPLAY_SOURCE_FIELD: dict[str, tuple[int, int]] = {
     "additive": (2, 2),
     "f4_linear": (2, 2),
     "additive_q2": (2, 1),
+    "additive_q3": (3, 1),
 }
 
 SINGLE_RULES = "lengthening|puncturing|subcode|shortening"
@@ -258,20 +262,29 @@ def _step_tuple(p: Mapping[str, Any]) -> tuple[str, str] | tuple[str, str, str]:
 def recorded_lower_chain_step(cell: Mapping[str, Any]) -> tuple[str, ...] | None:
     """Return (rule, parent_cell_id[, second_parent_cell_id]) of the recorded lower step, if any.
 
-    Prefers the active bound; falls back to the most recent historical lower
-    propagation_step (used when the active bound became a lean_theorem).
+    Prefers the active bound; falls back to the most recent non-Lean historical lower
+    entry (used when the active bound became a lean_theorem), stopping without a step if
+    that entry is a direct ``stabilizer_and_lrat`` seed superseding an older step.
     """
     active = (cell.get("certified") or {}).get("d_lower")
     if isinstance(active, Mapping):
         cert = active.get("certificate") or {}
-        if cert.get("certificate_kind") == "propagation_step":
+        kind = cert.get("certificate_kind")
+        if kind == "stabilizer_and_lrat":
+            return None
+        if kind == "propagation_step":
             p = cert.get("propagation") or {}
             if p.get("direction") == "lower":
                 return _step_tuple(p)
     hist = [h for h in cell.get("history") or [] if h.get("direction") == "lower"]
     for entry in reversed(hist):
         cert = (entry.get("bound") or {}).get("certificate") or {}
-        if cert.get("certificate_kind") == "propagation_step":
+        kind = cert.get("certificate_kind")
+        if kind == "lean_theorem":
+            continue
+        if kind == "stabilizer_and_lrat":
+            return None
+        if kind == "propagation_step":
             p = cert.get("propagation") or {}
             if p.get("direction") == "lower":
                 return _step_tuple(p)

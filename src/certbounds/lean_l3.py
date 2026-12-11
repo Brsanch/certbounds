@@ -413,7 +413,10 @@ def collect_cell_obligations(repo_root: Path) -> tuple[list[dict[str, Any]], lis
     cells_dir = repo_root / "cells"
     for path in sorted(cells_dir.rglob("*.yaml")) if cells_dir.is_dir() else []:
         try:
-            cell = yaml.safe_load(path.read_text(encoding="utf-8"))
+            cell = yaml.load(
+                path.read_text(encoding="utf-8"),
+                Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader),
+            )
         except (OSError, yaml.YAMLError) as exc:
             errors.append(f"{path}: unreadable cell ({exc})")
             continue
@@ -632,6 +635,7 @@ def validate_report(report: Any) -> list[str]:
 
 
 _REPORT_CACHE: dict[tuple[str, float], tuple[dict[str, Any] | None, list[str]]] = {}
+_REPORT_ACCEPTED_INDEX: dict[int, tuple[dict[str, Any], frozenset[tuple[str, str]]]] = {}
 
 
 def load_report_from_env() -> tuple[dict[str, Any] | None, list[str]]:
@@ -652,11 +656,27 @@ def load_report_from_env() -> tuple[dict[str, Any] | None, list[str]]:
             _REPORT_CACHE[key] = (None, [f"unreadable comparator report: {exc}"])
         else:
             problems = validate_report(data)
-            _REPORT_CACHE[key] = (None if problems else data, problems)
+            valid_data = None if problems else data
+            if valid_data is not None:
+                _REPORT_ACCEPTED_INDEX[id(valid_data)] = (
+                    valid_data,
+                    frozenset(
+                        (str(e["lean_decl"]), str(e["statement"]))
+                        for e in valid_data.get("entries", [])
+                        if isinstance(e, Mapping)
+                        and e.get("status") == "ok"
+                        and isinstance(e.get("lean_decl"), str)
+                        and isinstance(e.get("statement"), str)
+                    ),
+                )
+            _REPORT_CACHE[key] = (valid_data, problems)
     return _REPORT_CACHE[key]
 
 
 def report_accepts(report: Mapping[str, Any], obligation: Mapping[str, Any]) -> bool:
+    cached_entry = _REPORT_ACCEPTED_INDEX.get(id(report))
+    if cached_entry is not None and cached_entry[0] is report:
+        return (obligation.get("lean_decl"), obligation.get("statement")) in cached_entry[1]
     for entry in report.get("entries", []):
         if (
             isinstance(entry, Mapping)

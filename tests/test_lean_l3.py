@@ -536,6 +536,8 @@ def test_cells_module_is_generated_from_cells() -> None:
     ).split())
     assert len(cb19_q4) == 28 and not cb19_q4 & expected
     expected |= cb19_q4
+    # All 495 q = 3 cells now carry L3 Lean lower-bound obligations (Q3Seeds + ReplayQ3).
+    expected |= {f"q3-n{n}-k{k}" for n in range(1, 31) for k in range(n + 1)}
     assert {ob["cell_id"] for ob in obligations} == expected
     rendered = lean_l3.render_cells_module(obligations)
     assert (REPO_ROOT / lean_l3.CELLS_MODULE_REL).read_text(encoding="utf-8") == rendered

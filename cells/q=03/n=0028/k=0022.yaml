@@ -39,25 +39,25 @@ claimed:
 certified:
   d_lower:
     value: 3
-    trust_level: L2
-    verification_id: sha256:a7282467fb730b0443acba8df32d42bf3c0ae6ee2f3a9d8d060481fba7544155
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q3_n28_k22_d_lower
     scope:
-      code_family: fq2_hermitian
+      code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Explicit pure fq2_hermitian [[28, 22, >=3]]_3 stabilizer witness (PG(2, 9) Hermitian puncture
-        code (arXiv:1502.05267 Theorem 7)) checked by stabilizer tableau validation and a cake_lpr-verified
-        binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight
-        <= 2.
+      proves: 'Lean 4 kernel-checked pure lower bound d >= 3 for [[28, 22]]_3 (CertBounds.Pure.PureLowerBound
+        3 1 28 22 3: every nonzero element of N(S) has weight >= 3), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate, checked by the qutrit dual syndrome-minor witness checker over ZMod 3 (CertBounds.QutritSyndromeWitness)
+        in the kernel; standard axioms only.'
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:a7282467fb730b0443acba8df32d42bf3c0ae6ee2f3a9d8d060481fba7544155
-      lrat_sha256: sha256:911284ed1afcf0e670be62922413bd99fe2bc8a7bdc5f909b2cd0e95852d08e9
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q3_n28_k22_d_lower
+      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-07T00:00:00Z'
+    verified_at: '2026-12-11T00:00:00Z'
   d_upper:
     value: 3
     trust_level: L2
@@ -78,5 +78,28 @@ certified:
       - name: CertBounds lp_farkas_exact checker
         role: system
     verified_at: '2026-12-06T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-11T00:00:00Z'
+    bound:
+      value: 3
+      trust_level: L2
+      verification_id: sha256:a7282467fb730b0443acba8df32d42bf3c0ae6ee2f3a9d8d060481fba7544155
+      scope:
+        code_family: fq2_hermitian
+        distance_mode: pure
+        assumptions: []
+        proves: Explicit pure fq2_hermitian [[28, 22, >=3]]_3 stabilizer witness (PG(2, 9) Hermitian puncture
+          code (arXiv:1502.05267 Theorem 7)) checked by stabilizer tableau validation and a cake_lpr-verified
+          binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight
+          <= 2.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:a7282467fb730b0443acba8df32d42bf3c0ae6ee2f3a9d8d060481fba7544155
+        lrat_sha256: sha256:911284ed1afcf0e670be62922413bd99fe2bc8a7bdc5f909b2cd0e95852d08e9
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-07T00:00:00Z'
 disputes: []

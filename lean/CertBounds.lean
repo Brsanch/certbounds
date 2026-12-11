@@ -34,3 +34,7 @@ import CertBounds.QubitWitness
 import CertBounds.Witnesses.Q2Seeds
 import CertBounds.Witnesses.Q4SmallHermitian
 import CertBounds.ReplayQ2
+import CertBounds.QutritSyndromeWitness
+import CertBounds.Witnesses.Q3Algebraic
+import CertBounds.Witnesses.Q3Seeds
+import CertBounds.ReplayQ3

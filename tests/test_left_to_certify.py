@@ -562,12 +562,12 @@ def test_registry_status_counts_and_lower_kinds():
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
     # Post Batch 1 (stabilizer/LRAT anchors + propagation fixpoint) and Batch 2 (general LP Farkas duals):
     # all 1,485 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
-    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 311, 3: 208, 4: 216}
+    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 314, 3: 208, 4: 218}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {
-            "exact_certified": 311,
+            "exact_certified": 314,
             "certified": 160,
-            "closed_literature_needs_result": 24,
+            "closed_literature_needs_result": 21,
         },
         3: {
             "exact_certified": 208,
@@ -575,9 +575,9 @@ def test_registry_status_counts_and_lower_kinds():
             "closed_literature_needs_result": 6,
         },
         4: {
-            "exact_certified": 216,
+            "exact_certified": 218,
             "certified": 276,
-            "closed_literature_needs_result": 3,
+            "closed_literature_needs_result": 1,
         },
     }
     assert slots["q3-n10-k2"].problem_status == "exact_certified"

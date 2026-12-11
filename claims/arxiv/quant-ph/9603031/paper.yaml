@@ -1,0 +1,11 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/9603031
+  title: Error Prevention Scheme with Four Particles
+  authors:
+  - Lev Vaidman
+  - Lior Goldenberg
+  - Stephen Wiesner
+  year: 1996
+  accessed: '2026-12-04'

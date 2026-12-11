@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+import functools
 import hashlib
 import json
 import math
@@ -42,36 +43,46 @@ def _canonical_row(coeffs: list[int], rhs: int) -> tuple[list[int], int]:
     return [value // divisor for value in coeffs], rhs // divisor
 
 
-def _krawtchouk_q2_table(q: int, n: int) -> list[list[int]]:
+@functools.lru_cache(maxsize=256)
+def _krawtchouk_q2_table_cached(q: int, n: int) -> tuple[tuple[int, ...], ...]:
     q2_minus_1 = q * q - 1
-    return [
-        [
+    return tuple(
+        tuple(
             sum(
                 ((-1) ** b) * math.comb(r, b) * math.comb(n - r, j - b)
                 * (q2_minus_1 ** (j - b))
                 for b in range(max(0, j - (n - r)), min(r, j) + 1)
             )
             for r in range(n + 1)
-        ]
+        )
         for j in range(n + 1)
-    ]
+    )
 
 
-def _general_shadow_tilde_table(q: int, n: int) -> list[list[int]]:
+def _krawtchouk_q2_table(q: int, n: int) -> list[list[int]]:
+    return [list(row) for row in _krawtchouk_q2_table_cached(q, n)]
+
+
+@functools.lru_cache(maxsize=256)
+def _general_shadow_tilde_table_cached(q: int, n: int) -> tuple[tuple[int, ...], ...]:
     """Coefficients tilde{K}_j(r; n, q - 1, q + 1) from arXiv:1708.06298 Theorem 4."""
     q_minus_1 = q - 1
     q_plus_1 = q + 1
-    return [
-        [
+    return tuple(
+        tuple(
             sum(
                 ((-1) ** b) * math.comb(r, b) * math.comb(n - r, j - b)
                 * (q_minus_1 ** ((n - r) - (j - b))) * (q_plus_1 ** (j - b))
                 for b in range(max(0, j - (n - r)), min(r, j) + 1)
             )
             for r in range(n + 1)
-        ]
+        )
         for j in range(n + 1)
-    ]
+    )
+
+
+def _general_shadow_tilde_table(q: int, n: int) -> list[list[int]]:
+    return [list(row) for row in _general_shadow_tilde_table_cached(q, n)]
 
 
 def build_rows(q: int, n: int, z: int) -> LpRows:

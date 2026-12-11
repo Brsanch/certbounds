@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 from html.parser import HTMLParser
 from pathlib import Path
@@ -219,34 +220,22 @@ def _is_exempt_refut_match(text: str, match: re.Match[str]) -> bool:
     return bool(REFUT_EXEMPT_PREFIX_RE.search(prefix))
 
 
-def lint_text(
+@functools.lru_cache(maxsize=16384)
+def _lint_text_raw(
     text: str,
-    *,
-    display_path: str = "<text>",
-    location: str = "1",
-    venue_hashes: frozenset[str] = frozenset(),
-    check_structural_and_tone: bool = True,
-) -> list[Diagnostic]:
-    """Run venue-free and neutral-tone policy checks on a single text string."""
-    diagnostics: list[Diagnostic] = []
+    venue_hashes: frozenset[str],
+    check_structural_and_tone: bool,
+) -> tuple[tuple[str, str], ...]:
+    findings: list[tuple[str, str]] = []
 
     if check_structural_and_tone:
         for code, pattern, message in STRUCTURAL_VENUE_RULES:
             for match in pattern.finditer(text):
-                diagnostics.append(
-                    Diagnostic(
-                        display_path,
-                        location,
-                        code,
-                        f"{message}: matched {match.group(0)!r}",
-                    )
-                )
+                findings.append((code, f"{message}: matched {match.group(0)!r}"))
 
         for match in HARD_BLOCKED_VOCAB_RE.finditer(text):
-            diagnostics.append(
-                Diagnostic(
-                    display_path,
-                    location,
+            findings.append(
+                (
                     "policy_accusatory_vocab",
                     f"Blocked non-neutral vocabulary matched {match.group(0)!r}",
                 )
@@ -254,10 +243,8 @@ def lint_text(
 
         for match in REFUT_RE.finditer(text):
             if not _is_exempt_refut_match(text, match):
-                diagnostics.append(
-                    Diagnostic(
-                        display_path,
-                        location,
+                findings.append(
+                    (
                         "policy_accusatory_vocab",
                         f"Blocked overclaiming verdict verb matched {match.group(0)!r} "
                         "(only noun 'refutation(s)' immediately after LRAT/LPR/SAT/UNSAT/clausal is allowed)",
@@ -265,10 +252,8 @@ def lint_text(
                 )
 
         for match in SUBJECT_JUDGMENT_RE.finditer(text):
-            diagnostics.append(
-                Diagnostic(
-                    display_path,
-                    location,
+            findings.append(
+                (
                     "policy_subject_judgment",
                     f"Non-neutral subject+judgment phrasing matched {match.group(0)!r}",
                 )
@@ -284,16 +269,29 @@ def lint_text(
                 digest = hashlib.sha256((VENUE_HASH_SALT + ngram).encode("utf-8")).hexdigest()
                 if digest in venue_hashes and digest not in seen_digests:
                     seen_digests.add(digest)
-                    diagnostics.append(
-                        Diagnostic(
-                            display_path,
-                            location,
+                    findings.append(
+                        (
                             "policy_venue_hash",
                             f"Matched blocked salted venue n-gram hash sha256:{digest[:12]}... ({width}-gram)",
                         )
                     )
 
-    return diagnostics
+    return tuple(findings)
+
+
+def lint_text(
+    text: str,
+    *,
+    display_path: str = "<text>",
+    location: str = "1",
+    venue_hashes: frozenset[str] = frozenset(),
+    check_structural_and_tone: bool = True,
+) -> list[Diagnostic]:
+    """Run venue-free and neutral-tone policy checks on a single text string."""
+    raw = _lint_text_raw(text, venue_hashes, check_structural_and_tone)
+    if not raw:
+        return []
+    return [Diagnostic(display_path, location, code, msg) for code, msg in raw]
 
 
 def lint_markdown_text(

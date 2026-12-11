@@ -90,21 +90,21 @@ statement:
     assumptions: []
     proves: 'As stated in Table 2 of arXiv:1907.07733: codes with the listed d exist (d_lower) for each
       linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked grid-slice
-      bound (7/7) is discharged by an assumption-free certified cell bound in cells/ (weakest trust L2).'
+      bound (7/7) is discharged by an assumption-free certified cell bound in cells/ (weakest trust L3).'
   summary: 'Table 2: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 7 cell(s), all
-    7 claimed bound(s) certified at L2 in cells/.'
+    7 claimed bound(s) certified at L3 in cells/.'
 status: certified
-highest_trust_level: L2
+highest_trust_level: L3
 verifications:
-- verification_id: cells:0be9697dff499e4bc3f8edb01da1dbecfe38364d8c80fcac2e2f51670808919b
+- verification_id: cells:14565b4cee6dfdca2e2daad1aca5d0cf825a8af1e0dab8c740e8c98abc1215fe
   outcome: confirmed
-  trust_level: L2
+  trust_level: L3
   scope:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
     proves: All 7 finite grid-slice lower bound(s) from arXiv:1907.07733 (table-2-lower-bounds) are matched
-      or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+      or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L3).
   certificate:
     certificate_kind: cell_registry_discharge
     discharged_cells:
@@ -112,47 +112,47 @@ verifications:
       direction: lower
       claimed_value: 3
       certified_value: 3
-      trust_level: L2
-      cell_verification_id: sha256:804c490f5db17aa76670bc1c4b1815794c6642af6c6618d8c217952cd21da629
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n4_k0_d_lower
     - cell_id: q3-n6-k0
       direction: lower
       claimed_value: 4
       certified_value: 4
-      trust_level: L2
-      cell_verification_id: sha256:269a3a56c36467e5a9e63825be94c503e439c24922c6f629dc54638e0d3bfc13
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n6_k0_d_lower
     - cell_id: q3-n6-k2
       direction: lower
       claimed_value: 3
       certified_value: 3
-      trust_level: L2
-      cell_verification_id: sha256:9e0979de289da3fb29ae495a2e7f736e4ce2b3b5c2b5c2ac3f70c230ccb39d06
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n6_k2_d_lower
     - cell_id: q3-n8-k4
       direction: lower
       claimed_value: 3
       certified_value: 3
-      trust_level: L2
-      cell_verification_id: sha256:c54a6e71633058c961ab270f1780d1098c3477e3b8c9fb589d43d3b4944cb281
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n8_k4_d_lower
     - cell_id: q3-n10-k0
       direction: lower
       claimed_value: 6
       certified_value: 6
-      trust_level: L2
-      cell_verification_id: sha256:a4576b9e75d068bdf37d90e019f00bb72544f85a9bc925dd369aff6448ae4bff
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n10_k0_d_lower
     - cell_id: q3-n10-k4
       direction: lower
       claimed_value: 4
       certified_value: 4
-      trust_level: L2
-      cell_verification_id: sha256:8a692176fa9304bd097004565bc295600888e3df5e55445389e9068b824d05be
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n10_k4_d_lower
     - cell_id: q3-n10-k6
       direction: lower
       claimed_value: 3
       certified_value: 3
-      trust_level: L2
-      cell_verification_id: sha256:25ebb12622677cc1e1d64b7eacb22e31d7cc7f49f2a98e34c691cb2e0c3ebddf
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n10_k6_d_lower
   credits:
     verification:
     - name: CertBounds cell-registry claim verifier
       role: system
-  verified_at: '2026-12-07T00:00:00Z'
+  verified_at: '2026-12-11T00:00:00Z'
 disputes: []

@@ -27,6 +27,7 @@ Subcommands:
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -59,18 +60,45 @@ SEEDS: dict[str, dict[str, Any]] = {
     "q2-n8-k3": {"lift": "of_pure", "linear": False, "registry_decl": "CertBounds.Witnesses.q2_n8_k3_d_lower"},
     "q2-n9-k1": {"lift": "of_lower", "linear": False, "registry_decl": "CertBounds.Witnesses.q2_n9_k1_d_lower"},
 }
-SEED_VALUES = {
+SEED_VALUES: dict[str, int] = {
     "q4-n11-k3": 5, "q4-n9-k1": 5, "q4-n11-k2": 5, "q4-n4-k0": 3, "q4-n2-k0": 2,
     "q2-n2-k0": 2, "q2-n4-k2": 2, "q2-n5-k1": 3, "q2-n6-k0": 4, "q2-n7-k1": 3, "q2-n8-k3": 3,
     "q2-n9-k1": 3,
 }
+
+_Q3_SEED_RE = re.compile(
+    r"^theorem\s+(?:CertBounds\.Witnesses\.)?(q3_n(\d+)_k(\d+))_d_lower\s*:\s*"
+    r"CertBounds\.(Pure\.PureLowerBound|Spec\.LowerBound)\s+3\s+1\s+\d+\s+\d+\s+(\d+)\s*:=",
+    re.M,
+)
+
+
+def _register_q3_seeds(repo_root: Path) -> None:
+    for rel in ("lean/CertBounds/Witnesses/Q3Algebraic.lean", "lean/CertBounds/Witnesses/Q3Seeds.lean"):
+        p = repo_root / rel
+        if not p.is_file():
+            continue
+        for m in _Q3_SEED_RE.finditer(p.read_text(encoding="utf-8")):
+            tag, n_s, k_s, pred, d_s = m.groups()
+            cid = f"q3-n{int(n_s)}-k{int(k_s)}"
+            lift = "of_pure" if pred == "Pure.PureLowerBound" else "of_lower"
+            SEEDS[cid] = {
+                "lift": lift,
+                "linear": False,
+                "registry_decl": f"CertBounds.Witnesses.{tag}_d_lower",
+            }
+            SEED_VALUES[cid] = int(d_s)
+
+
+_register_q3_seeds(ROOT)
 SEED_MODES = {cid: ("degenerate" if s["lift"] == "of_lower" else "pure") for cid, s in SEEDS.items()}
 SEED_IMPORTS = {
     4: ["CertBounds.Witnesses.Q4N9K1", "CertBounds.Witnesses.Q4N11K2", "CertBounds.Witnesses.Q4N11K3",
         "CertBounds.Witnesses.Q4SmallHermitian"],
+    3: ["CertBounds.Witnesses.Q3Seeds"],
     2: ["CertBounds.Witnesses.Q2Seeds"],
 }
-VERIFIED_AT = "2026-12-04T23:00:00Z"
+VERIFIED_AT = "2026-12-11T00:00:00Z"
 
 
 @dataclass
@@ -218,7 +246,7 @@ def _meta(node: Node) -> str:
 
 
 def _pm(q: int) -> tuple[int, int]:
-    return {2: (2, 1), 4: (2, 2)}[q]
+    return {2: (2, 1), 3: (3, 1), 4: (2, 2)}[q]
 
 
 def render(nodes: list[Node], q: int, flavour: str) -> str:
@@ -306,11 +334,14 @@ def render(nodes: list[Node], q: int, flavour: str) -> str:
 def cmd_generate(repo_root: Path, q_values: set[int]) -> int:
     by_q = plan(repo_root)
     q4 = by_q.get(4, [])
+    q3 = by_q.get(3, [])
     q2 = by_q.get(2, [])
     out: dict[str, str] = {}
     if 4 in q_values:
         out["lean/CertBounds/ReplayQ4.lean"] = render(q4, 4, "additive")
         out["lean/CertBounds/LinearReplayQ4.lean"] = render(q4, 4, "linear")
+    if 3 in q_values:
+        out["lean/CertBounds/ReplayQ3.lean"] = render(q3, 3, "additive")
     if 2 in q_values:
         out["lean/CertBounds/ReplayQ2.lean"] = render(q2, 2, "additive")
     for rel, text in out.items():
@@ -353,7 +384,10 @@ def _chain_text(node: Node, nodes: dict[str, Node]) -> tuple[str, list[str]]:
 
 def _l3_entry(node: Node, nodes: dict[str, Node], lean_commit: str, old: dict[str, Any]) -> dict[str, Any]:
     q, n, k, d = node.q, node.n, node.k, node.d
-    fam = node.family
+    # Over prime q = 3 (p = 3, m = 1), ZMod 3 additive stabilizer codes coincide with F_3-linear
+    # stabilizer codes; narrower subfamilies (graph_state, fq2_hermitian) stay preserved on the
+    # superseded L2 record in history so the L3 theorem scope never overclaims.
+    fam = "fq_linear_stabilizer" if q == 3 else node.family
     mode = node.mode
     if node.rule is None:
         decl = SEEDS[node.cid]["registry_decl"]
@@ -364,6 +398,22 @@ def _l3_entry(node: Node, nodes: dict[str, Node], lean_commit: str, old: dict[st
                     f"subspace and every nonzero element of N(S) has weight >= {d}), from the stabilizer of the "
                     f"L2 stabilizer_and_lrat certificate, checked by the information-set Hermitian witness checker "
                     f"in the kernel; standard axioms only.")
+        elif q == 3:
+            p, m = _pm(q)
+            if mode == "pure":
+                stmt = f"CertBounds.Pure.PureLowerBound {p} {m} {n} {k} {d}"
+                prop = f"every nonzero element of N(S) has weight >= {d}"
+            else:
+                stmt = f"CertBounds.Spec.LowerBound {p} {m} {n} {k} {d}"
+                prop = f"every element of N(S) \\ S has weight >= {d}"
+            checker_desc = (
+                "parametric Z-only diagonal stabilizer construction (CertBounds.Witnesses.Q3Algebraic)"
+                if d == 1
+                else "qutrit dual syndrome-minor witness checker over ZMod 3 (CertBounds.QutritSyndromeWitness)"
+            )
+            what = (f"Lean 4 kernel-checked {mode} lower bound d >= {d} for [[{n}, {k}]]_{q} ({stmt}: {prop}), "
+                    f"from the stabilizer of the L2 stabilizer_and_lrat certificate, checked by the "
+                    f"{checker_desc} in the kernel; standard axioms only.")
         else:
             p, m = _pm(q)
             if mode == "pure":
@@ -399,13 +449,19 @@ def _l3_entry(node: Node, nodes: dict[str, Node], lean_commit: str, old: dict[st
                 f"({stmt}: there is {body}{prop}), by {flavour[1]} of the recorded propagation DAG "
                 f"ending in {chain}, starting from the Lean seed{'s' if len(seeds) > 1 else ''} {', '.join(seeds)}; "
                 f"{flavour[2]}; standard axioms only.")
+    credits: dict[str, Any] = {}
+    old_credits = old.get("credits") or {}
+    for role_key in ("construction", "curation"):
+        if old_credits.get(role_key):
+            credits[role_key] = old_credits[role_key]
+    credits["verification"] = [{"name": "CertBounds L3 Lean comparator", "role": "system"}]
     entry: dict[str, Any] = {
         "value": d,
         "trust_level": "L3",
         "verification_id": f"lean:{decl}",
         "scope": {"code_family": fam, "distance_mode": mode, "assumptions": [], "proves": what},
         "certificate": {"certificate_kind": "lean_theorem", "lean_decl": decl, "lean_commit": lean_commit},
-        "credits": {"verification": [{"name": "CertBounds L3 Lean comparator", "role": "system"}]},
+        "credits": credits,
         "verified_at": VERIFIED_AT,
     }
     if old.get("source_claim_id"):
@@ -511,11 +567,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     pg = sub.add_parser("generate")
-    pg.add_argument("--q", type=int, action="append", choices=[2, 4], help="replays to write (default: all)")
+    pg.add_argument("--q", type=int, action="append", choices=[2, 3, 4], help="replays to write (default: all)")
     pp = sub.add_parser("promote")
     pp.add_argument("--lean-commit", required=True)
     pp.add_argument("--dry-run", action="store_true")
-    pp.add_argument("--q", type=int, action="append", choices=[2, 4], help="dimensions to promote (default: all)")
+    pp.add_argument("--q", type=int, action="append", choices=[2, 3, 4], help="dimensions to promote (default: all)")
     ps = sub.add_parser("singleton-uppers")
     ps.add_argument("--q", type=int, action="append", choices=[2, 3, 4], help="dimensions (default: all)")
     ps.add_argument("--dry-run", action="store_true")
@@ -524,7 +580,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "singleton-uppers":
         return cmd_singleton_uppers(ROOT, set(args.q or [2, 3, 4]), args.dry_run, args.everywhere)
-    q_values = set(args.q or [2, 4])
+    q_values = set(args.q or [2, 3, 4])
     if args.cmd == "generate":
         return cmd_generate(ROOT, q_values)
     if len(args.lean_commit) != 40 or any(c not in "0123456789abcdef" for c in args.lean_commit):

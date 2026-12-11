@@ -508,6 +508,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
     diagnostics: list[Diagnostic] = []
     verified_cert_paths: set[Path] = set()
     cells_cache: dict[Path, tuple[dict[str, tuple[str, dict[str, Any]]], list[Diagnostic]]] = {}
+    cert_cache: dict[tuple[Path, str, bool], tuple[dict[str, Any] | None, tuple[Diagnostic, ...]]] = {}
 
     def _run_math_once(cp: Path, extra_cert_dir: Path | None) -> None:
         if _is_forbidden_cert_location(cp, repo_root):
@@ -682,6 +683,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
                 require_certificates=not is_example,
                 allow_meta_exempt=True,
                 cells_cache=cells_cache,
+                cert_cache=cert_cache,
             )
         )
         if not is_example and fp.name.endswith((".yaml", ".yml")):
@@ -708,6 +710,7 @@ def _cmd_verify(args: argparse.Namespace, repo_root: Path) -> int:
                         require_certificates=True,
                         allow_meta_exempt=False,
                         cells_cache=cells_cache,
+                        cert_cache=cert_cache,
                     )
                 )
                 if p.name.endswith((".yaml", ".yml")):

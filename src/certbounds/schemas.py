@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 import json
 from pathlib import Path
@@ -74,8 +74,11 @@ def build_format_checker() -> FormatChecker:
     return checker
 
 
-class _UniqueKeySafeLoader(yaml.SafeLoader):
-    """Safe YAML loader that rejects duplicate mapping keys (fail-closed)."""
+_YAML_BASE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+class _UniqueKeySafeLoader(_YAML_BASE_LOADER):  # type: ignore[misc,valid-type]
+    """Safe YAML loader (C-accelerated when libyaml is present) rejecting duplicate keys."""
 
 
 def _construct_unique_mapping(
@@ -117,15 +120,22 @@ class SchemaBundle:
     schemas: dict[str, dict[str, Any]]
     registry: Registry
     format_checker: FormatChecker
+    _validators: dict[str, Draft202012Validator] = field(
+        default_factory=dict, repr=False, compare=False
+    )
 
     def validator(self, schema_name: str) -> Draft202012Validator:
         if schema_name not in self.schemas:
             raise KeyError(f"Unknown schema name: {schema_name!r}")
-        return Draft202012Validator(
-            self.schemas[schema_name],
-            registry=self.registry,
-            format_checker=self.format_checker,
-        )
+        cached = self._validators.get(schema_name)
+        if cached is None:
+            cached = Draft202012Validator(
+                self.schemas[schema_name],
+                registry=self.registry,
+                format_checker=self.format_checker,
+            )
+            self._validators[schema_name] = cached
+        return cached
 
 
 def load_schema_bundle(schemas_dir: Path | None = None) -> SchemaBundle:

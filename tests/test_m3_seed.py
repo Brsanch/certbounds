@@ -109,6 +109,8 @@ def test_m3_all_committed_certificates_verify_with_cake_lpr_and_stay_under_5mb()
 
     bundle = load_schema_bundle(REPO_ROOT / "schemas")
     venue_hashes = load_venue_hashes(default_venue_hashes_path())
+    cells_cache: dict = {}
+    cert_cache: dict = {}
     for cert_path in cert_files:
         diags = check_file(
             cert_path,
@@ -116,6 +118,8 @@ def test_m3_all_committed_certificates_verify_with_cake_lpr_and_stay_under_5mb()
             bundle=bundle,
             venue_hashes=venue_hashes,
             require_certificates=True,
+            cells_cache=cells_cache,
+            cert_cache=cert_cache,
         )
         assert not diags, f"Schema/policy failure on {cert_path}: {[d.format() for d in diags]}"
         cert_data, load_diags = load_structured_file(cert_path)
@@ -619,7 +623,10 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
                 n_i, k_i = params["n"], params["k"]
                 assert h["bound"]["value"] == (n_i - k_i) // 2 + 1
                 assert cert["d_upper"]["trust_level"] == "L2"
-                assert cert["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
+                assert cert["d_upper"]["certificate"]["certificate_kind"] in {
+                    "lp_farkas_exact",
+                    "class_nonexistence_lrat",
+                }
                 assert cert["d_upper"]["value"] < h["bound"]["value"]
                 seen_l3_superseded_upper.add(cid)
         for side in ("d_lower", "d_upper"):
@@ -750,9 +757,14 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_l3_lower
     assert not any(cells[cid]["parameters"]["k"] >= cells[cid]["parameters"]["n"] - 1
                    and cells[cid]["parameters"]["n"] > 1 for cid in q2_l3_lower)
-    # q = 4: 55 active L3 nodes remain at optimal distance (the 15 suboptimal replay nodes moved to history).
-    q4_l3_lower = seen_l3_lower - q2_l3_lower
-    assert len(q4_l3_lower) == 55
+    # q = 3: all 495 cells are active L3 nodes (123 Lean seeds + 372 derived in ReplayQ3).
+    q3_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q3-")}
+    assert len(q3_l3_lower) == 495
+    assert {"q3-n2-k0", "q3-n6-k0", "q3-n11-k2", "q3-n15-k0", "q3-n15-k3"} <= q3_l3_lower
+    # q = 4: 54 active L3 nodes remain at optimal distance (the 16 suboptimal replay nodes moved to history,
+    # including q4-n9-k3 superseded by L2 [[9, 3, 4]]_4).
+    q4_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q4-")}
+    assert len(q4_l3_lower) == 54
     assert {"q4-n2-k0", "q4-n3-k0", "q4-n3-k1", "q4-n4-k0", "q4-n9-k1", "q4-n11-k2", "q4-n11-k3"} <= q4_l3_lower
     for claim_id, claim in claims.items():
         assert claim["highest_trust_level"] in {"L0", "L1", "L2", "L3"}, f"{claim_id} unexpected trust level"
@@ -834,33 +846,47 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     }
 
     # The qutrit nonexistence UPPER [[11, 2, 5]]_3 d <= 4 stays claimed; certified.d_upper
-    # holds the L2 general LP Singleton ceiling 5.
+    # holds the L2 general LP Singleton ceiling 5 while d_lower = 4 is now L3 Lean seed.
     c_11_2_5 = cells["q3-n11-k2"]
     assert c_11_2_5["certified"]["d_upper"]["value"] == 5
     assert c_11_2_5["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
     assert c_11_2_5["certified"]["d_lower"]["value"] == 4
-    assert c_11_2_5["certified"]["d_lower"]["certificate"]["certificate_kind"] == "stabilizer_and_lrat"
+    assert c_11_2_5["certified"]["d_lower"]["trust_level"] == "L3"
+    assert c_11_2_5["certified"]["d_lower"]["certificate"]["certificate_kind"] == "lean_theorem"
+    assert c_11_2_5["certified"]["d_lower"]["certificate"]["lean_decl"] == "CertBounds.Witnesses.q3_n11_k2_d_lower"
+    assert any(
+        e["bound"]["certificate"]["certificate_kind"] == "stabilizer_and_lrat"
+        for e in c_11_2_5.get("history", [])
+        if e.get("direction") == "lower"
+    )
     # claimed d_lower=4 cited only the internal import baseline; dropped (no verified original paper)
     assert "d_lower" not in c_11_2_5["claimed"]
     assert c_11_2_5["claimed"]["d_upper"]["value"] == 4
 
-    # [[15, 0, 7]]_3: L2 d_lower = 7 (Release-backed witness_2 graph-state proof); certified.d_upper
-    # holds the L2 general LP Singleton ceiling 8 while claimed.d_upper = 7 stays literature-only.
+    # [[15, 0, 7]]_3: L3 d_lower = 7 (Lean syndrome-minor witness promoted from the Release-backed
+    # witness_2 graph-state proof preserved in history); certified.d_upper holds the L2 general LP
+    # Singleton ceiling 8 while claimed.d_upper = 7 stays literature-only.
     c_15_0_7 = cells["q3-n15-k0"]
     assert c_15_0_7["certified"]["d_lower"]["value"] == 7
-    assert c_15_0_7["certified"]["d_lower"]["trust_level"] == "L2"
-    assert c_15_0_7["certified"]["d_lower"]["scope"]["code_family"] == "graph_state"
+    assert c_15_0_7["certified"]["d_lower"]["trust_level"] == "L3"
+    assert c_15_0_7["certified"]["d_lower"]["scope"]["code_family"] == "fq_linear_stabilizer"
     assert c_15_0_7["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
     assert c_15_0_7["certified"]["d_lower"]["credits"]["construction"][0]["name"] == "Bryan Sanchez"
     assert c_15_0_7["certified"]["d_upper"]["value"] == 8
     assert c_15_0_7["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
     assert c_15_0_7["claimed"]["d_upper"]["value"] == 7
+    c_15_0_7_l2 = [
+        e["bound"] for e in c_15_0_7.get("history", [])
+        if e.get("direction") == "lower" and e["bound"]["trust_level"] == "L2"
+    ]
+    assert len(c_15_0_7_l2) == 1
+    assert c_15_0_7_l2[0]["scope"]["code_family"] == "graph_state"
     assert "lrat_asset" in json.loads(
         (
             CERTS_DIR
             / "sha256"
-            / c_15_0_7["certified"]["d_lower"]["verification_id"].split(":")[1][:2]
-            / (c_15_0_7["certified"]["d_lower"]["verification_id"].split(":")[1] + ".cert.json")
+            / c_15_0_7_l2[0]["verification_id"].split(":")[1][:2]
+            / (c_15_0_7_l2[0]["verification_id"].split(":")[1] + ".cert.json")
         ).read_text(encoding="utf-8")
     )["distance_unsat"]
 
@@ -874,14 +900,21 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert c_17_9_5["certified"]["d_upper"]["trust_level"] == "L3"
     assert c_17_9_5["claimed"]["d_upper"]["value"] == 5
 
-    # Qutrit stabilizer AME(n, 3) existence vs nonexistence cells
+    # Qutrit stabilizer AME(n, 3) existence vs nonexistence cells (active L3 Lean seeds + L2 graph_state in history)
     for n_ex in (2, 3, 4, 5, 6, 7, 9, 10):
         cell = cells[f"q3-n{n_ex}-k0"]
         assert cell["claimed"]["d_lower"]["source_type"] == "paper_claim"
         assert cell["certified"]["d_lower"]["value"] == n_ex // 2 + 1
-        assert cell["certified"]["d_lower"]["trust_level"] == "L2"
-        assert cell["certified"]["d_lower"]["scope"]["code_family"] == "graph_state"
+        assert cell["certified"]["d_lower"]["trust_level"] == "L3"
+        assert cell["certified"]["d_lower"]["scope"]["code_family"] == "fq_linear_stabilizer"
         assert cell["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
+        assert cell["certified"]["d_lower"]["certificate"]["certificate_kind"] == "lean_theorem"
+        prior_lo = [
+            e["bound"] for e in cell.get("history") or []
+            if e.get("direction") == "lower" and e["bound"]["trust_level"] == "L2"
+        ]
+        assert prior_lo[-1]["scope"]["code_family"] == "graph_state"
+        assert prior_lo[-1]["certificate"]["certificate_kind"] == "stabilizer_and_lrat"
         # Active upper is the L3 Lean Singleton closed form (same ceiling). The prior
         # L2 certificate (class_nonexistence_lrat or lp_farkas_exact) stays in history.
         assert cell["certified"]["d_upper"]["value"] == n_ex // 2 + 1
@@ -900,7 +933,8 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         assert prior[0]["value"] == n_ex // 2 + 1
 
     # Nonexistence lengths settled by an L2 LP Farkas dual: q3-n8-k0 (exact 4 via puncturing),
-    # q3-n12-k0 (exact 6 via circulant graph_state), and q3-n13-k0 (exact 6 via circulant graph_state).
+    # q3-n12-k0 (exact 6 via circulant graph_state), and q3-n13-k0 (exact 6 via circulant graph_state),
+    # with lower bounds promoted to L3 Lean theorems and L2 history preserved.
     for n_lp, d_up, d_lo, kind_lo in (
         (8, 4, 4, "propagation_step"),
         (12, 6, 6, "stabilizer_and_lrat"),
@@ -909,8 +943,13 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         cell = cells[f"q3-n{n_lp}-k0"]
         assert set(cell["certified"]) == {"d_lower", "d_upper"}
         lower = cell["certified"]["d_lower"]
-        assert (lower["value"], lower["trust_level"], lower["scope"]["distance_mode"]) == (d_lo, "L2", "pure")
-        assert lower["certificate"]["certificate_kind"] == kind_lo
+        assert (lower["value"], lower["trust_level"], lower["scope"]["distance_mode"]) == (d_lo, "L3", "pure")
+        assert lower["certificate"]["certificate_kind"] == "lean_theorem"
+        prior_lo = [
+            e["bound"] for e in cell.get("history") or []
+            if e.get("direction") == "lower" and e["bound"]["trust_level"] == "L2"
+        ]
+        assert prior_lo[-1]["certificate"]["certificate_kind"] == kind_lo
         assert cell["certified"]["d_upper"]["value"] == d_up
         assert cell["certified"]["d_upper"]["trust_level"] == "L2"
         assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
@@ -921,7 +960,7 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         cell = cells[f"q3-n{n_no}-k0"]
         assert set(cell["certified"]) == {"d_lower", "d_upper"}
         assert cell["certified"]["d_lower"]["value"] == d_lo
-        assert cell["certified"]["d_lower"]["trust_level"] == "L2"
+        assert cell["certified"]["d_lower"]["trust_level"] == "L3"
         assert cell["certified"]["d_upper"]["value"] == cert_up
         assert cell["certified"]["d_upper"]["trust_level"] == "L2"
         assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
@@ -953,6 +992,8 @@ def test_m3_propagation_graph_sound_and_exercises_all_v1_rules() -> None:
 def test_m3_venue_free_policy_over_cells_claims_and_inventory() -> None:
     bundle = load_schema_bundle(REPO_ROOT / "schemas")
     venue_hashes = load_venue_hashes(default_venue_hashes_path())
+    cells_cache: dict = {}
+    cert_cache: dict = {}
 
     cell_files = sorted(CELLS_DIR.rglob("*.yaml"))
     claim_files = sorted(CLAIMS_DIR.rglob("*.yaml"))
@@ -967,6 +1008,8 @@ def test_m3_venue_free_policy_over_cells_claims_and_inventory() -> None:
             venue_hashes=venue_hashes,
             require_certificates=True,
             allow_meta_exempt=False,
+            cells_cache=cells_cache,
+            cert_cache=cert_cache,
         )
         assert not diags, f"Policy/schema violation in {path}: {[d.format() for d in diags]}"
 

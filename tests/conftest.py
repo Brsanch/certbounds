@@ -17,6 +17,27 @@ if SRC_DIR not in sys.path:
 
 from certbounds.schemas import SchemaBundle, load_schema_bundle  # noqa: E402
 from certbounds.semantics import jcs_bytes, jcs_sha256  # noqa: E402
+from certbounds.site.builder import SiteBuildResult, build_site  # noqa: E402
+from certbounds.site.data import SiteDataset, load_site_dataset  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def site_dataset() -> SiteDataset:
+    return load_site_dataset(REPO_ROOT)
+
+
+@pytest.fixture(scope="session")
+def built_repo_site_bundle(
+    tmp_path_factory: pytest.TempPathFactory, site_dataset: SiteDataset
+) -> tuple[Path, SiteBuildResult]:
+    out_dir = tmp_path_factory.mktemp("repo_site")
+    result = build_site(REPO_ROOT, out_dir=out_dir, dataset=site_dataset)
+    return out_dir, result
+
+
+@pytest.fixture(scope="session")
+def built_repo_site(built_repo_site_bundle: tuple[Path, SiteBuildResult]) -> Path:
+    return built_repo_site_bundle[0]
 
 
 @pytest.fixture(scope="session")

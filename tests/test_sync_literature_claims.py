@@ -357,10 +357,9 @@ def test_sync_literature_claims_synthetic_promotion_and_partial_tables(tmp_path:
     }
 
 
-def test_papers_index_and_scorecards_reflect_live_certified_counts(tmp_path: Path) -> None:
+def test_papers_index_and_scorecards_reflect_live_certified_counts(built_repo_site: Path) -> None:
     """Built /papers/ index, paper scorecards, and JSON feeds reflect synced certified claims and live bound counts."""
-    out_dir = tmp_path / "site"
-    build_site(REPO_ROOT, out_dir=out_dir)
+    out_dir = built_repo_site
 
     idx = json.loads((out_dir / "api" / "index.json").read_text(encoding="utf-8"))
     assert idx["totals"]["claims_by_status"]["certified"] >= 32
@@ -376,16 +375,16 @@ def test_papers_index_and_scorecards_reflect_live_certified_counts(tmp_path: Pat
     assert "Cell chip colors (grid key):" in papers_html
     assert "Claims vs. cell bounds:" in papers_html
     assert "168/168 cell bounds certified" in papers_html  # arXiv:quant-ph/0508070
-    assert "868/937 cell bounds certified" in papers_html  # arXiv:quant-ph/9608006
-    assert "1/1 cited bounds certified" in papers_html  # cited classic 1996 single-code papers
+    assert "886/937 cell bounds certified" in papers_html  # arXiv:quant-ph/9608006
+    assert "1/1 cell bounds certified" in papers_html  # scored classic 1996 single-code papers
     assert 'class="paper-cell-chip cell-closed" data-cell-swatch="cell-closed"' in papers_html
     assert 'class="paper-cell-chip cell-gap-1" data-cell-swatch="cell-gap-1"' in papers_html
 
     crss_html = (out_dir / "papers" / "arxiv" / "quant-ph" / "9608006" / "index.html").read_text(
         encoding="utf-8"
     )
-    assert "403/462 bounds certified" in crss_html
-    assert "452/462 bounds certified" in crss_html
+    assert "420/462 bounds certified" in crss_html
+    assert "453/462 bounds certified" in crss_html
     assert "13/13 bounds certified" in crss_html
     assert '<div class="paper-claims"><span class="counts-row-label">Claims:</span>' in crss_html
     assert "Individual [[n, k]] bounds:" in crss_html

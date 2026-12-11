@@ -29,21 +29,21 @@ statement:
     assumptions: []
     proves: 'As stated in Fig. 4 of arXiv:1306.2879: codes with the listed d exist (d_lower) for each
       linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked grid-slice
-      bound (1/1) is discharged by an assumption-free certified cell bound in cells/ (weakest trust L2).'
+      bound (1/1) is discharged by an assumption-free certified cell bound in cells/ (weakest trust L3).'
   summary: 'Fig. 4: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=3), 1 cell(s), all
-    1 claimed bound(s) certified at L2 in cells/.'
+    1 claimed bound(s) certified at L3 in cells/.'
 status: certified
-highest_trust_level: L2
+highest_trust_level: L3
 verifications:
-- verification_id: cells:c5ec94b0a59fb0103a3a98e4f5a2b0e1c87922d24325c9a5a282f3352814d8bb
+- verification_id: cells:49eccae79031c20a4e34d5ef582056a6548d430407714894a69687c1943b3a50
   outcome: confirmed
-  trust_level: L2
+  trust_level: L3
   scope:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
     proves: All 1 finite grid-slice lower bound(s) from arXiv:1306.2879 (fig-4-lower-bounds) are matched
-      or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+      or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L3).
   certificate:
     certificate_kind: cell_registry_discharge
     discharged_cells:
@@ -51,11 +51,11 @@ verifications:
       direction: lower
       claimed_value: 4
       certified_value: 4
-      trust_level: L2
-      cell_verification_id: sha256:a39c69d34f78ba9de9019d498179eccf7ed18c26d59a2d3fa60a3d33125c15f9
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n7_k0_d_lower
   credits:
     verification:
     - name: CertBounds cell-registry claim verifier
       role: system
-  verified_at: '2026-12-01T22:00:00Z'
+  verified_at: '2026-12-11T00:00:00Z'
 disputes: []

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -28,6 +29,8 @@ def _run_certify(repo_root: Path, *args: str) -> subprocess.CompletedProcess[str
 
 class TestCertifyEndToEnd:
     def test_verify_diff_passes_on_clean_repo(self, repo_root: Path) -> None:
+        if os.environ.get("CERTBOUNDS_SKIP_E2E_VERIFY_DIFF") == "1":
+            pytest.skip("covered by dedicated ./certify verify-diff CI step")
         assert find_cake_lpr(repo_root=repo_root) is not None
         proc = _run_certify(repo_root, "verify-diff")
         assert proc.returncode == 0, f"stdout={proc.stdout}\nstderr={proc.stderr}"

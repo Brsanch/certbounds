@@ -159,6 +159,7 @@ def _validate_dataset_records(dataset: SiteDataset, schemas_dir: Path, repo_root
         for cid, summary in dataset.cells_by_id.items()
         if summary.record is not None
     }
+    cert_cache: dict[tuple[Path, str, bool], tuple[dict[str, Any] | None, tuple[Any, ...]]] = {}
     errors: list[str] = []
 
     for cid, summary in dataset.cells_by_id.items():
@@ -173,6 +174,7 @@ def _validate_dataset_records(dataset: SiteDataset, schemas_dir: Path, repo_root
             cert_roots=cert_roots,
             repo_root=repo_root,
             require_certificates=False,
+            cert_cache=cert_cache,  # type: ignore[arg-type]
         )
         errors.extend(d.format() for d in s_diags + sem_diags)
 
@@ -196,6 +198,7 @@ def _validate_dataset_records(dataset: SiteDataset, schemas_dir: Path, repo_root
                 repo_root=repo_root,
                 require_certificates=False,
                 cells=cells_map,
+                cert_cache=cert_cache,  # type: ignore[arg-type]
             )
             errors.extend(d.format() for d in c_diags + c_sem)
 
@@ -210,6 +213,8 @@ def build_site(
     *,
     base_url: str | None = None,
     config: SiteConfig | None = None,
+    dataset: SiteDataset | None = None,
+    validate: bool = True,
 ) -> SiteBuildResult:
     """Build the complete static CertBounds site deterministically into out_dir."""
     root = repo_root.resolve()
@@ -228,8 +233,10 @@ def build_site(
         site_config = make_site_config(base_url)
 
     schemas_dir = _resolve_schemas_dir(root)
-    dataset = load_site_dataset(root)
-    _validate_dataset_records(dataset, schemas_dir, root)
+    if dataset is None:
+        dataset = load_site_dataset(root)
+    if validate:
+        _validate_dataset_records(dataset, schemas_dir, root)
 
     target_dir.mkdir(parents=True, exist_ok=True)
     _clean_managed_entries(target_dir)

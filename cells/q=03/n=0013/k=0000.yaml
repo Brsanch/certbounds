@@ -85,28 +85,51 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-04T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-11T00:00:00Z'
+    bound:
+      value: 6
+      trust_level: L2
+      verification_id: sha256:8e004e45933935e0afeb73a5e97e80f72958da018e7e28b24294f8026c076951
+      scope:
+        code_family: graph_state
+        distance_mode: pure
+        assumptions: []
+        proves: Explicit pure graph_state [[13, 0, >=6]]_3 stabilizer witness (arXiv:0801.3773 Section 7)
+          checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation
+          (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 5.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:8e004e45933935e0afeb73a5e97e80f72958da018e7e28b24294f8026c076951
+        lrat_sha256: sha256:fa37df0f859b96300c29dfe5902586a6869357615720fa8cc99a8016f033bb65
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-07T00:00:00Z'
 disputes: []
 certified:
   d_lower:
     value: 6
-    trust_level: L2
-    verification_id: sha256:8e004e45933935e0afeb73a5e97e80f72958da018e7e28b24294f8026c076951
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q3_n13_k0_d_lower
     scope:
-      code_family: graph_state
+      code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Explicit pure graph_state [[13, 0, >=6]]_3 stabilizer witness (arXiv:0801.3773 Section 7)
-        checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2)
-        proving no nonzero operator in N(S) has weight <= 5.
+      proves: 'Lean 4 kernel-checked pure lower bound d >= 6 for [[13, 0]]_3 (CertBounds.Pure.PureLowerBound
+        3 1 13 0 6: every nonzero element of N(S) has weight >= 6), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate, checked by the qutrit dual syndrome-minor witness checker over ZMod 3 (CertBounds.QutritSyndromeWitness)
+        in the kernel; standard axioms only.'
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:8e004e45933935e0afeb73a5e97e80f72958da018e7e28b24294f8026c076951
-      lrat_sha256: sha256:fa37df0f859b96300c29dfe5902586a6869357615720fa8cc99a8016f033bb65
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q3_n13_k0_d_lower
+      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-07T00:00:00Z'
+    verified_at: '2026-12-11T00:00:00Z'
   d_upper:
     value: 6
     trust_level: L2

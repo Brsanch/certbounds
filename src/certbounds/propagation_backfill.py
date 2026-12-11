@@ -705,16 +705,23 @@ def supersede_lower_entry(path: Path, entry: dict[str, Any], superseded_at: str)
     else:
         hidx = next((i for i, l in enumerate(lines) if l.rstrip("\n") == "history:"), None)
         if hidx is None:
-            raise RuntimeError(f"{path}: no history key; refusing textual supersede")
-        # Append after the existing history items, matching their indentation (some
-        # files write the list items at column 0: "history:\n- direction: ...").
-        flush = hidx + 1 < len(lines) and lines[hidx + 1].startswith("- ")
-        if flush:
-            hist_lines = [l[2:] if l.startswith("  ") else l for l in hist_lines]
-        j = hidx + 1
-        while j < len(lines) and (lines[j].startswith("  ") or (flush and lines[j].startswith("- "))):
-            j += 1
-        lines[j:j] = hist_lines
+            didx = next((i for i, l in enumerate(lines) if l.startswith("disputes:")), None)
+            if didx is not None:
+                lines[didx:didx] = ["history:\n"] + hist_lines
+            else:
+                if lines and not lines[-1].endswith("\n"):
+                    lines[-1] += "\n"
+                lines.extend(["history:\n"] + hist_lines)
+        else:
+            # Append after the existing history items, matching their indentation (some
+            # files write the list items at column 0: "history:\n- direction: ...").
+            flush = hidx + 1 < len(lines) and lines[hidx + 1].startswith("- ")
+            if flush:
+                hist_lines = [l[2:] if l.startswith("  ") else l for l in hist_lines]
+            j = hidx + 1
+            while j < len(lines) and (lines[j].startswith("  ") or (flush and lines[j].startswith("- "))):
+                j += 1
+            lines[j:j] = hist_lines
     path.write_text("".join(lines), encoding="utf-8")
 
 

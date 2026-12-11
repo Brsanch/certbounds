@@ -1,0 +1,9 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/9601029
+  title: Multiple Particle Interference and Quantum Error Correction
+  authors:
+  - Andrew Steane
+  year: 1996
+  accessed: '2026-12-04'

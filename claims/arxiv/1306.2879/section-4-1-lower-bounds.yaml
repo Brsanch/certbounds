@@ -115,7 +115,7 @@ statement:
 status: certified
 highest_trust_level: L2
 verifications:
-- verification_id: cells:efeecd0231ff2d64cb83c49afd0b1cc4efd6b60087b42da2b55cae7632a6b93a
+- verification_id: cells:7877a6260625d7f14f2a32a6bc09d136e00f1b3f1d54394a45d23d2b536b7eff
   outcome: confirmed
   trust_level: L2
   scope:
@@ -131,26 +131,26 @@ verifications:
       direction: lower
       claimed_value: 2
       certified_value: 2
-      trust_level: L2
-      cell_verification_id: sha256:9b5eedbbf021b122ad3d9fa305183375cb8032739b04a3078f9de37365acea3c
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n2_k0_d_lower
     - cell_id: q3-n3-k0
       direction: lower
       claimed_value: 2
       certified_value: 2
-      trust_level: L2
-      cell_verification_id: sha256:da52eaf3b11fd1ff182646dded0f27afcc86c5feecd0dfc8c5323f63a43fc7b7
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n3_k0_d_lower
     - cell_id: q3-n5-k0
       direction: lower
       claimed_value: 3
       certified_value: 3
-      trust_level: L2
-      cell_verification_id: sha256:369f48d3af46b2ac69ab939b57227bd91f1d82afab4385977e26d896072666b9
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n5_k0_d_lower
     - cell_id: q3-n6-k0
       direction: lower
       claimed_value: 4
       certified_value: 4
-      trust_level: L2
-      cell_verification_id: sha256:269a3a56c36467e5a9e63825be94c503e439c24922c6f629dc54638e0d3bfc13
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n6_k0_d_lower
     - cell_id: q4-n2-k0
       direction: lower
       claimed_value: 2
@@ -179,5 +179,5 @@ verifications:
     verification:
     - name: CertBounds cell-registry claim verifier
       role: system
-  verified_at: '2026-12-07T00:00:00Z'
+  verified_at: '2026-12-11T00:00:00Z'
 disputes: []

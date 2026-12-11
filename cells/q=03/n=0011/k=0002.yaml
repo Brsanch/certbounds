@@ -31,24 +31,25 @@ claimed:
 certified:
   d_lower:
     value: 4
-    trust_level: L2
-    verification_id: sha256:cc96176633ffe2773f4bbd2f25920aab45f7fe34035cd0f07fd1829931ff4506
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q3_n11_k2_d_lower
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Explicit F_3-linear qutrit stabilizer with 9 generators (k=2), whose generator matrix was
-        obtained from a public table and verified independently, checked by stabilizer validation and a cake_lpr-verified
-        binary LRAT proof that no nontrivial logical operator has weight <= 3.
+      proves: 'Lean 4 kernel-checked degenerate lower bound d >= 4 for [[11, 2]]_3 (CertBounds.Spec.LowerBound
+        3 1 11 2 4: every element of N(S) \ S has weight >= 4), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate, checked by the qutrit dual syndrome-minor witness checker over ZMod 3 (CertBounds.QutritSyndromeWitness)
+        in the kernel; standard axioms only.'
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:cc96176633ffe2773f4bbd2f25920aab45f7fe34035cd0f07fd1829931ff4506
-      lrat_sha256: sha256:2b824e8f849315b34d85daac68817dd12d3d58f033b40d9c9dec17e9f12f9e93
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q3_n11_k2_d_lower
+      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-11T00:00:00Z'
   d_upper:
     value: 5
     trust_level: L2
@@ -69,5 +70,27 @@ certified:
       - name: CertBounds lp_farkas_exact checker
         role: system
     verified_at: '2026-12-06T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-11T00:00:00Z'
+    bound:
+      value: 4
+      trust_level: L2
+      verification_id: sha256:cc96176633ffe2773f4bbd2f25920aab45f7fe34035cd0f07fd1829931ff4506
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Explicit F_3-linear qutrit stabilizer with 9 generators (k=2), whose generator matrix was
+          obtained from a public table and verified independently, checked by stabilizer validation and
+          a cake_lpr-verified binary LRAT proof that no nontrivial logical operator has weight <= 3.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:cc96176633ffe2773f4bbd2f25920aab45f7fe34035cd0f07fd1829931ff4506
+        lrat_sha256: sha256:2b824e8f849315b34d85daac68817dd12d3d58f033b40d9c9dec17e9f12f9e93
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

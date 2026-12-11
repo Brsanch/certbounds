@@ -1,0 +1,12 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/9604024
+  title: Mixed State Entanglement and Quantum Error Correction
+  authors:
+  - Charles H. Bennett
+  - David P. DiVincenzo
+  - John A. Smolin
+  - William K. Wootters
+  year: 1996
+  accessed: '2026-12-04'

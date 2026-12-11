@@ -74,25 +74,24 @@ certified:
         role: system
     verified_at: '2026-12-04T23:00:00Z'
   d_upper:
-    value: 4
-    trust_level: L3
-    verification_id: lean:CertBounds.Cells.q2_n7_k0_d_upper
+    value: 3
+    trust_level: L2
+    verification_id: sha256:f8f9b33972dd40cc1b665d6ffe8d0e88d7e510262b4ae3f06ff958ffc0f2abc1
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
-        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[7, 0]]_2
-        gives pure d <= 4.
+      proves: CI-regenerated graph_state_selfdual_v1 class-existence CNF for [[7, 0, 4]]_2 plus a cake_lpr-verified
+        UNSAT LRAT proof, so no additive stabilizer (equivalently, no graph-state) code of pure distance
+        >= 4 exists, certifying d_upper = 3.
     certificate:
-      certificate_kind: closed_form_bound
-      bound_formula: quantum_singleton
-      lean_decl: CertBounds.Cells.q2_n7_k0_d_upper
+      certificate_kind: class_nonexistence_lrat
+      artifact_id: sha256:f8f9b33972dd40cc1b665d6ffe8d0e88d7e510262b4ae3f06ff958ffc0f2abc1
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
+      - name: CertBounds class_nonexistence_lrat checker
         role: system
-    verified_at: '2026-12-04T23:00:00Z'
+    verified_at: '2026-12-07T00:00:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-04T23:00:00Z'
@@ -117,4 +116,26 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-04T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-07T00:00:00Z'
+  bound:
+    value: 4
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q2_n7_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[7, 0]]_2
+        gives pure d <= 4.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q2_n7_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
 disputes: []

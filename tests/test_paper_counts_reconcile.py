@@ -25,8 +25,8 @@ CHIP_SWATCH = r'<(?:a|span) class="paper-cell-chip [^"]+" data-cell-swatch="([^"
 
 
 @pytest.fixture(scope="module")
-def dataset() -> SiteDataset:
-    return load_site_dataset(REPO_ROOT)
+def dataset(site_dataset: SiteDataset) -> SiteDataset:
+    return site_dataset
 
 
 @pytest.fixture(scope="module")

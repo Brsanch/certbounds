@@ -52,22 +52,20 @@ claimed:
         not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 4
+    value: 8
     trust_level: L2
-    verification_id: prop:puncture-q2-n22-k0-to-q2-n21-k0
+    verification_id: sha256:546eb3a207b01b6b44e4487b617a2ff11f7259fd6821f52e0fee52d26e2808d3
     scope:
-      code_family: fq_linear_stabilizer
+      code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Verified puncturing (lower) propagation from CI-certified premise cell q2-n22-k0 yields
-        pure fq_linear_stabilizer [[21, 0, >=4]]_2; checked by the CertBounds propagation validator (spec
-        4.1.2).
+      proves: Explicit pure additive_stabilizer [[21, 0, >=8]]_2 stabilizer witness (arXiv:quant-ph/9608006
+        Table III Note c) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT
+        refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 7.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: puncturing
-        direction: lower
-        parent_cell_id: q2-n22-k0
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:546eb3a207b01b6b44e4487b617a2ff11f7259fd6821f52e0fee52d26e2808d3
+      lrat_sha256: sha256:737f9456bb3b106bd7cfaa7bbbd63739fae95d3d4e1a9e02b7a22ed15397d71c
     credits:
       verification:
       - name: CertBounds M3 Checker
@@ -165,4 +163,28 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-07T00:00:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: prop:puncture-q2-n22-k0-to-q2-n21-k0
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Verified puncturing (lower) propagation from CI-certified premise cell q2-n22-k0 yields
+        pure fq_linear_stabilizer [[21, 0, >=4]]_2; checked by the CertBounds propagation validator (spec
+        4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: puncturing
+        direction: lower
+        parent_cell_id: q2-n22-k0
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
 disputes: []

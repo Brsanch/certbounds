@@ -9,24 +9,25 @@ default_family: additive_stabilizer
 certified:
   d_lower:
     value: 3
-    trust_level: L2
-    verification_id: sha256:6d063ca8e866fe935e4b979246455d4298b254db2d8c3a925b33875336a5f97d
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q3_n17_k12_d_lower
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Explicit pure fq_linear_stabilizer [[17, 12, >=3]]_3 stabilizer witness (skew 2-plane partial
-        spread in F_3^5) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT
-        UNSAT refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 2.
+      proves: 'Lean 4 kernel-checked pure lower bound d >= 3 for [[17, 12]]_3 (CertBounds.Pure.PureLowerBound
+        3 1 17 12 3: every nonzero element of N(S) has weight >= 3), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate, checked by the qutrit dual syndrome-minor witness checker over ZMod 3 (CertBounds.QutritSyndromeWitness)
+        in the kernel; standard axioms only.'
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:6d063ca8e866fe935e4b979246455d4298b254db2d8c3a925b33875336a5f97d
-      lrat_sha256: sha256:b8739ae70c4000630bc8c5c0eae7ed299bd23bee59ad1bdbb930910b0bf00452
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q3_n17_k12_d_lower
+      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-07T00:00:00Z'
+    verified_at: '2026-12-11T00:00:00Z'
   d_upper:
     value: 3
     trust_level: L2
@@ -47,5 +48,27 @@ certified:
       - name: CertBounds lp_farkas_exact checker
         role: system
     verified_at: '2026-12-06T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-11T00:00:00Z'
+    bound:
+      value: 3
+      trust_level: L2
+      verification_id: sha256:6d063ca8e866fe935e4b979246455d4298b254db2d8c3a925b33875336a5f97d
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Explicit pure fq_linear_stabilizer [[17, 12, >=3]]_3 stabilizer witness (skew 2-plane partial
+          spread in F_3^5) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT
+          UNSAT refutation (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 2.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:6d063ca8e866fe935e4b979246455d4298b254db2d8c3a925b33875336a5f97d
+        lrat_sha256: sha256:b8739ae70c4000630bc8c5c0eae7ed299bd23bee59ad1bdbb930910b0bf00452
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-07T00:00:00Z'
 disputes: []

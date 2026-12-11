@@ -137,6 +137,7 @@ def check_file(
     require_certificates: bool = False,
     allow_meta_exempt: bool = False,
     cells_cache: dict[Path, tuple[dict[str, tuple[str, dict[str, Any]]], list[Diagnostic]]] | None = None,
+    cert_cache: dict[tuple[Path, str, bool], tuple[dict[str, Any] | None, tuple[Diagnostic, ...]]] | None = None,
 ) -> list[Diagnostic]:
     """Validate a single file fail-closed according to its type."""
     label = _relative_label(path, repo_root)
@@ -196,6 +197,7 @@ def check_file(
                         repo_root=repo_root,
                         require_certificates=require_certificates,
                         cells_cache=cells_cache,
+                        cert_cache=cert_cache,
                     )
                 )
             diags.extend(
@@ -594,6 +596,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     diagnostics: list[Diagnostic] = []
     cells_cache: dict[Path, tuple[dict[str, tuple[str, dict[str, Any]]], list[Diagnostic]]] = {}
+    cert_cache: dict[tuple[Path, str, bool], tuple[dict[str, Any] | None, tuple[Diagnostic, ...]]] = {}
 
     if args.all:
         for file_path in collect_repo_files(repo_root):
@@ -612,6 +615,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     require_certificates=args.require_certificates and not is_example,
                     allow_meta_exempt=not args.strict_meta,
                     cells_cache=cells_cache,
+                    cert_cache=cert_cache,
                 )
             )
 
@@ -638,6 +642,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         require_certificates=args.require_certificates,
                         allow_meta_exempt=False,
                         cells_cache=cells_cache,
+                        cert_cache=cert_cache,
                     )
                 )
         else:
@@ -651,6 +656,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     require_certificates=args.require_certificates,
                     allow_meta_exempt=False,
                     cells_cache=cells_cache,
+                    cert_cache=cert_cache,
                 )
             )
 

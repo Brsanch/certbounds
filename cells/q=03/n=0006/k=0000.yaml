@@ -87,28 +87,29 @@ claimed:
 certified:
   d_lower:
     value: 4
-    trust_level: L2
-    verification_id: sha256:269a3a56c36467e5a9e63825be94c503e439c24922c6f629dc54638e0d3bfc13
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q3_n6_k0_d_lower
     scope:
-      code_family: graph_state
+      code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Explicit loopless F_3 graph-state stabilizer [I_6 | Gamma] of F_3-rank 6 (k=0, pure) with
-        pinned qecc-dist-cnf-v1.2 CNF and cake_lpr-verified LRAT proof that no nonzero stabilizer operator
-        has weight <= 3, certifying AME(6, 3).
+      proves: 'Lean 4 kernel-checked pure lower bound d >= 4 for [[6, 0]]_3 (CertBounds.Pure.PureLowerBound
+        3 1 6 0 4: every nonzero element of N(S) has weight >= 4), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate, checked by the qutrit dual syndrome-minor witness checker over ZMod 3 (CertBounds.QutritSyndromeWitness)
+        in the kernel; standard axioms only.'
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:269a3a56c36467e5a9e63825be94c503e439c24922c6f629dc54638e0d3bfc13
-      lrat_sha256: sha256:5fdc1fb32cb892098ac48a553105a1b270a609afd1e09aa73a0c6f8daaddee3f
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q3_n6_k0_d_lower
+      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
     credits:
       curation:
       - name: Bryan Sanchez
         github: Brsanch
         orcid: 0009-0000-6080-5407
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-01T22:00:00Z'
+    verified_at: '2026-12-11T00:00:00Z'
   d_upper:
     value: 4
     trust_level: L3
@@ -155,4 +156,30 @@ history:
       - name: CertBounds class_nonexistence_lrat checker
         role: system
     verified_at: '2026-12-02T00:21:00Z'
+- direction: lower
+  superseded_at: '2026-12-11T00:00:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:269a3a56c36467e5a9e63825be94c503e439c24922c6f629dc54638e0d3bfc13
+    scope:
+      code_family: graph_state
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit loopless F_3 graph-state stabilizer [I_6 | Gamma] of F_3-rank 6 (k=0, pure) with
+        pinned qecc-dist-cnf-v1.2 CNF and cake_lpr-verified LRAT proof that no nonzero stabilizer operator
+        has weight <= 3, certifying AME(6, 3).
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:269a3a56c36467e5a9e63825be94c503e439c24922c6f629dc54638e0d3bfc13
+      lrat_sha256: sha256:5fdc1fb32cb892098ac48a553105a1b270a609afd1e09aa73a0c6f8daaddee3f
+    credits:
+      curation:
+      - name: Bryan Sanchez
+        github: Brsanch
+        orcid: 0009-0000-6080-5407
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
 disputes: []

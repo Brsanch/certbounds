@@ -53,25 +53,57 @@ claimed:
       proves: 'No stabilizer AME(15, 3) = [[15, 0, 8]]_3 code exists (22 LC classes, 155 B_X
         CNF+LRAT proofs; not CI-rechecked: multi-case orbit-cover LRAT replay is not yet pinned
         and the 20 MB tarball is excluded from git). Stage 1 (unique enumerator with A_8 = 12870, and infeasibility of minimum stabilizer weight >= 9) is CI-checked as a sub-lemma by checkers/check_qutrit_ame_stage1.py; it does not certify this bound.'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-11T00:00:00Z'
+    bound:
+      value: 7
+      trust_level: L2
+      verification_id: sha256:1092e6ea5968ad2abe79480d07329dadf20b275f7eebac0c1d31eb3be9a31bd2
+      scope:
+        code_family: graph_state
+        distance_mode: pure
+        assumptions: []
+        proves: Explicit loopless F_3 graph-state stabilizer [I_15 | Gamma] of F_3-rank 15 (k=0, pure, witness_2)
+          with pinned qecc-dist-cnf-v1.2 CNF regenerated in CI and cake_lpr-verified binary LRAT (Release
+          asset proofs-v1, sha256-pinned) that no nonzero stabilizer operator has weight <= 6, certifying
+          d >= 7.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:1092e6ea5968ad2abe79480d07329dadf20b275f7eebac0c1d31eb3be9a31bd2
+        lrat_sha256: sha256:15326121a38556e3994da60f4962e83669af191ae747699aa204f503251f8b6c
+      credits:
+        construction:
+        - name: Bryan Sanchez
+          github: Brsanch
+          orcid: 0009-0000-6080-5407
+        curation:
+        - name: Bryan Sanchez
+          github: Brsanch
+          orcid: 0009-0000-6080-5407
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-01T22:00:00Z'
+      source_claim_id: doi:10.5281/zenodo.24603361#thm-3-graph-states-15-0-7
 disputes: []
 certified:
   d_lower:
     value: 7
-    trust_level: L2
-    verification_id: sha256:1092e6ea5968ad2abe79480d07329dadf20b275f7eebac0c1d31eb3be9a31bd2
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q3_n15_k0_d_lower
     scope:
-      code_family: graph_state
+      code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Explicit loopless F_3 graph-state stabilizer [I_15 | Gamma] of F_3-rank 15 (k=0,
-        pure, witness_2) with pinned qecc-dist-cnf-v1.2 CNF regenerated in CI and cake_lpr-verified
-        binary LRAT (Release asset proofs-v1, sha256-pinned) that no nonzero stabilizer operator
-        has weight <= 6, certifying d >= 7.
+      proves: 'Lean 4 kernel-checked pure lower bound d >= 7 for [[15, 0]]_3 (CertBounds.Pure.PureLowerBound
+        3 1 15 0 7: every nonzero element of N(S) has weight >= 7), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate, checked by the qutrit dual syndrome-minor witness checker over ZMod 3 (CertBounds.QutritSyndromeWitness)
+        in the kernel; standard axioms only.'
     certificate:
-      certificate_kind: stabilizer_and_lrat
-      artifact_id: sha256:1092e6ea5968ad2abe79480d07329dadf20b275f7eebac0c1d31eb3be9a31bd2
-      lrat_sha256: sha256:15326121a38556e3994da60f4962e83669af191ae747699aa204f503251f8b6c
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q3_n15_k0_d_lower
+      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
     credits:
       construction:
       - name: Bryan Sanchez
@@ -82,9 +114,9 @@ certified:
         github: Brsanch
         orcid: 0009-0000-6080-5407
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-01T22:00:00Z'
+    verified_at: '2026-12-11T00:00:00Z'
     source_claim_id: doi:10.5281/zenodo.24603361#thm-3-graph-states-15-0-7
   d_upper:
     value: 8

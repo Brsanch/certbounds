@@ -68,7 +68,7 @@ statement:
 status: certified
 highest_trust_level: L2
 verifications:
-- verification_id: cells:24b8661969ed97ca03d4ce9e6af746c4ae69a5e757ab9040b2316e440b02451c
+- verification_id: cells:353da50b27a8dbeeab89032036394ac17866d288d196c8dbd52faea729f4d25e
   outcome: confirmed
   trust_level: L2
   scope:
@@ -84,8 +84,8 @@ verifications:
       direction: lower
       claimed_value: 2
       certified_value: 2
-      trust_level: L2
-      cell_verification_id: prop:shorten-q3-n4-k0-to-q3-n3-k1
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n3_k1_d_lower
     - cell_id: q4-n3-k1
       direction: lower
       claimed_value: 2
@@ -108,5 +108,5 @@ verifications:
     verification:
     - name: CertBounds cell-registry claim verifier
       role: system
-  verified_at: '2026-12-07T00:00:00Z'
+  verified_at: '2026-12-11T00:00:00Z'
 disputes: []

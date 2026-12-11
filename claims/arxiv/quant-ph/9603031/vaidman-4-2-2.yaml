@@ -1,0 +1,59 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9603031#vaidman-4-2-2
+source:
+  arxiv: quant-ph/9603031
+  title: Error Prevention Scheme with Four Particles
+  authors:
+  - Lev Vaidman
+  - Lior Goldenberg
+  - Stephen Wiesner
+  year: 1996
+  accessed: '2026-12-04'
+  locator: Eq. (5) four-qubit [[4, 2, 2]]_2 error-detecting code
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n4-k2
+  cell_bounds:
+  - cell_id: q2-n4-k2
+    q: 2
+    n: 4
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Eq. (5) four-qubit [[4, 2, 2]]_2 code stabilized by XXXX and ZZZZ
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Construction of the four-qubit single-error-detecting code [[4, 2, 2]]_2. Discharged by an assumption-free L3 certified cell bound in cells/.
+  summary: 'Eq. (5) [[4, 2, 2]]_2 construction: lower bounds on 1 cell(s), 1/1 claimed bound(s) certified at L3 in cells/.'
+status: certified
+highest_trust_level: L3
+verifications:
+- verification_id: cells:575ce09c85d10f4d1ce27ab4285af7b9ff9eb655b48cdc764f36cf4e43a58784
+  outcome: confirmed
+  trust_level: L3
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: All 1 finite grid-slice lower bound(s) from arXiv:quant-ph/9603031 (vaidman-4-2-2) are matched or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L3).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n4-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n4_k2_d_lower
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-04T23:00:00Z'
+disputes: []

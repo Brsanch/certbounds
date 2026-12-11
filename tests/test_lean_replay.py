@@ -18,13 +18,21 @@ SOURCE = REPO_ROOT / lean_replay.REPLAY_SOURCE
 K0_TARGETS = {"q4-n6-k0", "q4-n7-k0", "q4-n8-k0", "q4-n11-k0"}
 
 
+_CACHED_CELLS: dict[str, dict[str, Any]] | None = None
+_CACHED_LOADED_CELLS: dict[str, tuple[str, dict[str, Any]]] | None = None
+
+
 def _cells() -> dict[str, dict[str, Any]]:
-    cells: dict[str, dict[str, Any]] = {}
-    for path in sorted((REPO_ROOT / "cells").rglob("*.yaml")):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
-        if isinstance(data, dict) and "cell_id" in data:
-            cells[data["cell_id"]] = data
-    return cells
+    global _CACHED_CELLS
+    if _CACHED_CELLS is None:
+        loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+        cells: dict[str, dict[str, Any]] = {}
+        for path in sorted((REPO_ROOT / "cells").rglob("*.yaml")):
+            data = yaml.load(path.read_text(encoding="utf-8"), Loader=loader)
+            if isinstance(data, dict) and "cell_id" in data:
+                cells[data["cell_id"]] = data
+        _CACHED_CELLS = cells
+    return copy.deepcopy(_CACHED_CELLS)
 
 
 def _graph(text: str | None = None) -> lean_replay.ReplayGraph:
@@ -220,15 +228,31 @@ def test_history_propagation_step_is_used_after_promotion() -> None:
 
 
 def _loaded_cells() -> dict[str, tuple[str, dict[str, Any]]]:
-    from certbounds.propagation import load_cells_from_directories
+    global _CACHED_LOADED_CELLS
+    if _CACHED_LOADED_CELLS is None:
+        from certbounds.propagation import load_cells_from_directories
 
-    cells, diags = load_cells_from_directories([REPO_ROOT / "cells"], repo_root=REPO_ROOT)
-    assert diags == []
-    return cells
+        cells, diags = load_cells_from_directories([REPO_ROOT / "cells"], repo_root=REPO_ROOT)
+        assert diags == []
+        _CACHED_LOADED_CELLS = cells
+    return copy.deepcopy(_CACHED_LOADED_CELLS)
 
 
 def test_replay_gate_hook_is_clean_on_repository() -> None:
     assert lean_replay.replay_diagnostics(REPO_ROOT, _loaded_cells()) == []
+
+
+def test_q3_replay_graph_covers_all_495_qutrit_cells() -> None:
+    q3_source = REPO_ROOT / lean_replay.QUTRIT_REPLAY_SOURCE
+    graph = lean_replay.parse_replay_source(q3_source.read_text(encoding="utf-8"), (3, 1))
+    assert graph.problems == []
+    assert len(graph.nodes) == 495
+    seeds = [n for n in graph.nodes.values() if n.seed_decl is not None]
+    derived = [n for n in graph.nodes.values() if n.rule is not None]
+    assert len(seeds) == 123
+    assert len(derived) == 372
+    assert _check(graph, _cells()) == []
+    assert lean_replay.derived_l3_replay_problems(graph, _cells(), q=3) == []
 
 
 def test_replay_gate_hook_reports_recorded_chain_mismatch(

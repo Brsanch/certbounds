@@ -38,27 +38,26 @@ claimed:
         arXiv:1907.07733; not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 4
-    trust_level: L2
-    verification_id: prop:lengthen-q3-n14-k3-to-q3-n15-k3
+    value: 5
+    trust_level: L3
+    verification_id: lean:CertBounds.Witnesses.q3_n15_k3_d_lower
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q3-n14-k3 yields
-        degenerate fq_linear_stabilizer [[15, 3, >=4]]_3; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: 'Lean 4 kernel-checked pure lower bound d >= 5 for [[15, 3]]_3 (CertBounds.Pure.PureLowerBound
+        3 1 15 3 5: every nonzero element of N(S) has weight >= 5), from the stabilizer of the L2 stabilizer_and_lrat
+        certificate, checked by the qutrit dual syndrome-minor witness checker over ZMod 3 (CertBounds.QutritSyndromeWitness)
+        in the kernel; standard axioms only.'
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q3-n14-k3
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Witnesses.q3_n15_k3_d_lower
+      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-04T00:00:00Z'
+    verified_at: '2026-12-11T00:00:00Z'
   d_upper:
     value: 6
     trust_level: L2
@@ -102,4 +101,51 @@ history:
         - name: CertBounds L3 Lean comparator
           role: system
       verified_at: '2026-12-04T23:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-07T00:00:00Z'
+    bound:
+      value: 4
+      trust_level: L2
+      verification_id: prop:lengthen-q3-n14-k3-to-q3-n15-k3
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified lengthening (lower) propagation from CI-certified premise cell q3-n14-k3 yields
+          degenerate fq_linear_stabilizer [[15, 3, >=4]]_3; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q3-n14-k3
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-04T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-11T00:00:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: sha256:73138bfa0debbe95cecf035d9b6fab8979118e6591e0d7f4dab84fd469abdbd7
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Explicit pure fq_linear_stabilizer [[15, 3, >=5]]_3 stabilizer witness (arXiv:0801.3773
+          Table 6 (shortened Paley-17 bordered circulant)) checked by stabilizer tableau validation and
+          a cake_lpr-verified binary LRAT UNSAT refutation (qecc-dist-cnf-v1.2) proving no nonzero operator
+          in N(S) has weight <= 4.
+      certificate:
+        certificate_kind: stabilizer_and_lrat
+        artifact_id: sha256:73138bfa0debbe95cecf035d9b6fab8979118e6591e0d7f4dab84fd469abdbd7
+        lrat_sha256: sha256:327e4e85c2a969c9d458d5f4db1f7a84f8c3aa74c5959107b8cc339f12b8faaf
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-07T00:00:00Z'
 disputes: []

@@ -215,10 +215,8 @@ def snap(tmp_path_factory, import_literature) -> SimpleNamespace:
 
 
 @pytest.fixture(scope="module")
-def site_out(tmp_path_factory) -> Path:
-    out = tmp_path_factory.mktemp("lit_site") / "site"
-    build_site(REPO_ROOT, out_dir=out)
-    return out
+def site_out(built_repo_site: Path) -> Path:
+    return built_repo_site
 
 
 # ---------------------------------------------------------------- rule 1: interface
@@ -788,8 +786,8 @@ def test_every_literature_paper_has_index_entry_and_page(site_out: Path) -> None
                 assert rel.rsplit("/", 1)[1].removesuffix(".yaml") in text, (p["key"], rel)
 
 
-def test_grassl_authored_papers_are_cited_with_author(site_out: Path) -> None:
-    dataset = load_site_dataset(REPO_ROOT)
+def test_grassl_authored_papers_are_cited_with_author(site_out: Path, site_dataset: Any) -> None:
+    dataset = site_dataset
     keys = {pb.paper_key for pb in dataset.papers}
     for arxiv in GRASSL_ARXIV:
         assert f"arxiv/{arxiv}" in keys, arxiv

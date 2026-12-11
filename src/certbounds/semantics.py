@@ -835,6 +835,11 @@ def validate_certificate_semantics(
     return diagnostics
 
 
+CertValidationCache = dict[
+    tuple[Path, str, bool], tuple[dict[str, Any] | None, tuple[Diagnostic, ...]]
+]
+
+
 def _load_and_validate_referenced_cert(
     artifact_id: str,
     bundle: SchemaBundle,
@@ -844,6 +849,7 @@ def _load_and_validate_referenced_cert(
     *,
     repo_root: Path | None = None,
     require_certificates: bool = False,
+    cert_cache: CertValidationCache | None = None,
 ) -> tuple[dict[str, Any] | None, list[Diagnostic]]:
     cert_path = resolve_artifact_path(artifact_id, ".cert.json", cert_roots)
     if cert_path is None:
@@ -858,10 +864,22 @@ def _load_and_validate_referenced_cert(
             ]
         return None, []
 
+    cache_key = (
+        cert_path.resolve(),
+        artifact_id,
+        require_certificates,
+        tuple(p.resolve() for p in cert_roots),
+    )
+    if cert_cache is not None and cache_key in cert_cache:
+        cached_data, cached_diags = cert_cache[cache_key]
+        return cached_data, list(cached_diags)
+
     schema_name, cert_data, diags = validate_structured_file(
         cert_path, bundle, display_path=str(cert_path), repo_root=repo_root
     )
     if schema_name != "certificate" or cert_data is None:
+        if cert_cache is not None:
+            cert_cache[cache_key] = (None, tuple(diags))
         return None, diags
 
     sem_diags = validate_certificate_semantics(
@@ -873,7 +891,10 @@ def _load_and_validate_referenced_cert(
         repo_root=repo_root,
         require_certificates=require_certificates,
     )
-    return cert_data, diags + sem_diags
+    all_diags = diags + sem_diags
+    if cert_cache is not None:
+        cert_cache[cache_key] = (cert_data, tuple(all_diags))
+    return cert_data, all_diags
 
 
 def _check_verification_id_binding(
@@ -1208,6 +1229,7 @@ def validate_cell_semantics(
     file_path: Path | None = None,
     repo_root: Path | None = None,
     require_certificates: bool = False,
+    cert_cache: CertValidationCache | None = None,
 ) -> list[Diagnostic]:
     """Validate spec §4.2 cross-file semantics on a cell record."""
     diagnostics: list[Diagnostic] = []
@@ -1452,6 +1474,7 @@ def validate_cell_semantics(
                 (str(entry.get("direction", "")), json_pointer(["history", idx, "bound"]), entry["bound"])
             )
 
+    active_replay_lower = lean_l3.regenerated_replay_lower_value(cell)
     for direction, entry_ptr, bound in bound_entries:
         diagnostics.extend(_check_propagation_upper_degenerate(bound, display_path, entry_ptr))
         cert_ptr = bound.get("certificate", {})
@@ -1474,7 +1497,7 @@ def validate_cell_semantics(
                     entry_ptr=entry_ptr,
                     value_ptr=entry_ptr + "/value",
                     require_certificates=require_certificates,
-                    active_lower_value=lean_l3.regenerated_replay_lower_value(cell),
+                    active_lower_value=active_replay_lower,
                 )
             )
         cert_kind = cert_ptr.get("certificate_kind")
@@ -1508,6 +1531,7 @@ def validate_cell_semantics(
                 entry_ptr + "/certificate/artifact_id",
                 repo_root=repo_root,
                 require_certificates=require_certificates,
+                cert_cache=cert_cache,
             )
             diagnostics.extend(cert_diags)
             if cert_data is not None:
@@ -2260,6 +2284,7 @@ def validate_claim_semantics(
     require_certificates: bool = False,
     cells: Mapping[str, tuple[str, dict[str, Any]]] | None = None,
     cells_cache: dict[Path, tuple[dict[str, tuple[str, dict[str, Any]]], list[Diagnostic]]] | None = None,
+    cert_cache: CertValidationCache | None = None,
 ) -> list[Diagnostic]:
     """Validate spec §4.2, R3-01, R3-02, R3-04, S1-03, and S1-04 semantics on a paper_claim record."""
     diagnostics: list[Diagnostic] = []
@@ -2489,18 +2514,19 @@ def validate_claim_semantics(
                 )
             )
             cf_dir = "upper" if (has_d_upper_param and not is_lower_only_claim) else "lower"
+            cf_key = "d_upper" if cf_dir == "upper" else "d_lower"
             diagnostics.extend(
                 _check_closed_form_and_l3_gate(
                     cert_ptr=cert_ptr,
                     scope=ver_scope if isinstance(ver_scope, Mapping) else {},
-                    bound_value=params.get("d_upper") if isinstance(params, dict) else None,
+                    bound_value=params.get(cf_key) if isinstance(params, dict) else None,
                     direction=cf_dir,
                     q=q_val,
                     n=n_val,
                     k=k_val,
                     display_path=display_path,
                     entry_ptr=ver_ptr,
-                    value_ptr="/statement/parameters/d_upper",
+                    value_ptr=f"/statement/parameters/{cf_key}",
                     require_certificates=require_certificates,
                 )
             )
@@ -2648,6 +2674,7 @@ def validate_claim_semantics(
                 ver_ptr + "/certificate/artifact_id",
                 repo_root=repo_root,
                 require_certificates=require_certificates,
+                cert_cache=cert_cache,
             )
             diagnostics.extend(cert_diags)
             if cert_data is not None:
@@ -3049,6 +3076,7 @@ def validate_record_semantics(
     require_certificates: bool = False,
     cells: Mapping[str, tuple[str, dict[str, Any]]] | None = None,
     cells_cache: dict[Path, tuple[dict[str, tuple[str, dict[str, Any]]], list[Diagnostic]]] | None = None,
+    cert_cache: CertValidationCache | None = None,
 ) -> list[Diagnostic]:
     """Dispatch cross-file semantic validation by schema name."""
     if schema_name == "cell":
@@ -3060,6 +3088,7 @@ def validate_record_semantics(
             file_path=file_path,
             repo_root=repo_root,
             require_certificates=require_certificates,
+            cert_cache=cert_cache,
         )
     if schema_name == "claim":
         return validate_claim_semantics(
@@ -3072,6 +3101,7 @@ def validate_record_semantics(
             require_certificates=require_certificates,
             cells=cells,
             cells_cache=cells_cache,
+            cert_cache=cert_cache,
         )
     if schema_name == "certificate":
         return validate_certificate_semantics(

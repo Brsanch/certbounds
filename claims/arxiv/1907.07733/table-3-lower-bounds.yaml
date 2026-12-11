@@ -159,11 +159,113 @@ statement:
     distance_mode: degenerate
     assumptions: []
     proves: 'As stated in Table 3 of arXiv:1907.07733: codes with the listed d exist (d_lower) for each
-      linked cell; the per-cell value and locator are in that cell''s claimed bound. Currently 12/14 linked
-      grid-slice bounds are discharged in cells/; the remaining 2 uncertified bound(s) remain L0 literature-cited.'
+      linked cell; the per-cell value and locator are in that cell''s claimed bound. Every linked grid-slice
+      bound (14/14) is discharged by an assumption-free certified cell bound in cells/ (weakest trust
+      L2).'
   summary: 'Table 3: lower bounds on the minimum distance d of [[n, k, d]]_q codes (q=4), 14 cell(s),
-    12/14 claimed bound(s) certified in cells/ (2 remaining at L0).'
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+    all 14 claimed bound(s) certified at L2 in cells/.'
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:b07fa006cfc8c0e6266e9280100bd385441b200300b80ee235b8c8d235409d8d
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: All 14 finite grid-slice lower bound(s) from arXiv:1907.07733 (table-3-lower-bounds) are matched
+      or exceeded by assumption-free certified cell bounds in cells/ (weakest trust L2).
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n4-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q4_n4_k0_hermitian
+    - cell_id: q4-n6-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:720540b34f7baff9eae9887cdd775eca507c4f7505adc8465321e6876fd2ea44
+    - cell_id: q4-n6-k2
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:b6316ebf26e69b566c7b684c2efa67ea692f5e0ae089ebcbff5f3e79cafeb4cd
+    - cell_id: q4-n9-k3
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:0f6c93df4ed5dd73f4ccaa51deca0384b0b6fdbae0c377c239c546f948a2e25b
+    - cell_id: q4-n10-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:7ce5e88707ce61c8f2d0de13025f60355aee5fa4e3b377e775d7e61a3247388e
+    - cell_id: q4-n10-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.LinearReplay.q4_n10_k4_f4_linear
+    - cell_id: q4-n11-k5
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:3235230679e2437eb5556589426adb6a4e66fad888df799cf018df90e32ecd6c
+    - cell_id: q4-n12-k6
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:7903acc23044b17f77d10e1e5bcd387be35d78d5aafb162f16f074bf33de9ce7
+    - cell_id: q4-n12-k8
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:5277e9c7fa500cfb74a5f7e2324a1ecdff7e94120b034632222e4107aff01cfb
+    - cell_id: q4-n14-k8
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:3a604685d9d3c751ea0f1cb81ca6c100497f7e681469098c25eb6e26e9f44fe8
+    - cell_id: q4-n14-k10
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:069a3e66c032a899839616186390862dbbc397d56a5c8dfd8a46f640a5059df8
+    - cell_id: q4-n16-k12
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0ceb06b8ea2bfc03eedd7b5332f3f89d2be0aac47fe2c44a7a91a71480597fb5
+    - cell_id: q4-n17-k9
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:819d819a2e99cbdefa6fee80f79f6de3e80e34fdd5626ebedba454e509fea9a2
+    - cell_id: q4-n18-k12
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:f5123cb2c60a3e5f95b9a1daa706247a500fd6d86082db1dce854b350a54d9bb
+  credits:
+    verification:
+    - name: CertBounds cell-registry claim verifier
+      role: system
+  verified_at: '2026-12-07T00:00:00Z'
 disputes: []

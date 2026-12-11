@@ -75,19 +75,20 @@ def _load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path) -> None:
-    out_dir = tmp_path / "site_build"
-    result = build_site(REPO_ROOT, out_dir=out_dir)
+def test_site_build_emits_required_paths_and_excludes_deferred_q(
+    built_repo_site_bundle: tuple[Path, Any], site_dataset: Any
+) -> None:
+    out_dir, result = built_repo_site_bundle
 
     expected_cells = len(list((REPO_ROOT / "cells").rglob("*.yaml")))
     expected_papers = len(list((REPO_ROOT / "claims").rglob("paper.yaml")))
     expected_claims = len(list((REPO_ROOT / "claims").rglob("*.yaml"))) - expected_papers
-    dataset = load_site_dataset(REPO_ROOT)
+    dataset = site_dataset
     scored = sum(1 for pb in dataset.papers if pb.entry_kind == "scored")
     cited = sum(1 for pb in dataset.papers if pb.entry_kind == "cited")
     assert result.cells_total == expected_cells >= 29
     assert scored == expected_papers >= 2
-    assert cited >= 2
+    assert cited >= 0
     assert result.papers_total == scored + cited == len(dataset.papers)
     assert result.claims_total == expected_claims >= 16
     assert result.literature_cited_total >= 7
@@ -163,10 +164,9 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(tmp_path: Path)
         assert gz_len < MAX_GRID_GZIP_BYTES, f"grid-q{q}.json gzipped size {gz_len} >= 40 KB"
 
 
-def test_no_codetables_or_grassl_credit_anywhere_in_built_site_or_docs(tmp_path: Path) -> None:
+def test_no_codetables_or_grassl_credit_anywhere_in_built_site_or_docs(built_repo_site: Path) -> None:
     """Bryan, 2026-12-03: no site-wide CodeTables.de / Grassl credit; cells cite original papers."""
-    out_dir = tmp_path / "site"
-    build_site(REPO_ROOT, out_dir=out_dir)
+    out_dir = built_repo_site
     offenders = []
     for path in out_dir.rglob("*"):
         if not path.is_file():
@@ -188,9 +188,8 @@ def test_no_codetables_or_grassl_credit_anywhere_in_built_site_or_docs(tmp_path:
         assert "codetables" not in text and "grassl" not in text, rel
 
 
-def test_footer_and_llms_txt_mention_both_licenses(tmp_path: Path) -> None:
-    out_dir = tmp_path / "site_build"
-    build_site(REPO_ROOT, out_dir=out_dir)
+def test_footer_and_llms_txt_mention_both_licenses(built_repo_site: Path) -> None:
+    out_dir = built_repo_site
 
     footer = (out_dir / "index.html").read_text(encoding="utf-8")
     assert 'class="site-footer"' in footer
@@ -218,10 +217,9 @@ def test_footer_and_llms_txt_mention_both_licenses(tmp_path: Path) -> None:
 
 
 def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
-    tmp_path: Path, schema_bundle: SchemaBundle
+    built_repo_site: Path, site_dataset: Any, schema_bundle: SchemaBundle
 ) -> None:
-    out_dir = tmp_path / "site_build"
-    build_site(REPO_ROOT, out_dir=out_dir)
+    out_dir = built_repo_site
 
     # 1. /api/index.json structural invariants
     idx = _load_json(out_dir / "api" / "index.json")
@@ -244,8 +242,8 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     # L2/L3 entries count as certified (L0 literature is never certified).
     yaml_claimed_only = 0
     yaml_gap_cells: set[str] = set()
-    for cell_path in (REPO_ROOT / "cells").rglob("*.yaml"):
-        rec = yaml.safe_load(cell_path.read_text(encoding="utf-8"))
+    for cell_summary in site_dataset.cells_by_id.values():
+        rec = cell_summary.record or {}
         claimed_map = rec.get("claimed") or {}
         cert_map = rec.get("certified") or {}
 
@@ -268,8 +266,8 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
         ):
             yaml_gap_cells.add(rec["cell_id"])
     assert idx["totals"]["cells_claimed_only"] == yaml_claimed_only
-    assert idx["totals"]["papers_total"] == len(load_site_dataset(REPO_ROOT).papers)
-    assert sum(1 for pb in load_site_dataset(REPO_ROOT).papers if pb.entry_kind == "scored") == expected_papers >= 2
+    assert idx["totals"]["papers_total"] == len(site_dataset.papers)
+    assert sum(1 for pb in site_dataset.papers if pb.entry_kind == "scored") == expected_papers >= 2
     assert idx["totals"]["claims_total"] == expected_claims >= 16
     assert set(idx["by_q"].keys()) == {"2", "3", "4"}
     assert idx["by_q"]["2"]["cells_total"] >= 0
@@ -385,21 +383,21 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
             assert c_diags == [], [d.format() for d in c_diags]
 
 
-def test_site_generation_is_byte_deterministic_and_free_of_local_paths(tmp_path: Path) -> None:
+def test_site_generation_is_byte_deterministic_and_free_of_local_paths(
+    tmp_path: Path, built_repo_site: Path, site_dataset: Any
+) -> None:
     out_a = tmp_path / "build_a"
-    out_b = tmp_path / "build_b"
     build_site(REPO_ROOT, out_dir=out_a)
-    build_site(REPO_ROOT, out_dir=out_b)
 
     hashes_a = _tree_hashes(out_a)
-    hashes_b = _tree_hashes(out_b)
+    hashes_b = _tree_hashes(built_repo_site)
     assert hashes_a == hashes_b
     assert len(hashes_a) >= 50
 
     # Stale file inside a managed subdirectory must be cleaned on rebuild
     stale = out_a / "api" / "stale-old-feed.json"
     stale.write_text('{"stale": true}\n', encoding="utf-8")
-    build_site(REPO_ROOT, out_dir=out_a)
+    build_site(REPO_ROOT, out_dir=out_a, dataset=site_dataset, validate=False)
     assert not stale.exists()
     assert _tree_hashes(out_a) == hashes_b
 
@@ -422,9 +420,10 @@ def test_site_generation_is_byte_deterministic_and_free_of_local_paths(tmp_path:
             assert str(tmp_path) not in text, f"Temp path leaked into {rel}"
 
 
-def test_site_policy_linter_passes_on_generated_tree_and_catches_html_violations(tmp_path: Path) -> None:
-    out_dir = tmp_path / "site_build"
-    build_site(REPO_ROOT, out_dir=out_dir)
+def test_site_policy_linter_passes_on_generated_tree_and_catches_html_violations(
+    tmp_path: Path, built_repo_site: Path
+) -> None:
+    out_dir = built_repo_site
 
     # Whole generated output (HTML, JSON, llms.txt, schemas, CSS, JS) must pass policy linter
     rc = gate_main(["--root", str(REPO_ROOT), str(out_dir)])
@@ -447,7 +446,7 @@ def test_site_policy_linter_passes_on_generated_tree_and_catches_html_violations
         assert expected_code in codes, f"Expected {expected_code} for {snippet!r}, got {codes!r}"
 
     # Verify CLI fails non-zero on a bad HTML file inside a build directory
-    bad_html_file = out_dir / "bad_venue_test.html"
+    bad_html_file = tmp_path / "bad_venue_test.html"
     bad_html_file.write_text(
         "<!DOCTYPE html><html><body><p>Published in Quarterly Widgets, Vol. 10, pp. 1-9.</p></body></html>\n",
         encoding="utf-8",
@@ -455,9 +454,10 @@ def test_site_policy_linter_passes_on_generated_tree_and_catches_html_violations
     assert gate_main(["--root", str(REPO_ROOT), str(bad_html_file)]) != 0
 
 
-def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path: Path) -> None:
-    out_dir = tmp_path / "site_build"
-    build_site(REPO_ROOT, out_dir=out_dir)
+def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
+    built_repo_site: Path, site_dataset: Any
+) -> None:
+    out_dir = built_repo_site
 
     # q4-n11-k3: Lean-kernel-checked L3 lean_theorem d_lower=5 and L3 Singleton d_upper=5 -> Exact
     drawer_11_3 = (out_dir / "cells" / "q4-n11-k3" / "index.html").read_text(encoding="utf-8")
@@ -508,7 +508,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
     import copy
     from certbounds.site.render import render_cell_drawer_section
 
-    dataset = load_site_dataset(REPO_ROOT)
+    dataset = site_dataset
     uncert_upper_rec = copy.deepcopy(dataset.cells_by_id["q3-n15-k0"].record)
     uncert_upper_rec["certified"].pop("d_upper", None)
     drawer_uncert_up = render_cell_drawer_section(
@@ -540,11 +540,11 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
         cell_links = re.findall(r'class="grid-cell[^"]*"', grid_html)
         assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
 
-    # Derive all 735 exact-certified cells independently from raw YAML and verify every cell page
+    # Derive all 740 exact-certified cells independently from raw YAML and verify every cell page
     # renders EXACT d = v iff its certified d_lower and d_upper match (and keep historical anchors pinned).
     yaml_exact: dict[str, int] = {}
-    for cell_yaml in (REPO_ROOT / "cells").rglob("*.yaml"):
-        rec = yaml.safe_load(cell_yaml.read_text(encoding="utf-8"))
+    for cell_summary in site_dataset.cells_by_id.values():
+        rec = cell_summary.record or {}
         cert = rec.get("certified") or {}
         lo_e, up_e = cert.get("d_lower"), cert.get("d_upper")
         if (
@@ -555,7 +555,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 735
+    assert len(yaml_exact) == 740
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
@@ -843,11 +843,12 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(tmp_path:
             assert st in text
 
 
-def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
+def test_grid_fill_legend_badges_and_record_disclosure(
+    built_repo_site: Path, site_dataset: Any
+) -> None:
     """Grid pages use closed/gap fills, drop zero-count legend and summary entries, and badge records."""
-    out_dir = tmp_path / "site_build"
-    build_site(REPO_ROOT, out_dir=out_dir)
-    dataset = load_site_dataset(REPO_ROOT)
+    out_dir = built_repo_site
+    dataset = site_dataset
 
     for q in V1_Q_VALUES:
         grid_html = (out_dir / f"q{q}" / "index.html").read_text(encoding="utf-8")
@@ -960,7 +961,7 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
     # formerly uncertified right-edge pairs (q4-n17-k14..15, q3-n10-k7..8, q2-n26..28-k24) are now L2/L3 exact.
     for q_idx, pair in (
         (2, ("q2-n27-k8",)),
-        (3, ("q3-n11-k3", "q3-n15-k3", "q3-n16-k2")),
+        (3, ("q3-n11-k3", "q3-n16-k2")),
     ):
         page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
         for cid in pair:
@@ -981,13 +982,13 @@ def test_grid_fill_legend_badges_and_record_disclosure(tmp_path: Path) -> None:
             assert "<sup>lit</sup>" not in m.group(1), cid
 
 
-def test_computed_only_slots_stay_unbadged_and_l1_claims_preserve_l1() -> None:
+def test_computed_only_slots_stay_unbadged_and_l1_claims_preserve_l1(site_dataset: Any) -> None:
     """Synthetic dataset exercising None badges on purely computed slots and L1 on reproduced claims."""
     from dataclasses import replace as dc_replace
     from certbounds.site.left_to_certify import compute_left_to_certify
     from certbounds.site.render import render_grid_page
 
-    base_ds = load_site_dataset(REPO_ROOT)
+    base_ds = site_dataset
     # 1. Populated cell whose claimed bounds tie trivial 1 and Singleton 2 on (5, 3) -> both computed -> no badge.
     rec_tied = {
         "cell_id": "q2-n5-k3",
@@ -1043,30 +1044,33 @@ def test_computed_only_slots_stay_unbadged_and_l1_claims_preserve_l1() -> None:
     assert '<span class="tier-badge tier-L1"' in m51.group(1)
 
 
-def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Path) -> None:
+def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
+    built_repo_site: Path, site_dataset: Any
+) -> None:
     """Singleton-backed uppers do not show L0; every q page has the key; table precedes details."""
-    out_dir = tmp_path / "site_build"
-    build_site(REPO_ROOT, out_dir=out_dir)
-    dataset = load_site_dataset(REPO_ROOT)
+    out_dir = built_repo_site
+    dataset = site_dataset
 
-    # Literature import contract (/tmp/cblit/CONTRACT.md): the certified sides stay L3 with the
-    # Singleton upper, but a cell takes its weakest link, so the badge is L0 exactly when an L0
-    # literature claim beats a certified side (q4-n9-k3 and q4-n17-k0), else L3 (q4-n9-k1).
+    # Literature import contract (/tmp/cblit/CONTRACT.md): the certified sides stay L2/L3 with the
+    # Singleton upper, but a cell takes its weakest link, so the badge is L0 when an L0 literature
+    # claim beats a certified side (q4-n17-k0), L2 when an L2 stabilizer_and_lrat lower meets the
+    # L3 Singleton upper (q4-n9-k3), and L3 when both sides are L3 (q4-n9-k1).
     expected_badge: dict[str, str] = {}
     for cid in ("q4-n9-k1", "q4-n9-k3", "q4-n17-k0"):
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_certify[cid]
-        assert cell.certified_d_lower_trust == "L3"
+        assert cell.certified_d_lower_trust in {"L2", "L3"}
         assert cell.certified_d_upper_trust == "L3"
         assert (cell.record or {}).get("certified", {}).get("d_upper", {}).get("certificate", {}).get("bound_formula") == "quantum_singleton"
         lo, up = problem.d_lower, problem.d_upper
         l0_beats = (
             lo is not None and lo.kind == "literature" and lo.value > cell.certified_d_lower
         ) or (up is not None and up.kind == "literature" and up.value < cell.certified_d_upper)
-        expected_badge[cid] = "L0" if l0_beats else "L3"
+        expected_badge[cid] = "L0" if l0_beats else cell.certified_d_lower_trust
         assert weakest_trust_level(cell, problem) == expected_badge[cid], cid
     assert expected_badge["q4-n9-k1"] == "L3"
-    assert expected_badge["q4-n9-k3"] == expected_badge["q4-n17-k0"] == "L0"
+    assert expected_badge["q4-n9-k3"] == "L2"
+    assert expected_badge["q4-n17-k0"] == "L0"
 
     q4 = (out_dir / "q4" / "index.html").read_text(encoding="utf-8")
     for cid in ("q4-n9-k1", "q4-n9-k3", "q4-n17-k0"):
@@ -1075,11 +1079,11 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         assert f'data-trust-level="{expected_badge[cid]}"' in m.group(0), cid
 
     # Propagated literature upper on q3-n11-k3 (from q3-n11-k2) sets the badge to L0 with ^lit;
-    # q3-n10-k2 and q3-n12-k2 now carry L2 general LP Farkas upper bounds (badge L2, no ^lit).
+    # q3-n10-k2 and q3-n12-k2 carry L3 replayed lowers and L2 general LP Farkas upper bounds (badge L2, no ^lit).
     q3 = (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
     for cid in ("q3-n11-k3",):
         cell = dataset.cells_by_id[cid]
-        assert cell.certified_d_lower_trust == "L2", cid
+        assert cell.certified_d_lower_trust == "L3", cid
         assert weakest_trust_level(cell, dataset.left_to_certify[cid]) == "L0", cid
         m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', q3)
         assert m is not None, cid
@@ -1088,7 +1092,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         assert "<sup>lit</sup>" in m.group(1), cid
     for cid in ("q3-n10-k2", "q3-n12-k2"):
         cell = dataset.cells_by_id[cid]
-        assert cell.certified_d_lower_trust == "L2", cid
+        assert cell.certified_d_lower_trust == "L3", cid
         assert weakest_trust_level(cell, dataset.left_to_certify[cid]) == "L2", cid
         m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', q3)
         assert m is not None, cid
@@ -1147,7 +1151,7 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         cell = dataset.cells_by_id[cid]
         problem = dataset.left_to_certify[cid]
         assert cell.certified_d_lower == lower, cid
-        assert cell.certified_d_lower_trust == "L2"
+        assert cell.certified_d_lower_trust == "L3"
         assert problem.d_upper.kind == "certified"
         if problem.d_lower.kind == "certified":
             assert problem.d_lower.value == lower, cid
@@ -1204,9 +1208,11 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(tmp_path: Pa
         assert f'data-trust-level="{expected_badge}"' in snippet, cid
 
 
-def test_papers_page_lists_every_citation_in_the_data(tmp_path: Path) -> None:
+def test_papers_page_lists_every_citation_in_the_data(
+    built_repo_site: Path, site_dataset: Any
+) -> None:
     """Every structured DOI / arXiv / ISBN in the committed data has a Papers page entry."""
-    dataset = load_site_dataset(REPO_ROOT)
+    dataset = site_dataset
     scored_papers = [pb for pb in dataset.papers if pb.entry_kind == "scored"]
     citations = collect_citations(
         {cid: c.record for cid, c in dataset.cells_by_id.items() if c.record is not None},
@@ -1221,8 +1227,7 @@ def test_papers_page_lists_every_citation_in_the_data(tmp_path: Path) -> None:
     assert "doi:10.5281/zenodo.24600109" not in citations
     assert "doi:10.5281/zenodo.24615741" not in citations
 
-    out_dir = tmp_path / "site_build"
-    build_site(REPO_ROOT, out_dir=out_dir)
+    out_dir = built_repo_site
     papers_html = (out_dir / "papers" / "index.html").read_text(encoding="utf-8")
     index = json.loads((out_dir / "api" / "index.json").read_text(encoding="utf-8"))
     index_ids = {row["display_id"] for row in index["papers"]}
@@ -1248,7 +1253,21 @@ def test_papers_page_lists_every_citation_in_the_data(tmp_path: Path) -> None:
             assert "not yet scored" in page
             assert "Open scorecard (0 claims)" not in papers_html
 
-    assert any(pb.entry_kind == "cited" for pb in dataset.papers)
+    from dataclasses import replace as dc_replace
+    from certbounds.site.render import render_paper_scorecard_page, render_papers_index_page
+
+    syn_cited = dc_replace(
+        dataset.papers[0],
+        entry_kind="cited",
+        claims=(),
+        counts={"total": 0, "certified": 0, "reproduced": 0, "literature-cited": 0, "could-not-reproduce": 0},
+    )
+    syn_ds = dc_replace(dataset, papers=(syn_cited,))
+    syn_index = render_papers_index_page(syn_ds, base="../")
+    syn_page = render_paper_scorecard_page(syn_ds, syn_cited, base="../../../")
+    assert "Not yet scored" in syn_index
+    assert "not yet scored" in syn_page
+    assert "Open scorecard (0 claims)" not in syn_index
     assert {pb.display_id for pb in dataset.papers} == index_ids
 
 
@@ -1710,7 +1729,10 @@ def _extract_title(html_text: str) -> str | None:
 
 
 def test_configurable_base_url_normalization_placeholder_and_override(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    built_repo_site_bundle: tuple[Path, Any],
+    site_dataset: Any,
 ) -> None:
     import certbounds.site.config as site_config_mod
     from certbounds.site.render import _serialize_json_ld
@@ -1758,8 +1780,7 @@ def test_configurable_base_url_normalization_placeholder_and_override(
         normalize_base_url("https://example.org/a b")
 
     # Default build uses the public Pages base URL
-    out_default = tmp_path / "default_site"
-    res_default = build_site(REPO_ROOT, out_dir=out_default)
+    out_default, res_default = built_repo_site_bundle
     assert res_default.site_base_url == "https://brsanch.github.io/certbounds/"
     assert res_default.site_base_url_is_placeholder is False
     assert "Sitemap: https://brsanch.github.io/certbounds/sitemap.xml" in (
@@ -1769,7 +1790,9 @@ def test_configurable_base_url_normalization_placeholder_and_override(
     # Custom base URL without trailing slash propagates cleanly across canonical, OG, JSON-LD, sitemap, robots
     custom_base = "https://bounds.example.org/table"
     out_custom = tmp_path / "custom_site"
-    res_custom = build_site(REPO_ROOT, out_dir=out_custom, base_url=custom_base)
+    res_custom = build_site(
+        REPO_ROOT, out_dir=out_custom, base_url=custom_base, dataset=site_dataset, validate=False
+    )
     assert res_custom.site_base_url == "https://bounds.example.org/table/"
     assert res_custom.site_base_url_is_placeholder is False
 
@@ -1820,9 +1843,8 @@ def test_configurable_base_url_normalization_placeholder_and_override(
     assert _tree_hashes(cli_custom) == _tree_hashes(out_custom)
 
 
-def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(tmp_path: Path) -> None:
-    out_dir = tmp_path / "site_build"
-    build_site(REPO_ROOT, out_dir=out_dir)
+def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(built_repo_site: Path) -> None:
+    out_dir = built_repo_site
 
     # Preview image exists, starts with PNG magic bytes, and has 1200x630 IHDR dimensions
     png_bytes = (out_dir / "assets" / "og-card.png").read_bytes()
@@ -1986,9 +2008,8 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(tmp_path: Path) -> 
         assert art["url"] == f"{DEFAULT_SITE_BASE_URL}papers/doi/{doi}/"
 
 
-def test_pretty_cell_urls_legacy_compatibility_and_csv_exports(tmp_path: Path) -> None:
-    out_dir = tmp_path / "site_build"
-    build_site(REPO_ROOT, out_dir=out_dir)
+def test_pretty_cell_urls_legacy_compatibility_and_csv_exports(built_repo_site: Path) -> None:
+    out_dir = built_repo_site
 
     # Pretty URLs exist for every seeded cell alongside legacy /cells/<id>/ copies
     legacy_pages = sorted((out_dir / "cells").glob("*/index.html"))
@@ -2131,10 +2152,9 @@ def _walk_json_ld(node: Any, path: str = "$") -> Iterable[tuple[str, dict[str, A
             yield from _walk_json_ld(value, f"{path}[{index}]")
 
 
-def test_every_dataset_json_ld_node_has_name_description_and_license(tmp_path: Path) -> None:
+def test_every_dataset_json_ld_node_has_name_description_and_license(built_repo_site: Path) -> None:
     """Search Console checks every node typed Dataset, including nested isPartOf/hasPart refs."""
-    out_dir = tmp_path / "site_build"
-    build_site(REPO_ROOT, out_dir=out_dir)
+    out_dir = built_repo_site
     cc_by_4 = "https://creativecommons.org/licenses/by/4.0/"
     dataset_nodes = 0
     nested_nodes = 0

@@ -301,10 +301,8 @@ class _GridMarkup(HTMLParser):
 
 
 @pytest.fixture(scope="module")
-def built_site(tmp_path_factory):
-    out = tmp_path_factory.mktemp("site_colors")
-    build_site(REPO_ROOT, out_dir=out)
-    return out
+def built_site(built_repo_site):
+    return built_repo_site
 
 
 @pytest.fixture(scope="module")
@@ -313,7 +311,7 @@ def grids(built_site):
     return {q: (source, _GridMarkup(source)) for q, source in pages.items()}
 
 
-def test_built_closed_examples_have_matching_chips(grids):
+def test_built_closed_examples_have_matching_chips(grids, site_dataset):
     for q, cases in (
         (3, {"q3-n10-k2": EXACT, "q3-n11-k2": LITERATURE, "q3-n15-k0": LITERATURE}),
         (4, {"q4-n9-k4": EXACT, "q4-n9-k5": EXACT, "q4-n10-k5": EXACT}),
@@ -328,7 +326,7 @@ def test_built_closed_examples_have_matching_chips(grids):
                 assert page.spans[cell_id]["tier-badge"] == {"tier-badge", f"tier-{tier}"}, cell_id
     assert grids[4][1].cells["q4-n10-k5"]["data-trust-level"] == "L2"
     # Also exercise closed_computed_needs_result chip + cell class on a synthetic slot override.
-    dataset = load_site_dataset(REPO_ROOT)
+    dataset = site_dataset
     orig = dataset.left_to_certify["q4-n10-k5"]
     syn_slot = replace(
         orig,
@@ -353,7 +351,7 @@ def _assert_open_markup(source, page, cell_id, classes, lower_class, upper_class
     assert re.findall(r"<sup>(.*?)</sup>", upper[1]) == upper_marker, cell_id
 
 
-def test_built_open_sides_keep_their_displayed_kind(grids):
+def test_built_open_sides_keep_their_displayed_kind(grids, site_dataset):
     source, page = grids[4]
     # Literature import (/tmp/cblit/CONTRACT.md): q4-n17-k0 now shows an L0 literature lower 8
     # against its L3 upper 9. The lower chip must be literature, never checked, and the gap
@@ -365,19 +363,19 @@ def test_built_open_sides_keep_their_displayed_kind(grids):
     # q3-n13-k3 now carries an L2 general LP Farkas upper 5 alongside its L2 lower 4; exercise
     # checked lower / literature upper gap-1 markup on a synthetic slot override as well.
     _assert_open_markup(source, page, "q3-n13-k3", "cell-gap cell-gap-1", "side-chk", "side-chk", [])
-    dataset = load_site_dataset(REPO_ROOT)
+    dataset = site_dataset
     orig = dataset.left_to_certify["q3-n13-k3"]
     syn_slot = replace(orig, d_upper=BestBound(orig.d_upper.value, "literature", "original paper"))
     syn_src = render_grid_page(replace(dataset, left_to_certify={**dataset.left_to_certify, "q3-n13-k3": syn_slot}), 3, base="../")
     _assert_open_markup(syn_src, _GridMarkup(syn_src), "q3-n13-k3", "cell-gap cell-gap-1", "side-chk", "side-lit", ["lit"])
 
 
-def test_rendered_computed_upper_is_neutral_next_to_checked_lower():
+def test_rendered_computed_upper_is_neutral_next_to_checked_lower(site_dataset):
     # The committed q4-n30-k3 upper is L3. Exercise a computed upper on a temporary dataset instead.
     # Literature import (/tmp/cblit/CONTRACT.md): q4-n17-k0 now has a literature lower 8, so the
     # checked-lower case moved to q4-n30-k3 (certified lower and upper, gap 9).
     cell_id = "q4-n30-k3"
-    dataset = load_site_dataset(REPO_ROOT)
+    dataset = site_dataset
     original = dataset.left_to_certify[cell_id]
     assert original.d_lower.kind == "certified" and original.d_upper.value - original.d_lower.value >= 5
     slot = replace(original, d_upper=BestBound(original.d_upper.value, "computed", "test upper"))
@@ -472,9 +470,9 @@ def test_legend_key_comes_through_grid_fill(monkeypatch):
     assert grid_legend_key() == [("sentinel-swatch", "sentinel-label")] * 7
 
 
-def test_rendered_legend_uses_the_generated_key(monkeypatch):
+def test_rendered_legend_uses_the_generated_key(monkeypatch, site_dataset):
     import certbounds.site.render as render
-    dataset = load_site_dataset(REPO_ROOT)
+    dataset = site_dataset
     monkeypatch.setattr(render, "grid_legend_key", lambda: [("cell-gap-1", "SENTINEL LEGEND LABEL")])
     source = render_grid_page(dataset, 4, base="../")
     legend = source.split('aria-label="Grid legend"', 1)[1].split('class="stats-strip"', 1)[0]

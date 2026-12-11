@@ -4651,10 +4651,10 @@ statement:
     assumptions: []
     proves: 'As stated in Table III of arXiv:quant-ph/9608006: no code exceeds the listed d (d_upper)
       for each linked cell; the per-cell value and locator are in that cell''s claimed bound. Currently
-      452/462 linked grid-slice bounds are discharged in cells/; the remaining 10 uncertified bound(s)
+      453/462 linked grid-slice bounds are discharged in cells/; the remaining 9 uncertified bound(s)
       remain L0 literature-cited.'
   summary: 'Table III: upper bounds on the minimum distance d of [[n, k, d]]_q codes (q=2), 462 cell(s),
-    452/462 claimed bound(s) certified in cells/ (10 remaining at L0).'
+    453/462 claimed bound(s) certified in cells/ (9 remaining at L0).'
 status: literature-cited
 highest_trust_level: L0
 verifications: []

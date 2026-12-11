@@ -9,25 +9,26 @@ default_family: additive_stabilizer
 certified:
   d_lower:
     value: 2
-    trust_level: L2
-    verification_id: prop:subcode-q3-n11-k9-to-q3-n11-k8
+    trust_level: L3
+    verification_id: lean:CertBounds.Replay.q3_n11_k8_d_lower
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified subcode (lower) propagation from CI-certified premise cell q3-n11-k9 yields degenerate
-        fq_linear_stabilizer [[11, 8, >=2]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: 'Lean 4 kernel-checked additive degenerate lower bound d >= 2 for [[11, 8]]_3 (CertBounds.Spec.LowerBound
+        3 1 11 8 2: there is an additive stabilizer code where every element of N(S) \ S has weight >= 2),
+        by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in subcode q3-n11-k9
+        -> q3-n11-k8, starting from the Lean seed q3-n11-k9; each step applies a kernel-checked rule lemma;
+        standard axioms only.'
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: subcode
-        direction: lower
-        parent_cell_id: q3-n11-k9
+      certificate_kind: lean_theorem
+      lean_decl: CertBounds.Replay.q3_n11_k8_d_lower
+      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
     credits:
       verification:
-      - name: CertBounds M3 Checker
+      - name: CertBounds L3 Lean comparator
         role: system
-    verified_at: '2026-12-07T00:00:00Z'
+    verified_at: '2026-12-11T00:00:00Z'
   d_upper:
     value: 2
     trust_level: L2
@@ -48,5 +49,28 @@ certified:
       - name: CertBounds lp_farkas_exact checker
         role: system
     verified_at: '2026-12-06T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-11T00:00:00Z'
+    bound:
+      value: 2
+      trust_level: L2
+      verification_id: prop:subcode-q3-n11-k9-to-q3-n11-k8
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified subcode (lower) propagation from CI-certified premise cell q3-n11-k9 yields degenerate
+          fq_linear_stabilizer [[11, 8, >=2]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: subcode
+          direction: lower
+          parent_cell_id: q3-n11-k9
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-07T00:00:00Z'
 disputes: []
