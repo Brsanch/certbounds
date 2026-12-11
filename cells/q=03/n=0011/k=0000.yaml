@@ -46,7 +46,7 @@ claimed:
       code_family: additive_stabilizer
       distance_mode: pure
       proves: No stabilizer AME(11, 3) = [[11, 0, 6]]_3 state exists (prior result cross-checked as Known-UNSAT
-        in scripts/prove_ame_15_3.py; not CI-rechecked).
+        in scripts/prove_ame_15_3.py). The registry uses an independent L2 coupled plane proof.
 certified:
   d_lower:
     value: 5
@@ -71,25 +71,23 @@ certified:
         role: system
     verified_at: '2026-12-11T00:00:00Z'
   d_upper:
-    value: 6
+    value: 5
     trust_level: L2
-    verification_id: sha256:fb868c962b7f74090b0f44316c398496f3c70797e2237630663a5abace734f55
+    verification_id: sha256:b8e0a07b490af0dacc3393737fd5a587e7dca59313829b6f179137edb97ff1c3
     scope:
-      code_family: general_quantum
+      code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
-        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of pure ((n=11, K=1, d>=7))_3 quantum codes
-        (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper =
-        6.
+      proves: Coupled ternary planes and an exact self-dual Farkas dual exclude [[11, 0, d]]_3 with d
+        >= 6.
     certificate:
       certificate_kind: lp_farkas_exact
-      artifact_id: sha256:fb868c962b7f74090b0f44316c398496f3c70797e2237630663a5abace734f55
+      artifact_id: sha256:b8e0a07b490af0dacc3393737fd5a587e7dca59313829b6f179137edb97ff1c3
     credits:
       verification:
-      - name: CertBounds lp_farkas_exact checker
-        role: system
-    verified_at: '2026-12-06T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-11T22:56:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-07T00:00:00Z'
@@ -140,4 +138,26 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-07T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-11T22:56:00Z'
+  bound:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:fb868c962b7f74090b0f44316c398496f3c70797e2237630663a5abace734f55
+    scope:
+      code_family: general_quantum
+      distance_mode: pure
+      assumptions: []
+      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
+        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of pure ((n=11, K=1, d>=7))_3 quantum codes
+        (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper =
+        6.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:fb868c962b7f74090b0f44316c398496f3c70797e2237630663a5abace734f55
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
 disputes: []

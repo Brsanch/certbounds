@@ -111,14 +111,14 @@ def test_cut_rank_bound_binding(repo_root, schema_bundle):
 
 
 def test_shortening_and_literature_stay_distinct(site_dataset):
-    for cid, value in [("q4-n15-k1", 7), ("q4-n14-k2", 6)]:
+    for cid, value in [("q4-n15-k1", 7), ("q4-n14-k2", 6), ("q3-n11-k0", 5), ("q3-n15-k0", 7), ("q3-n14-k7", 4)]:
         slot = site_dataset.left_to_certify[cid]
         assert slot.problem_status == "exact_certified"
         assert slot.d_lower.value == slot.d_upper.value == value
     certified = site_dataset.left_to_certify["q2-n17-k6"]
     assert certified.problem_status == "exact_certified"
     assert certified.d_lower.value == certified.d_upper.value == 4
-    for cid, cap in [("q3-n11-k0", 5), ("q3-n11-k2", 4), ("q3-n15-k0", 7)]:
+    for cid, cap in [("q3-n11-k2", 4)]:
         slot = site_dataset.left_to_certify[cid]
         assert slot.d_upper.value == cap
         assert slot.d_upper.kind == "literature"

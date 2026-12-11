@@ -94,7 +94,7 @@ HARD_BLOCKED_VOCAB_RE = re.compile(
     r"junk|garbage|trash|nonsense|absurd\w*|ridiculous\w*|useless|worthless|embarrassing|"
     r"botch\w*|blunder\w*|bungl\w*|"
     # Promotional / hype / overclaim terms
-    r"breakthrough\w*|world[-\s]+record\w*|landmark|revolutionary|groundbreaking|"
+    r"break-?through\w*|world[-\s]+record\w*|landmark|revolutionary|groundbreaking|"
     r"triumph\w*|unprecedented|zero[-\s]+solver[-\s]+trust|"
     # Overclaiming verdict verbs (falsif* excludes falsifiable/falsifiability)
     r"debunk\w*|falsif(?:y|ied|ies|ying|ication)|retract\w*"

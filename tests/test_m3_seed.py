@@ -757,9 +757,9 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_l3_lower
     assert not any(cells[cid]["parameters"]["k"] >= cells[cid]["parameters"]["n"] - 1
                    and cells[cid]["parameters"]["n"] > 1 for cid in q2_l3_lower)
-    # q = 3: 157 of the 495 Lean bounds are now in history after stronger L2 results.
+    # q = 3: 159 of the 495 Lean bounds are now in history after stronger L2 results.
     q3_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q3-")}
-    assert len(q3_l3_lower) == 338
+    assert len(q3_l3_lower) == 336
     assert {"q3-n2-k0", "q3-n6-k0", "q3-n11-k2", "q3-n15-k0", "q3-n15-k3"} <= q3_l3_lower
     # q = 4: 35 active L3 nodes remain (superseded replay nodes moved to history,
     # including q4-n9-k3 superseded by L2 [[9, 3, 4]]_4).
@@ -864,15 +864,14 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert c_11_2_5["claimed"]["d_upper"]["value"] == 4
 
     # [[15, 0, 7]]_3: L3 d_lower = 7 (Lean syndrome-minor witness promoted from the Release-backed
-    # witness_2 graph-state proof preserved in history); certified.d_upper holds the L2 general LP
-    # Singleton ceiling 8 while claimed.d_upper = 7 stays literature-only.
+    # witness_2 graph-state proof preserved in history); certified.d_upper holds the L2 coupled plane ceiling.
     c_15_0_7 = cells["q3-n15-k0"]
     assert c_15_0_7["certified"]["d_lower"]["value"] == 7
     assert c_15_0_7["certified"]["d_lower"]["trust_level"] == "L3"
     assert c_15_0_7["certified"]["d_lower"]["scope"]["code_family"] == "fq_linear_stabilizer"
     assert c_15_0_7["certified"]["d_lower"]["scope"]["distance_mode"] == "pure"
     assert c_15_0_7["certified"]["d_lower"]["credits"]["construction"][0]["name"] == "Bryan Sanchez"
-    assert c_15_0_7["certified"]["d_upper"]["value"] == 8
+    assert c_15_0_7["certified"]["d_upper"]["value"] == 7
     assert c_15_0_7["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
     assert c_15_0_7["claimed"]["d_upper"]["value"] == 7
     c_15_0_7_l2 = [
@@ -955,8 +954,8 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
         assert cell["claimed"]["d_upper"]["value"] == d_up
     # q3-n14-k0 is now L2 certified at d_upper = 7 via general LP Farkas dual (arXiv:1708.06298);
-    # q3-n11-k0 carries L2 LP Singleton ceiling 6 while claimed.d_upper = 5 stays tighter.
-    for n_no, cert_up, claimed_up, d_lo in ((11, 6, 5, 5), (14, 7, 7, 6)):
+    # q3-n11-k0 has a matching L2 coupled plane ceiling.
+    for n_no, cert_up, claimed_up, d_lo in ((11, 5, 5, 5), (14, 7, 7, 6)):
         cell = cells[f"q3-n{n_no}-k0"]
         assert set(cell["certified"]) == {"d_lower", "d_upper"}
         assert cell["certified"]["d_lower"]["value"] == d_lo
@@ -966,9 +965,9 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         assert cell["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
         assert cell["claimed"]["d_upper"]["value"] == claimed_up
         assert cell["claimed"]["d_upper"]["scope"]["distance_mode"] == "pure"
-    # n=15 has certified d_lower = 7 and certified LP Singleton d_upper = 8 while claimed d_upper = 7 remains literature-only
+    # n=15 has certified d_lower = 7 and a matching L2 upper bound
     assert cells["q3-n15-k0"]["claimed"]["d_upper"]["value"] == 7
-    assert cells["q3-n15-k0"]["certified"]["d_upper"]["value"] == 8
+    assert cells["q3-n15-k0"]["certified"]["d_upper"]["value"] == 7
 
 
 def test_m3_propagation_graph_sound_and_exercises_all_v1_rules() -> None:

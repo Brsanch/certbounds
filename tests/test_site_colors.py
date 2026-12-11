@@ -313,7 +313,7 @@ def grids(built_site):
 
 def test_built_closed_examples_have_matching_chips(grids, site_dataset):
     for q, cases in (
-        (3, {"q3-n10-k2": EXACT, "q3-n11-k2": LITERATURE, "q3-n15-k0": LITERATURE}),
+        (3, {"q3-n10-k2": EXACT, "q3-n11-k2": LITERATURE, "q3-n15-k0": EXACT, "q3-n11-k0": EXACT}),
         (4, {"q4-n9-k4": EXACT, "q4-n9-k5": EXACT, "q4-n10-k5": EXACT}),
     ):
         _, page = grids[q]

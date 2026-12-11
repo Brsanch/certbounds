@@ -237,6 +237,7 @@
                 "binary_stabilizer_cases_v1",
                 "binary_refined_shadow_v1",
                 "ternary_mds_projection_v1",
+                "ternary_coupled_planes_v1",
                 "binary_sections_v1"
               ]
             },
