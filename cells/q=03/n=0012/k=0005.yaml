@@ -16,7 +16,10 @@ certified:
       distance_mode: pure
       assumptions: []
       proves: Linear stabilizer with simultaneous block shifts. Full rank on every support of size 3 excludes
-        all nonzero normalizer words of weight below 4 for [[12, 5]]_3.
+        all nonzero normalizer words of weight below 4 for [[12, 5]]_3. The same parameters follow
+        by applying Theorem 54 (arXiv:quant-ph/0508070, version 2) to Mohamed Farhan S.'s
+        length-16 code (doi:10.5281/zenodo.23295497) with multiplier 2120 repeated four times.
+        The certified matrix has 78 stabilizer words of weight 8. The puncture has 50.
     certificate:
       certificate_kind: stabilizer_cut_rank
       artifact_id: sha256:9f5162fc052372f4d66fa73e52d011f280e719b45c51245184670b25c91989dd

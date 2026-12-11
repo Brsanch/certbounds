@@ -71,6 +71,43 @@ together with the [refined binary](refined_shadow.md),
 upper certificates. All bounds concern registry coverage. They make
 no claim to priority.
 
+### Prior construction at length 16 and its length-12 consequence
+
+On 11 October 2026, Mohamed Farhan S. deposited a pure `[[16,9,4]]_3`
+matrix in [v1.0](https://doi.org/10.5281/zenodo.23295497). The file
+`qec_d4_records_2026-10/qutrit/q3_16_9_4.txt` has
+`sha256:adf6badec0d007b22edb6020322b2e3ea419dcd49f7012e7b13e426e3f325472`.
+The [replay test](../../tests/test_qutrit_provenance.py) transcribes
+its seven rows with separators removed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+For each output site i, multiply the row pair (x, z) at site pᵢ of
+the CertBounds length-16 matrix on the right by Mᵢ over GF(3). The
+permutation uses one-based indices. Each four-digit block gives a
+two-by-two matrix in row-major order.
+
+```
+p = 1 6 3 8 5 2 7 4 12 9 14 11 16 13 10 15
+M = 0120 0211 0212 0120 0210 0122 0121 0210 1201 2202 1001 1201 2102 1101 2002 2102
+```
+
+Every determinant is one. The transformed rows span exactly Farhan's
+row space, proving local Clifford equivalence up to permutation.
+
+The length-12 consequence is our deduction from the length-16 data.
+Apply [Ketkar, Klappenecker, Kumar and Sarvepalli, Theorem 54](https://arxiv.org/abs/quant-ph/0508070)
+(version 2).
+In Farhan's original order, multiply the Z columns by `2120` repeated
+four times and delete sites 4, 8, 12 and 16 from both halves. This
+multiplier annihilates the vector of local symplectic products for
+each pair of rows, so the restricted rows commute. They have rank 7,
+and all 220 triples have syndrome rank 6. This gives a pure
+`[[12,5,4]]_3` by the integer Singleton bound.
+
+The certified length-12 witness has 78 stabilizer words of weight 8.
+Each of the eight weight-12 multipliers in this puncture code gives
+50. Local Clifford operations and permutations preserve this count,
+so the certified witness is inequivalent to each of those punctures.
+
 ## Cyclic ideals and symplectic neighbors
 
 Run `.venv/bin/python scripts/certify_cyclic_neighbors.py` after the
