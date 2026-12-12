@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import rfc8785
 
-from certbounds import binary_lp, lean_l3, lp_bounds, projection_lp, refined_lp, sections, ternary_planes
+from certbounds import binary_lp, lean_l3, lp_bounds, projection_lp, refined_lp, sections, ternary_planes, ternary_shortening
 from certbounds.diagnostics import Diagnostic, json_pointer
 from certbounds.schemas import SchemaBundle, validate_structured_file
 
@@ -383,10 +383,10 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
                 "lp_farkas_exact requires 2 <= n <= 64, k=0, distance_mode='pure' and 2 <= d_target <= n",
             )]
         rows = lp_bounds.build_rows(3, n, d_target - 1)
-    elif profile in (binary_lp.PROFILE, refined_lp.PROFILE, projection_lp.PROFILE, sections.PROFILE, ternary_planes.PROFILE):
+    elif profile in (binary_lp.PROFILE, refined_lp.PROFILE, projection_lp.PROFILE, sections.PROFILE, ternary_planes.PROFILE, ternary_shortening.PROFILE):
         from certbounds.stabilizer import FiniteField
 
-        q = 3 if profile in (projection_lp.PROFILE, ternary_planes.PROFILE) else 2
+        q = 3 if profile in (projection_lp.PROFILE, ternary_planes.PROFILE, ternary_shortening.PROFILE) else 2
         if (not _is_int(params.get("q")) or params["q"] != q
                 or params.get("distance_mode") != ("pure" if k == 0 else "degenerate")):
             return [Diagnostic(display_path, "/parameters", "lp_parameters_invalid",
@@ -395,7 +395,8 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
             FiniteField.from_field_spec(field_spec if isinstance(field_spec, dict) else {}, expected_q=q)
             builder = {binary_lp.PROFILE: binary_lp, refined_lp.PROFILE: refined_lp,
                        projection_lp.PROFILE: projection_lp, sections.PROFILE: sections,
-                       ternary_planes.PROFILE: ternary_planes}[profile]
+                       ternary_planes.PROFILE: ternary_planes,
+                       ternary_shortening.PROFILE: ternary_shortening}[profile]
             cases = builder.build_cases(n, k, d_target)
         except ValueError as exc:
             return [Diagnostic(display_path, "/parameters", "lp_parameters_invalid", str(exc))]
@@ -1177,7 +1178,7 @@ def _check_scope_vs_cert(
 
     if cert_kind == "lp_farkas_exact":
         lp_profile = (cert.get("lp_farkas") or {}).get("encoding_profile")
-        if lp_profile in (binary_lp.PROFILE, refined_lp.PROFILE, projection_lp.PROFILE, sections.PROFILE, ternary_planes.PROFILE):
+        if lp_profile in (binary_lp.PROFILE, refined_lp.PROFILE, projection_lp.PROFILE, sections.PROFILE, ternary_planes.PROFILE, ternary_shortening.PROFILE):
             if code_family != "additive_stabilizer" or entry_scope.get("subfamily") is not None:
                 diagnostics.append(Diagnostic(
                     display_path, entry_ptr + "/scope/code_family", "nonexistence_family_mismatch",

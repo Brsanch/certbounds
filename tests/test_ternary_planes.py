@@ -9,7 +9,7 @@ from unittest.mock import patch
 import pytest
 import yaml
 
-from certbounds import ternary_planes
+from certbounds import ternary_planes, ternary_shortening
 from certbounds.lrat import verify_certificate_math
 from certbounds.semantics import validate_cell_semantics
 
@@ -75,3 +75,45 @@ def test_coupled_plane_ceiling(n, counts, repo_root, schema_bundle):
     errors = validate_cell_semantics(cell, str(path), schema_bundle, [repo_root / "certificates"],
                                      repo_root=repo_root)
     assert any(e.code == "nonexistence_family_mismatch" for e in errors)
+
+
+def test_shortening_replay_and_binding(repo_root, schema_bundle):
+    path, cell, cert = load(repo_root, 11, 2, "d_upper")
+    check = ternary_shortening
+    assert cert["lp_farkas"]["encoding_profile"] == check.PROFILE
+    assert check.check_shortening() == (check.PURE, check.IMPURE)
+    assert not verify_certificate_math(cert)
+    for key, value in (("q", 2), ("n", 12), ("k", 0), ("d_target", 6), ("distance_mode", "pure")):
+        mutant = deepcopy(cert)
+        mutant["parameters"][key] = value
+        assert verify_certificate_math(mutant)
+    for key in ("y_eq", "y_ub"):
+        assert cert["lp_farkas"][key]
+    mutant = deepcopy(cert)
+    for key in ("y_eq", "y_ub"):
+        mutant["lp_farkas"][key] = ["0"] * len(mutant["lp_farkas"][key])
+    assert verify_certificate_math(mutant)
+    cell["certified"]["d_upper"]["scope"]["code_family"] = "general_quantum"
+    errors = validate_cell_semantics(cell, str(path), schema_bundle, [repo_root / "certificates"],
+                                     repo_root=repo_root)
+    assert any(e.code == "nonexistence_family_mismatch" for e in errors)
+
+
+def test_distance_six_dual_cannot_replace_the_finite_replay(repo_root):
+    _, _, cert = load(repo_root, 11, 2, "d_upper")
+    with patch.object(ternary_shortening, "check_shortening", side_effect=ValueError("replay failed")):
+        errors = verify_certificate_math(cert)
+    assert [(e.code, e.message) for e in errors] == [("lp_parameters_invalid", "replay failed")]
+
+
+def test_shortening_rejects_incomplete_replay():
+    check = ternary_shortening
+    expected = (2, 6, 5, 4, 3, 0)
+    assert check._counts(["3 2 1 1 0", "3 3 3 2 0"], expected) == expected
+    for bad in ([], ["6 5 4 3 0"], ["3 2 1 1 0", "3 3 3 2 1"],
+                ["3 2 1 1 0", "3 3 3 1 0"], ["3 2 1 1", "3 3 3 2 0"]):
+        with pytest.raises(ValueError):
+            check._counts(bad, expected)
+    with patch.object(check.subprocess, "run", side_effect=FileNotFoundError):
+        with pytest.raises(ValueError, match="unavailable"):
+            check.check_shortening.__wrapped__()

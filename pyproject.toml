@@ -44,4 +44,4 @@ pythonpath = ["src"]
 license-files = ["LICENSE", "LICENSE-DATA"]
 
 [tool.setuptools.package-data]
-certbounds = ["ternary_planes.cpp"]
+certbounds = ["ternary_planes.cpp", "ternary_shortening.cpp"]

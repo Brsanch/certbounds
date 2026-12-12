@@ -291,9 +291,8 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     # design). The set must equal the independent YAML derivation above.
     assert gaps["count"] == idx["totals"]["cells_with_gap"] == len(yaml_gap_cells)
     assert {g["cell_id"] for g in gaps["gaps"]} == yaml_gap_cells
-    # The q=3 literature ceilings that remain strictly below LP/Singleton stay gaps; q3-n14-k0 is now L2 certified.
-    assert {"q3-n11-k2"} == yaml_gap_cells
-    assert "q3-n14-k0" not in yaml_gap_cells
+    assert not yaml_gap_cells
+    assert gaps["gaps"] == []
     sort_keys = []
     for entry in gaps["gaps"]:
         p = entry["parameters"]
@@ -540,7 +539,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
         cell_links = re.findall(r'class="grid-cell[^"]*"', grid_html)
         assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
 
-    # Derive all 789 exact-certified cells independently from raw YAML and verify every cell page
+    # Derive all 790 exact-certified cells independently from raw YAML and verify every cell page
     # renders EXACT d = v iff its certified d_lower and d_upper match (and keep historical anchors pinned).
     yaml_exact: dict[str, int] = {}
     for cell_summary in site_dataset.cells_by_id.values():
@@ -555,7 +554,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 789
+    assert len(yaml_exact) == 790
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
@@ -957,20 +956,10 @@ def test_grid_fill_legend_badges_and_record_disclosure(
     assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in home
     assert "cells with records" in home
 
-    # Literature ceilings still carry L0 after certification of every literature floor.
-    # formerly uncertified right-edge pairs (q4-n17-k14..15, q3-n10-k7..8, q2-n26..28-k24) are now L2/L3 exact.
-    for q_idx, pair in (
-        (3, ("q3-n11-k2",)),
-    ):
-        page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
-        for cid in pair:
-            m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', page_html)
-            assert m is not None, cid
-            assert 'data-trust-level="L0"' in m.group(0), cid
-            assert '<span class="tier-badge tier-L0"' in m.group(1), cid
+    # All displayed endpoints have certified trust, including the final qutrit ceiling.
     for q_idx, pair in (
         (4, ("q4-n17-k14", "q4-n17-k15")),
-        (3, ("q3-n10-k7", "q3-n10-k8", "q3-n16-k2")),
+        (3, ("q3-n10-k7", "q3-n10-k8", "q3-n16-k2", "q3-n11-k2")),
         (2, ("q2-n26-k24", "q2-n27-k24", "q2-n28-k24", "q2-n27-k8", "q2-n15-k4", "q2-n13-k5")),
     ):
         page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
@@ -979,6 +968,45 @@ def test_grid_fill_legend_badges_and_record_disclosure(
             assert m is not None, cid
             assert re.search(r'data-trust-level="L[23]"', m.group(0)), cid
             assert "<sup>lit</sup>" not in m.group(1), cid
+
+
+def test_historical_gaps_keep_sorted_links_and_literature_badges(schema_bundle: SchemaBundle) -> None:
+    """Reconstruct three older ceilings in memory even when the live gap list is empty."""
+    from certbounds.site.data import SiteDataset, build_gaps_feed
+    from certbounds.site.left_to_certify import compute_left_to_certify
+    from certbounds.site.render import render_grid_page
+
+    records, cells = {}, {}
+    for n, k in [(15, 0), (11, 2), (11, 0)]:
+        path = REPO_ROOT / f"cells/q=03/n={n:04d}/k={k:04d}.yaml"
+        record = yaml.safe_load(path.read_bytes())
+        old = next(h["bound"] for h in record.pop("history") if h["direction"] == "upper")
+        record["certified"]["d_upper"] = old
+        cid = record["cell_id"]
+        records[cid] = record
+        cells[cid] = summarize_cell(3, n, k, record)
+    slots = compute_left_to_certify(records, [], q_values=(3,), n_max=30)
+    dataset = SiteDataset(repo_root=REPO_ROOT, cells_by_id=cells, left_to_certify=slots,
+                          papers=(), claims_by_id={}, linked_claims_by_cell={}, recent_commits=(),
+                          latest_merged_prs=())
+    feed = build_gaps_feed(dataset)
+    assert feed["count"] == 3
+    assert [g["cell_id"] for g in feed["gaps"]] == ["q3-n11-k0", "q3-n11-k2", "q3-n15-k0"]
+    grid = render_grid_page(dataset, 3, base="../")
+    for gap in feed["gaps"]:
+        cid = gap["cell_id"]
+        cell = cells[cid]
+        assert gap["hilbert_dim"] == 3**cell.n
+        assert gap["gap_sides"] == ["d_upper"]
+        assert not validate_record_schema(gap["record"], "cell", cid, schema_bundle)
+        assert gap["cell_html_url"] == cell_pretty_url_path(3, cell.n, cell.k)
+        assert gap["cell_html_url_legacy"] == f"/cells/{cid}/index.html"
+        assert slots[cid].problem_status == "closed_literature_needs_result"
+        assert slots[cid].d_upper.kind == "literature"
+        match = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', grid)
+        assert match and 'data-trust-level="L0"' in match.group(0)
+        assert '<span class="tier-badge tier-L0"' in match.group(1)
+        assert "<sup>lit</sup>" in match.group(1)
 
 
 def test_computed_only_slots_stay_unbadged_and_l1_claims_preserve_l1(site_dataset: Any) -> None:
@@ -1077,19 +1105,9 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
         assert m is not None, cid
         assert f'data-trust-level="{expected_badge[cid]}"' in m.group(0), cid
 
-    # Literature upper on q3-n11-k2 sets the badge to L0 with ^lit;
-    # The two projection ceilings carry L2 upper bounds (badge L2, no ^lit).
+    # L3 lower bounds and L2 upper proofs display the weaker L2 badge.
     q3 = (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
-    for cid in ("q3-n11-k2",):
-        cell = dataset.cells_by_id[cid]
-        assert cell.certified_d_lower_trust == "L3", cid
-        assert weakest_trust_level(cell, dataset.left_to_certify[cid]) == "L0", cid
-        m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', q3)
-        assert m is not None, cid
-        assert 'data-trust-level="L0"' in m.group(0), cid
-        assert '<span class="tier-badge tier-L0"' in m.group(1), cid
-        assert "<sup>lit</sup>" in m.group(1), cid
-    for cid in ("q3-n10-k2", "q3-n11-k3", "q3-n11-k5"):
+    for cid in ("q3-n10-k2", "q3-n11-k2", "q3-n11-k3", "q3-n11-k5"):
         cell = dataset.cells_by_id[cid]
         assert cell.certified_d_lower_trust == "L3", cid
         assert weakest_trust_level(cell, dataset.left_to_certify[cid]) == "L2", cid
@@ -1168,20 +1186,10 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
         assert m is not None, cid
         assert f'data-trust-level="{expected}"' in m.group(0), cid
     assert weakest_trust_level(dataset.cells_by_id["q3-n8-k0"], dataset.left_to_certify["q3-n8-k0"]) == "L2"
-    for cid in ("q3-n11-k2",):
-        cell = dataset.cells_by_id[cid]
-        problem = dataset.left_to_certify[cid]
-        assert weakest_trust_level(cell, problem) == "L0", cid
-        assert problem.d_upper.kind == "literature"
-        m = re.search(rf'data-cell-id="{cid}"[^>]*>', q3)
-        assert m is not None, cid
-        assert 'data-trust-level="L0"' in m.group(0), cid
-
-    # (b) Certified lower meeting a literature upper is closed-in-literature, not Certified L2/L3.
-    for cid in ("q3-n11-k2",):
-        problem = dataset.left_to_certify[cid]
-        assert problem.problem_status == "closed_literature_needs_result", cid
-        assert PROBLEM_STATUS_LABELS[problem.problem_status] == "Closed in literature, needs result"
+    problem = dataset.left_to_certify["q3-n11-k2"]
+    assert weakest_trust_level(dataset.cells_by_id["q3-n11-k2"], problem) == "L2"
+    assert problem.d_upper.kind == "certified"
+    assert problem.problem_status == "exact_certified"
 
     # (c) Singleton-tied and LP-tightened q=3 ceilings are recorded and displayed as certified (no ^lit).
     for n, k in (
@@ -2047,10 +2055,11 @@ def test_pretty_cell_urls_legacy_compatibility_and_csv_exports(built_repo_site: 
 
     gaps_json = _load_json(out_dir / "api" / "gaps.json")
     by_gap_id = {g["cell_id"]: g for g in gaps_json["gaps"]}
-    # q4-n11-k3 is now exact (L2+L3) and is not a gap; use a remaining gap cell.
-    assert "q4-n11-k3" not in by_gap_id
-    assert by_gap_id["q3-n11-k2"]["cell_html_url"] == cell_pretty_url_path(3, 11, 2)
-    assert by_gap_id["q3-n11-k2"]["cell_html_url_legacy"] == "/cells/q3-n11-k2/index.html"
+    assert by_gap_id == {}
+    grid_q3 = _load_json(out_dir / "api" / "grid-q3.json")
+    resolved = next(c for c in grid_q3["cells"] if c["cell_id"] == "q3-n11-k2")
+    assert resolved["cell_html_url"] == cell_pretty_url_path(3, 11, 2)
+    assert resolved["cell_html_url_legacy"] == "/cells/q3-n11-k2/index.html"
 
     grid_q4 = _load_json(out_dir / "api" / "grid-q4.json")
     q4_cells = {c["cell_id"]: c for c in grid_q4["cells"]}

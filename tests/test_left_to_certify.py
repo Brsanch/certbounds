@@ -339,12 +339,10 @@ def test_certified_lower_meeting_literature_upper_is_closed_literature():
 
 def test_q3_literature_closure_and_singleton_tie_break():
     dataset = load_site_dataset(ROOT)
-    for cid in ("q3-n11-k2",):
-        slot = dataset.left_to_certify[cid]
-        assert slot.problem_status == "closed_literature_needs_result", cid
-        assert slot.d_lower.kind == "certified"
-        assert slot.d_upper.kind == "literature"
-        assert slot.d_lower.value == slot.d_upper.value
+    slot = dataset.left_to_certify["q3-n11-k2"]
+    assert slot.problem_status == "exact_certified"
+    assert slot.d_lower.kind == slot.d_upper.kind == "certified"
+    assert slot.d_lower.value == slot.d_upper.value == 4
 
     # Reviewer list plus the three additional q=3 slots where a propagated
     # literature upper equals the quantum Singleton bound.
@@ -564,16 +562,15 @@ def test_registry_status_counts_and_lower_kinds():
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
     # After cut-rank replay, propagation and the additional literature ceilings,
     # all 1,485 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
-    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 340, 3: 228, 4: 221}
+    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 340, 3: 229, 4: 221}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {
             "exact_certified": 340,
             "certified": 155,
         },
         3: {
-            "exact_certified": 228,
+            "exact_certified": 229,
             "certified": 266,
-            "closed_literature_needs_result": 1,
         },
         4: {
             "exact_certified": 221,
@@ -581,7 +578,7 @@ def test_registry_status_counts_and_lower_kinds():
         },
     }
     assert slots["q3-n10-k2"].problem_status == "exact_certified"
-    assert slots["q3-n11-k2"].problem_status == "closed_literature_needs_result"
+    assert slots["q3-n11-k2"].problem_status == "exact_certified"
     # Propagation backfill is at fixpoint, so no unrecorded computed d_lower > 1 remains;
     # q4-n10-k5 is now exact_certified (certified L2 propagation_step d_lower = 3 + L3 d_upper = 3).
     assert [

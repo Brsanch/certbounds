@@ -118,11 +118,10 @@ def test_shortening_and_literature_stay_distinct(site_dataset):
     certified = site_dataset.left_to_certify["q2-n17-k6"]
     assert certified.problem_status == "exact_certified"
     assert certified.d_lower.value == certified.d_upper.value == 4
-    for cid, cap in [("q3-n11-k2", 4)]:
-        slot = site_dataset.left_to_certify[cid]
-        assert slot.d_upper.value == cap
-        assert slot.d_upper.kind == "literature"
-        assert slot.problem_status == "closed_literature_needs_result"
+    slot = site_dataset.left_to_certify["q3-n11-k2"]
+    assert slot.d_upper.value == 4
+    assert slot.d_upper.kind == "certified"
+    assert slot.problem_status == "exact_certified"
 
 
 def test_no_symmetry_shortcut_for_noncirculants():

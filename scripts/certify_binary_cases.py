@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
-from certbounds import binary_lp, projection_lp, refined_lp, sections, ternary_planes
+from certbounds import binary_lp, projection_lp, refined_lp, sections, ternary_planes, ternary_shortening
 from certbounds.schemas import default_schemas_dir, load_schema_bundle, validate_record_schema
 from certbounds.semantics import jcs_sha256, _validate_lp_farkas
 from certbounds.stabilizer import default_field_spec
@@ -26,7 +26,7 @@ TARGETS = ((13, 0, 6), (17, 6, 5), (18, 12, 3), (19, 8, 5), (19, 13, 3), (22, 14
 
 
 def certificate(n: int, k: int, d: int, *, profile=binary_lp) -> dict:
-    q = 3 if profile in (projection_lp, ternary_planes) else 2
+    q = 3 if profile in (projection_lp, ternary_planes, ternary_shortening) else 2
     cases = profile.build_cases(n, k, d)
     eq, ub = [], []
     for rows in cases:
@@ -46,7 +46,7 @@ def certificate(n: int, k: int, d: int, *, profile=binary_lp) -> dict:
 
 
 def install(targets, stamp: str, *, profile=binary_lp) -> None:
-    q = 3 if profile in (projection_lp, ternary_planes) else 2
+    q = 3 if profile in (projection_lp, ternary_planes, ternary_shortening) else 2
     bundle = load_schema_bundle(default_schemas_dir())
     for n, k, d in targets:
         cert = certificate(n, k, d, profile=profile)
@@ -68,6 +68,7 @@ def install(targets, stamp: str, *, profile=binary_lp) -> None:
             binary_lp: "Exact Farkas contradictions in every binary stabilizer case",
             sections: "Binary hyperplane sections and exact Farkas cases",
             refined_lp: "Refined integral shadow and exact Farkas cases",
+            ternary_shortening: "Three-site shortening and an exact general Farkas dual",
             ternary_planes: "Coupled ternary planes and an exact self-dual Farkas dual",
             projection_lp: "Ternary projection constraints and exact Farkas duals",
         }[profile]

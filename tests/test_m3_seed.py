@@ -845,10 +845,11 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         "parent_cell_id": "q4-n11-k3",
     }
 
-    # The qutrit nonexistence UPPER [[11, 2, 5]]_3 d <= 4 stays claimed; certified.d_upper
-    # holds the L2 general LP Singleton ceiling 5 while d_lower = 4 is now L3 Lean seed.
+    # The three-site upper proof retains the general ceiling in history.
     c_11_2_5 = cells["q3-n11-k2"]
-    assert c_11_2_5["certified"]["d_upper"]["value"] == 5
+    assert c_11_2_5["certified"]["d_upper"]["value"] == 4
+    assert c_11_2_5["certified"]["d_upper"]["trust_level"] == "L2"
+    assert any(e["direction"] == "upper" and e["bound"]["value"] == 5 for e in c_11_2_5["history"])
     assert c_11_2_5["certified"]["d_upper"]["certificate"]["certificate_kind"] == "lp_farkas_exact"
     assert c_11_2_5["certified"]["d_lower"]["value"] == 4
     assert c_11_2_5["certified"]["d_lower"]["trust_level"] == "L3"

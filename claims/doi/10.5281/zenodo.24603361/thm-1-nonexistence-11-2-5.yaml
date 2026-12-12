@@ -23,9 +23,11 @@ statement:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
-    proves: 'No pure or impure [[11, 2, 5]]_3 qutrit stabilizer code exists, closing d_max([[11, 2]]_3) = 4 (not CI-rechecked:
-      multi-case cover-tautology LRAT replay is not yet pinned, large LRAT archives are excluded from git, and Lean QeccFarkas
-      verifies the 29 Farkas LP dual subcases rather than the end-to-end theorem). Interim evidence: regenerated pure u=5 (151 of 155 classes) and pure u=6 (39 of the 49 non-analytic classes) CNF+LRAT bundles are recorded by hash in evidence/qutrit-stabilizer-ame/v1.1-manifest.json; they are not CI-checked and the case split is incomplete, so this bound stays uncertified.'
+    proves: >-
+      No pure or impure [[11, 2, 5]]_3 qutrit stabilizer code exists, giving d_max = 4.
+      The source proof has only partial LRAT coverage in the hash inventory at
+      evidence/qutrit-stabilizer-ame/v1.1-manifest.json. The cell uses a separate L2
+      three-site shortening proof and an integer dual.
   summary: Nonexistence of pure and impure [[11, 2, 5]]_3 qutrit stabilizer codes (d_max = 4).
 status: literature-cited
 highest_trust_level: L0
