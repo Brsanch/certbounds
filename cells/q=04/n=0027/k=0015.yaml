@@ -30,21 +30,24 @@ certified:
   d_lower:
     value: 5
     trust_level: L2
-    verification_id: sha256:d72649497a09fb067991bc17296b75e842a0a43e0603b9ddbe6c8dee73199f13
+    verification_id: prop:subcode-q4-n27-k16-to-q4-n27-k15
     scope:
-      code_family: additive_stabilizer
-      distance_mode: pure
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
       assumptions: []
-      proves: Finite-field evaluation and local alternating forms. Full rank on every support of size 4
-        excludes all nonzero normalizer words of weight below 5 for [[27, 15]]_4.
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n27-k16 yields degenerate
+        fq_linear_stabilizer [[27, 15, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
-      certificate_kind: stabilizer_cut_rank
-      artifact_id: sha256:d72649497a09fb067991bc17296b75e842a0a43e0603b9ddbe6c8dee73199f13
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q4-n27-k16
     credits:
       verification:
-      - name: Codex
-        role: agent
-    verified_at: '2026-12-13T05:32:00Z'
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-13T19:05:00Z'
   d_upper:
     value: 6
     trust_level: L2
@@ -137,4 +140,24 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-07T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-13T19:05:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: sha256:d72649497a09fb067991bc17296b75e842a0a43e0603b9ddbe6c8dee73199f13
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Finite-field evaluation and local alternating forms. Full rank on every support of size
+          4 excludes all nonzero normalizer words of weight below 5 for [[27, 15]]_4.
+      certificate:
+        certificate_kind: stabilizer_cut_rank
+        artifact_id: sha256:d72649497a09fb067991bc17296b75e842a0a43e0603b9ddbe6c8dee73199f13
+      credits:
+        verification:
+        - name: Codex
+          role: agent
+      verified_at: '2026-12-13T05:32:00Z'
 disputes: []

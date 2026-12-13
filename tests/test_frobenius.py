@@ -17,8 +17,15 @@ def record(root, q, n, k, side, expected=None):
     cell = yaml.safe_load(path.read_bytes())
     digest = cell["certified"][side]["verification_id"]
     if expected is not None and digest != jcs_sha256(expected):
-        # A stronger curve witness can supersede the original joined blocks.
-        assert cell["certified"][side]["value"] > expected["parameters"]["d_target"]
+        # Propagation also prefers a narrower family at equal distance.
+        active = cell["certified"][side]
+        target = expected["parameters"]["d_target"]
+        if active["value"] == target:
+            assert expected["stabilizer"]["linearity"] == "fp_additive"
+            assert active["scope"]["code_family"] == "fq_linear_stabilizer"
+            assert active["certificate"]["certificate_kind"] == "propagation_step"
+        else:
+            assert active["value"] > target
         digest = jcs_sha256(expected)
         assert any(h["direction"] == "lower" and h["bound"].get("verification_id") == digest
                    for h in cell["history"])

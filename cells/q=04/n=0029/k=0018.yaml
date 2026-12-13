@@ -8,26 +8,27 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 4
+    value: 5
     trust_level: L2
-    verification_id: prop:subcode-q4-n29-k19-to-q4-n29-k18
+    verification_id: prop:lengthen-q4-n28-k18-to-q4-n29-k18
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n29-k19 yields degenerate
-        fq_linear_stabilizer [[29, 18, >=4]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n28-k18 yields
+        degenerate fq_linear_stabilizer [[29, 18, >=5]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
-        rule: subcode
+        rule: lengthening
         direction: lower
-        parent_cell_id: q4-n29-k19
+        parent_cell_id: q4-n28-k18
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-13T05:32:00Z'
+    verified_at: '2026-12-13T19:05:00Z'
   d_upper:
     value: 6
     trust_level: L3
@@ -98,4 +99,48 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-07T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-13T19:05:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: prop:subcode-q4-n29-k19-to-q4-n29-k18
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n29-k19 yields degenerate
+        fq_linear_stabilizer [[29, 18, >=4]]_4; checked by the CertBounds propagation validator (spec
+        4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q4-n29-k19
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-13T05:32:00Z'
+- direction: lower
+  superseded_at: '2026-12-13T19:05:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:2351509759b78bb63b6cd58dc5ffc1400cdfdfb65d9e7a11ef50159167d8f237
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Weighted plane arc or two cyclic evaluation blocks. Full rank on every support of size 4
+        excludes all nonzero normalizer words of weight below 5 for [[29, 18]]_4.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:2351509759b78bb63b6cd58dc5ffc1400cdfdfb65d9e7a11ef50159167d8f237
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T19:05:00Z'
 disputes: []
