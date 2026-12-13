@@ -305,3 +305,100 @@ The calculation in `tests/test_elliptic.py` also gives dimension two for
 the linear (26,16) and (30,20) controls from `scripts/certify_arcs.py`.
 This distinction applies to the matrices. In fact the (25,15,5) entry
 also has a GF(4)-linear realization in the maximal elliptic family above.
+
+## When no choice of binary coordinates can make a curve code field-linear
+
+The previous test fixes the binary alternating forms. We can also exclude
+**all** choices of local binary coordinates for eleven of the twelve curve
+parameters above, even after changing which points are retained in their
+respective evaluation pools. This includes coordinate changes that need
+not preserve the original symplectic forms. The assertion concerns those
+specified function spaces. It gives no upper bound for unrestricted codes.
+
+### A linearity criterion
+
+Let H have rank r ≥ 2 over K = GF(16), with n nonzero columns hᵢ. Write C
+for its row space and D for the minimum distance of C over K. Assume
+
+    2D > n    and    5D > 4(n−r+2).
+
+There are binary-linear bijections from K to GF(4)² on the individual
+coordinates that turn C into a GF(4)-linear isotropic stabilizer if and
+only if there are nonzero cᵢ in GF(4) such that
+
+    Σ cᵢ hᵢ (hᵢ⁴)ᵀ = 0.                                      (1)
+
+**Proof of scalar rigidity.** Put H in systematic form by permuting
+columns and changing the row basis. Form a bipartite graph on the r
+systematic positions and the other columns, joining j to i when hᵢ
+has a nonzero j-th component. Disconnectedness would give two nonzero
+codewords supported on disjoint components, contrary to 2D > n.
+
+Consider any tuple of binary-linear maps K → K acting coordinatewise
+and taking C into C. Each is uniquely a sum of terms aᵢ xˢ, for
+s = 1, 2, 4, 8, by the polynomial root bound and dimension. Comparing
+coefficients for each s separately in the systematic encoding gives
+
+    aᵢ (hⱼᵢ)ˢ = hⱼᵢ aⱼ
+
+at each edge. Thus for a fixed s the coefficients either vanish everywhere
+or are all nonzero. For s=1 they are constant. Suppose a term with s>1
+occurs. On a spanning tree, scale the rows and columns over K so that
+each tree entry becomes one, rescaling the systematic columns to preserve
+the identity. This is possible by assigning factors successively from
+a root. Coordinate scaling conjugates each map by a nonzero scalar,
+preserving the set of exponents present. In the new equations the tree
+forces all coefficients for s equal, and every entry of H is fixed by
+the s-power map. Its fixed field is contained in GF(4).
+
+This would give a GF(4) code of dimension r and distance at least D by
+taking GF(4) messages. Force r−2 systematic positions to zero. The five
+projective messages in the resulting two-dimensional space have total
+weight at most 4(n−r+2), since every nonzero coordinate functional
+vanishes on one of the five lines. This contradicts the second hypothesis.
+So every tuple above is multiplication by a single K-scalar.
+
+**Proof of the criterion.** If the required bijections exist, multiplication
+by a primitive element of GF(4) on the transformed code pulls back to a
+tuple as above. The common scalar must satisfy X²+X+1=0, so the bijections
+are all GF(4)-linear or all semilinear with the same conjugation. In the
+second case compose them with simultaneous squaring on GF(4)². This
+preserves isotropy. A GF(4)-linear stabilizer orthogonal for the trace
+pairing is orthogonal for the GF(4)-valued pairing, by scaling either
+argument and using nondegeneracy of the trace.
+
+On K, a two-dimensional vector space over GF(4), every nondegenerate
+alternating GF(4)-bilinear form is c(xy⁴+x⁴y) for some c in GF(4)*.
+For any two words x,y of C, isotropy says that Σ cᵢ xᵢ yᵢ⁴ belongs
+to GF(4). Scaling x by arbitrary elements of K forces this sum to vanish.
+Applying this to the rows gives (1). Conversely such forms can each be
+identified with the standard symplectic form by choosing a basis. Equation
+(1) then ensures isotropy, as required.
+
+### Application to the curve pools
+
+Use the complete pools in `scripts/certify_curves.py` and the two-pole
+columns in `scripts/certify_elliptic.py`. The table gives the rank over K
+of the list of flattened matrices hᵢ (hᵢ⁴)ᵀ on each full pool. Full row
+rank of this list rules out (1) on every subset. For each retained size n,
+the divisor has degree r+g−1, so D ≥ n−r−g+1 by the zero bound for
+sections. This suffices for both strict inequalities above.
+
+| Curve | g | r | Pool size | Rank | Retained n |
+|---|---:|---:|---:|---:|---|
+| y²+y=x³+8 | 1 | 6 | 25 | 25 | 21, 23, 24, 25 |
+| y²+y=x³+8 | 1 | 7 | 25 | 25 | 21 |
+| y²+xy=x³+6 | 1 | 7 | 24 | 24 | 23 |
+| y²+y=x⁵, extra pole | 2 | 8 | 33 | 33 | 26, 27, 28, 30 |
+| y²+y=x⁵, extra pole | 2 | 9 | 33 | 33 | 30 |
+| y²+xy=x³+6, extra pole | 1 | 8 | 24 | 24 | 24 |
+
+The first five rows cover 5,653,514 choices of a pool and a subset at
+the listed sizes, before any equivalence reduction. The last row adds
+the length-24 distance-eight construction. The excluded family does
+not include all ways to realize the same parameters. In particular,
+at (25,15,5) the analogous rank for r=5 is only 24 out of 25, and
+the full-length residue weights actually solve (1). This explains why
+the earlier additive matrix and a field-linear one can share even the
+same evaluation space. The ranks and size counts are reproduced by
+`tests/test_elliptic.py`.

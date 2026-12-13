@@ -122,3 +122,38 @@ def test_local_scalars(repo_root, monkeypatch):
             expanded = rows + [{c: [[0, 2, 3, 1][x] for x in r[c]] for c in "xz"} for r in rows]
             controls[n, k] = adjoint_dimension(expanded)
     assert controls == {(26, 16): 2, (30, 20): 2}
+
+
+def test_curve_pool_linearity(repo_root, monkeypatch):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from certbounds.stabilizer import FiniteField, default_field_spec, rank_gf
+    from scripts.certify_curves import evaluation
+    from scripts.certify_elliptic import columns
+
+    field = FiniteField.from_field_spec(default_field_spec(16))
+    old_count = 0
+    for g, r, size, sizes in [
+        (1, 6, 25, (21, 23, 24, 25)),
+        (1, 7, 25, (21,)),
+        (1, 7, 24, (23,)),
+        (2, 8, 33, (26, 27, 28, 30)),
+        (2, 9, 33, (30,)),
+        (1, 8, 24, (24,)),
+        (1, 5, 25, (25,)),
+    ]:
+        if (g, r) == (1, 8):
+            pool = list(columns())
+        else:
+            d = r-g+1
+            pool = list(evaluation(d, sizes[0], g))
+            assert all(list(evaluation(d, n, g)) == pool for n in sizes)
+            if r != 5:
+                old_count += sum(comb(size, n) for n in sizes)
+        assert len(pool) == size and all(len(p) == r and any(p) for p in pool)
+        assert rank_gf(pool, field) == r
+        products = [[field.mul(x, field.pow(y, 4)) for x in p for y in p] for p in pool]
+        assert rank_gf(products, field) == size - int(r == 5)
+        for n in sizes:
+            lower = n-r-g+1
+            assert 2*lower > n and 5*lower > 4*(n-r+2)
+    assert old_count == 5_653_514
