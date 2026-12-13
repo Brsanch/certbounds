@@ -146,3 +146,7 @@ orbit, at least six sites are in nonregular orbits since 30 is six
 modulo eight. Choose that orbit and two singletons, or three singletons
 when all are fixed. The same bound applies. This excludes every
 order-eight subgroup, proving the assertion by Sylow's theorem.
+
+For restrictions allowing genuinely binary-additive second blocks and
+for the local primitive multiplicity bound see
+[binary extensions](binary_orbits.md).

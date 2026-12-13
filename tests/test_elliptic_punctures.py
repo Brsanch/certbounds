@@ -37,3 +37,13 @@ def test_positive_defect_classes(repo_root, monkeypatch):
         (24, {}), (31, {}), (35, {26: 35}), (34, {32: 17}), (33, {24: 11}),
         (32, {20: 8}), (30, {24: 5}), (27, {18: 3}), (24, {24: 2}), (18, {18: 1}),
     ]
+
+
+@pytest.mark.parametrize("q,curves,pairs", [(3, 7, 39), (5, 16, 152), (7, 20, 332), (9, 28, 641)])
+def test_positive_defect_counts(q, curves, pairs, repo_root, monkeypatch):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.check_elliptic_counts import census
+
+    counts = census(q)
+    assert sum(counts.values()) == curves
+    assert sum(((q+1)**2//d-1)*v for d, v in counts.items()) == pairs

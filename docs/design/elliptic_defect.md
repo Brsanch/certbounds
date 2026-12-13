@@ -212,3 +212,78 @@ eliminates the product matrices directly. At q=5, for example, the
 model gives seventeen of support 32. It checks translation of every
 successful support on the odd models, including the reflection zeros.
 These are examples of the theorem and do not establish new registry bounds.
+
+## Counting all the curves before searching
+
+We can remove the curve from the existence test. Continue to assume
+δ>0. If q is even, **no curve works**. The ordinary case was proved
+above. In the supersingular case there is no geometric point of order
+two, so N is odd. Then δ is even and |R[m]| is odd.
+
+For odd q the possible defects are **exactly the divisors δ of m² with
+0<δ<4q**. For such a defect put
+
+    a = δ/gcd(δ,m),     D = δ(δ−4q).
+
+A curve with that defect works precisely when all its a-torsion is
+rational. There are H(D/a²) such K-isomorphism classes. Here H is the
+unweighted Kronecker class number, summing ordinary class numbers over
+the overorders. Each representative gives m²/δ−1 successful rational
+divisor classes. This counts classes on a chosen representative, without
+quotienting by curve automorphisms or identifying equivalent codes.
+
+Indeed |R[m]|=δ implies δ divides m² by the order of E[m]. The Hasse
+bound gives δ≤4q, and 4q cannot divide m². Conversely a divisor in this
+range gives ordinary trace t=δ−2q, since the characteristic does not
+divide δ. The discriminant is t²−4q²=D. The integer a divides m and a²
+divides δ, hence also N. Thus a divides q²−1 and a divides N/a. An
+elliptic curve with group Z/a × Z/(N/a) exists by the ordinary case
+of arXiv:1003.3000, Lemma 8, applied over K.
+
+To verify the torsion equivalence, at a prime dividing m write u for
+its valuation in m and v for its valuation in δ. Write i≤j for the
+two exponents of the corresponding primary part of R. When v<2u we
+have i+j=v, so min(i,u)+min(j,u)=v exactly when j≤u, equivalently
+i≥max(0,v−u). When v=2u we have i+j≥2u and equality of the truncated
+sum with v requires and suffices that i≥u. In both cases this is precisely
+full rational torsion at the prime power dividing a. This also proves
+that the group just constructed works.
+
+For the count, arXiv:1003.3000, Lemma 9 and its proof identify full
+rational a-torsion with containment of the order of discriminant D/a²
+in the endomorphism ring, under the divisibilities just checked.
+The ordinary endomorphism-ring count in the proof of Theorem 1, §4.1,
+assigns to each overorder its ordinary class number at this fixed trace.
+Their sum is H(D/a²). The convention for H is given just before Lemma 7.
+
+One can also decide whether the exceptional coset contains O from the
+two invariant factors s dividing t₀ of R alone. Write i,j,u for the
+2-adic valuations of s,t₀,m. The origin **fails** exactly when
+
+    i < u ≤ j    or    i ≤ u < j.
+
+In (2), the kernels of U and α have consecutive orders m²/δ and
+m²/δ−1, so at most one has nonzero sum. A finite abelian group has
+nonzero sum precisely when it has a unique involution. By factoring
+through T the kernels are isomorphic to E[m]/R[m] and mR respectively.
+Their two pairs of 2-primary exponents are
+(u−min(i,u),u−min(j,u)) by Smith normal form and
+(max(i−u,0),max(j−u,0)). This gives the two alternatives.
+
+For a replay, `.venv/bin/python scripts/check_elliptic_counts.py`
+compares reduced positive binary quadratic forms, including imprimitive
+forms, with a separate enumeration of curves and their rational torsion.
+In characteristic above three it uses short Weierstrass equations.
+In characteristic three every ordinary model after completing the square
+has a nonzero quadratic coefficient. A unique x-translation kills the
+linear coefficient, giving y²=x³+A x²+C with A,C nonzero. The remaining
+model changes are scalings with weights 2 and 6, or 4 and 6 in the
+short models. Supersingular traces cannot pass for odd q because they
+are divisible by the characteristic.
+
+| q | Compatible curves | Successful classes summed over the curves |
+|---:|---:|---:|
+| 3 | 7 | 39 |
+| 5 | 16 | 152 |
+| 7 | 20 | 332 |
+| 9 | 28 | 641 |
