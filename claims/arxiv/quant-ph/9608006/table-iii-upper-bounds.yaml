@@ -4658,7 +4658,7 @@ statement:
 status: certified
 highest_trust_level: L2
 verifications:
-- verification_id: cells:af4e9af0c6a6d1c6ff0c4defe2a48f7a4b325ced0f053114d175c7393f9de15b
+- verification_id: cells:02b0d7e14a268c41bf9e1c063bf0a71d31430edf2e29a2cf14b48d365f5b82b9
   outcome: confirmed
   trust_level: L2
   scope:
@@ -5777,9 +5777,9 @@ verifications:
     - cell_id: q2-n19-k0
       direction: upper
       claimed_value: 8
-      certified_value: 8
+      certified_value: 7
       trust_level: L2
-      cell_verification_id: sha256:9573bf0d6ea658d944d657d4a23b93250dd2328d9e4894aa192ddb68f9c7c4e5
+      cell_verification_id: sha256:ac879a4207481aef2fa47bca6a75d5567901eb25c1b1e4f765657a4ac64b2f6b
     - cell_id: q2-n19-k1
       direction: upper
       claimed_value: 7
@@ -6959,9 +6959,9 @@ verifications:
     - cell_id: q2-n27-k15
       direction: upper
       claimed_value: 5
-      certified_value: 5
+      certified_value: 4
       trust_level: L2
-      cell_verification_id: sha256:f1f2cfb7defd5f3f38215bae05f0b70dd375a752a081711d7c85faa626ff92a4
+      cell_verification_id: sha256:9dc9fd7f18fe4b3b7824c0d2da301f12b2c4bea73d4eceec12037bc98fdd2be4
     - cell_id: q2-n27-k16
       direction: upper
       claimed_value: 4
@@ -7097,9 +7097,9 @@ verifications:
     - cell_id: q2-n28-k14
       direction: upper
       claimed_value: 6
-      certified_value: 6
+      certified_value: 5
       trust_level: L2
-      cell_verification_id: sha256:6e79651860ed1250bc069a143ed5df660fc1aa694fdbc498f30b1a4f58e47365
+      cell_verification_id: sha256:3fa4d8acb99641aecc81528a322ea7cae203d046b79bac0818fca80671e2146d
     - cell_id: q2-n28-k15
       direction: upper
       claimed_value: 5
@@ -7446,5 +7446,5 @@ verifications:
     verification:
     - name: CertBounds cell-registry claim verifier
       role: system
-  verified_at: '2026-12-11T22:05:00Z'
+  verified_at: '2026-12-13T15:43:00Z'
 disputes: []

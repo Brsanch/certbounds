@@ -145,8 +145,11 @@ no symmetry assumption about the final tableau.
 The trusted computation is the Python tableau validator, support enumeration
 and exact elimination in `src/certbounds/cut_rank.py`. Binary elimination
 uses XOR. Other fields use the declared field operations. The verifier limits
-q to 2, 3 or 4, n to 30 and d to 12. Except for binary circulants, it limits
-the number of supports before symmetry reduction to one million.
+q to 2, 3 or 4, n to 30 and d to 12. The usual limit before symmetry
+reduction is one million supports. Binary circulants use cyclic orbits.
+Ququart distance-eight tableaux can cover up to binom(30,7) = 2,035,800
+supports by sharing binary echelon bases across common prefixes.
+Noncirculant graphs have a separate limit of 100,000 supports.
 
 Run `./certify verify-diff` for the full replay, including digest bindings,
 math and propagation. Running `.venv/bin/python scripts/certify_cut_ranks.py`

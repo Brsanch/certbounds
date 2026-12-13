@@ -28,23 +28,23 @@ claimed:
         certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L2
-    verification_id: sha256:3d4992e07136faf08b2f4463ad606887e8fe94248ada7e9edfaefdce5609f8ce
+    verification_id: sha256:bd1f4f878605d2f2e3cd6b6db77b59b9b1eccdad8bccdd1fdb3c93c3df7bce11
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Finite-field evaluation and local alternating forms. Full rank on every support of size 4
-        excludes all nonzero normalizer words of weight below 5 for [[24, 12]]_4.
+      proves: Weighted finite-field evaluation. Full rank on every support of size 5 excludes all nonzero
+        normalizer words of weight below 6 for [[24, 12]]_4.
     certificate:
       certificate_kind: stabilizer_cut_rank
-      artifact_id: sha256:3d4992e07136faf08b2f4463ad606887e8fe94248ada7e9edfaefdce5609f8ce
+      artifact_id: sha256:bd1f4f878605d2f2e3cd6b6db77b59b9b1eccdad8bccdd1fdb3c93c3df7bce11
     credits:
       verification:
       - name: Codex
         role: agent
-    verified_at: '2026-12-13T05:32:00Z'
+    verified_at: '2026-12-13T15:28:00Z'
   d_upper:
     value: 6
     trust_level: L2
@@ -113,4 +113,24 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-04T23:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-13T15:28:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:3d4992e07136faf08b2f4463ad606887e8fe94248ada7e9edfaefdce5609f8ce
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Finite-field evaluation and local alternating forms. Full rank on every support of size
+        4 excludes all nonzero normalizer words of weight below 5 for [[24, 12]]_4.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:3d4992e07136faf08b2f4463ad606887e8fe94248ada7e9edfaefdce5609f8ce
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T05:32:00Z'
 disputes: []

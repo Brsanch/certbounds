@@ -539,7 +539,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
         cell_links = re.findall(r'class="grid-cell[^"]*"', grid_html)
         assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
 
-    # Derive all 824 exact-certified cells independently from raw YAML and verify every cell page
+    # Derive all 856 exact-certified cells independently from raw YAML and verify every cell page
     # renders EXACT d = v iff its certified d_lower and d_upper match (and keep historical anchors pinned).
     yaml_exact: dict[str, int] = {}
     for cell_summary in site_dataset.cells_by_id.values():
@@ -554,7 +554,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 824
+    assert len(yaml_exact) == 856
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))

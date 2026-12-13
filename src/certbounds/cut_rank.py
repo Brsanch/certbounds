@@ -102,20 +102,49 @@ def _graph_failure(graph: list[list[int]], field: FiniteField, t: int) -> str | 
     return None
 
 
+def _binary_failure(rows: list[list[int]], n: int, width: int, t: int) -> tuple[int, ...] | None:
+    """Enumerate increasing supports, reusing the echelon basis of each prefix."""
+    cols = [sum(x << i for i, x in enumerate(col)) for col in zip(*rows, strict=True)]
+    blocks = [cols[i*width:(i+1)*width] for i in range(n)]
+    sites = []
+
+    def search(start, remaining, basis):
+        for site in range(start, n - remaining + 1):
+            child = basis.copy()
+            for v in blocks[site]:
+                while v:
+                    j = v.bit_length() - 1
+                    if not child[j]:
+                        child[j] = v
+                        break
+                    v ^= child[j]
+                else:
+                    # Every completion of a dependent prefix is dependent.
+                    return (*sites, *range(site, site + remaining))
+            if remaining > 1:
+                sites.append(site)
+                failure = search(site + 1, remaining - 1, child)
+                if failure is not None:
+                    return failure
+                sites.pop()
+        return None
+
+    return search(0, t, [0] * len(rows))
+
+
 def _syndrome_failure(rows: list[list[int]], field: FiniteField, n: int, t: int) -> str | None:
     """Test the expanded prime-field tableau. Local trace/symplectic blocks are invertible."""
     width = 2 * field.m
-    columns = list(zip(*rows, strict=True))
     if field.p == 2:
-        packed = [sum(x << i for i, x in enumerate(col)) for col in columns]
+        failure = _binary_failure(rows, n, width, t)
+        if failure is None:
+            return None
+        return f"syndrome on {failure} has rank below {width * t} over GF(2)"
+    columns = list(zip(*rows, strict=True))
     for sites in combinations(range(n), t):
         indices = [width * i + j for i in sites for j in range(width)]
-        if field.p == 2:
-            independent = _binary_independent(packed[j] for j in indices)
-        else:
-            _, pivots = rref_fp([columns[j] for j in indices], field.p)
-            independent = len(pivots) == width * t
-        if not independent:
+        _, pivots = rref_fp([columns[j] for j in indices], field.p)
+        if len(pivots) != width * t:
             return f"syndrome on {sites} has rank below {width * t} over GF({field.p})"
     return None
 
@@ -139,7 +168,8 @@ def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]
     if graph:
         if k or (q != 2 and comb(n, d - 1) > 1_000_000):
             return fail("unsupported graph parameters")
-    elif stab.get("linearity") not in ("fq_linear", "fp_additive") or comb(n, d - 1) > 1_000_000:
+    elif (stab.get("linearity") not in ("fq_linear", "fp_additive")
+          or (comb(n, d - 1) > 1_000_000 and not (q == 4 and d == 8))):
         return fail("expected a supported graph or additive stabilizer within the support limit")
     validated, errors = validate_stabilizer_tableau(
         cert.get("field_spec", {}), params, stab, display_path=display_path

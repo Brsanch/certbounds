@@ -564,31 +564,33 @@ def test_registry_status_counts_and_lower_kinds():
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
     # After cut-rank replay, propagation and the additional literature ceilings,
     # all 1,485 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
-    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 340, 3: 235, 4: 249}
+    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 343, 3: 254, 4: 259}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {
-            "exact_certified": 340,
-            "certified": 155,
+            "exact_certified": 343,
+            "certified": 152,
         },
         3: {
-            "exact_certified": 235,
-            "certified": 259,
+            "exact_certified": 254,
+            "certified": 240,
             "closed_literature_needs_result": 1,
         },
         4: {
-            "exact_certified": 249,
-            "certified": 246,
+            "exact_certified": 259,
+            "certified": 236,
         },
     }
     assert slots["q3-n10-k2"].problem_status == "exact_certified"
     assert slots["q3-n11-k2"].problem_status == "closed_literature_needs_result"
-    # Propagation backfill is at fixpoint, so no unrecorded computed d_lower > 1 remains;
+    # Lengthening the new (25,13) code is mathematically valid but reverses
+    # a historical puncturing edge. Keep this result computed only.
     # q4-n10-k5 is now exact_certified (certified L2 propagation_step d_lower = 3 + L3 d_upper = 3).
     assert [
         (s.cell_id, s.d_lower.value)
         for s in slots.values()
         if s.d_lower.kind == "computed" and s.d_lower.value > 1
-    ] == []
+    ] == [("q4-n26-k13", 6)]
+    assert slots["q4-n25-k13"].d_lower.value == 6
     n10k5 = slots["q4-n10-k5"]
     assert (n10k5.d_lower.value, n10k5.d_lower.kind, n10k5.d_lower.basis) == (
         3, "certified", "L2 propagation_step"

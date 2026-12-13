@@ -8,26 +8,26 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 5
+    value: 7
     trust_level: L2
-    verification_id: prop:subcode-q4-n24-k8-to-q4-n24-k7
+    verification_id: prop:lengthen-q4-n23-k7-to-q4-n24-k7
     scope:
-      code_family: fq_linear_stabilizer
+      code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n24-k8 yields degenerate
-        fq_linear_stabilizer [[24, 7, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n23-k7 yields degenerate
+        additive_stabilizer [[24, 7, >=7]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
-        rule: subcode
+        rule: lengthening
         direction: lower
-        parent_cell_id: q4-n24-k8
+        parent_cell_id: q4-n23-k7
     credits:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-13T15:28:00Z'
   d_upper:
     value: 9
     trust_level: L3
@@ -46,5 +46,48 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-13T15:28:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:subcode-q4-n24-k8-to-q4-n24-k7
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n24-k8 yields degenerate
+          fq_linear_stabilizer [[24, 7, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: subcode
+          direction: lower
+          parent_cell_id: q4-n24-k8
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-13T15:28:00Z'
+    bound:
+      value: 6
+      trust_level: L2
+      verification_id: sha256:f8fdb4513b55cf163abd7d35a90694a9058ab6720712f02e7e4433b89ae2676b
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Weighted finite-field evaluation. Full rank on every support of size 5 excludes all nonzero
+          normalizer words of weight below 6 for [[24, 7]]_4.
+      certificate:
+        certificate_kind: stabilizer_cut_rank
+        artifact_id: sha256:f8fdb4513b55cf163abd7d35a90694a9058ab6720712f02e7e4433b89ae2676b
+      credits:
+        verification:
+        - name: Codex
+          role: agent
+      verified_at: '2026-12-13T15:28:00Z'
 disputes: []

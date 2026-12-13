@@ -73,6 +73,27 @@ certified:
         role: system
     verified_at: '2026-12-07T00:00:00Z'
   d_upper:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:9dc9fd7f18fe4b3b7824c0d2da301f12b2c4bea73d4eceec12037bc98fdd2be4
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Uniform four-site projections and exact residue-class Farkas cases exclude [[27, 15, d]]_2
+        with d >= 5.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:9dc9fd7f18fe4b3b7824c0d2da301f12b2c4bea73d4eceec12037bc98fdd2be4
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T15:37:00Z'
+history:
+- direction: upper
+  superseded_at: '2026-12-13T15:37:00Z'
+  bound:
     value: 5
     trust_level: L2
     verification_id: sha256:f1f2cfb7defd5f3f38215bae05f0b70dd375a752a081711d7c85faa626ff92a4

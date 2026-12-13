@@ -12,10 +12,16 @@ from certbounds.lrat import verify_certificate_math
 from certbounds.semantics import jcs_sha256, validate_cell_semantics
 
 
-def record(root, q, n, k, side):
+def record(root, q, n, k, side, expected=None):
     path = root / f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml"
     cell = yaml.safe_load(path.read_bytes())
     digest = cell["certified"][side]["verification_id"]
+    if expected is not None and digest != jcs_sha256(expected):
+        # A stronger curve witness can supersede the original joined blocks.
+        assert cell["certified"][side]["value"] > expected["parameters"]["d_target"]
+        digest = jcs_sha256(expected)
+        assert any(h["direction"] == "lower" and h["bound"].get("verification_id") == digest
+                   for h in cell["history"])
     key = digest.split(":")[1]
     proof = json.loads((root / "certificates" / "sha256" / key[:2] / (key+".cert.json")).read_bytes())
     assert jcs_sha256(proof) == digest
@@ -30,7 +36,7 @@ def test_constructions(repo_root, monkeypatch):
     seen = set()
     mds = set()
     for q, n, k, d, tab in [*additive_seeds(), *linear_seeds()]:
-        _, cell, cert = record(repo_root, q, n, k, "d_lower")
+        _, cell, cert = record(repo_root, q, n, k, "d_lower", certificate(q, n, k, d, tab))
         assert cert == certificate(q, n, k, d, tab)
         assert not verify_certificate_math(cert)
         if n-k == 2*(d-1):

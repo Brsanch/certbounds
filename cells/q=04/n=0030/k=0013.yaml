@@ -8,28 +8,23 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 5
+    value: 7
     trust_level: L2
-    verification_id: prop:dsum-q4-n13-k4-and-q4-n17-k9-to-q4-n30-k13
+    verification_id: sha256:7f6e485757241b8b2ba37ee43f26714aa5c7bdd78dcd41b7986982bbfc53872f
     scope:
       code_family: additive_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q4-n13-k4 and q4-n17-k9
-        (stabilizers on disjoint coordinate blocks) yields degenerate additive_stabilizer [[30, 13, >=5]]_4;
-        checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Weighted finite-field evaluation. Full rank on every support of size 6 excludes all nonzero
+        normalizer words of weight below 7 for [[30, 13]]_4.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: direct_sum
-        direction: lower
-        parent_cell_id: q4-n13-k4
-        second_parent_cell_id: q4-n17-k9
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:7f6e485757241b8b2ba37ee43f26714aa5c7bdd78dcd41b7986982bbfc53872f
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-13T05:32:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T15:28:00Z'
   d_upper:
     value: 9
     trust_level: L3
@@ -75,4 +70,29 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-04T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-13T15:28:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:dsum-q4-n13-k4-and-q4-n17-k9-to-q4-n30-k13
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified direct_sum (lower) propagation from CI-certified premise cells q4-n13-k4 and q4-n17-k9
+          (stabilizers on disjoint coordinate blocks) yields degenerate additive_stabilizer [[30, 13, >=5]]_4;
+          checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: direct_sum
+          direction: lower
+          parent_cell_id: q4-n13-k4
+          second_parent_cell_id: q4-n17-k9
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-13T05:32:00Z'
 disputes: []

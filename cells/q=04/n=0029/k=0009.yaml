@@ -28,16 +28,15 @@ claimed:
         certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 5
+    value: 7
     trust_level: L2
     verification_id: prop:lengthen-q4-n28-k9-to-q4-n29-k9
     scope:
-      code_family: fq_linear_stabilizer
+      code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n28-k9 yields
-        degenerate fq_linear_stabilizer [[29, 9, >=5]]_4; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n28-k9 yields degenerate
+        additive_stabilizer [[29, 9, >=7]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
@@ -48,7 +47,7 @@ certified:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-03T00:00:00Z'
+    verified_at: '2026-12-13T15:28:00Z'
   d_upper:
     value: 10
     trust_level: L2
@@ -114,6 +113,30 @@ history:
     credits:
       verification:
       - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-13T15:28:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:lengthen-q4-n28-k9-to-q4-n29-k9
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n28-k9 yields
+        degenerate fq_linear_stabilizer [[29, 9, >=5]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q4-n28-k9
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-03T00:00:00Z'
 disputes: []

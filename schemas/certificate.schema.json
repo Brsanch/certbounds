@@ -235,6 +235,8 @@
                 "macwilliams_rains_shadow_selfdual_v1",
                 "macwilliams_rains_shadow_general_v1",
                 "binary_stabilizer_cases_v1",
+                "binary_residue_v1",
+                "binary_shadow_pairs_v1",
                 "binary_refined_shadow_v1",
                 "ternary_mds_projection_v1",
                 "ternary_coupled_planes_v1",

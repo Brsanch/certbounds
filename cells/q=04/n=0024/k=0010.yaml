@@ -28,27 +28,23 @@ claimed:
         certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 4
+    value: 6
     trust_level: L2
-    verification_id: prop:subcode-q4-n24-k11-to-q4-n24-k10
+    verification_id: sha256:d0ddea3efcdc3b6f45790180c666d1fcf1ec6abde07a8eef18b3ae5a64647368
     scope:
-      code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      code_family: additive_stabilizer
+      distance_mode: pure
       assumptions: []
-      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n24-k11 yields degenerate
-        fq_linear_stabilizer [[24, 10, >=4]]_4; checked by the CertBounds propagation validator (spec
-        4.1.2).
+      proves: Weighted finite-field evaluation. Full rank on every support of size 5 excludes all nonzero
+        normalizer words of weight below 6 for [[24, 10]]_4.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: subcode
-        direction: lower
-        parent_cell_id: q4-n24-k11
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:d0ddea3efcdc3b6f45790180c666d1fcf1ec6abde07a8eef18b3ae5a64647368
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-04T23:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T15:28:00Z'
   d_upper:
     value: 7
     trust_level: L2
@@ -90,6 +86,30 @@ history:
     credits:
       verification:
       - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-13T15:28:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: prop:subcode-q4-n24-k11-to-q4-n24-k10
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n24-k11 yields degenerate
+        fq_linear_stabilizer [[24, 10, >=4]]_4; checked by the CertBounds propagation validator (spec
+        4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q4-n24-k11
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-04T23:00:00Z'
 disputes: []

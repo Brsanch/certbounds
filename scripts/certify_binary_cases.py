@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
-from certbounds import binary_lp, projection_lp, refined_lp, sections, ternary_planes, ternary_spread
+from certbounds import binary_lp, projection_lp, refined_lp, residue, sections, shadow_pairs, ternary_planes, ternary_spread
 from certbounds.schemas import default_schemas_dir, load_schema_bundle, validate_record_schema
 from certbounds.semantics import jcs_sha256, _validate_lp_farkas
 from certbounds.stabilizer import default_field_spec
@@ -67,6 +67,8 @@ def install(targets, stamp: str, *, profile=binary_lp) -> None:
         description = {
             binary_lp: "Exact Farkas contradictions in every binary stabilizer case",
             sections: "Binary hyperplane sections and exact Farkas cases",
+            shadow_pairs: "Self-dual shadow pair packing and exact Farkas inequalities",
+            residue: "Uniform four-site projections and exact residue-class Farkas cases",
             refined_lp: "Refined integral shadow and exact Farkas cases",
             ternary_spread: "Ternary partial spread incidence and disjoint-support Farkas cases",
             ternary_planes: "Coupled ternary planes and an exact self-dual Farkas dual",
