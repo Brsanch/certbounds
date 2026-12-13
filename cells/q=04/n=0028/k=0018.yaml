@@ -28,7 +28,7 @@ claimed:
         certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 3
+    value: 4
     trust_level: L2
     verification_id: prop:subcode-q4-n28-k19-to-q4-n28-k18
     scope:
@@ -36,8 +36,7 @@ certified:
       distance_mode: degenerate
       assumptions: []
       proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n28-k19 yields degenerate
-        fq_linear_stabilizer [[28, 18, >=3]]_4; checked by the CertBounds propagation validator (spec
-        4.1.2).
+        fq_linear_stabilizer [[28, 18, >=4]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
@@ -48,7 +47,7 @@ certified:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-07T00:00:00Z'
+    verified_at: '2026-12-13T05:32:00Z'
   d_upper:
     value: 5
     trust_level: L2
@@ -117,4 +116,28 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-13T05:32:00Z'
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: prop:subcode-q4-n28-k19-to-q4-n28-k18
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n28-k19 yields degenerate
+        fq_linear_stabilizer [[28, 18, >=3]]_4; checked by the CertBounds propagation validator (spec
+        4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q4-n28-k19
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
 disputes: []

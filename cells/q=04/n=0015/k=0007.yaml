@@ -8,27 +8,23 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 4
+    value: 5
     trust_level: L2
-    verification_id: prop:lengthen-q4-n14-k7-to-q4-n15-k7
+    verification_id: sha256:8e2299f85ae3999f70a9a5bb9d073ebe064ab9a51e0bc4d4a72237b58a65b7cd
     scope:
-      code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      code_family: additive_stabilizer
+      distance_mode: pure
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n14-k7 yields
-        degenerate fq_linear_stabilizer [[15, 7, >=4]]_4; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Finite-field evaluation and local alternating forms. Full rank on every support of size 4
+        excludes all nonzero normalizer words of weight below 5 for [[15, 7]]_4.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q4-n14-k7
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:8e2299f85ae3999f70a9a5bb9d073ebe064ab9a51e0bc4d4a72237b58a65b7cd
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-07T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T05:32:00Z'
   d_upper:
     value: 5
     trust_level: L3
@@ -73,4 +69,28 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-03T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-13T05:32:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: prop:lengthen-q4-n14-k7-to-q4-n15-k7
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n14-k7 yields
+        degenerate fq_linear_stabilizer [[15, 7, >=4]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q4-n14-k7
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
 disputes: []

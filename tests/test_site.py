@@ -483,10 +483,9 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
     assert "on qubit 1" in drawer_30_29
     assert "on qudit 1" not in drawer_30_29
 
-    # q4-n12-k4: L3 Singleton d_upper=5; the unsourced claimed d_lower was dropped, certified d_lower=4 remains
+    # q4-n12-k4: the binary-additive matrix attains the L3 Singleton upper bound
     drawer_12_4 = (out_dir / "cells" / "q4-n12-k4" / "index.html").read_text(encoding="utf-8")
-    assert "d &ge; 4" in drawer_12_4 and "d &le; 5" in drawer_12_4
-    assert "EXACT d =" not in drawer_12_4
+    assert "EXACT d = 5" in drawer_12_4
     # Literature-import contract, rule 9: catalog-credit phrases, not the author name.
     assert "codetables" not in drawer_12_4.lower() and not CATALOG_CREDIT_RE.search(drawer_12_4)
     assert "imported_baseline" not in drawer_12_4
@@ -540,7 +539,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
         cell_links = re.findall(r'class="grid-cell[^"]*"', grid_html)
         assert len(cell_links) == EXPECTED_GRID_SLOTS_PER_Q
 
-    # Derive all 794 exact-certified cells independently from raw YAML and verify every cell page
+    # Derive all 824 exact-certified cells independently from raw YAML and verify every cell page
     # renders EXACT d = v iff its certified d_lower and d_upper match (and keep historical anchors pinned).
     yaml_exact: dict[str, int] = {}
     for cell_summary in site_dataset.cells_by_id.values():
@@ -555,7 +554,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 794
+    assert len(yaml_exact) == 824
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
@@ -1980,12 +1979,12 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(built_repo_site: Pa
     assert vm_6_0["certified_d_upper"] == 4
     assert vm_6_0["is_exact_certified"] is True
 
-    # q4-n12-k4 has L3 Singleton d_upper only; description must not call it uncertified-only
+    # q4-n12-k4 has a pure additive construction meeting Singleton
     cell_12_4_html = (out_dir / "q4" / "n12" / "k4" / "index.html").read_text(encoding="utf-8")
     cell_12_4_desc = _extract_meta(cell_12_4_html, "name", "description") or ""
     assert "official record uncertified (no L2/L3 certificate)" not in cell_12_4_desc
     assert "official record claimed" not in cell_12_4_desc
-    assert "official record certified 4 &lt;= d &lt;= 5" in cell_12_4_desc
+    assert "official record exact L2 d = 5" in cell_12_4_desc
 
     # An L0 claim is never called an official record. Check q3-n11-k0's certified interval description.
     cell_14_0_html = (out_dir / "q3" / "n11" / "k0" / "index.html").read_text(encoding="utf-8")
@@ -2074,7 +2073,7 @@ def test_pretty_cell_urls_legacy_compatibility_and_csv_exports(built_repo_site: 
     assert cells_by_id["q3-n6-k0"]["certified_d_lower"] == "4"
     assert cells_by_id["q3-n6-k0"]["certified_d_upper"] == "4"
     assert cells_by_id["q3-n6-k0"]["is_exact_certified"] == "true"
-    assert cells_by_id["q4-n12-k4"]["certified_d_lower"] == "4"
+    assert cells_by_id["q4-n12-k4"]["certified_d_lower"] == "5"
     assert cells_by_id["q4-n12-k4"]["certified_d_upper"] == "5"
 
     claims_rows = list(csv.reader(io.StringIO((out_dir / "api" / "claims.csv").read_text(encoding="utf-8"))))

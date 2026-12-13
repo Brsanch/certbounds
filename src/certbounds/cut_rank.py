@@ -1,4 +1,4 @@
-"""Exact pure-distance checks for graph states and linear stabilizers."""
+"""Exact pure-distance checks for graph states and additive stabilizers."""
 
 from __future__ import annotations
 
@@ -139,8 +139,8 @@ def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]
     if graph:
         if k or (q != 2 and comb(n, d - 1) > 1_000_000):
             return fail("unsupported graph parameters")
-    elif stab.get("linearity") != "fq_linear" or comb(n, d - 1) > 1_000_000:
-        return fail("expected a graph or a linear stabilizer")
+    elif stab.get("linearity") not in ("fq_linear", "fp_additive") or comb(n, d - 1) > 1_000_000:
+        return fail("expected a supported graph or additive stabilizer within the support limit")
     validated, errors = validate_stabilizer_tableau(
         cert.get("field_spec", {}), params, stab, display_path=display_path
     )

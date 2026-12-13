@@ -8,15 +8,15 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 6
+    value: 7
     trust_level: L2
     verification_id: prop:lengthen-q4-n21-k3-to-q4-n22-k3
     scope:
-      code_family: fq_linear_stabilizer
+      code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
       proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n21-k3 yields degenerate
-        fq_linear_stabilizer [[22, 3, >=6]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+        additive_stabilizer [[22, 3, >=7]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
@@ -27,7 +27,7 @@ certified:
       verification:
       - name: CertBounds M3 Checker
         role: system
-    verified_at: '2026-12-11T21:53:00Z'
+    verified_at: '2026-12-13T05:32:00Z'
   d_upper:
     value: 10
     trust_level: L3
@@ -123,4 +123,28 @@ history:
         - name: CertBounds L3 Lean comparator
           role: system
       verified_at: '2026-12-04T15:30:00Z'
+  - direction: lower
+    superseded_at: '2026-12-13T05:32:00Z'
+    bound:
+      value: 6
+      trust_level: L2
+      verification_id: prop:lengthen-q4-n21-k3-to-q4-n22-k3
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n21-k3 yields
+          degenerate fq_linear_stabilizer [[22, 3, >=6]]_4; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q4-n21-k3
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-11T21:53:00Z'
 disputes: []

@@ -30,6 +30,51 @@ certified:
         role: system
     verified_at: '2026-12-11T00:00:00Z'
   d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:213ae69b532a80162a07a7f5203aaa3cda75ae0b1de42ce87f3c75a28b77255e
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Ternary partial spread incidence and disjoint-support Farkas cases exclude [[30, 23, d]]_3
+        with d >= 4.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:213ae69b532a80162a07a7f5203aaa3cda75ae0b1de42ce87f3c75a28b77255e
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T05:32:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-11T00:00:00Z'
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: prop:subcode-q3-n30-k24-to-q3-n30-k23
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q3-n30-k24 yields degenerate
+        fq_linear_stabilizer [[30, 23, >=3]]_3; checked by the CertBounds propagation validator (spec
+        4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q3-n30-k24
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-13T05:32:00Z'
+  bound:
     value: 4
     trust_level: L2
     verification_id: sha256:1459e4046ac2c1ff9af29a708361b6c416f19544bf058e136cc9a3318bec3607
@@ -49,29 +94,4 @@ certified:
       - name: CertBounds lp_farkas_exact checker
         role: system
     verified_at: '2026-12-06T00:00:00Z'
-history:
-  - direction: lower
-    superseded_at: '2026-12-11T00:00:00Z'
-    bound:
-      value: 3
-      trust_level: L2
-      verification_id: prop:subcode-q3-n30-k24-to-q3-n30-k23
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: Verified subcode (lower) propagation from CI-certified premise cell q3-n30-k24 yields degenerate
-          fq_linear_stabilizer [[30, 23, >=3]]_3; checked by the CertBounds propagation validator (spec
-          4.1.2).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: subcode
-          direction: lower
-          parent_cell_id: q3-n30-k24
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-07T00:00:00Z'
 disputes: []

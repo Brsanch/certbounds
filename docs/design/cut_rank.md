@@ -28,9 +28,11 @@ checker visits every support without symmetry reduction and enforces a
 limit of 100,000 supports. In particular the two-block length-16 qutrit
 witness requires all 8,008 six-site cuts.
 
-For a linear stabilizer over GF(q), including positive k, let q = p^m.
-Expand the generators into their prime-field basis, including every
-basis multiple. At each site there are 2m columns. The trace-symplectic
+For a stabilizer over GF(q), including positive k, let q = p^m.
+With `fq_linear`, expand the generators into their prime-field basis,
+including every basis multiple. With `fp_additive`, check the m(n−k)
+given rows directly for prime-field rank and trace commutation. This
+second case supports the [Frobenius witnesses](frobenius.md). At each site there are 2m columns. The trace-symplectic
 syndrome map differs from this tableau by an invertible local change
 of coordinates. Indeed the field trace pairing is nondegenerate and
 the symplectic swap with one sign change is invertible. Thus on every

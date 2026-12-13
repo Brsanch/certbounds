@@ -25,26 +25,23 @@ claimed:
       proves: Quantum Singleton upper bound d <= 5 for [[12, 4]]_4; F_16- and F_4-linear codes satisfy d <= 4 in linked claim doi:10.5281/zenodo.24613225#thm-3-nonexistence-12-4-5 while F_2-additive d = 5 remains open.
 certified:
   d_lower:
-    value: 4
+    value: 5
     trust_level: L2
-    verification_id: prop:subcode-q4-n12-k5-to-q4-n12-k4
+    verification_id: sha256:52f5f3f2cabd57798dc931cca449ea565e3bff5b9f597cb7f9d3e1e5e02ab3e9
     scope:
-      code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      code_family: additive_stabilizer
+      distance_mode: pure
       assumptions: []
-      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n12-k5 yields degenerate
-        fq_linear_stabilizer [[12, 4, >=4]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Finite-field evaluation and local alternating forms. Full rank on every support of size 4
+        excludes all nonzero normalizer words of weight below 5 for [[12, 4]]_4.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: subcode
-        direction: lower
-        parent_cell_id: q4-n12-k5
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:52f5f3f2cabd57798dc931cca449ea565e3bff5b9f597cb7f9d3e1e5e02ab3e9
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-03T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T05:32:00Z'
   d_upper:
     value: 5
     trust_level: L3
@@ -64,5 +61,28 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-02T04:13:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-13T05:32:00Z'
+    bound:
+      value: 4
+      trust_level: L2
+      verification_id: prop:subcode-q4-n12-k5-to-q4-n12-k4
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n12-k5 yields degenerate
+          fq_linear_stabilizer [[12, 4, >=4]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: subcode
+          direction: lower
+          parent_cell_id: q4-n12-k5
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

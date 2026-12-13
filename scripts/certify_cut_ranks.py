@@ -174,7 +174,9 @@ def install(witnesses, stamp: str, *, source_label: str | None = None,
         entry = {
             "value": d, "trust_level": "L2", "verification_id": digest,
             "scope": {
-                "code_family": "fq_linear_stabilizer", "distance_mode": "pure",
+                "code_family": ("additive_stabilizer" if seed[4]["linearity"] == "fp_additive"
+                                else "fq_linear_stabilizer"),
+                "distance_mode": "pure",
                 "assumptions": [],
                 "proves": (f"{source}. Full rank on every support of size {d-1} excludes all "
                            f"nonzero normalizer words of weight below {d} for [[{n}, {k}]]_{q}."),

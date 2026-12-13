@@ -8,27 +8,23 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 3
+    value: 4
     trust_level: L2
-    verification_id: prop:puncture-q4-n16-k9-to-q4-n15-k9
+    verification_id: sha256:900d62aa09877e015fbc3ed46d6dd83a15c50a8767baa79eabfae3cce0599da8
     scope:
-      code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      code_family: additive_stabilizer
+      distance_mode: pure
       assumptions: []
-      proves: Verified puncturing (lower) propagation from CI-certified premise cell q4-n16-k9 yields
-        degenerate fq_linear_stabilizer [[15, 9, >=3]]_4; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Finite-field evaluation and local alternating forms. Full rank on every support of size 3
+        excludes all nonzero normalizer words of weight below 4 for [[15, 9]]_4.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: puncturing
-        direction: lower
-        parent_cell_id: q4-n16-k9
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:900d62aa09877e015fbc3ed46d6dd83a15c50a8767baa79eabfae3cce0599da8
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-03T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T05:32:00Z'
   d_upper:
     value: 4
     trust_level: L3
@@ -47,5 +43,29 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
+history:
+  - direction: lower
+    superseded_at: '2026-12-13T05:32:00Z'
+    bound:
+      value: 3
+      trust_level: L2
+      verification_id: prop:puncture-q4-n16-k9-to-q4-n15-k9
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified puncturing (lower) propagation from CI-certified premise cell q4-n16-k9 yields
+          degenerate fq_linear_stabilizer [[15, 9, >=3]]_4; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: puncturing
+          direction: lower
+          parent_cell_id: q4-n16-k9
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-03T00:00:00Z'
 disputes: []
