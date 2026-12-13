@@ -209,3 +209,73 @@ def test_distance_nine_code_has_no_proper_distance_nine_enlargement(repo_root, m
     residual = [(u ^ v) >> 20 for u in left for v in right if ((u ^ v) & ((1 << 20)-1)) in c]
     assert len(residual) == 114
     assert d.isdisjoint(residual)
+
+
+def test_trace_kernel(repo_root, monkeypatch):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_cut_ranks import certificate
+    from scripts.certify_trace32 import mul
+    from scripts.certify_trace_kernel import DATA, locus, power, seeds
+
+    def multiply(f, h):
+        product = [0] * (len(f)+len(h)-1)
+        for i, a in enumerate(f):
+            for j, b in enumerate(h):
+                product[i+j] ^= mul(a, b)
+        return product
+
+    def trim(f):
+        while f and f[-1] == 0:
+            f.pop()
+
+    for case, seed in zip(DATA, seeds(), strict=True):
+        n, r, omitted, coefficients, exponent = case
+        points = dict(locus(omitted, coefficients, exponent))
+        assert len(points) == n and all(points.values())
+        f = [1]
+        for _ in range(exponent):
+            f = multiply(f, coefficients)
+        assert len(f) <= r
+        cube = multiply(f, multiply(f, f))
+        p = [1]
+        for x in points:
+            p = multiply(p, [x, 1])
+        derivative = [v if i % 2 else 0 for i, v in enumerate(p) if i]
+        trim(derivative)
+        assert 0 <= len(derivative)-len(cube) <= n-3*r+1
+        if r == 7:
+            # The quadratic is irreducible. Check the two cosets by
+            # reducing (x+X)^11 modulo the quadratic at all finite x.
+            assert all(mul(22, mul(x, x)) ^ mul(19, x) ^ 19 for x in range(32))
+            for x in range(32):
+                u, v = 1, 0
+                for _ in range(11):
+                    # X^2 = 12 X + 12.
+                    u, v = mul(x, u) ^ mul(12, v), u ^ mul(x ^ 12, v)
+                assert (x in points) == bool(v)
+        while len(derivative) >= len(cube):
+            c = mul(derivative[-1], power(cube[-1], 30))
+            shift = len(derivative)-len(cube)
+            for i, v in enumerate(cube):
+                derivative[i+shift] ^= mul(c, v)
+            trim(derivative)
+        assert not derivative
+        q, length, k, d, tab = seed
+        assert (q, length, k, d) == (4, n, n-(5*r-1)//2, r+1)
+        cert = certificate(*seed)
+        assert not verify_cut_rank(cert, "kernel")
+        digest = jcs_sha256(cert)
+        key = digest.split(":")[1]
+        path = repo_root / "certificates" / "sha256" / key[:2] / f"{key}.cert.json"
+        assert json.loads(path.read_bytes()) == cert
+        data = yaml.safe_load((repo_root / f"cells/q=04/n={n:04d}/k={k:04d}.yaml").read_bytes())
+        refs = [data["certified"]["d_lower"]] + [
+            h["bound"] for h in data["history"] if h["direction"] == "lower"]
+        assert any(b.get("verification_id") == digest and b["value"] == d for b in refs)
+        if r == 3:
+            assert data["certified"]["d_upper"]["value"] == d
+        rows = tab["generators"]
+        assert endomorphism_dimension(rows) == 1
+        cols = [[(v[c][s] >> j) & 1 for v in rows] for s in range(n)
+                for c in ("x", "z") for j in range(2)]
+        assert 4*d - len(rref_fp(cols[:4*d], 2)[1]) > len(rows) - len(rref_fp(cols[4*d:], 2)[1])

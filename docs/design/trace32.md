@@ -52,6 +52,13 @@ than the current space, and each new vector is self-orthogonal. The
 dual can only shrink. This also handles dependencies among the original
 evaluation rows.
 
+The classical orthogonality here is also a direct specialization of
+[arXiv:2208.13389, Lemma 2.4](https://arxiv.org/pdf/2208.13389#page=5).
+Take p = 2, e = 1, λ = 1 and the auxiliary polynomial 1. The weights
+a_x are cubes v_x³, so applying the unweighted trace form to the scaled
+evaluations v_x f(x) gives precisely the local forms above. The reduction
+to Pauli labels uses the quotient by the one-dimensional radical.
+
 ## Concrete replay over GF(32)
 
 Run `.venv/bin/python scripts/certify_trace32.py` to reconstruct the
@@ -128,3 +135,73 @@ It maps Q onto the entire corresponding stabilizer eigenspace since
 the eigenspaces have equal dimension. Its scalar must vanish by
 restriction to Q. Consequently the larger code is orthogonal to E Q
 for every nonzero syndrome. The remaining eigenspace is exactly Q.
+
+## Saving one check
+
+Keep K, D, P and r as above. Allow weights a_x = g(x)/P'(x) for
+a polynomial g of degree at most n−3r+1 with no zeros in D. The
+degree bound still gives commutation by interpolation. A nonzero
+polynomial f of degree below r is in the kernel of the evaluation
+followed by the local quotients if it is nonvanishing on D and
+
+    f³ g = P'.
+
+For these weights the binary kernel has dimension exactly one.
+Indeed if two different nonzero polynomials f and h were in the
+kernel, f h (f+h) would vanish at each point because the local
+radical has just two elements. Its degree is at most 3(r−1) < n,
+which is impossible in a polynomial ring over a field. This argument
+bounds the kernel even for polynomials with zeros. The displayed
+identity is also necessary for an everywhere nonzero kernel word,
+since both sides have degree less than n and coincide on D.
+
+### Two cosets on the norm-one group
+
+Put M = |K|. Take a proper divisor L > 1 of M+1, and let
+
+    n = 2L,    t = floor((L−1)/3),    r = 2t+1.
+
+The resulting stabilizer has parameters
+
+    [[2L, 2L−ceil(((2s+1)r−1)/s), ≥ r+1]]_(2^s).
+
+Indeed 3r−1 ≤ n, and the displayed dimension is nonnegative since
+(2s+1)r−1 ≤ s(3r−1). Let α be quadratic over K, β = α^M, and
+H = (X−α)(X−β). The fractional linear map (x−α)/(x−β) takes the
+projective line over K bijectively to the norm-one group in the
+quadratic extension. Its values have norm one and both sets have
+M+1 elements. Choose two distinct cosets of the order-L subgroup
+avoiding 1, so their preimages are finite. Let u and v be their
+respective L-th powers. Up to a nonzero scalar, P is
+
+    ((X−α)^L − u(X−β)^L) ((X−α)^L − v(X−β)^L).
+
+The pure powers of degree 2L have zero derivative. The cross term
+gives P' = c H^(L−1) with c nonzero in K because L is odd, u ≠ v
+and H' = α+β ≠ 0. Take f = H^t and g = c H^(L−1−3t).
+Then deg g = n−3r+1. This gives the rank saving and the claimed
+distance by the same interpolation and isotropic extension argument.
+
+For s = 2 and L = 11 this yields a pure `[[22,5,8]]_4`. The example
+uses H proportional to 22X²+19X+19 in the polynomial encoding above.
+The two cosets are the complement of the subgroup of order 11.
+
+### Four explicit matrices
+
+Run `.venv/bin/python scripts/certify_trace_kernel.py` to regenerate
+the matrices and `.venv/bin/pytest -q tests/test_trace32.py` to check
+the polynomial identities and distances. The table uses masks in
+which bit j denotes omission of the field element encoded by j.
+The generators use a_x = f(x)^(−3). Each independent row basis
+is checked directly by enumerating all supports of size d−1.
+
+| n | k | d | Omitted mask | f |
+|---:|---:|---:|---:|---|
+| 22 | 5 | 8 | 537031751 | (22X²+19X+19)³ |
+| 20 | 13 | 4 | 605234595 | 16X²+19X+3 |
+| 22 | 15 | 4 | 68248867 | 7X²+14X+15 |
+| 24 | 17 | 4 | 1122599 | (28X+19)² |
+
+Each of these matrices also has a one-dimensional algebra of local
+binary endomorphisms. In the last three rows the certified upper
+bound is four, proving optimality for the registered parameters.
