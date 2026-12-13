@@ -1031,15 +1031,17 @@ def _certified(cell_id: str) -> dict:
 
 
 def test_q4_k1_row_and_small_k0_values_are_pinned() -> None:
-    """The q = 4 k = 1 row reaches 7 by shortening [[16, 0, 8]]_4; the k = 0 puncturings and the small
+    """The q = 4 k = 1 row reaches 7 by shortening and 8 via elliptic evaluations. The small
     Lean-seeded rows are pinned by value and trust (the seeds [[13, 1, 6]]_4 and [[14, 0, 7]]_4 are
     L2 stabilizer + LRAT certificates, so their descendants stay L2)."""
     seed = _certified("q4-n13-k1")["d_lower"]
     assert (seed["value"], seed["trust_level"], seed["certificate"]["certificate_kind"]) == (6, "L2", "stabilizer_and_lrat")
     for n in range(14, 31):
         low = _certified(f"q4-n{n}-k1")["d_lower"]
+        distance = 6 if n == 14 else 7 if n < 24 else 8
+        kind = "stabilizer_cut_rank" if n in (24, 29, 30) else "propagation_step"
         assert (low["value"], low["trust_level"], low["certificate"]["certificate_kind"]) == (
-            6 if n == 14 else 7, "L2", "propagation_step"), n
+            distance, "L2", kind), n
     low13 = _certified("q4-n13-k0")["d_lower"]
     assert (low13["value"], low13["trust_level"], low13["scope"]["distance_mode"]) == (6, "L2", "pure")
     assert low13["certificate"]["propagation"]["rule"] == "puncturing"

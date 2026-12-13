@@ -564,7 +564,7 @@ def test_registry_status_counts_and_lower_kinds():
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
     # After cut-rank replay, propagation and the additional literature ceilings,
     # all 1,485 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
-    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 343, 3: 254, 4: 265}
+    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 343, 3: 254, 4: 266}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {
             "exact_certified": 343,
@@ -576,8 +576,8 @@ def test_registry_status_counts_and_lower_kinds():
             "closed_literature_needs_result": 1,
         },
         4: {
-            "exact_certified": 265,
-            "certified": 230,
+            "exact_certified": 266,
+            "certified": 229,
         },
     }
     assert slots["q3-n10-k2"].problem_status == "exact_certified"

@@ -28,23 +28,26 @@ claimed:
         (L0, not rechecked).
 certified:
   d_lower:
-    value: 7
+    value: 8
     trust_level: L2
-    verification_id: sha256:799ded00bb26524551207ab47c54e99f480e3ace0de8430c60eaa31480f872ab
+    verification_id: prop:lengthen-q4-n24-k7-to-q4-n25-k7
     scope:
       code_family: additive_stabilizer
-      distance_mode: pure
+      distance_mode: degenerate
       assumptions: []
-      proves: Weighted finite-field evaluation. Full rank on every support of size 6 excludes all nonzero
-        normalizer words of weight below 7 for [[25, 7]]_4.
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n24-k7 yields degenerate
+        additive_stabilizer [[25, 7, >=8]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
-      certificate_kind: stabilizer_cut_rank
-      artifact_id: sha256:799ded00bb26524551207ab47c54e99f480e3ace0de8430c60eaa31480f872ab
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q4-n24-k7
     credits:
       verification:
-      - name: Codex
-        role: agent
-    verified_at: '2026-12-13T15:28:00Z'
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-13T19:30:00Z'
   d_upper:
     value: 9
     trust_level: L2
@@ -111,4 +114,24 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-03T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-13T19:30:00Z'
+    bound:
+      value: 7
+      trust_level: L2
+      verification_id: sha256:799ded00bb26524551207ab47c54e99f480e3ace0de8430c60eaa31480f872ab
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Weighted finite-field evaluation. Full rank on every support of size 6 excludes all nonzero
+          normalizer words of weight below 7 for [[25, 7]]_4.
+      certificate:
+        certificate_kind: stabilizer_cut_rank
+        artifact_id: sha256:799ded00bb26524551207ab47c54e99f480e3ace0de8430c60eaa31480f872ab
+      credits:
+        verification:
+        - name: Codex
+          role: agent
+      verified_at: '2026-12-13T15:28:00Z'
 disputes: []
