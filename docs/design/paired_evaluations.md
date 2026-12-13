@@ -174,3 +174,6 @@ collinear, contrary to the same plane bound.
 The necessary test leaves open assignments without two rotational cosets,
 as well as non-paired constructions. No exclusion here assumes that
 isotropy alone would guarantee distance.
+
+[Two cycles](two_cycles.md) gives a separate obstruction based on cyclic
+symmetry and a projection inequality for additive permutation groups.

@@ -26,3 +26,14 @@ def test_binary_maps(repo_root, tmp_path):
     subprocess.run(["c++", "-std=c++17", "-O3", str(source), "-o", str(executable)], check=True)
     result = subprocess.run([str(executable)], check=True, capture_output=True, text=True)
     assert result.stdout.splitlines() == ["9810 300 70", "2610 1170 210"]
+
+
+def test_positive_defect_classes(repo_root, monkeypatch):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.check_elliptic_defect import MODELS, check
+
+    # Length followed by support size -> number of divisor classes.
+    assert [check(*model) for model in MODELS] == [
+        (24, {}), (31, {}), (35, {26: 35}), (34, {32: 17}), (33, {24: 11}),
+        (32, {20: 8}), (30, {24: 5}), (27, {18: 3}), (24, {24: 2}), (18, {18: 1}),
+    ]

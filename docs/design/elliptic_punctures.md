@@ -147,3 +147,24 @@ curves at q=2,3,4,5,7,8. It computes point orders by addition, checks each
 projective weight and the partition of the deleted sites, and checks every
 retained triple in the six-site case. The universal rank and distance
 claims use the proofs above.
+
+## Scope and antecedents
+
+The translated-section method has a general antecedent in
+arXiv:1512.09296, Lemma 2.1, Definition 2.2, the proof of Proposition 2.3
+and Remark 2.4. In that setting take the product polarization on E×E′,
+n=m and the two isogenies (U±F′V,V±FU) with matching signs. Their
+composites are [m]. The kernels are graphs of ±F on E[m], isotropic
+since the pairing multiplier of F is q≡−1 modulo m. For either graph
+of T, a complementary isotropic graph is that of TJ, with J the matrix
+with rows (0,−1) and (1,1) on a torsion basis. Both J and I−J have
+determinant one. The theta divisor given by the two point fibers Q
+and O′ meets the graph of −F in one or two points, respectively at
+Q=O or Q≠O. The cited argument thus gives the corresponding rank upper
+bounds. Independence of the surviving characters above gives equality.
+This comparison concerns the method and finite rank. The subfield
+support calculation is a separate step.
+
+See [positive defect](elliptic_defect.md) for the analogous question
+on every nonmaximal elliptic curve and for the other degrees at maximal
+length.
