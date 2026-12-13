@@ -51,9 +51,9 @@ EXAMPLES = (
 )
 
 
-def evaluate(q, field, point):
+def evaluate(q, field, point, *, curve=None):
     """Use the sections of qO+T. At a pole take the top allowed coefficient."""
-    a, b = CURVES[q]
+    a, b = CURVES[q] if curve is None else curve
     add, sub, mul, power = field.add, field.sub, field.mul, field.pow
     even = field.p == 2
     order = q + int(point is None)

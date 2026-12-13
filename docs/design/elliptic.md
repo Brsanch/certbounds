@@ -66,6 +66,11 @@ matrices contribute 12,439,530 more seven-site rank tests.
 
 ## Maximal elliptic curves in both characteristics
 
+See [elliptic_punctures.md](elliptic_punctures.md) for the converse on
+support sizes and the exact distances of the shorter codes.
+[paired_evaluations.md](paired_evaluations.md) addresses other ququart
+evaluation spaces at length 30.
+
 Let q be any prime power, K = GF(q²), m = q+1 and N = m². Suppose E/K is
 an elliptic curve with N rational points. Then there are pure stabilizers
 
