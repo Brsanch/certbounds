@@ -149,6 +149,51 @@ def _syndrome_failure(rows: list[list[int]], field: FiniteField, n: int, t: int)
     return None
 
 
+def _ququart_interpolation(rows: list[list[int]], n: int, t: int) -> bool:
+    """Recognize an explicit GF(32) interpolation proof for all t-site cuts.
+
+    Call only on a validated binary expansion, in blocks of four columns.
+    At site s, the first 5t rows must describe f -> L_s(f(x_s)), in
+    increasing monomial order, with the powers 1,u,...,u^4 for each
+    coefficient. Infer L_s and x_s from the matrix itself.
+    """
+    if not 2 <= t <= 11 or len(rows) < 5*t:
+        return False
+
+    def multiply(a, b):
+        # GF(32), u^5 + u^2 + 1.
+        v = 0
+        while b:
+            if b & 1:
+                v ^= a
+            a = (a << 1) ^ (37 if a & 16 else 0)
+            b >>= 1
+        return v
+
+    used = set()
+    for s in range(n):
+        block = [sum(row[4*s+i] << i for i in range(4)) for row in rows[:5*t]]
+        values = [0]
+        for mask in block[:5]:
+            values += [v ^ mask for v in values]
+        if len(set(values)) != 16:
+            return False
+        # The first power uniquely identifies x_s. If two choices were
+        # possible L_s would vanish on the multiples of a nonzero difference.
+        point = next((x for x in range(32)
+                      if all(block[5+i] == values[multiply(x, 1 << i)] for i in range(5))), None)
+        if point is None or point in used:
+            return False
+        used.add(point)
+        factor = 1
+        for j in range(t):
+            for i in range(5):
+                if values[multiply(factor, 1 << i)] != block[5*j+i]:
+                    return False
+            factor = multiply(factor, point)
+    return True
+
+
 def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]:
     """Validate the actual tableau before applying either rank criterion."""
     def fail(message: str) -> list[Diagnostic]:
@@ -168,9 +213,8 @@ def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]
     if graph:
         if k or (q != 2 and comb(n, d - 1) > 1_000_000):
             return fail("unsupported graph parameters")
-    elif (stab.get("linearity") not in ("fq_linear", "fp_additive")
-          or (comb(n, d - 1) > 1_000_000 and not (q == 4 and d == 8))):
-        return fail("expected a supported graph or additive stabilizer within the support limit")
+    elif stab.get("linearity") not in ("fq_linear", "fp_additive"):
+        return fail("expected a supported graph or additive stabilizer")
     validated, errors = validate_stabilizer_tableau(
         cert.get("field_spec", {}), params, stab, display_path=display_path
     )
@@ -178,6 +222,11 @@ def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]
         return errors or fail("tableau validation failed")
     if graph:
         error = _graph_failure([r["z"] for r in stab["generators"]], validated.field, d - 1)
+    elif (q == 4 and stab["linearity"] == "fp_additive"
+          and _ququart_interpolation(validated.g_tilde, n, d - 1)):
+        return []
+    elif comb(n, d - 1) > 1_000_000 and not (q == 4 and d == 8):
+        return fail("additive stabilizer exceeds the exhaustive support limit")
     else:
         error = _syndrome_failure(validated.g_tilde, validated.field, n, d - 1)
     return fail(error) if error else []

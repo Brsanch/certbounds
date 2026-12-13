@@ -8,23 +8,23 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 8
+    value: 10
     trust_level: L2
-    verification_id: sha256:32f8f0d135163faf46e1748c98d9a43a9369f1e24a524d1b5088aa25e47dc538
+    verification_id: sha256:d9eb8fb94f233bfc8bdc3a3b39b01b885cd5ea0eb5694d59fdde327770f6af11
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Elliptic stabilizer extended by symplectic pairs. Full rank on every support of size 7 excludes
-        all nonzero normalizer words of weight below 8 for [[27, 0]]_4.
+      proves: Binary alternating trace quotients of GF(32) evaluations. Full rank on every support of size
+        9 excludes all nonzero normalizer words of weight below 10 for [[27, 0]]_4.
     certificate:
       certificate_kind: stabilizer_cut_rank
-      artifact_id: sha256:32f8f0d135163faf46e1748c98d9a43a9369f1e24a524d1b5088aa25e47dc538
+      artifact_id: sha256:d9eb8fb94f233bfc8bdc3a3b39b01b885cd5ea0eb5694d59fdde327770f6af11
     credits:
       verification:
       - name: Codex
         role: agent
-    verified_at: '2026-12-13T19:40:00Z'
+    verified_at: '2026-12-13T21:30:00Z'
   d_upper:
     value: 14
     trust_level: L3
@@ -71,4 +71,24 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-04T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-13T21:30:00Z'
+    bound:
+      value: 8
+      trust_level: L2
+      verification_id: sha256:32f8f0d135163faf46e1748c98d9a43a9369f1e24a524d1b5088aa25e47dc538
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Elliptic stabilizer extended by symplectic pairs. Full rank on every support of size 7 excludes
+          all nonzero normalizer words of weight below 8 for [[27, 0]]_4.
+      certificate:
+        certificate_kind: stabilizer_cut_rank
+        artifact_id: sha256:32f8f0d135163faf46e1748c98d9a43a9369f1e24a524d1b5088aa25e47dc538
+      credits:
+        verification:
+        - name: Codex
+          role: agent
+      verified_at: '2026-12-13T19:40:00Z'
 disputes: []

@@ -8,26 +8,23 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 8
+    value: 9
     trust_level: L2
-    verification_id: prop:lengthen-q4-n27-k7-to-q4-n28-k7
+    verification_id: sha256:66d1c88c1c9d3c53ba0b2def6cbf2da6cef53d0b0b5254980e9a8491bb96e443
     scope:
       code_family: additive_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n27-k7 yields degenerate
-        additive_stabilizer [[28, 7, >=8]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Binary alternating trace quotients of GF(32) evaluations. Full rank on every support of size
+        8 excludes all nonzero normalizer words of weight below 9 for [[28, 7]]_4.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q4-n27-k7
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:66d1c88c1c9d3c53ba0b2def6cbf2da6cef53d0b0b5254980e9a8491bb96e443
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-13T19:30:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T21:30:00Z'
   d_upper:
     value: 11
     trust_level: L3
@@ -94,4 +91,28 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-13T15:28:00Z'
+  - direction: lower
+    superseded_at: '2026-12-13T21:30:00Z'
+    bound:
+      value: 8
+      trust_level: L2
+      verification_id: prop:lengthen-q4-n27-k7-to-q4-n28-k7
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n27-k7 yields
+          degenerate additive_stabilizer [[28, 7, >=8]]_4; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q4-n27-k7
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-13T19:30:00Z'
 disputes: []

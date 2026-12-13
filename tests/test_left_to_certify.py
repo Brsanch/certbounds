@@ -582,14 +582,16 @@ def test_registry_status_counts_and_lower_kinds():
     }
     assert slots["q3-n10-k2"].problem_status == "exact_certified"
     assert slots["q3-n11-k2"].problem_status == "closed_literature_needs_result"
-    # Lengthening the new (25,13) code is mathematically valid but reverses
-    # a historical puncturing edge. Keep this result computed only.
+    # Direct trace evaluation now certifies the former computed lengthening
+    # without reversing the historical puncturing edge.
+    direct = slots["q4-n26-k13"].d_lower
+    assert (direct.value, direct.kind, direct.basis) == (6, "certified", "L2 stabilizer_cut_rank")
     # q4-n10-k5 is now exact_certified (certified L2 propagation_step d_lower = 3 + L3 d_upper = 3).
     assert [
         (s.cell_id, s.d_lower.value)
         for s in slots.values()
         if s.d_lower.kind == "computed" and s.d_lower.value > 1
-    ] == [("q4-n26-k13", 6)]
+    ] == []
     assert slots["q4-n25-k13"].d_lower.value == 6
     n10k5 = slots["q4-n10-k5"]
     assert (n10k5.d_lower.value, n10k5.d_lower.kind, n10k5.d_lower.basis) == (

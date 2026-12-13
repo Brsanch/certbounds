@@ -364,7 +364,7 @@ def test_built_open_sides_keep_their_displayed_kind(grids, site_dataset):
     parsed = _GridMarkup(html)
     _assert_open_markup(html, parsed, "q4-n17-k0", "cell-gap cell-gap-1", "side-lit", "side-chk", [])
     assert parsed.cells["q4-n17-k0"]["data-trust-level"] == "L0"
-    _assert_open_markup(source, page, "q4-n30-k3", "cell-gap cell-gap-5plus", "side-chk", "side-chk", [])
+    _assert_open_markup(source, page, "q4-n30-k3", "cell-gap cell-gap-3-4", "side-chk", "side-chk", [])
     source, page = grids[3]
     # Use the live 4–5 interval at q3-n14-k4 and exercise
     # checked lower / literature upper gap-1 markup on a synthetic slot override as well.
@@ -377,14 +377,15 @@ def test_built_open_sides_keep_their_displayed_kind(grids, site_dataset):
 
 
 def test_rendered_computed_upper_is_neutral_next_to_checked_lower(site_dataset):
-    # The committed q4-n30-k3 upper is L3. Exercise a computed upper on a temporary dataset instead.
-    # Literature import (/tmp/cblit/CONTRACT.md): q4-n17-k0 now has a literature lower 8, so the
-    # checked-lower case moved to q4-n30-k3 (certified lower and upper, gap 9).
+    # All live ququart gaps are below five. Retain coverage of the widest
+    # swatch with the earlier certified lower and a synthetic computed upper.
     cell_id = "q4-n30-k3"
     dataset = site_dataset
     original = dataset.left_to_certify[cell_id]
-    assert original.d_lower.kind == "certified" and original.d_upper.value - original.d_lower.value >= 5
-    slot = replace(original, d_upper=BestBound(original.d_upper.value, "computed", "test upper"))
+    assert original.d_lower.kind == "certified"
+    assert (original.d_lower.value, original.d_upper.value) == (11, 14)
+    slot = replace(original, d_lower=replace(original.d_lower, value=8, pure_to=8),
+                   d_upper=BestBound(original.d_upper.value, "computed", "test upper"))
     source = render_grid_page(replace(dataset, left_to_certify={**dataset.left_to_certify, cell_id: slot}), 4, base="../")
     _assert_open_markup(source, _GridMarkup(source), cell_id, "cell-gap cell-gap-5plus", "side-chk", "side-cmp", ["c"])
 

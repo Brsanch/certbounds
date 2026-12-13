@@ -143,13 +143,17 @@ no symmetry assumption about the final tableau.
 ## Replay and trust
 
 The trusted computation is the Python tableau validator, support enumeration
-and exact elimination in `src/certbounds/cut_rank.py`. Binary elimination
+and exact elimination or interpolation in `src/certbounds/cut_rank.py`. Binary elimination
 uses XOR. Other fields use the declared field operations. The verifier limits
 q to 2, 3 or 4, n to 30 and d to 12. The usual limit before symmetry
 reduction is one million supports. Binary circulants use cyclic orbits.
 Ququart distance-eight tableaux can cover up to binom(30,7) = 2,035,800
 supports by sharing binary echelon bases across common prefixes.
 Noncirculant graphs have a separate limit of 100,000 supports.
+For binary-additive ququart matrices the checker can also reconstruct
+a [GF(32) interpolation proof](trace32.md) from the first 5(d−1) rows
+of a validated tableau. This proves all required ranks simultaneously
+without enumeration. If recognition fails the enumeration limits apply.
 
 Run `./certify verify-diff` for the full replay, including digest bindings,
 math and propagation. Running `.venv/bin/python scripts/certify_cut_ranks.py`
