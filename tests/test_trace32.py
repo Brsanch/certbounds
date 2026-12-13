@@ -279,3 +279,76 @@ def test_trace_kernel(repo_root, monkeypatch):
         cols = [[(v[c][s] >> j) & 1 for v in rows] for s in range(n)
                 for c in ("x", "z") for j in range(2)]
         assert 4*d - len(rref_fp(cols[:4*d], 2)[1]) > len(rows) - len(rref_fp(cols[4*d:], 2)[1])
+
+
+def test_binary_quotients(repo_root, monkeypatch):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from certbounds.cut_rank import _binary_failure
+    from scripts.certify_binary_quotients import quadratic, quartic, seeds
+    from scripts.certify_cut_ranks import certificate
+
+    for seed in [*map(quadratic, range(16, 33)), quartic()]:
+        q, n, k, d, tab = seed
+        cert = certificate(*seed)
+        rows = tab["generators"]
+        assert q == 4 and len(rows) == 2*(n-k) == 5*(d-1)-1
+        assert endomorphism_dimension(rows) == 1
+        if n <= 30:
+            assert not verify_cut_rank(cert, "binary quotient")
+        else:
+            # The two extra lengths are outside the registry checker limit.
+            checked, errors = validate_stabilizer_tableau(
+                cert["field_spec"], cert["parameters"], tab, display_path="test")
+            assert not errors
+            assert _binary_failure(checked.g_tilde, n, 4, d-1) is None
+        cols = [[(v[c][s] >> j) & 1 for v in rows] for s in range(n)
+                for c in ("x", "z") for j in range(2)]
+        assert 4*d - len(rref_fp(cols[:4*d], 2)[1]) > len(rows) - len(rref_fp(cols[4*d:], 2)[1])
+
+    installed = list(seeds())
+    assert len(installed) == 9
+    for seed in installed:
+        _, n, k, d, _ = seed
+        cert = certificate(*seed)
+        digest = jcs_sha256(cert)
+        key = digest.split(":")[1]
+        path = repo_root / "certificates" / "sha256" / key[:2] / f"{key}.cert.json"
+        assert json.loads(path.read_bytes()) == cert
+        data = yaml.safe_load((repo_root / f"cells/q=04/n={n:04d}/k={k:04d}.yaml").read_bytes())
+        assert data["certified"]["d_lower"]["verification_id"] == digest
+        assert data["certified"]["d_lower"]["value"] == data["certified"]["d_upper"]["value"] == d
+
+
+def test_quartic_parity(repo_root, monkeypatch):
+    """The sum of local Pfaffians vanishes on the whole commutation kernel."""
+    from itertools import combinations
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_binary_quotients import site
+
+    pivots = {}
+    kernel = []
+    for x in range(32):
+        block = site(x, 5)
+        for index, (a, b) in enumerate(combinations(range(4), 2)):
+            # Pull one elementary alternating form back to the 24 checks.
+            col = sum((((v >> a & w >> b) ^ (v >> b & w >> a)) & 1) << j
+                      for j, (v, w) in enumerate(combinations(block, 2)))
+            relation = 1 << (6*x + index)
+            while col:
+                p = col.bit_length()
+                if p not in pivots:
+                    pivots[p] = col, relation
+                    break
+                u, v = pivots[p]
+                col ^= u
+                relation ^= v
+            else:
+                kernel.append(relation)
+    assert len(pivots) == 136 and len(kernel) == 56
+
+    def total(v):
+        return sum(((b & b >> 5) ^ (b >> 1 & b >> 4) ^ (b >> 2 & b >> 3)) & 1
+                   for b in (v >> (6*x) for x in range(32))) % 2
+
+    assert not any(map(total, kernel))
+    assert not any(total(u ^ v) for u, v in combinations(kernel, 2))
