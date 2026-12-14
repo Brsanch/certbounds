@@ -16,18 +16,22 @@ claimed:
     - doi: 10.5281/zenodo.24603361
       repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
       commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
-      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME States
+      title: Exact Bounds and Graph-State Constructions for Qutrit Stabilizer Codes and Stabilizer AME
+        States
       authors:
       - Bryan Sanchez
       year: 2026
       accessed: '2026-12-01'
-      credit_note: Theorem 1 nonexistence of pure and impure [[11, 2, 5]]_3 stabilizer codes (archive DOI 10.5281/zenodo.24600109)
+      credit_note: Theorem 1 nonexistence of pure and impure [[11, 2, 5]]_3 stabilizer codes (archive
+        DOI 10.5281/zenodo.24600109)
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate
-      proves: 'No pure or impure [[11, 2, 5]]_3 qutrit stabilizer code exists, closing d_max = 4 (not CI-rechecked: multi-case
-        cover-tautology LRAT replay is not yet pinned, subcase4b_lrat.tar.xz ~83 MB + multi-GB u=5,6 proofs are excluded from
-        git, and Lean QeccFarkas verifies the 29 Farkas LP dual subcases rather than the end-to-end theorem). Interim evidence: regenerated pure u=5 (151 of 155 classes) and pure u=6 (39 of the 49 non-analytic classes) CNF+LRAT bundles are recorded by hash in evidence/qutrit-stabilizer-ame/v1.1-manifest.json; they are not CI-checked and the case split is incomplete, so this bound stays uncertified.'
+      proves: >-
+        No pure or impure [[11, 2, 5]]_3 qutrit stabilizer code exists, giving d_max = 4.
+        The source proof has only partial LRAT coverage in the hash inventory at
+        evidence/qutrit-stabilizer-ame/v1.1-manifest.json. The cell uses a separate L2
+        three-site shortening proof and an integer dual.
 certified:
   d_lower:
     value: 4
@@ -51,6 +55,49 @@ certified:
         role: system
     verified_at: '2026-12-11T00:00:00Z'
   d_upper:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:dde33806f8b6cd0122f6035b932ab6beda8b2882012953765a8db25485f67a7f
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Three-site shortening and an exact general Farkas dual exclude [[11, 2, d]]_3 with d >=
+        5.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:dde33806f8b6cd0122f6035b932ab6beda8b2882012953765a8db25485f67a7f
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-11T23:45:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-11T00:00:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:cc96176633ffe2773f4bbd2f25920aab45f7fe34035cd0f07fd1829931ff4506
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Explicit F_3-linear qutrit stabilizer with 9 generators (k=2), whose generator matrix was
+        obtained from a public table and verified independently, checked by stabilizer validation and
+        a cake_lpr-verified binary LRAT proof that no nontrivial logical operator has weight <= 3.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:cc96176633ffe2773f4bbd2f25920aab45f7fe34035cd0f07fd1829931ff4506
+      lrat_sha256: sha256:2b824e8f849315b34d85daac68817dd12d3d58f033b40d9c9dec17e9f12f9e93
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-11T23:45:00Z'
+  bound:
     value: 5
     trust_level: L2
     verification_id: sha256:8829d92a2efa797a3662e2a0b374763712739f6e8029b2bd2d557155da67ab13
@@ -59,9 +106,9 @@ certified:
       distance_mode: degenerate
       assumptions: []
       proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
-        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=11, K=3^2, d>=6))_3
-        quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying
-        d_upper = 5.
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=11, K=3^2,
+        d>=6))_3 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
+        certifying d_upper = 5.
     certificate:
       certificate_kind: lp_farkas_exact
       artifact_id: sha256:8829d92a2efa797a3662e2a0b374763712739f6e8029b2bd2d557155da67ab13
@@ -70,27 +117,4 @@ certified:
       - name: CertBounds lp_farkas_exact checker
         role: system
     verified_at: '2026-12-06T00:00:00Z'
-history:
-  - direction: lower
-    superseded_at: '2026-12-11T00:00:00Z'
-    bound:
-      value: 4
-      trust_level: L2
-      verification_id: sha256:cc96176633ffe2773f4bbd2f25920aab45f7fe34035cd0f07fd1829931ff4506
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: Explicit F_3-linear qutrit stabilizer with 9 generators (k=2), whose generator matrix was
-          obtained from a public table and verified independently, checked by stabilizer validation and
-          a cake_lpr-verified binary LRAT proof that no nontrivial logical operator has weight <= 3.
-      certificate:
-        certificate_kind: stabilizer_and_lrat
-        artifact_id: sha256:cc96176633ffe2773f4bbd2f25920aab45f7fe34035cd0f07fd1829931ff4506
-        lrat_sha256: sha256:2b824e8f849315b34d85daac68817dd12d3d58f033b40d9c9dec17e9f12f9e93
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-03T00:00:00Z'
 disputes: []
