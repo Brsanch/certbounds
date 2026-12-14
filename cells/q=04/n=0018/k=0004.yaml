@@ -95,3 +95,23 @@ history:
           role: system
       verified_at: '2026-12-03T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 7
+    trust_level: L2
+    verification_id: sha256:9c064c6d99c4c7c7744e6af83522adcdfa5fb507dd3ce85bc68fabcf2abe73bd
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from Bell extension of q4-n17-k5. Full syndrome rank on each set of 6
+        sites proves d ≥ 7 for [[18, 4]]_4.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:9c064c6d99c4c7c7744e6af83522adcdfa5fb507dd3ce85bc68fabcf2abe73bd
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'

@@ -15,7 +15,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from certbounds.semantics import cell_discharge_verification_id, find_discharging_cell_bound
+from certbounds.semantics import cell_discharge_verification_id, find_discharging_cell_bound, is_subfamily_of
 from certbounds.site.data import load_site_dataset, _source_matches_id
 
 
@@ -129,7 +129,11 @@ def compare(rows, baseline):
         if row["kind"] == "family_classification":
             # Early versions only linked a subset of cells without directions.
             previous = baseline.claims_by_id.get(row["claim"])
-            if not previous or previous[1]["statement"]["declared_scope"]["code_family"] != row["family"]:
+            if not previous:
+                raise ValueError(f"missing prior classification for {row['claim']}")
+            declared = previous[1]["statement"]["declared_scope"]["code_family"]
+            if not (is_subfamily_of(row["family"], declared) if row["direction"] == "lower"
+                    else is_subfamily_of(declared, row["family"])):
                 raise ValueError(f"classification scope changed for {row['claim']}")
             cell = baseline.cells_by_id.get(row["cell"])
             prior = find_discharging_cell_bound(

@@ -293,27 +293,8 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     # design). The set must equal the independent YAML derivation above.
     assert gaps["count"] == idx["totals"]["cells_with_gap"] == len(yaml_gap_cells)
     assert {g["cell_id"] for g in gaps["gaps"]} == yaml_gap_cells
-    # Direct paper gaps only. The grid also shows derived literature bounds.
-    assert yaml_gap_cells == {
-        "q4-n7-k1", "q4-n8-k0",
-        "q2-n17-k5", "q2-n18-k3", "q2-n19-k3", "q2-n19-k10", "q2-n20-k7",
-        "q2-n20-k11", "q2-n21-k8", "q2-n21-k12", "q2-n22-k13", "q2-n23-k3",
-        "q2-n23-k9", "q2-n23-k10", "q2-n24-k4", "q2-n24-k7", "q2-n24-k8",
-        "q2-n24-k15", "q2-n25-k7", "q2-n25-k8", "q2-n28-k19",
-        "q2-n22-k2", "q2-n22-k6", "q2-n23-k6", "q2-n25-k11", "q2-n27-k13",
-        "q2-n28-k6", "q2-n28-k12", "q2-n29-k7", "q2-n29-k15", "q2-n30-k9",
-        "q3-n16-k4", "q3-n17-k3", "q3-n17-k7", "q3-n18-k2", "q3-n18-k7",
-        "q3-n20-k2", "q3-n20-k4", "q3-n20-k6", "q3-n21-k5", "q3-n22-k2",
-        "q3-n22-k8", "q3-n23-k11", "q3-n24-k8", "q3-n26-k6", "q3-n26-k8",
-        "q3-n26-k12", "q3-n28-k2", "q3-n28-k6", "q3-n28-k8", "q3-n28-k12",
-        "q3-n28-k16", "q3-n30-k8", "q3-n30-k10",
-        "q2-n22-k5", "q3-n18-k8", "q3-n23-k12", "q3-n26-k11", "q3-n26-k14",
-        "q3-n27-k7", "q3-n27-k10", "q3-n27-k13", "q3-n27-k16", "q3-n30-k3",
-        "q2-n20-k3", "q2-n20-k4", "q2-n21-k5",
-        "q3-n22-k5", "q3-n22-k6", "q3-n23-k6", "q3-n25-k0", "q3-n25-k5",
-        "q3-n26-k0", "q3-n27-k0", "q3-n28-k0", "q3-n29-k0", "q3-n29-k8", "q3-n30-k0",
-    }
-    assert "q3-n14-k0" not in yaml_gap_cells
+    # Every imported side has a certified bound at least as strong.
+    assert not yaml_gap_cells
     sort_keys = []
     for entry in gaps["gaps"]:
         p = entry["parameters"]
@@ -577,7 +558,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 883
+    assert len(yaml_exact) == 914
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
@@ -981,23 +962,11 @@ def test_grid_fill_legend_badges_and_record_disclosure(
     assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in home
     assert "cells with records" in home
 
-    # Both literature floors and ceilings can set the displayed badge.
-    # formerly uncertified right-edge pairs (q4-n17-k14..15, q3-n10-k7..8, q2-n26..28-k24) are now L2/L3 exact.
+    # The historical L0 examples now have checked witnesses on both sides.
     for q_idx, pair in (
-        (2, ("q2-n28-k12", "q2-n27-k8")),
-        (3, ("q3-n28-k6",)),
-        (4, ("q4-n7-k1", "q4-n8-k0")),
-    ):
-        page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
-        for cid in pair:
-            m = re.search(rf'<a [^>]*data-cell-id="{cid}"[^>]*>(.*?)</a>', page_html)
-            assert m is not None, cid
-            assert 'data-trust-level="L0"' in m.group(0), cid
-            assert '<span class="tier-badge tier-L0"' in m.group(1), cid
-    for q_idx, pair in (
-        (4, ("q4-n17-k14", "q4-n17-k15")),
-        (3, ("q3-n10-k7", "q3-n10-k8", "q3-n16-k2", "q3-n11-k2")),
-        (2, ("q2-n26-k24", "q2-n27-k24", "q2-n28-k24", "q2-n15-k4", "q2-n13-k5")),
+        (4, ("q4-n17-k14", "q4-n17-k15", "q4-n7-k1", "q4-n8-k0")),
+        (3, ("q3-n28-k6", "q3-n10-k7", "q3-n10-k8", "q3-n16-k2", "q3-n11-k2")),
+        (2, ("q2-n28-k12", "q2-n27-k8", "q2-n26-k24", "q2-n27-k24", "q2-n28-k24", "q2-n15-k4", "q2-n13-k5")),
     ):
         page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
         for cid in pair:
@@ -2112,8 +2081,7 @@ def test_pretty_cell_urls_legacy_compatibility_and_csv_exports(built_repo_site: 
     gaps_json = _load_json(out_dir / "api" / "gaps.json")
     by_gap_id = {g["cell_id"]: g for g in gaps_json["gaps"]}
     assert "q3-n11-k2" not in by_gap_id
-    assert by_gap_id["q4-n7-k1"]["cell_html_url"] == cell_pretty_url_path(4, 7, 1)
-    assert by_gap_id["q4-n7-k1"]["cell_html_url_legacy"] == "/cells/q4-n7-k1/index.html"
+    assert "q4-n7-k1" not in by_gap_id
     grid_q3 = _load_json(out_dir / "api" / "grid-q3.json")
     resolved = next(c for c in grid_q3["cells"] if c["cell_id"] == "q3-n11-k2")
     assert resolved["cell_html_url"] == cell_pretty_url_path(3, 11, 2)
@@ -2121,6 +2089,8 @@ def test_pretty_cell_urls_legacy_compatibility_and_csv_exports(built_repo_site: 
 
     grid_q4 = _load_json(out_dir / "api" / "grid-q4.json")
     q4_cells = {c["cell_id"]: c for c in grid_q4["cells"]}
+    assert q4_cells["q4-n7-k1"]["cell_html_url"] == cell_pretty_url_path(4, 7, 1)
+    assert q4_cells["q4-n7-k1"]["cell_html_url_legacy"] == "/cells/q4-n7-k1/index.html"
     assert q4_cells["q4-n11-k3"]["cell_html_url"] == "/q4/n11/k3/"
     assert q4_cells["q4-n11-k3"]["cell_html_url_legacy"] == "/cells/q4-n11-k3/index.html"
 

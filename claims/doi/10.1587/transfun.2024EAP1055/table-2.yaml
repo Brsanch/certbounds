@@ -126,7 +126,84 @@ statement:
       over GF(9). Table 1 lists the Hermitian dual distances.
   summary: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q. Reported lower bounds for unassisted
     stabilizers over q = 3 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:32097fb58e9c23d6ff3e57538d08c7abbe37b5a5c038f92e73b4973956ee3518
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 10 listed distance bounds. This check
+      covers the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n20-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:26bb21e6753c07843a18f4b85b7cebf710e9f7c73d966d8fd45701eb9d34b3df
+    - cell_id: q3-n20-k8
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:0e05d1f1acb465e0e60840585eafe5e385d8e9c4e683b0bf0ba89a51d6c92903
+    - cell_id: q3-n24-k8
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:595517eb522dc19bc3f77c0c94dc6d373afabb748de883ad63ce2bbf7c728a98
+    - cell_id: q3-n26-k8
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:1e872d819d15b5c591862ae596bc23b7f3e5aa288964ebb57dc1dd2b5806a7b0
+    - cell_id: q3-n26-k12
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:e50e3623d08ba309bfe7471b5a89a9706c6d2e89627d9fffdbfb60ce1fc1352a
+    - cell_id: q3-n28-k8
+      direction: lower
+      claimed_value: 7
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:25bea9928495b1be396912089ad4f7f9a68f55d508408d16a3e8238245589d8e
+    - cell_id: q3-n28-k12
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:74f2a46f44ffa7cc61a7f5fdd3bbb92fb279465493f767c7005e633ce67d06f0
+    - cell_id: q3-n28-k16
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:dd3d3880c85099b10f5ddfbd4e5747a3ac5ad6d0f349a45e90bfd89ff1c97469
+    - cell_id: q3-n30-k8
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:76abf7365920d89559c9f7ac3ab932e7abbd2065d8a43ec262f9ca99c5536e82
+    - cell_id: q3-n30-k10
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:8b5b65751b441c0b38f1f2d5c6765b6b9a45ae5a466b4c108a829f04d3ab8d11
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

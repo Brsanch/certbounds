@@ -59,27 +59,23 @@ claimed:
         [1,j] use length 26. The e marker applies Theorem 8 to give pure length-27 codes.
 certified:
   d_lower:
-    value: 4
+    value: 6
     trust_level: L2
-    verification_id: prop:lengthen-q3-n26-k13-to-q3-n27-k13
+    verification_id: sha256:66e7bc854feec664063a40aa1d0e3f4a53c63bd3a3999e840a1a0f8836cfc03b
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q3-n26-k13 yields
-        degenerate fq_linear_stabilizer [[27, 13, >=4]]_3; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Stabilizer witness from doi:10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T. Full
+        syndrome rank on each set of 5 sites proves d ≥ 6 for [[27, 13]]_3.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q3-n26-k13
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:66e7bc854feec664063a40aa1d0e3f4a53c63bd3a3999e840a1a0f8836cfc03b
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-11T21:53:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'
   d_upper:
     value: 7
     trust_level: L2
@@ -196,4 +192,28 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-11T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-14T03:00:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: prop:lengthen-q3-n26-k13-to-q3-n27-k13
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q3-n26-k13 yields
+        degenerate fq_linear_stabilizer [[27, 13, >=4]]_3; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q3-n26-k13
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-11T21:53:00Z'
 disputes: []

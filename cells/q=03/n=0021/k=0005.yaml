@@ -60,26 +60,23 @@ claimed:
         n at most 30.
 certified:
   d_lower:
-    value: 5
+    value: 7
     trust_level: L2
-    verification_id: prop:lengthen-q3-n20-k5-to-q3-n21-k5
+    verification_id: sha256:f5ca168f591cf2d840c0109f6f93494367e0766cf36f84854bedd4fa485318ea
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q3-n20-k5 yields degenerate
-        fq_linear_stabilizer [[21, 5, >=5]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Stabilizer witness from doi:10.5281/zenodo.25167765. Full syndrome rank on each set of 6 sites
+        proves d ≥ 7 for [[21, 5]]_3.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q3-n20-k5
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:f5ca168f591cf2d840c0109f6f93494367e0766cf36f84854bedd4fa485318ea
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-11T21:53:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'
   d_upper:
     value: 8
     trust_level: L2
@@ -172,4 +169,48 @@ history:
         - name: CertBounds L3 Lean comparator
           role: system
       verified_at: '2026-12-11T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-14T03:00:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:lengthen-q3-n20-k5-to-q3-n21-k5
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified lengthening (lower) propagation from CI-certified premise cell q3-n20-k5 yields
+          degenerate fq_linear_stabilizer [[21, 5, >=5]]_3; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q3-n20-k5
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-11T21:53:00Z'
+  - direction: lower
+    superseded_at: '2026-12-14T03:00:00Z'
+    bound:
+      value: 6
+      trust_level: L2
+      verification_id: sha256:a00abb2984e6bea2c57d0c1c82d9a617491532c84033b89d8d75b173b2c7e6a3
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Explicit tableau in evidence/literature-matrices/rows.txt. Full syndrome rank on each set
+          of 5 sites proves d ≥ 6 for [[21, 5]]_3.
+      certificate:
+        certificate_kind: stabilizer_cut_rank
+        artifact_id: sha256:a00abb2984e6bea2c57d0c1c82d9a617491532c84033b89d8d75b173b2c7e6a3
+      credits:
+        verification:
+        - name: Codex
+          role: agent
+      verified_at: '2026-12-14T03:00:00Z'
 disputes: []

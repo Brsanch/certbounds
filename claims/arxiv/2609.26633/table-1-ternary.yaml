@@ -94,7 +94,66 @@ statement:
       intervals are excluded.
   summary: Section 8, Table 1, p. 23, ternary rows and Table 3. Reported lower bounds for unassisted stabilizers
     over q = 3 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:6d57f2919c04f78b21f35be8fb6f50609bc9bc122d989400d7ade5a45e994165
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 7 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n12-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9f5162fc052372f4d66fa73e52d011f280e719b45c51245184670b25c91989dd
+    - cell_id: q3-n12-k6
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n12_k6_d_lower
+    - cell_id: q3-n14-k8
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n14_k8_d_lower
+    - cell_id: q3-n15-k8
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n15_k8_d_lower
+    - cell_id: q3-n16-k10
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n16_k10_d_lower
+    - cell_id: q3-n18-k12
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n18_k12_d_lower
+    - cell_id: q3-n20-k14
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n20_k14_d_lower
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-11T21:53:00Z'
 disputes: []

@@ -132,3 +132,23 @@ history:
     verified_at: '2026-12-01T22:00:00Z'
     source_claim_id: doi:10.5281/zenodo.24613225#thm-2-non-f16-witness-9-1-5
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:cd8ad000e231b3a21d03caaa7c55036acad283a5ee7cfe8803bcdbd5c97bb3e4
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from Hermitian shortening of q4-n10-k0. Full syndrome rank on each set
+        of 4 sites proves d ≥ 5 for [[9, 1]]_4.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:cd8ad000e231b3a21d03caaa7c55036acad283a5ee7cfe8803bcdbd5c97bb3e4
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'

@@ -1,0 +1,10 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/9605021
+  version: v1
+  title: Simple Quantum Error Correcting Codes
+  authors:
+  - Andrew M. Steane
+  year: 1996
+  accessed: '2026-12-13'

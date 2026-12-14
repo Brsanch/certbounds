@@ -1,0 +1,62 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9802061#bch-enlargement-length-22
+source:
+  arxiv: quant-ph/9802061
+  version: v2
+  title: Enlargement of Calderbank Shor Steane quantum codes
+  authors:
+  - Andrew M. Steane
+  year: 1998
+  accessed: '2026-12-13'
+  locator: Theorem 1, Equation (5) and Table 2, p. 12
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n22-k14
+  cell_bounds:
+  - cell_id: q2-n22-k14
+    q: 2
+    n: 22
+    k: 14
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 1, Equation (5) and Table 2, p. 12 (n=22, k=14)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The first length-22 pair enlarges an extended binary BCH code of dimension 15 and distance
+      four to the even-weight code of dimension 21. Theorem 1 gives a pure quantum code with dimension
+      exponent 14 and distance at least three.
+  summary: Theorem 1, Equation (5) and Table 2, p. 12. Reported lower bounds for unassisted stabilizers
+    over q = 2 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:a4061acc78e6c803412c7ef88a7e9c5679ad46e457ec70ce8b160075f28ac1f4
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n22-k14
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:3574ec785b74d52c0af38816ae48abf21f68e5d95ece9c79f932cf963b2d9d5c
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
+disputes: []

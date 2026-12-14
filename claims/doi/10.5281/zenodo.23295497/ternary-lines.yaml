@@ -1,0 +1,59 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.23295497#ternary-lines
+source:
+  doi: 10.5281/zenodo.23295497
+  title: New optimal pure stabilizer codes of minimum distance 4 (15 qubit codes, 1 qutrit code)
+  authors:
+  - Mohamed Farhan S.
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1.0 README.md Summary, qutrit row and qutrit/q3_16_9_4.txt
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n16-k9
+  cell_bounds:
+  - cell_id: q3-n16-k9
+    q: 3
+    n: 16
+    k: 9
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.0 README.md Summary, qutrit row and qutrit/q3_16_9_4.txt (n=16, k=9)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Seven commuting stabilizer checks over GF(3) establish pure distance at least four.
+  summary: v1.0 README.md Summary, qutrit row and qutrit/q3_16_9_4.txt. Reported lower bounds for unassisted
+    stabilizers over q = 3 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:8fbb9e40e34c7faea3ca1a12f4e3d3d5b68b7fb8f878cf3bcd06267bcc2430b9
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n16-k9
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:d23bd83aa36ca63d6ff8f08cda1865d27a4b39eb20beeaaa315750ffbdc97f48
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-11T21:53:00Z'
+disputes: []

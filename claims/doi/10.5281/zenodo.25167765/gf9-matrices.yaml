@@ -78,7 +78,54 @@ statement:
       n at most 30.
   summary: v1.5.0 README.md Section 1 and codes/index.json, direct codes. Reported lower bounds for unassisted
     stabilizers over q = 3 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:624759904fae24bff47702c0e8f4d47b5d86bec93210b0337e4d3b7271f7eee1
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 5 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n13-k1
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:258cf5f5f0d6d4270341e4127bf91c9a82cf5f131064e8dfb3b7a1feadf2d1d0
+    - cell_id: q3-n20-k10
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:fe055a306b034b9950baa48f60a40a77322e1a64b498faa5efdabdf49fa4d86f
+    - cell_id: q3-n21-k5
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:f5ca168f591cf2d840c0109f6f93494367e0766cf36f84854bedd4fa485318ea
+    - cell_id: q3-n22-k6
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:9122034530d989cf29e403d3c61222b09140629f91f0d6f8d6a12862f4e530d8
+    - cell_id: q3-n28-k8
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:25bea9928495b1be396912089ad4f7f9a68f55d508408d16a3e8238245589d8e
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

@@ -126,7 +126,84 @@ statement:
       report net transmission and are excluded.
   summary: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes. Reported lower bounds
     for unassisted stabilizers over q = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:62a0a4b554c4a7e276814dc0e6b27570c3d29b112341f69e85508d2f2dec7473
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 10 listed distance bounds. This check
+      covers the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n5_k1_d_lower
+    - cell_id: q2-n8-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n8_k3_d_lower
+    - cell_id: q2-n4-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n4_k2_d_lower
+    - cell_id: q2-n5-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n5_k2_d_lower
+    - cell_id: q2-n10-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n11-k1-to-q2-n10-k2
+    - cell_id: q2-n11-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n10-k2-to-q2-n11-k2
+    - cell_id: q2-n16-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n17-k1-to-q2-n16-k2
+    - cell_id: q2-n17-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n16-k2-to-q2-n17-k2
+    - cell_id: q2-n28-k2
+      direction: lower
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: prop:shorten-q2-n29-k1-to-q2-n28-k2
+    - cell_id: q2-n29-k2
+      direction: lower
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n28-k2-to-q2-n29-k2
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-11T20:55:00Z'
 disputes: []

@@ -1,0 +1,10 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/9802061
+  version: v2
+  title: Enlargement of Calderbank Shor Steane quantum codes
+  authors:
+  - Andrew M. Steane
+  year: 1998
+  accessed: '2026-12-13'

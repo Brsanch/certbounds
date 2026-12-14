@@ -38,7 +38,30 @@ statement:
       statement on p. 14 applies.
   summary: Table IV, p. 16, length 18 and dimension eight, with the linked construction of Section VI.A.
     Reported lower bounds for unassisted stabilizers over q = 3 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:8d8de5586bec0f4fe87ff832d0c788d5deb118583f2b187af6215517178776b9
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n18-k8
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:260dfe941af526dca0573486bbc64512295f16dfce415595050215c254815690
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

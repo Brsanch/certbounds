@@ -66,7 +66,48 @@ statement:
       We use only their stated distance parameters.
   summary: p. 19 and Appendix C p. 32, four Pauli generator arrays for Figure 5. Reported lower bounds
     for unassisted stabilizers over q = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:911759e6d7f532027e6924c927a8b25a44b5445a6342506e6ca9b5e71902947b
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 4 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n20-k3
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n19-k3-to-q2-n20-k3
+    - cell_id: q2-n20-k4
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:242cd43de250a172334deb67eb2fdf1e22cc553e711adea8e2aaf36e990ff620
+    - cell_id: q2-n20-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:2e8e8e38fda500ac001155a7d6be009f8143f2ec2b17e0735d8de3bcd59a130f
+    - cell_id: q2-n20-k13
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:0095f1b093dd53df8ef0221336ff34fc1e34069aa3add57e8e679b96e4f90975
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

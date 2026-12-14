@@ -1,0 +1,65 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1506.08857#four-qutrits
+source:
+  arxiv: '1506.08857'
+  version: v1
+  title: Absolutely Maximally Entangled states, combinatorial designs and multi-unitary matrices
+  authors:
+  - Dardo Goyeneche
+  - Daniel Alsina
+  - José I. Latorre
+  - Arnau Riera
+  - Karol Życzkowski
+  year: 2015
+  accessed: '2026-12-13'
+  locator: Equation (11), p. 5
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n4-k0
+  cell_bounds:
+  - cell_id: q3-n4-k0
+    q: 3
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Equation (11), p. 5 (n=4, k=0)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The uniform superposition on (i, j, i + j, i + 2j) is a linear CSS state. Every pair of columns
+      of its generator is independent over GF(3).
+  summary: Equation (11), p. 5. Reported lower bounds for unassisted stabilizers over q = 3 (d >= the
+    listed value).
+status: certified
+highest_trust_level: L3
+verifications:
+- verification_id: cells:0f7a287a9ee7da5528cc7ce66e556e2404cba52370624e1f59f09fedc518ccfa
+  outcome: confirmed
+  trust_level: L3
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n4-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n4_k0_d_lower
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-11T00:00:00Z'
+disputes: []

@@ -11,8 +11,15 @@ claimed:
     value: 4
     trust_level: L0
     source_type: paper_claim
-    source_claim_id: doi:10.5281/zenodo.23481970#supplement-matrices
+    source_claim_id: doi:10.5281/zenodo.23295497#binary-lines
     sources:
+    - doi: 10.5281/zenodo.23295497
+      title: New optimal pure stabilizer codes of minimum distance 4 (15 qubit codes, 1 qutrit code)
+      authors:
+      - Mohamed Farhan S.
+      year: 2026
+      accessed: '2026-12-13'
+      credit_note: v1.0 README.md Summary, qubit row of rank nine, codes/q24_15_4.txt (n=24, k=15)
     - doi: 10.5281/zenodo.23481970
       title: Qubit stabilizer codes improving lower bounds … (v2)
       authors:
@@ -22,10 +29,10 @@ claimed:
       credit_note: v2 codes_summary.csv, first three data rows and codes/code_n_k_d.txt (n=24, k=15)
     scope:
       code_family: additive_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: This supplement reports three additional binary stabilizer matrices within the grid. Its
-        earlier release is indexed separately.
+      proves: Six binary matrices of rank nine have pure distance at least four. The other binary lengths
+        exceed 30.
   d_upper:
     value: 4
     trust_level: L0
@@ -49,27 +56,27 @@ claimed:
         not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 3
+    value: 4
     trust_level: L2
-    verification_id: prop:puncture-q2-n25-k15-to-q2-n24-k15
+    verification_id: sha256:584ce345763ad21869ef3487810436b6b2d31ed80c5fa7b0979afc3a43b89872
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified puncturing (lower) propagation from CI-certified premise cell q2-n25-k15 yields
-        degenerate fq_linear_stabilizer [[24, 15, >=3]]_2; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Binary tableau from doi:10.5281/zenodo.23481970. Full syndrome rank on each set of 3 sites
+        proves d ≥ 4 for [[24, 15]]_2.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: puncturing
-        direction: lower
-        parent_cell_id: q2-n25-k15
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:584ce345763ad21869ef3487810436b6b2d31ed80c5fa7b0979afc3a43b89872
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-07T00:00:00Z'
+      - name: Codex
+        role: agent
+      construction:
+      - name: Michel de Messieres
+        doi: 10.5281/zenodo.23481970
+        source_ref: codes/code_24_15_4.txt
+    verified_at: '2026-12-14T03:00:00Z'
   d_upper:
     value: 4
     trust_level: L2
@@ -90,3 +97,28 @@ certified:
       - name: CertBounds lp_farkas_exact checker
         role: system
     verified_at: '2026-12-06T00:00:00Z'
+history:
+  - direction: lower
+    superseded_at: '2026-12-14T03:00:00Z'
+    bound:
+      value: 3
+      trust_level: L2
+      verification_id: prop:puncture-q2-n25-k15-to-q2-n24-k15
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified puncturing (lower) propagation from CI-certified premise cell q2-n25-k15 yields
+          degenerate fq_linear_stabilizer [[24, 15, >=3]]_2; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: puncturing
+          direction: lower
+          parent_cell_id: q2-n25-k15
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-07T00:00:00Z'

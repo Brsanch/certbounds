@@ -93,7 +93,60 @@ statement:
       delta gives d' = 6 - t + delta.
   summary: Section V, Example 3, Figures 2 and 3, equations (13) and (15). Reported lower bounds for unassisted
     stabilizers over q = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:e476d008d2d67717401b1a5eb03e4f21d83e1bc0145d300041bca569875e9d81
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 6 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n21-k5
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:ac171539130f6bb4c05a7d6b1154ef247e2945807fb661925485934c1b30789b
+    - cell_id: q2-n20-k5
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n19-k5-to-q2-n20-k5
+    - cell_id: q2-n19-k5
+      direction: lower
+      claimed_value: 4
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n18-k5-to-q2-n19-k5
+    - cell_id: q2-n18-k5
+      direction: lower
+      claimed_value: 4
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:subcode-q2-n18-k6-to-q2-n18-k5
+    - cell_id: q2-n17-k5
+      direction: lower
+      claimed_value: 4
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:2dd6e65db3f3fe78461a71e89a8ace5df81a18b08a7a5844c26452bfc6efebab
+    - cell_id: q2-n16-k5
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q2-n15-k5-to-q2-n16-k5
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

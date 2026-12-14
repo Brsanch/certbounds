@@ -41,7 +41,7 @@ Then (the first command is also `make test`):
 ## Soundness (summary)
 
 - A per-code logical cap (`stabilizer_and_logical_cap`) is not a cell `certified.d_upper`.
-- Raising `certified.d_lower` needs `stabilizer_and_lrat`, an exact pure L2 `stabilizer_cut_rank`, a lower `propagation_step`, or `lean_theorem`.
+- Raising `certified.d_lower` needs `stabilizer_and_lrat`, an exact L2 `stabilizer_cut_rank`, a lower `propagation_step`, or `lean_theorem`. The cut-rank proof must be pure except for binary `fq_linear` tableaux with `k > 0` and at most 1,000,000 sets of `d − 1` sites. In that case the checker also accepts equality of the shortened normalizer and stabilizer on every such set.
 - Lowering `certified.d_upper` needs a universal certificate: `class_nonexistence_lrat`, `lp_farkas_exact`, `closed_form_bound`, `lean_theorem`, or an upper `propagation_step`.
 - Keep `scope.code_family` and `scope.distance_mode` honest (`pure` when `k == 0`; do not place a narrower family bound on top-level `certified.d_upper`).
 

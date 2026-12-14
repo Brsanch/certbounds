@@ -49,26 +49,27 @@ claimed:
         not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 4
+    value: 5
     trust_level: L2
-    verification_id: prop:subcode-q2-n23-k10-to-q2-n23-k9
+    verification_id: sha256:3fe89ceec8bac4bb0e27cc8e2148d407c63df70171b2127bcbf0aede273206db
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified subcode (lower) propagation from CI-certified premise cell q2-n23-k10 yields degenerate
-        fq_linear_stabilizer [[23, 9, >=4]]_2; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Binary tableau from doi:10.5281/zenodo.23303035. Full syndrome rank on each set of 4 sites
+        proves d ≥ 5 for [[23, 9]]_2.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: subcode
-        direction: lower
-        parent_cell_id: q2-n23-k10
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:3fe89ceec8bac4bb0e27cc8e2148d407c63df70171b2127bcbf0aede273206db
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-07T00:00:00Z'
+      - name: Codex
+        role: agent
+      construction:
+      - name: Michel de Messieres
+        doi: 10.5281/zenodo.23303035
+        source_ref: codes/code_23_9_5.txt
+    verified_at: '2026-12-14T03:00:00Z'
   d_upper:
     value: 6
     trust_level: L2
@@ -161,4 +162,27 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-14T03:00:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: prop:subcode-q2-n23-k10-to-q2-n23-k9
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q2-n23-k10 yields degenerate
+        fq_linear_stabilizer [[23, 9, >=4]]_2; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q2-n23-k10
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
 disputes: []

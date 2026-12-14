@@ -1,0 +1,151 @@
+"""Positive, negative and binding checks for the additive literature witnesses."""
+
+from copy import deepcopy
+from itertools import combinations
+from math import comb
+from types import SimpleNamespace
+
+import yaml
+
+from certbounds import cut_rank
+from certbounds.lrat import verify_certificate_math
+from certbounds.schemas import validate_record_schema
+from certbounds.semantics import jcs_sha256, validate_cell_semantics
+
+
+def test_protected_ancilla_and_free_qubit(monkeypatch, repo_root, schema_bundle):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_cut_ranks import certificate
+
+    rows = [
+        dict(x=[1, 1, 1, 1, 0], z=[0]*5),
+        dict(x=[0]*5, z=[1, 1, 1, 1, 0]),
+        dict(x=[0]*5, z=[0, 0, 0, 0, 1]),
+    ]
+    cert = certificate(2, 5, 2, 2, dict(linearity="fq_linear", generators=rows))
+    assert verify_certificate_math(cert)  # A weight-one stabilizer violates purity.
+    cert["parameters"]["distance_mode"] = "degenerate"
+    assert not validate_record_schema(cert, "certificate", "test", schema_bundle)
+    assert not verify_certificate_math(cert)
+    # Same rank and self-orthogonality, now the fourth qubit is unprotected.
+    rows[0]["x"] = [1, 1, 0, 0, 0]
+    rows[1]["z"] = [1, 1, 1, 0, 0]
+    assert any("logical operator" in e.message for e in verify_certificate_math(cert))
+    cert["parameters"]["q"] = 3
+    assert validate_record_schema(cert, "certificate", "test", schema_bundle)
+    assert verify_certificate_math(cert)
+
+
+def test_support_rank_mode_is_bound(repo_root, schema_bundle):
+    path = repo_root / "cells/q=02/n=0024/k=0004.yaml"
+    cell = yaml.safe_load(path.read_bytes())
+    lower = cell["certified"]["d_lower"]
+    assert lower["scope"]["distance_mode"] == "degenerate"
+    lower["scope"]["distance_mode"] = "pure"
+    errors = validate_cell_semantics(cell, str(path), schema_bundle, [repo_root / "certificates"],
+                                     repo_root=repo_root)
+    assert any("distance_mode" in e.message for e in errors)
+
+
+def test_ternary_checker_exact_support_count_and_pivot_restoration():
+    # Vandermonde points 0, 1, 2, infinity, projected to consecutive X,Z pairs.
+    rows = ("10101000", "01010100", "00102010", "00010201")
+    check = cut_rank._ternary_support_failure
+    assert check(4, 2, rows) is None
+    for i, j in combinations(range(4), 2):
+        mutant = tuple(r[:2*j] + r[2*i:2*i+2] + r[2*j+2:] for r in rows)
+        assert "dependent" in check(4, 2, mutant)
+    assert "incomplete" in check(4, 2, (*rows[:-1], "x0010201"))
+
+
+def test_ternary_checker_unavailable_or_truncated(monkeypatch):
+    replay = cut_rank._ternary_support_failure.__wrapped__
+    def missing(*args, **kwargs):
+        raise FileNotFoundError("missing compiler")
+    with monkeypatch.context() as m:
+        m.setattr(cut_rank.subprocess, "run", missing)
+        assert "unavailable" in replay(4, 2, ())
+    result = SimpleNamespace(returncode=0, stdout=str(comb(4, 2)-1))
+    monkeypatch.setattr(cut_rank.subprocess, "run", lambda *a, **kw: result)
+    assert "incomplete" in replay(4, 2, ())
+
+
+def test_extra_pure_proofs_do_not_replace_other_families(monkeypatch, repo_root):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_literature_matrices import bell_extension, hermitian_shortening
+
+    for cert, family in [(hermitian_shortening(), "fq2_hermitian"),
+                         (bell_extension(), "additive_stabilizer")]:
+        n, k = (cert["parameters"][x] for x in ("n", "k"))
+        cell = yaml.safe_load((repo_root / f"cells/q=04/n={n:04d}/k={k:04d}.yaml").read_bytes())
+        assert not verify_certificate_math(cert)
+        bound = next(s["bound"] for s in cell["subfamily_bounds"] if s["direction"] == "lower"
+                     and s["bound"]["verification_id"] == jcs_sha256(cert))
+        assert bound["scope"]["code_family"] == family
+        assert bound["scope"]["distance_mode"] == "pure"
+        assert cell["certified"]["d_lower"]["verification_id"] != bound["verification_id"]
+        changed = deepcopy(cert)
+        if n == 9:
+            changed["stabilizer"]["hermitian_fq2_generators"][0][0] = 0
+        else:
+            changed["stabilizer"]["generators"][-1]["z"][-1] = 0
+        assert verify_certificate_math(changed)
+
+
+def test_cyclic_binary_requires_invariant_span_and_full_coverage(monkeypatch):
+    check = cut_rank._binary_cyclic_failure.__wrapped__
+    rows = ((1, 0)*4, (0, 1)*4)
+    assert check(4, 1, rows) is None
+    assert "dependent" in check(4, 2, rows)
+    assert "not cyclic" in check(4, 1, (rows[0], (0, 1)*2 + (0, 0)*2))
+    monkeypatch.setattr(cut_rank, "cyclic_supports", lambda n, t: [((0,), 1)])
+    assert "incomplete" in check(4, 1, rows)
+
+
+def test_all_matrix_sources_match_current_or_retained_proofs(monkeypatch, repo_root):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_literature_matrices import artifact, cell_path, derived_witnesses, entry_for, matrices
+    import json
+
+    for batch, expected in enumerate([74, 16, 6, 11]):
+        inputs = list(derived_witnesses() if batch == 3 else matrices(batch))
+        assert len(inputs) == expected
+        for cert, source in inputs:
+            p = cert["parameters"]
+            record = yaml.safe_load(cell_path(repo_root, p["q"], p["n"], p["k"]).read_bytes())
+            proofs = [record["certified"]["d_lower"]]
+            for group in ("history", "subfamily_bounds"):
+                proofs.extend(x["bound"] for x in record.get(group, []) if x["direction"] == "lower")
+            entry = entry_for(cert, source)
+            assert entry in proofs
+            if source.startswith("arxiv:"):
+                identifier, suffix = source[6:].rsplit("v", 1)
+                metadata = repo_root / "claims" / "arxiv" / identifier / "paper.yaml"
+                ref = yaml.safe_load(metadata.read_bytes())["source"]
+                assert (ref["arxiv"], ref["version"]) == (identifier, f"v{suffix}")
+                assert f"arxiv:{identifier} (version v{suffix})" in entry["scope"]["proves"]
+                assert source not in entry["scope"]["proves"]
+            assert json.loads(artifact(jcs_sha256(cert).split(":")[1]).read_bytes()) == cert
+
+
+def test_linear_propagation_preserves_the_independent_pure_witness(repo_root):
+    def record(n, k):
+        return yaml.safe_load((repo_root / f"cells/q=04/n={n:04d}/k={k:04d}.yaml").read_bytes())
+
+    parent = record(19, 6)["certified"]["d_lower"]
+    assert (parent["value"], parent["scope"]["distance_mode"]) == (6, "pure")
+    assert parent["scope"]["code_family"] == "fq_linear_stabilizer"
+    for k in (6, 7):
+        cell = record(20, k)
+        current = cell["certified"]["d_lower"]
+        assert current["value"] == 6
+        assert current["scope"]["code_family"] == "fq_linear_stabilizer"
+        assert current["scope"]["distance_mode"] == "degenerate"
+        step = current["certificate"]["propagation"]
+        assert (step["rule"], step["parent_cell_id"]) == ("lengthening", f"q4-n19-k{k}")
+    other = record(20, 7)
+    witness = next(x["bound"] for x in other["subfamily_bounds"] if x["direction"] == "lower")
+    assert (witness["value"], witness["scope"]["distance_mode"]) == (6, "pure")
+    assert witness["scope"]["code_family"] == "additive_stabilizer"
+    assert witness["certificate"]["certificate_kind"] == "stabilizer_cut_rank"
+    assert witness in [x["bound"] for x in other["history"] if x["direction"] == "lower"]

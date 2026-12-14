@@ -5,7 +5,7 @@ source:
   doi: 10.5281/zenodo.24603361
   repo_url: https://github.com/Brsanch/qutrit-stabilizer-ame
   commit: a780e7c8c15fddf3abe7a888b2174dc6af1314f5
-  locator: Theorem 2 (complete stabilizer AME(n, 3) classification for n >= 2)
+  locator: Section 4, Corollary 1 and Table 2
   authors:
   - Bryan Sanchez
   year: 2026

@@ -128,12 +128,16 @@ def finite_slice(path, triples, positive, note):
     stmt = claim["statement"]
     if claim["status"] != "literature-cited" or stmt["kind"] != "family_classification":
         raise ValueError(f"inspect classification at {path}")
+    claim["source"]["locator"] = (
+        "Section 4, Corollary 1 and Table 2" if path.parent == Q3 else "Theorem 3(1) and Table 5"
+    )
     rows = []
     for q, n, k in triples:
         exists = (n, k) in positive
         row = dict(cell_id=f"q{q}-n{n}-k{k}", q=q, n=n, k=k,
                    direction="lower" if exists else "upper", value=(n-k)//2 + int(exists),
-                   code_family=stmt["declared_scope"]["code_family"],
+                   code_family=("fq2_hermitian" if q == 4 and exists else
+                                stmt["declared_scope"]["code_family"]),
                    distance_mode="degenerate" if k else "pure")
         lookup(row)
         rows.append(row)
@@ -158,6 +162,11 @@ def main():
         Q4 / "thm-3-nonexistence-ame-14-4.yaml",
     ):
         atomic(path)
+    for n in (9, 10):
+        path = Q3 / f"thm-2-ame-{n}-3-existence.yaml"
+        text = path.read_text()
+        old = next(line for line in text.splitlines() if line.startswith("  locator:"))
+        path.write_text(text.replace(old, f"  locator: Section 4, Corollary 1 and Table 2 (n = {n})"))
     finite_slice(
         Q3 / "thm-2-ame-classification-q3.yaml",
         [(3, n, 0) for n in range(2, 24)], {(n, 0) for n in (2, 3, 4, 5, 6, 7, 9, 10)},
@@ -168,8 +177,8 @@ def main():
         Q4 / "thm-3-qmds-classification-q4.yaml",
         [(4, n, n-2*r) for n in range(9, 18) for r in range(4, n//2+1)],
         {(9, 1), (10, 0), (11, 3), (17, 9)},
-        "Among the 29 Singleton parameters for 5 <= d <= 9 and 9 <= n <= 17, F_4-linear or "
-        "F_16-linear QMDS codes exist iff (n, k, d) is in {(9, 1, 5), (10, 0, 6), (11, 3, 5), "
+        "Among the 29 Singleton parameters for 5 <= d <= 9 and 9 <= n <= 17, both F_4-linear and "
+        "F_16-linear QMDS codes exist precisely when (n, k, d) is in {(9, 1, 5), (10, 0, 6), (11, 3, 5), "
         "(17, 9, 5)}. Individual rows have certificates. The aggregate classification remains L0.",
     )
 

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Render the versioned additive literature supplement, without certifying claims.
+"""Render the additive supplement and verify its finite tables against certified cells.
 
 Run from the checkout with .venv/bin/python scripts/index_additive.py --check.
-The default is a dry run. Use --write to materialize the reviewed transcriptions.
+The default is a dry run. Use --write after updating the registry. The original
+transcriptions in the cells' claimed layer always retain their L0 status.
 """
 
 from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
 import re
 import sys
@@ -19,6 +21,10 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from certbounds.paper_paths import paper_storage_key  # noqa: E402
+from certbounds.semantics import (  # noqa: E402
+    cell_discharge_verification_id,
+    find_discharging_cell_bound,
+)
 
 INPUT = Path("evidence/literature/additive.yaml")
 FAMILY = "additive_stabilizer"
@@ -96,22 +102,98 @@ def cell_path(row: dict) -> Path:
     return Path("cells") / f"q={row['q']:02d}" / f"n={row['n']:04d}" / f"k={row['k']:04d}.yaml"
 
 
+def _confirmed(claim: dict, manifest: list[dict], verified_at: str) -> dict:
+    level = min(entry["trust_level"] for entry in manifest)
+    scope = claim["statement"]["declared_scope"]
+    verification = {
+        "verification_id": cell_discharge_verification_id(manifest),
+        "outcome": "confirmed", "trust_level": level,
+        "scope": {
+            **scope, "assumptions": list(scope["assumptions"]),
+            "proves": (
+                f"Assumption-free certified cell bounds establish all {len(manifest)} listed "
+                "distance bounds. This check covers the finite parameters only."
+            ),
+        },
+        "certificate": {
+            "certificate_kind": "cell_registry_discharge", "discharged_cells": manifest,
+        },
+        "credits": {"verification": [
+            {"name": "CertBounds additive table verifier", "role": "agent"},
+        ]},
+        "verified_at": verified_at,
+    }
+    return {**claim, "status": "certified", "highest_trust_level": level,
+            "verifications": [verification]}
+
+
+def _discharge(claim: dict, cells: dict[Path, dict]) -> dict:
+    """Bind each original obligation in order. One missing proof keeps the whole table at L0."""
+    manifest = []
+    timestamps = []
+    for row in claim["statement"]["cell_bounds"]:
+        bound = find_discharging_cell_bound(
+            cells[cell_path(row)], direction=row["direction"], claimed_value=row["value"],
+            code_family=row["code_family"], distance_mode=row["distance_mode"],
+        )
+        if bound is None:
+            return claim
+        manifest.append({
+            "cell_id": row["cell_id"], "direction": row["direction"],
+            "claimed_value": row["value"], "certified_value": bound["value"],
+            "trust_level": bound["trust_level"], "cell_verification_id": bound["verification_id"],
+        })
+        timestamps.append(bound["verified_at"])
+    return _confirmed(claim, manifest, max(timestamps, key=datetime.fromisoformat))
+
+
+def _can_refresh(prior: dict, current: dict) -> bool:
+    """Allow only our own complete manifest to be rebound on the same source and statement."""
+    if prior.get("disputes"):
+        return False
+    if not prior.get("verifications"):
+        return (prior.get("status") in (None, "literature-cited")
+                and prior.get("highest_trust_level", "L0") == "L0")
+    if current.get("status") != "certified" or prior.get("status") != "certified":
+        return False
+    verification = prior["verifications"][0]
+    manifest = verification.get("certificate", {}).get("discharged_cells")
+    if not manifest or prior != _confirmed(current, manifest, verification.get("verified_at")):
+        return False
+    if prior["highest_trust_level"] > current["highest_trust_level"]:
+        return False
+    rows = current["statement"]["cell_bounds"]
+    return len(manifest) == len(rows) and all(
+        (entry["cell_id"], entry["direction"], entry["claimed_value"])
+        == (row["cell_id"], row["direction"], row["value"])
+        for entry, row in zip(manifest, rows, strict=True)
+    )
+
+
 def render(root: Path) -> dict[Path, str]:
     """Keep all paper claims. Project only strict improvements to the grid."""
     doc = yaml.safe_load((root / INPUT).read_text(encoding="utf-8"))
     output = {}
     candidates = defaultdict(list)
+    cells = {}
     for path, claim in claims(doc):
         if path in output:
             raise ValueError(f"Duplicate output {path}")
-        output[path] = dump(claim)
         for row in claim.get("statement", {}).get("cell_bounds", []):
-            candidates[cell_path(row), "d_" + row["direction"]].append((row, claim))
+            rel = cell_path(row)
+            if rel not in cells:
+                cells[rel] = yaml.safe_load((root / rel).read_text(encoding="utf-8"))
+            if cells[rel]["cell_id"] != row["cell_id"]:
+                raise ValueError(f"Cell mismatch at {rel}")
+            candidates[rel, "d_" + row["direction"]].append((row, claim))
+        if claim["record_type"] == "paper_claim":
+            claim = _discharge(claim, cells)
+        output[path] = dump(claim)
 
     changes = {}
     for (path, side), options in candidates.items():
         text = changes.get(path) or (root / path).read_text(encoding="utf-8")
-        cell = yaml.safe_load(text)
+        cell = yaml.safe_load(text) if path in changes else cells[path]
         lower = side == "d_lower"
         other = "d_upper" if lower else "d_lower"
         sign = 1 if lower else -1
@@ -121,8 +203,6 @@ def render(root: Path) -> dict[Path, str]:
         winners.sort(key=lambda pair: (pair[0]["distance_mode"] != "pure",
                                        pair[1]["source"]["year"], pair[1]["claim_id"]))
         row, claim = winners[0]
-        if row["cell_id"] != cell["cell_id"]:
-            raise ValueError(f"Cell mismatch at {path}")
         claimed = cell.get("claimed") or {}
         for layer in (cell["certified"], claimed):
             if layer.get(other) and strength > sign * layer[other]["value"]:
@@ -172,9 +252,7 @@ def main() -> int:
             continue
         if path.parts[0] == "claims" and dest.exists():
             prior = yaml.safe_load(dest.read_text(encoding="utf-8"))
-            if prior.get("verifications") or prior.get("disputes") or prior.get("status") not in (
-                None, "literature-cited"
-            ):
+            if not _can_refresh(prior, yaml.safe_load(content)):
                 raise ValueError(f"Preserve existing review at {path}")
         changed.append(path)
     for path in changed:

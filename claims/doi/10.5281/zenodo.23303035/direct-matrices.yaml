@@ -161,7 +161,108 @@ statement:
       comparisons supply no upper bounds here.
   summary: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt. Reported lower bounds
     for unassisted stabilizers over q = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:65635bec2af315e9b4246f5073cb84e917019f8e80f5f687fb082ccad64993fd
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 14 listed distance bounds. This check
+      covers the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n17-k5
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:2dd6e65db3f3fe78461a71e89a8ace5df81a18b08a7a5844c26452bfc6efebab
+    - cell_id: q2-n19-k3
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:ee999555d8ae88d2167a1c65479f0bb28b29535d5a4a8e9937a886c061942871
+    - cell_id: q2-n19-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:211f289eef6cc663b56f8982785f065b040f8704f5b0bde76287e8548ee5a511
+    - cell_id: q2-n20-k11
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:52b77507ed28729475231a4df243fbc7ddaffd344c6ddbb8f95fee36a9cbe771
+    - cell_id: q2-n21-k8
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:d1f7a8b5463c2c7c4c869aebcd19b0e8f099923d76b0ab103090d1da7b945717
+    - cell_id: q2-n21-k12
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:17752c6f79d36cf8e08c4458b8f4432bc97d6e6e4feff1f7bb3d6f5b7b671348
+    - cell_id: q2-n22-k13
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:7ed6b573afa1b97448d84143995e66710cdb7538d178760e73c1dc93069136ca
+    - cell_id: q2-n23-k3
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:4594e449c8016d84d12abed16679a3feba42511cf8aac3de8bb51e94597d0b0f
+    - cell_id: q2-n23-k9
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:3fe89ceec8bac4bb0e27cc8e2148d407c63df70171b2127bcbf0aede273206db
+    - cell_id: q2-n23-k10
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:bf21f9c256123cdcca7dd5a297cbb6b63efe77b4704db1c2e24b78fd2c84c1cd
+    - cell_id: q2-n24-k4
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:d1c213bbb6954bdb03d8e3151e0e0cfe58b035bf7ad883f5b4857d2a9e802ce1
+    - cell_id: q2-n24-k8
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:f3e17a7cb8aceb90881d06131a03af83bcf550222fda4538d0d10dc120ba5583
+    - cell_id: q2-n25-k7
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:ed4d081fe216831996b492474ba1c880900e74464052627fdc4088a1f5ec4e67
+    - cell_id: q2-n28-k19
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:0dd48b63925cba9c6473e0471f10fd0d602f28b1a0f07bf796bd8bbb55128c69
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

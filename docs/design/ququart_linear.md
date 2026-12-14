@@ -150,19 +150,39 @@ The two aggregate claims remain literature-cited under the registry's
 L3 rule for multi-cell classifications. Their finite rows are checked
 individually, including every ququart parameter in the stated range.
 
-For the ternary classification in [a780e7c](https://github.com/Brsanch/qutrit-stabilizer-ame/tree/a780e7c8c15fddf3abe7a888b2174dc6af1314f5)
-the rows cover n = 2 through 23. Here is why that finite range suffices
-mathematically. Put t = floor(n/2). An AME stabilizer over F3 is
-self-dual with no nonzero word of weight ≤ t, so projection onto any
-t sites is onto. For even n ≥ 24 shorten on t−2 sites. The remaining
-space has dimension four and projects bijectively onto any two sites.
-The t+2 individual kernels are two-dimensional with pairwise trivial
-intersection. There can be at most (81−1)/(9−1) = 10. For odd n ≥ 25
-shorten on t−1 sites instead. The space has dimension three and each
-site kernel has dimension one. Two equal kernels would yield a word
-vanishing on t+1 original sites, of weight at most t. There are only
-(27−1)/2 = 13 kernels available for t+2 sites. Both cases are impossible.
-This tail argument is a written proof and has no Lean declaration here.
+[Theorem 3(1)](https://doi.org/10.5281/zenodo.24613225) requires
+existence over both F16 and F4. For the four positive rows the registry
+requires a Hermitian F16 witness. Expansion gives an F4 witness as well.
+In particular, a systematic Hermitian length-10 self-dual generator
+matrix has first column the first unit vector. Taking its last four
+rows and deleting that coordinate yields the length-nine witness.
+All 126 four-site restrictions have full syndrome rank. The separate
+F4-linear primary witness is retained. For the 25 negative rows an
+F4-linear exclusion covers both families.
+
+For the ternary classification,
+[Corollary 1 and Table 2](https://doi.org/10.5281/zenodo.24603361)
+cover the complete classification. Theorem 2 supplies the length-15
+exclusion. The registry checks eight existences and fourteen exclusions
+for lengths 2 through 23.
+
+To justify the cutoff, let n = 2m + e, e in {0, 1}. An AME stabilizer S
+over F3 is self-dual and contains no nonzero vector supported on at most m
+sites. Projection onto any set of at most m sites is onto, since otherwise
+a nonzero vector orthogonal to its image would extend by zero to a short
+word of S. For a prescribed set T of m+j sites, j in {1, 2}, restriction
+to its complement therefore has a kernel of dimension 2j−e. This kernel
+consists of all words supported within T. For j = 2 remove the zero word
+and the nonzero words supported on each of the m+2 subsets of size m+1.
+Those nonzero sets are disjoint by minimum weight. The number with exact
+support T is
+
+    3^(4−e) − 1 − (m+2)(3^(2−e) − 1).
+
+For even n this is 8(8−m), negative for n ≥ 18. For odd n it is
+2(11−m), negative for n ≥ 25. This rules out every length beyond
+the finite rows. The argument is a written proof without a Lean
+declaration. The aggregate classifications retain their original status.
 
 ## Reproduce the accounting
 

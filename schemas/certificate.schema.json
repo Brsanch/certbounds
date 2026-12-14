@@ -22,13 +22,16 @@
           "properties": {
             "q": { "enum": [2, 3, 4] },
             "n": { "minimum": 2, "maximum": 30 },
-            "d_target": { "minimum": 2, "maximum": 12 },
-            "distance_mode": { "const": "pure" }
-          }
+            "d_target": { "minimum": 2, "maximum": 12 }
+          },
+          "anyOf": [
+            { "properties": { "distance_mode": { "const": "pure" } } },
+            { "properties": { "distance_mode": { "const": "degenerate" }, "q": { "const": 2 }, "k": { "minimum": 1 } } }
+          ]
         },
         "stabilizer": {
           "$ref": "#/$defs/StabilizerTableau",
-          "properties": { "linearity": { "enum": ["graph_state_fq", "fq_linear", "fp_additive"] } }
+          "properties": { "linearity": { "enum": ["graph_state_fq", "fq_linear", "fp_additive", "fq2_hermitian"] } }
         }
       },
       "required": ["stabilizer"],
@@ -243,6 +246,7 @@
                 "ternary_partial_spread_v1",
                 "ternary_three_site_shortening_v1",
                 "ququart_binary_arc_v1",
+                "ququart_short_projection_v1",
                 "ququart_linear_arcs_v1",
                 "binary_sections_v1"
               ]

@@ -81,7 +81,60 @@ statement:
       distances.
   summary: Corollary 2.2, Examples 2.3–2.4 and Section 3. Reported lower bounds for unassisted stabilizers
     over q = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:9205199fb3476f13eac8bfbceabd0c7a326f0d890ea4e906bf72eb3e32551c47
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 6 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n11-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:441038874d503207c0464dcd50ebf2ba8db46936b8a1ee000f5c1a57d083d146
+    - cell_id: q2-n12-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:9a749e5dbc11a2607a941811a598ba5ad1c3d6b94263bb5f4bec71f6c6ac05a2
+    - cell_id: q2-n15-k7
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:e22068902835ec76e492bededed8bfdc178eb7ae1dbfd96228300f9557c6aaaf
+    - cell_id: q2-n16-k6
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:867730f8124633199ded9ec383c3789545951689fdedd69c4124019a42f30ecf
+    - cell_id: q2-n27-k13
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:d38056073c113b4443176fa0edef876139b2f5db815df13c8ab092875ff89f28
+    - cell_id: q2-n28-k12
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:675c63de0650ca70654c567bb42f0130abab5709a1068fd26267d0b0463609b9
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

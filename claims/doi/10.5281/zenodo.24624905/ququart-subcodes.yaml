@@ -1,0 +1,147 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24624905#ququart-subcodes
+source:
+  doi: 10.5281/zenodo.24624905
+  title: Sixteen Hundred Fifty-Four Improved Minimum-Distance Bounds and Eighteen Exact-Optimal Closures
+    for Quantum Stabilizer Codes over GF(q) (q in {2, 3, 4, 5, 7, 8})
+  authors:
+  - Katsutoshi Hashimoto
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1.2.1 archive, v1.2.0 impact report pure_only_closure_cells, Subcode rows
+statement:
+  kind: bound_table
+  linked_cells:
+  - q4-n11-k2
+  - q4-n19-k6
+  - q4-n25-k8
+  - q4-n25-k14
+  - q4-n27-k16
+  - q4-n29-k18
+  cell_bounds:
+  - cell_id: q4-n11-k2
+    q: 4
+    n: 11
+    k: 2
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report pure_only_closure_cells, Subcode rows, parent k=3 (n=11,
+      k=2)
+  - cell_id: q4-n19-k6
+    q: 4
+    n: 19
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report pure_only_closure_cells, Subcode rows, parent k=7 (n=19,
+      k=6)
+  - cell_id: q4-n25-k8
+    q: 4
+    n: 25
+    k: 8
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report pure_only_closure_cells, Subcode rows, parent k=9 (n=25,
+      k=8)
+  - cell_id: q4-n25-k14
+    q: 4
+    n: 25
+    k: 14
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report pure_only_closure_cells, Subcode rows, parent k=15 (n=25,
+      k=14)
+  - cell_id: q4-n27-k16
+    q: 4
+    n: 27
+    k: 16
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report pure_only_closure_cells, Subcode rows, parent k=17 (n=27,
+      k=16)
+  - cell_id: q4-n29-k18
+    q: 4
+    n: 29
+    k: 18
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report pure_only_closure_cells, Subcode rows, parent k=19 (n=29,
+      k=18)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Adjoining an independent commuting generator over GF(4) reduces the logical dimension exponent
+      by one. This restricts the normalizer and preserves the pure lower bound.
+  summary: v1.2.1 archive, v1.2.0 impact report pure_only_closure_cells, Subcode rows. Reported lower
+    bounds for unassisted stabilizers over q = 4 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:f81c28e8aac5fa23d87e6c073293b8713344cf9d0a261bbc59f3f5259576159b
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 6 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n11-k2
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q4_n11_k2_f4_linear
+    - cell_id: q4-n19-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:01adccaeb896a93d11adcbf1a1a8260c0bfade9784c5788de5b834b9733f1f8e
+    - cell_id: q4-n25-k8
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:365410cfb2f3bd8a04bdf99c20fa9a73f25f44436ce9983dcecaeebe70ddae33
+    - cell_id: q4-n25-k14
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:d8f4c37635af0ca596819a42902bbe47173d2b6d7ad683ffa8b8971742ea9ffe
+    - cell_id: q4-n27-k16
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:9ddc649904b0f6b9003cda14ae749c83c9928505831b7ce9c3cc2ceb2eac1270
+    - cell_id: q4-n29-k18
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:f613a445709e3110feef5a94cb88c0da54ada4e62e8a28715409529559bb8bbf
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
+disputes: []

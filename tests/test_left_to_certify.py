@@ -615,23 +615,10 @@ def test_registry_status_counts_and_lower_kinds():
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
     # After cut-rank replay, propagation and the additional literature ceilings,
     # all 1,485 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
-    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 343, 3: 255, 4: 285}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
-        2: {
-            "exact_certified": 343,
-            "certified": 130,
-            "closed_literature_needs_result": 22,
-        },
-        3: {
-            "exact_certified": 255,
-            "certified": 233,
-            "closed_literature_needs_result": 7,
-        },
-        4: {
-            "exact_certified": 285,
-            "certified": 208,
-            "closed_literature_needs_result": 2,
-        },
+        2: {"exact_certified": 365, "certified": 130},
+        3: {"exact_certified": 262, "certified": 233},
+        4: {"exact_certified": 287, "certified": 208},
     }
     assert slots["q3-n10-k2"].problem_status == "exact_certified"
     assert slots["q3-n11-k2"].problem_status == "exact_certified"
@@ -670,3 +657,15 @@ def test_registry_status_counts_and_lower_kinds():
         assert (slots[cid].d_upper.value, slots[cid].d_upper.kind) == (1, "certified"), cid
         assert slots[cid].problem_status == "exact_certified", cid
     assert not [s.cell_id for s in slots.values() if s.d_lower.kind == "literature" and s.d_lower.value == 1]
+
+
+def test_tied_original_citations_survive_certification_without_inheriting_trust():
+    key = "q2-n5-k1"
+    rec = record(lower=3, upper=3, certified=True, sources=[])
+    rec[key]["claimed"] = {
+        "d_lower": {**_bound(3, trust="L0"), "sources": [ORIGINAL]},
+        "d_upper": {**_bound(4, trust="L0"), "sources": [{"arxiv": "2101.11111"}]},
+    }
+    slot = compute_left_to_certify(rec, [], n_max=5)[key]
+    assert (slot.d_lower.kind, slot.d_upper.kind) == ("certified", "certified")
+    assert slot.literature_citations == (ORIGINAL,)

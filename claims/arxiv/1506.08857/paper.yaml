@@ -1,0 +1,14 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '1506.08857'
+  version: v1
+  title: Absolutely Maximally Entangled states, combinatorial designs and multi-unitary matrices
+  authors:
+  - Dardo Goyeneche
+  - Daniel Alsina
+  - José I. Latorre
+  - Arnau Riera
+  - Karol Życzkowski
+  year: 2015
+  accessed: '2026-12-13'

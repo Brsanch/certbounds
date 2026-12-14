@@ -1,0 +1,81 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9605005#quadratic-residue
+source:
+  arxiv: quant-ph/9605005
+  version: v3
+  title: Quantum Error Correction and Orthogonal Geometry
+  authors:
+  - A. R. Calderbank
+  - E. M. Rains
+  - P. W. Shor
+  - N. J. A. Sloane
+  year: 1996
+  accessed: '2026-12-13'
+  locator: Example 5, p. 4
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n13-k1
+  - q2-n29-k1
+  cell_bounds:
+  - cell_id: q2-n13-k1
+    q: 2
+    n: 13
+    k: 1
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Example 5, p. 4 (n=13, k=1)
+  - cell_id: q2-n29-k1
+    q: 2
+    n: 29
+    k: 1
+    direction: lower
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Example 5, p. 4 (n=29, k=1)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Cyclic shifts of the paired binary indicator vectors for nonzero quadratic residues and nonresidues
+      generate commuting checks. The full symplectic dual has minimum weight five at length 13 and eleven
+      at length 29.
+  summary: Example 5, p. 4. Reported lower bounds for unassisted stabilizers over q = 2 (d >= the listed
+    value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:3b0540c514447e6e5aeca1cd5dd6f63a24bdd6400fd3f1134d4fe7e0887016cc
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 2 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n13-k1
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:fcbe3c90a17d401e35d3017e78e82ac63bcbf32ded8fb0ebc0b07d8ed22d2e4e
+    - cell_id: q2-n29-k1
+      direction: lower
+      claimed_value: 11
+      certified_value: 11
+      trust_level: L2
+      cell_verification_id: sha256:671410c54c8953f1436e52cb4f8d158efd4c0ad0633728f4726f9d9498339066
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
+disputes: []

@@ -86,7 +86,60 @@ statement:
       falls outside the grid.
   summary: Sections VI.B–C, Table V, p. 16. Reported lower bounds for unassisted stabilizers over q =
     4 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:3ef7ede6ed4c33e1d19c1833e865b7169d60d3707da40653fc089c9e413af6dc
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 6 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n23-k7
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:7cffd9f1b305183e4eaced21f05fea6b3f98d044b874f9c711a5130e861e0f81
+    - cell_id: q4-n27-k7
+      direction: lower
+      claimed_value: 8
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:05f7ee9a92c7ddc7acdf5ac769375e8435b45728ad03cc13be6016aede54897b
+    - cell_id: q4-n28-k8
+      direction: lower
+      claimed_value: 8
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:5a52e859c83e7924d1cd442aa17d1dbc3e9c57fcfcc91d43f9cca27ab3ce979d
+    - cell_id: q4-n29-k9
+      direction: lower
+      claimed_value: 8
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:7ea2fdc7e8c97d48486ff1cfd64ecf83650a04c3e94e3ebc77e192571e922454
+    - cell_id: q4-n30-k10
+      direction: lower
+      claimed_value: 8
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:cc595b2b45ff9fb47ffdf7a99898d1b0ace9b2023942bb99d29cfa6191ae181f
+    - cell_id: q4-n30-k20
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:fa7efbdf08a1aed6d5d1d0bb71f64d810f9e0e044f7044682c87f3c285a5f19e
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-13T21:30:00Z'
 disputes: []

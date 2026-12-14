@@ -442,7 +442,16 @@ def compute_left_to_certify(
             status = "open_gap"
         else:
             status = "open_upper_unknown" if lower.value > 1 else "open_nothing_known"
-        citations = _unique_citations([c for b in (lower, upper) if b is not None for c in b.citations])
+        # A stronger trust level wins a tie without erasing the publication
+        # that attains the same value. Only cite propagation when it won.
+        citations = _unique_citations([
+            c for side, best in (("d_lower", lower), ("d_upper", upper)) if best is not None
+            for b in sides[side] if b is best or (
+                b.kind == "literature" and b.value == best.value and best.kind == "certified"
+                and not b.basis.startswith("propagation ")
+            )
+            for c in b.citations
+        ])
         has_direct_lit_citation = any(
             b.citations
             for sd in ("d_lower", "d_upper")

@@ -62,28 +62,23 @@ claimed:
         over GF(9). Table 1 lists the Hermitian dual distances.
 certified:
   d_lower:
-    value: 5
+    value: 8
     trust_level: L2
-    verification_id: prop:dsum-q3-n15-k4-and-q3-n15-k4-to-q3-n30-k8
+    verification_id: sha256:76abf7365920d89559c9f7ac3ab932e7abbd2065d8a43ec262f9ca99c5536e82
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q3-n15-k4 and q3-n15-k4
-        (stabilizers on disjoint coordinate blocks) yields degenerate fq_linear_stabilizer [[30, 8, >=5]]_3;
-        checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Explicit tableau in evidence/literature-matrices/rows.txt. Full syndrome rank on each set
+        of 7 sites proves d ≥ 8 for [[30, 8]]_3.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: direct_sum
-        direction: lower
-        parent_cell_id: q3-n15-k4
-        second_parent_cell_id: q3-n15-k4
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:76abf7365920d89559c9f7ac3ab932e7abbd2065d8a43ec262f9ca99c5536e82
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-11T21:53:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'
   d_upper:
     value: 11
     trust_level: L2
@@ -199,4 +194,29 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-11T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-14T03:00:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:dsum-q3-n15-k4-and-q3-n15-k4-to-q3-n30-k8
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q3-n15-k4 and q3-n15-k4
+        (stabilizers on disjoint coordinate blocks) yields degenerate fq_linear_stabilizer [[30, 8, >=5]]_3;
+        checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: direct_sum
+        direction: lower
+        parent_cell_id: q3-n15-k4
+        second_parent_cell_id: q3-n15-k4
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-11T21:53:00Z'
 disputes: []

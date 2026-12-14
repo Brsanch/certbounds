@@ -33,7 +33,30 @@ statement:
       over GF(9) and reports Hermitian dual distance eight. Only the pure stabilizer lower bound is used.
   summary: v1.5.0 README.md, Explicit Code Specifications and codes/hso_gf9_25_10_dperp8.txt. Reported
     lower bounds for unassisted stabilizers over q = 3 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:da52691d2b736b7830a265e7b240d3c8d222afda4c5861ae2c42cec9833d1ff8
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n25-k5
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:d2961869b9c63caa16e696aca8ff51a6f07eb04e94fcbceb99f6825f4aced1e5
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

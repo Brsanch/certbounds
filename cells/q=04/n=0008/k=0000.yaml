@@ -74,25 +74,23 @@ certified:
         role: system
     verified_at: '2026-12-04T15:30:00Z'
   d_upper:
-    value: 5
-    trust_level: L3
-    verification_id: lean:CertBounds.Cells.q4_n8_k0_d_upper
+    value: 4
+    trust_level: L2
+    verification_id: sha256:787278b66a196aae6a8f6a35eb0f7b22442b07486ee15076b6a5ec5dba913f38
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
-        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[8, 0]]_4
-        gives pure d <= 5.
+      proves: Binary subspace projection and an exact larger-distance Farkas dual exclude [[8, 0, d]]_4
+        with d >= 5.
     certificate:
-      certificate_kind: closed_form_bound
-      bound_formula: quantum_singleton
-      lean_decl: CertBounds.Cells.q4_n8_k0_d_upper
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:787278b66a196aae6a8f6a35eb0f7b22442b07486ee15076b6a5ec5dba913f38
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
-        role: system
-    verified_at: '2026-12-03T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T02:07:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-04T15:30:00Z'
@@ -115,6 +113,28 @@ history:
     credits:
       verification:
       - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-14T02:07:00Z'
+  bound:
+    value: 5
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n8_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[8, 0]]_4
+        gives pure d <= 5.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n8_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
 disputes: []

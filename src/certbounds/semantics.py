@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import rfc8785
 
 from certbounds import (
-    ququart_arc, ququart_linear,
+    ququart_arc, ququart_linear, ququart_short,
     binary_lp, lean_l3, lp_bounds, projection_lp, refined_lp, residue, sections, shadow_pairs,
     ternary_planes, ternary_shortening, ternary_spread,
 )
@@ -21,7 +21,7 @@ from certbounds.schemas import SchemaBundle, validate_structured_file
 
 _STABILIZER_CASES = {
     builder.PROFILE: builder for builder in (
-        ququart_arc, ququart_linear,
+        ququart_arc, ququart_linear, ququart_short,
         binary_lp, refined_lp, projection_lp, residue, sections, shadow_pairs,
         ternary_planes, ternary_shortening, ternary_spread,
     )
@@ -31,7 +31,7 @@ _STABILIZER_CASES = {
 def stabilizer_case_q(profile: str) -> int:
     """Local dimension of a registered stabilizer exclusion profile."""
     builder = _STABILIZER_CASES[profile]
-    if builder in (ququart_arc, ququart_linear):
+    if builder in (ququart_arc, ququart_linear, ququart_short):
         return 4
     return 3 if builder in (projection_lp, ternary_planes, ternary_shortening, ternary_spread) else 2
 
@@ -1568,12 +1568,15 @@ def validate_cell_semantics(
             )
         if cert_kind == "stabilizer_cut_rank" and (
             direction != "lower" or bound.get("trust_level") != "L2"
-            or bound.get("scope", {}).get("distance_mode") != "pure"
+            or (bound.get("scope", {}).get("distance_mode") != "pure" and not (
+                params.get("q") == 2 and _is_int(params.get("k")) and params["k"] > 0
+                and bound.get("scope", {}).get("distance_mode") == "degenerate"
+            ))
             or bound.get("scope", {}).get("subfamily") is not None
         ):
             diagnostics.append(Diagnostic(
                 display_path, entry_ptr + "/certificate/certificate_kind", "cut_rank_scope",
-                "Cut rank requires a pure L2 cell lower bound without a named subfamily",
+                "Cut rank requires an L2 cell lower bound without a named subfamily. Only binary positive-k checks support degenerate distance.",
             ))
         if cert_kind == "lp_farkas_exact" and direction != "upper":
             diagnostics.append(

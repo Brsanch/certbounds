@@ -144,7 +144,90 @@ statement:
       [1,j] use length 26. The e marker applies Theorem 8 to give pure length-27 codes.
   summary: Theorems 5–8 and corrected author supplement QTBCHTab3.html (2020), kappa three, lengths 26
     and 27. Reported lower bounds for unassisted stabilizers over q = 3 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:c908b29b2fa43ced744b0eb58a10d33713cac70e3db5b32a5f86b0b179c9f70a
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 11 listed distance bounds. This check
+      covers the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n26-k20
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:7522e5c6353d6066374bd8bc3fa8b7be6366938f0e739a4a4e55c48be8e6ccab
+    - cell_id: q3-n26-k17
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:f3da301c99d773b00ba135072894ae6dc711dd61257f2fd1c67dd235619ae891
+    - cell_id: q3-n26-k14
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:b70121c88465b9aea1e6b7fb52966889426cf964a3d2fbe9a71c8205319b9f18
+    - cell_id: q3-n26-k11
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:e97297a0b6250851554117f6ff24800c1fccbd437906bd4b5025319d4dcd9bac
+    - cell_id: q3-n26-k8
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:1e872d819d15b5c591862ae596bc23b7f3e5aa288964ebb57dc1dd2b5806a7b0
+    - cell_id: q3-n27-k22
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n27_k22_d_lower
+    - cell_id: q3-n27-k19
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:671dd4c306a90c7482e5e4aa8111cc0d0533670c2daef940555da03696652635
+    - cell_id: q3-n27-k16
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:2082a6b9a71356a0b2fb2bd37707671cb27a01e7d1243720a55e3da23d35b2f3
+    - cell_id: q3-n27-k13
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:66e7bc854feec664063a40aa1d0e3f4a53c63bd3a3999e840a1a0f8836cfc03b
+    - cell_id: q3-n27-k10
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:ea3c516207e752befe999c4a84b6359b59bcb10676e7884e7025213eab08a61a
+    - cell_id: q3-n27-k7
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:83f28817ae752784eeeb11f7d41a59c7e332faa1a05939959e58e73bfc83163f
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

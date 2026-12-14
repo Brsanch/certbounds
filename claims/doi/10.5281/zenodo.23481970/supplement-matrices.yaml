@@ -51,7 +51,42 @@ statement:
       release is indexed separately.
   summary: v2 codes_summary.csv, first three data rows and codes/code_n_k_d.txt. Reported lower bounds
     for unassisted stabilizers over q = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:adf2ea1d5ed26a7826cc3585ceecd495215b203c0619513763ffa4e5f1b7c2f9
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 3 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n18-k3
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:a8d5ad12eed4fa20a8b4422edc6e3a0d41eeaadc54c5a8d12defde565509be58
+    - cell_id: q2-n20-k7
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:7f400ca5ad5dd0ad27389255849c1005193613029e7f3063846c6cfb2f854141
+    - cell_id: q2-n24-k15
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:584ce345763ad21869ef3487810436b6b2d31ed80c5fa7b0979afc3a43b89872
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

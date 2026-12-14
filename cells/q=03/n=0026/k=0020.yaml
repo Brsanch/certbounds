@@ -104,3 +104,23 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-07T00:00:00Z'
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:7522e5c6353d6066374bd8bc3fa8b7be6366938f0e739a4a4e55c48be8e6ccab
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from doi:10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T. Full
+        syndrome rank on each set of 2 sites proves d ≥ 3 for [[26, 20]]_3.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:7522e5c6353d6066374bd8bc3fa8b7be6366938f0e739a4a4e55c48be8e6ccab
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'

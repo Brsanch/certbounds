@@ -115,3 +115,23 @@ history:
       - name: CertBounds lp_farkas_exact checker
         role: system
     verified_at: '2026-12-06T00:00:00Z'
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:3574ec785b74d52c0af38816ae48abf21f68e5d95ece9c79f932cf963b2d9d5c
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from arxiv:quant-ph/9802061 (version v2). Full syndrome rank on each set of 2 sites
+        proves d ≥ 3 for [[22, 14]]_2.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:3574ec785b74d52c0af38816ae48abf21f68e5d95ece9c79f932cf963b2d9d5c
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'

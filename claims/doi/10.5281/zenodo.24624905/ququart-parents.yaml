@@ -1,0 +1,283 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24624905#ququart-parents
+source:
+  doi: 10.5281/zenodo.24624905
+  title: Sixteen Hundred Fifty-Four Improved Minimum-Distance Bounds and Eighteen Exact-Optimal Closures
+    for Quantum Stabilizer Codes over GF(q) (q in {2, 3, 4, 5, 7, 8})
+  authors:
+  - Katsutoshi Hashimoto
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory
+statement:
+  kind: bound_table
+  linked_cells:
+  - q4-n11-k3
+  - q4-n18-k6
+  - q4-n19-k7
+  - q4-n20-k10
+  - q4-n21-k14
+  - q4-n23-k13
+  - q4-n24-k8
+  - q4-n24-k14
+  - q4-n25-k9
+  - q4-n25-k15
+  - q4-n26-k16
+  - q4-n27-k17
+  - q4-n28-k18
+  - q4-n29-k19
+  cell_bounds:
+  - cell_id: q4-n11-k3
+    q: 4
+    n: 11
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n11_k3_d5.json
+      (n=11, k=3)
+  - cell_id: q4-n18-k6
+    q: 4
+    n: 18
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n18_k6_d6.json
+      (n=18, k=6)
+  - cell_id: q4-n19-k7
+    q: 4
+    n: 19
+    k: 7
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n19_k7_d6.json
+      (n=19, k=7)
+  - cell_id: q4-n20-k10
+    q: 4
+    n: 20
+    k: 10
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n20_k10_d5.json
+      (n=20, k=10)
+  - cell_id: q4-n21-k14
+    q: 4
+    n: 21
+    k: 14
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n21_k14_d4.json
+      (n=21, k=14)
+  - cell_id: q4-n23-k13
+    q: 4
+    n: 23
+    k: 13
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n23_k13_d5.json
+      (n=23, k=13)
+  - cell_id: q4-n24-k8
+    q: 4
+    n: 24
+    k: 8
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n24_k8_d7.json
+      (n=24, k=8)
+  - cell_id: q4-n24-k14
+    q: 4
+    n: 24
+    k: 14
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n24_k14_d5.json
+      (n=24, k=14)
+  - cell_id: q4-n25-k9
+    q: 4
+    n: 25
+    k: 9
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n25_k9_d7.json
+      (n=25, k=9)
+  - cell_id: q4-n25-k15
+    q: 4
+    n: 25
+    k: 15
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n25_k15_d5.json
+      (n=25, k=15)
+  - cell_id: q4-n26-k16
+    q: 4
+    n: 26
+    k: 16
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n26_k16_d5.json
+      (n=26, k=16)
+  - cell_id: q4-n27-k17
+    q: 4
+    n: 27
+    k: 17
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n27_k17_d5.json
+      (n=27, k=17)
+  - cell_id: q4-n28-k18
+    q: 4
+    n: 28
+    k: 18
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n28_k18_d5.json
+      (n=28, k=18)
+  - cell_id: q4-n29-k19
+    q: 4
+    n: 29
+    k: 19
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q4_n29_k19_d5.json
+      (n=29, k=19)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Thirteen Hermitian constructions and one symplectic construction at length 21 give pure ququart
+      codes. Only lower bounds for the listed parameters are included.
+  summary: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory. Reported
+    lower bounds for unassisted stabilizers over q = 4 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:e4aee89e36d77040d80a8c416f5cbaf8d5eaa66b7ce91dcd1d8e5657c27e2788
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 14 listed distance bounds. This check
+      covers the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n11-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q4_n11_k3_hermitian
+    - cell_id: q4-n18-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:560fe4b8d6ffd5327a38944f985a29e0861849f39f92ee4de04b19eeac676f43
+    - cell_id: q4-n19-k7
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:2544b5ab6979ce7824209a147c21790464b1e238e91fb931960b2b9aaffb45a7
+    - cell_id: q4-n20-k10
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:86d913d45226d1a35ce065f654a9153f624d93aacb20266163c6b91bab2d072e
+    - cell_id: q4-n21-k14
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:d2721d7df21b7b0fd5d8173639888960fc6bf3a656f6fd7cad3667719c228a5b
+    - cell_id: q4-n23-k13
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:6b524f877a8530591b6dc0a224a730838fa6a5888c2ff0db39f1019c6e950973
+    - cell_id: q4-n24-k8
+      direction: lower
+      claimed_value: 7
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:118bea4b7f0e84929f975885c38a06b6029644b035c6740887f8597083005cf6
+    - cell_id: q4-n24-k14
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:33f118b801a7e3a55c36b450bd3c3f0b2ddf5893d62fb0b3124bbc9aa3044c2d
+    - cell_id: q4-n25-k9
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:d1baf762d1e30c681967686102f2b590d7684976a45deba97c2f5228555acc36
+    - cell_id: q4-n25-k15
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:423b0f1be0932a0c0b877145a99a09686107b221a5c89dbc6808d576f4c3632a
+    - cell_id: q4-n26-k16
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:668cacb19d0d4c4d06b2f210c386f62427fd7140f2efbb7eaec886830fc26726
+    - cell_id: q4-n27-k17
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:ebe2d8868cf12b935e093ac34be65241897e53888eec795ebd4422d573bae592
+    - cell_id: q4-n28-k18
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:4cff2547ccdcb673b0961aee520ee5592ad82bcf1ecc2c346d6c2e2b01a61a17
+    - cell_id: q4-n29-k19
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:76fdb9cd18ee399eee62fd6200907d7c4ee851d5b37fd6c4c9c9ae8150cf867a
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
+disputes: []

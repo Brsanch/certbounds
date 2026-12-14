@@ -157,10 +157,10 @@ def test_every_scored_paper_renders_the_stored_claim_statuses(dataset: SiteDatas
             assert [line[1:3] for line in LINE.findall(view)] == expected, paper.paper_key
 
 
-def test_zenodo_theorem_2_claims_keep_distinct_labels(dataset: SiteDataset) -> None:
+def test_qutrit_corollary_and_theorem_keep_distinct_labels(dataset: SiteDataset) -> None:
     paper = next(paper for paper in dataset.papers if paper.paper_key == "doi/10.5281/zenodo.24603361")
     labels = {claim["claim_id"].split("#", 1)[1]: render._paper_claim_label(claim) for claim in paper.claims}
-    assert labels["thm-2-ame-classification-q3"] == "Theorem 2 (complete stabilizer AME(n, 3) classification for n >= 2)"
+    assert labels["thm-2-ame-classification-q3"] == "Section 4, Corollary 1 and Table 2"
     assert labels["thm-2-nonexistence-ame-15-3"] == "Theorem 2"
 
 

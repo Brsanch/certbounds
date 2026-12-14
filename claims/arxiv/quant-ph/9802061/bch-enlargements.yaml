@@ -1,0 +1,93 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9802061#bch-enlargements
+source:
+  arxiv: quant-ph/9802061
+  version: v2
+  title: Enlargement of Calderbank Shor Steane quantum codes
+  authors:
+  - Andrew M. Steane
+  year: 1998
+  accessed: '2026-12-13'
+  locator: Theorem 1 and Tables 1–2, pages 11 and 12
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n8-k3
+  - q2-n16-k10
+  - q2-n22-k5
+  cell_bounds:
+  - cell_id: q2-n8-k3
+    q: 2
+    n: 8
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 1 and Tables 1–2, pages 11 and 12, Table 1 (n=8, k=3)
+  - cell_id: q2-n16-k10
+    q: 2
+    n: 16
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 1 and Tables 1–2, pages 11 and 12, Table 1 (n=16, k=10)
+  - cell_id: q2-n22-k5
+    q: 2
+    n: 22
+    k: 5
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 1 and Tables 1–2, pages 11 and 12, Table 2 (n=22, k=5)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: For the extended BCH pairs, Theorem 1 gives pure distance at least the smaller of d and the
+      ceiling of three halves of the enlarged code's distance.
+  summary: Theorem 1 and Tables 1–2, pages 11 and 12. Reported lower bounds for unassisted stabilizers
+    over q = 2 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:0d6b210bba7f1dd8760bb39c85ca274cc8c705d81631b4eb68ad6bb5462fbca2
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 3 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n8-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n8_k3_d_lower
+    - cell_id: q2-n16-k10
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:ea6b269e27150ff7c9c02921a5a1632981bb5e6682227f3d6a1234a2a32578c6
+    - cell_id: q2-n22-k5
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:1adcea4ea332ec273e60dffae8320e130386c5a5690068e39f8e2874a180cfbb
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
+disputes: []

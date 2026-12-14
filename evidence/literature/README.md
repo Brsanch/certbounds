@@ -1,7 +1,7 @@
 # Reading the additive supplement
 
 [additive.yaml](additive.yaml) lists the unassisted stabilizer claims selected
-from 22 additional source identifiers. The unit is a source, cell and
+from 31 additional source identifiers. The unit is a source, cell and
 direction. Several sources can support the same cell. The two releases
 [10.5281/zenodo.23303035](https://doi.org/10.5281/zenodo.23303035) and
 [10.5281/zenodo.23481970](https://doi.org/10.5281/zenodo.23481970) contain
@@ -28,13 +28,20 @@ The registry and scorecard paths encode punctuation using a tilde and
 two hexadecimal digits. The original DOI stays in the record and the
 claim ID. External DOI links use standard URL percent encoding.
 
-The check compares the transcriptions with the generated YAML. It does
-not replay a paper's proof or check a matrix's distance. The paper records
-stay at L0. Separate cell certificates may establish some of the same
-inequalities. Only strict improvements enter the grid's claimed layer.
-For equal best values we keep all attaining sources from this supplement
-and prefer a pure existence claim for propagation. The site derives
-additional bounds without treating them as direct quotations.
+The generator checks the transcription against the generated YAML and
+binds each finite table to the active registry. Every row must have an
+assumption-free proof of sufficient strength, in a compatible family and
+distance mode. The table takes the weakest trust level among those proofs.
+A missing proof leaves an unreviewed table at L0. A changed manual review,
+a dispute or a downgrade of a checked table requires inspection.
+
+The claimed layer of the grid preserves the original L0 values. For tied
+best values we retain all attaining sources from this supplement and
+prefer a pure existence claim for propagation. The separate certified
+layer uses the verified proofs. A matching proof can be a different
+construction. It establishes the parameter inequality alone. See
+[the support-rank checks](../../docs/design/ternary_supports.md) for the
+matrix formats, coverage argument and replay commands.
 
 ## Selection limits
 
@@ -105,7 +112,7 @@ of weight at most four, including any stabilizer of that weight.
 | `[[23,12,5]]` | Separate corroboration of the parameters. We use O3 for the paper claim and make no assertion that the two matrices are equivalent. |
 
 The cross-check establishes no upper bound or historical attribution.
-The index continues to use L0 for each of these paper claims.
+The corresponding table claims use the independent cell proofs.
 
 ### Testing the length-23 parent
 
@@ -152,5 +159,38 @@ The script checks the archive hashes, generator ranks and Hermitian
 self-orthogonality over GF(9). Every set of d−1 columns must be independent
 to exclude nonzero Hermitian dual words of weight below d. This suffices
 for the pure lower bounds. The three lengthening corollaries in the second
-deposit are separate L0 claims with no purity assumption. We use none of
+deposit are separate lower bounds with no purity assumption. We use none of
 the comparisons with earlier tables to claim novelty or optimality.
+
+
+## Source overlap and theorem scope
+
+The two earlier construction credits now have explicit parameter tables.
+[10.5281/zenodo.23295497](https://doi.org/10.5281/zenodo.23295497)
+contributes six binary rows and one ternary row. For
+[10.5281/zenodo.24624905](https://doi.org/10.5281/zenodo.24624905)
+the v1.2.1 archive contains a v1.2.0 impact report. Within the grid it
+lists sixteen parents, six pure subcodes and three extensions. The
+extensions append an ancilla. Their individual purity flags are false
+even though the array is named `transitive_pure_cells`. Count each
+parameter once per identifier. Three preexisting credits are now scored
+as claims. The 32 rows add 29 occurrences to the accounting total.
+
+The supplementary binary checks include
+[arXiv:quant-ph/9605005v3](https://arxiv.org/pdf/quant-ph/9605005v3#page=4),
+Example 5. The X and Z halves are the indicator vectors of the nonzero
+quadratic residues and nonresidues modulo 13 or 29. Use the first n−1
+simultaneous cyclic shifts. For the first length-22 row of
+[arXiv:quant-ph/9802061v2](https://arxiv.org/pdf/quant-ph/9802061v2#page=12)
+the fixed-point-free map in the enlargement is multiplication by a root
+of x⁶ + x + 1 over the binary field.
+
+The two six-ququart state descriptions in
+[arXiv:1506.08857v1](https://arxiv.org/pdf/1506.08857v1#page=8)
+and [arXiv:1701.03359v2](https://arxiv.org/pdf/1701.03359v2#page=11)
+give the same linear support after interchanging sites one and three.
+The superposition over a linear code C is stabilized by translations by C
+and phases from its trace annihilator. Closure under field multiplication
+makes this annihilator the field dual. Independence on every half-set
+excludes short words in both components. These rows therefore have the
+required stabilizer interpretation.

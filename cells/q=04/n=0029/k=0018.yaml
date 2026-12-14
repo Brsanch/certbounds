@@ -144,3 +144,27 @@ history:
         role: agent
     verified_at: '2026-12-13T19:05:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:f613a445709e3110feef5a94cb88c0da54ada4e62e8a28715409529559bb8bbf
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Pure subcode of the Hermitian matrix from doi:10.5281/zenodo.24624905. Full syndrome rank
+        on each set of 4 sites proves d ≥ 5 for [[29, 18]]_4.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:f613a445709e3110feef5a94cb88c0da54ada4e62e8a28715409529559bb8bbf
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+      construction:
+      - name: Katsutoshi Hashimoto
+        doi: 10.5281/zenodo.24624905
+        source_ref: Parent from certificates/QECC_q4_n29_k19_d5.json
+    verified_at: '2026-12-14T03:00:00Z'

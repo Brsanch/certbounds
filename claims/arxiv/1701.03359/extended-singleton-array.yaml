@@ -1,0 +1,65 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1701.03359#extended-singleton-array
+source:
+  arxiv: '1701.03359'
+  version: v2
+  title: Constructing optimal quantum error correcting codes from absolute maximally entangled states
+  authors:
+  - Zahra Raissi
+  - Christian Gogolin
+  - Arnau Riera
+  - Antonio Acín
+  year: 2017
+  accessed: '2026-12-13'
+  locator: Table II and Equations (51)–(55), p. 11
+statement:
+  kind: bound_table
+  linked_cells:
+  - q4-n6-k0
+  cell_bounds:
+  - cell_id: q4-n6-k0
+    q: 4
+    n: 6
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table II and Equations (51)–(55), p. 11 (n=6, k=0)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Equation (55) gives a uniform superposition on the linear GF(4) code with generator formed
+      by adjoining the matrix in Equation (54) to the identity. Every triple of positions determines the
+      three inputs.
+  summary: Table II and Equations (51)–(55), p. 11. Reported lower bounds for unassisted stabilizers over
+    q = 4 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:3408c1c29f3461301eaa203f070621db1b237714bb0c98c19bddf649b602d5d4
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n6-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:720540b34f7baff9eae9887cdd775eca507c4f7505adc8465321e6876fd2ea44
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-07T00:00:00Z'
+disputes: []

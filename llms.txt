@@ -3,14 +3,16 @@
 > Public, CI-verified registry of [[n, k, d]]_q quantum error-correcting code bounds and identifier-indexed per-paper claim verifications. Only L2 (certificate-checked) and L3 (Lean 4 kernel-checked) entries count as official records.
 
 ## Machine-Readable Feeds (Do Not Scrape HTML)
-- Base URL: https://brsanch.github.io/certbounds/ (all paths below are relative to it, e.g. /api/index.json -> https://brsanch.github.io/certbounds/api/index.json)
-- Site index & coverage summary: /api/index.json
-- Certification gaps (smallest q^n first): /api/gaps.json, /api/gaps.csv; full-range left-to-certify queue in gaps.json and /api/left-to-certify.csv (gap size ascending, unknown last)
-- Literature-cited paper claims queue: /api/literature-cited-claims.json
-- Stable tabular CSV exports (UTF-8): /api/cells.csv (every v1 slot: 1,485, with problem_status and stand-behind best bounds), /api/claims.csv (all per-paper claims)
-- Per-dimension grids: /api/grid-q2.json, /api/grid-q3.json, /api/grid-q4.json; full cell records per q: /api/records-q<q>.json
-- Per-paper scorecards: /api/papers/<kind>/<id>.json (e.g., /api/papers/doi/10.5281/zenodo.24603361.json)
-- Crawl discovery: /sitemap.xml, /robots.txt
+All paths are relative to https://brsanch.github.io/certbounds/
+
+- Coverage and index at /api/index.json
+- Certification gaps by increasing q^n in /api/gaps.json and /api/gaps.csv
+- Full queue by increasing gap, unknowns last, in /api/gaps.json and /api/left-to-certify.csv
+- Literature queue at /api/literature-cited-claims.json
+- UTF-8 tables /api/cells.csv (1,485 slots, status and best bounds) and /api/claims.csv (paper claims)
+- Grids /api/grid-q2.json, /api/grid-q3.json, /api/grid-q4.json and full records /api/records-q<q>.json
+- Paper scorecards /api/papers/<kind>/<id>.json
+- Discovery via /sitemap.xml and /robots.txt
 - JSON Schemas (Draft 2020-12, v1.2): /schemas/common.schema.json, /schemas/cell.schema.json, /schemas/claim.schema.json, /schemas/certificate.schema.json, /schemas/paper.schema.json
 
 ## Canonical URL Patterns & Structured Metadata
@@ -23,7 +25,7 @@
 1. Check open PRs before running heavy search: `gh pr list --state open --search "q<q>-n<n>-k<k>"`
 2. Code witness vs. cell bound:
    - A weight-w logical operator outside S (`stabilizer_and_logical_cap`) proves d(C) <= w only for C. Use `upper_bound_verified` or `upper_capped`, never `confirmed` or `certified.d_upper`.
-   - Raise `certified.d_lower` via `stabilizer_and_lrat` (cake_lpr), pure L2 `stabilizer_cut_rank` (docs/design/cut_rank.md), `lean_theorem` or lower `propagation_step`.
+   - Raise `certified.d_lower` via `stabilizer_and_lrat` (cake_lpr), exact L2 `stabilizer_cut_rank` (docs/design/cut_rank.md), `lean_theorem` or lower `propagation_step`. Cut ranks require purity except for binary `fq_linear` tableaux with k>0 and binom(n,d−1)≤1,000,000 where shortened normalizer and stabilizer coincide on every (d−1)-set.
    - Universal `certified.d_upper` proofs must cover `scope.code_family`. Use `class_nonexistence_lrat`, `lp_farkas_exact`, `lean_theorem`, `closed_form_bound` or upper `propagation_step`. Require degenerate coverage for k>0.
    - Additive LP profiles include binary_stabilizer_cases_v1, binary_refined_shadow_v1, binary_sections_v1, binary_residue_v1, binary_shadow_pairs_v1 (q=2), ternary_mds_projection_v1 and ternary_partial_spread_v1 (q=3).
    - C++17 and integer duals verify ternary_coupled_planes_v1 (states n=11,15), ternary_three_site_shortening_v1 (pure/impure 11,2) and ququart_binary_arc_v1 (additive q=4, n-k=2t, t>=4, k>0, n-t>=14). See docs/design/ququart_arc.md.
@@ -41,7 +43,7 @@
    - A subcode step from k = 1 into k = 0 needs `parent_pure_to >= d` (derived value), and the derived k = 0 bound must be pure.
    - Pure k = 0 Singleton bound: `2(d - 1) <= n`.
 5. L3 `lean_theorem` for `d_lower` (constructive witness checked in the Lean kernel):
-   - The named theorem's type must be exactly the statement generated from the cell's parameters and scope, for `q = p^m` with the cell's n, k, d:
+   - For `q = p^m`, match the exact theorem generated from the cell parameters and scope.
      - `distance_mode: degenerate`: `CertBounds.Spec.LowerBound p m n k d`;
      - `distance_mode: pure`: `CertBounds.Pure.PureLowerBound p m n k d` (every nonzero element of N(S), stabilizer elements included, has weight >= d).
      A pure-scoped bound is not accepted on the weaker degenerate statement.
@@ -56,7 +58,7 @@
    - Superseded L3 records in `history` are checked against the statement named by their own declaration. A superseded record naming a replay export (`CertBounds.Replay.*`, `CertBounds.LinearReplay.*`) at a value below the cell's active `d_lower` is checked against the regenerated export at the active value when active `d_lower` is itself an L3 replay export (which implies the recorded one), and at its own recorded value when superseded by an L2 bound without replay regeneration.
 6. Large proofs: LRAT files over 5 MB are stored as xz-compressed GitHub Release assets, referenced by `lrat_asset` (release `url`, compressed `sha256`, `compression`) plus the decompressed `lrat_sha256`. Never commit them to git, and never move existing `proofs-v*` tags.
 7. Citations and badges:
-   - Cite the original paper only (unversioned `arxiv`, `doi`, or `repo_url` + `commit`); never cite an aggregator or table site as the source.
+   - Cite original papers. Exclude aggregator and table credits.
    - Known but uncertified results display as "needs result".
    - The "new record" badge applies only within 183 days of the original discovery date, never to re-certifications.
 8. Batched propagation: Always run `./certify propagate` so all implied lengthened, punctured, subcoded, shortened, or direct-sum child cells are included in the SAME commit and PR.

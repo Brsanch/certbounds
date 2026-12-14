@@ -62,26 +62,23 @@ claimed:
         give quantum k by doubling and subtracting n.
 certified:
   d_lower:
-    value: 7
+    value: 8
     trust_level: L2
-    verification_id: prop:shorten-q3-n23-k1-to-q3-n22-k2
+    verification_id: sha256:59e68868a084143a24d4d18e13af4ad642ec4ddc900b71eb2ff421b5c8c0b54d
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified shortening (lower) propagation from CI-certified premise cell q3-n23-k1 yields degenerate
-        fq_linear_stabilizer [[22, 2, >=7]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Explicit tableau in evidence/literature-matrices/rows.txt. Full syndrome rank on each set
+        of 7 sites proves d ≥ 8 for [[22, 2]]_3.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: shortening
-        direction: lower
-        parent_cell_id: q3-n23-k1
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:59e68868a084143a24d4d18e13af4ad642ec4ddc900b71eb2ff421b5c8c0b54d
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-11T20:55:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'
   d_upper:
     value: 10
     trust_level: L2
@@ -174,4 +171,28 @@ history:
         - name: CertBounds L3 Lean comparator
           role: system
       verified_at: '2026-12-11T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-14T03:00:00Z'
+    bound:
+      value: 7
+      trust_level: L2
+      verification_id: prop:shorten-q3-n23-k1-to-q3-n22-k2
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified shortening (lower) propagation from CI-certified premise cell q3-n23-k1 yields
+          degenerate fq_linear_stabilizer [[22, 2, >=7]]_3; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: shortening
+          direction: lower
+          parent_cell_id: q3-n23-k1
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-11T20:55:00Z'
 disputes: []

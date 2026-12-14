@@ -176,3 +176,23 @@ history:
         role: system
     verified_at: '2026-12-11T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:0e05d1f1acb465e0e60840585eafe5e385d8e9c4e683b0bf0ba89a51d6c92903
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit tableau in evidence/literature-matrices/rows.txt. Full syndrome rank on each set
+        of 4 sites proves d ≥ 5 for [[20, 8]]_3.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:0e05d1f1acb465e0e60840585eafe5e385d8e9c4e683b0bf0ba89a51d6c92903
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'

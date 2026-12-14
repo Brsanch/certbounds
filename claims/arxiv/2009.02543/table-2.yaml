@@ -33,7 +33,30 @@ statement:
     proves: The Hermitian dual of the length-15 extended code over GF(4) has distance three.
   summary: Tables 1 and 2, p. 9 and Theorem 4. Reported lower bounds for unassisted stabilizers over q
     = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:bda13596892c144a7946316666cc9e14e8c151bc03d30d706d7cd3710d79b853
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n15-k7
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:e22068902835ec76e492bededed8bfdc178eb7ae1dbfd96228300f9557c6aaaf
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

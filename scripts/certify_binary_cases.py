@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from certbounds import (
-    binary_lp, projection_lp, ququart_arc, refined_lp, residue, sections, shadow_pairs,
+    binary_lp, projection_lp, ququart_arc, ququart_short, refined_lp, residue, sections, shadow_pairs,
     ternary_planes, ternary_shortening, ternary_spread,
 )
 from certbounds.schemas import default_schemas_dir, load_schema_bundle, validate_record_schema
@@ -73,6 +73,7 @@ def install(targets, stamp: str, *, profile=binary_lp) -> None:
             shadow_pairs: "Self-dual shadow pair packing and exact Farkas inequalities",
             residue: "Uniform four-site projections and exact residue-class Farkas cases",
             refined_lp: "Refined integral shadow and exact Farkas cases",
+            ququart_short: "Binary subspace projection and an exact larger-distance Farkas dual",
             ququart_arc: "Binary subspace arc exclusion and an exact larger-distance Farkas dual",
             ternary_spread: "Ternary partial spread incidence and disjoint-support Farkas cases",
             ternary_shortening: "Three-site shortening and an exact general Farkas dual",

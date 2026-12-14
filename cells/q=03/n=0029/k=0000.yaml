@@ -54,27 +54,23 @@ claimed:
         give no bounds here.
 certified:
   d_lower:
-    value: 6
-    trust_level: L3
-    verification_id: lean:CertBounds.Replay.q3_n29_k0_d_lower
+    value: 11
+    trust_level: L2
+    verification_id: sha256:5a20a460a5b6caf3b9219d37881ca42d1050d6b3770af6fab33fe82a13bc73fe
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: 'Lean 4 kernel-checked additive pure lower bound d >= 6 for [[29, 0]]_3 (CertBounds.Pure.PureLowerBound
-        3 1 29 0 6: there is an additive stabilizer code where every nonzero stabilizer element has weight
-        >= 6), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
-        q3-n14-k0 + q3-n15-k0 -> q3-n29-k0 (2 recorded steps in all), starting from the Lean seed q3-n15-k0;
-        each step applies a kernel-checked rule lemma; standard axioms only.'
+      proves: Stabilizer witness from One-site projection of q3-n30-k0. Full syndrome rank on each set of
+        10 sites proves d ≥ 11 for [[29, 0]]_3.
     certificate:
-      certificate_kind: lean_theorem
-      lean_decl: CertBounds.Replay.q3_n29_k0_d_lower
-      lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:5a20a460a5b6caf3b9219d37881ca42d1050d6b3770af6fab33fe82a13bc73fe
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
-        role: system
-    verified_at: '2026-12-11T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'
   d_upper:
     value: 14
     trust_level: L2
@@ -142,4 +138,28 @@ history:
         - name: CertBounds M3 Checker
           role: system
       verified_at: '2026-12-04T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-14T03:00:00Z'
+    bound:
+      value: 6
+      trust_level: L3
+      verification_id: lean:CertBounds.Replay.q3_n29_k0_d_lower
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: 'Lean 4 kernel-checked additive pure lower bound d >= 6 for [[29, 0]]_3 (CertBounds.Pure.PureLowerBound
+          3 1 29 0 6: there is an additive stabilizer code where every nonzero stabilizer element has weight
+          >= 6), by the additive replay (CertBounds.Replay) of the recorded propagation DAG ending in direct_sum
+          q3-n14-k0 + q3-n15-k0 -> q3-n29-k0 (2 recorded steps in all), starting from the Lean seed q3-n15-k0;
+          each step applies a kernel-checked rule lemma; standard axioms only.'
+      certificate:
+        certificate_kind: lean_theorem
+        lean_decl: CertBounds.Replay.q3_n29_k0_d_lower
+        lean_commit: 5fc942011e16cc621160b3a93903dc19c5519cba
+      credits:
+        verification:
+        - name: CertBounds L3 Lean comparator
+          role: system
+      verified_at: '2026-12-11T00:00:00Z'
 disputes: []

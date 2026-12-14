@@ -1,0 +1,11 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/9512032
+  version: v2
+  title: Good Quantum Error-Correcting Codes Exist
+  authors:
+  - A. R. Calderbank
+  - Peter W. Shor
+  year: 1995
+  accessed: '2026-12-13'

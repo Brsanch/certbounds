@@ -106,7 +106,72 @@ statement:
       authors’ quantum column is included.
   summary: Lemma 1, Tables 3 and 6, QECCs column on p. 12. Reported lower bounds for unassisted stabilizers
     over q = 4 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:8f0f5a5a663dee7d10b1f600e2451415ee630aece3857f709225bfb3718b27b8
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 8 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n10-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:6559aa1073df2bc1cd80165871bd7d5988ed1a66a438349456f6c1b330a64eea
+    - cell_id: q4-n14-k2
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:db48a6db1771c23039e3876361333c2ba78a010f1cf57ff93c10e1ac7dc90958
+    - cell_id: q4-n18-k4
+      direction: lower
+      claimed_value: 6
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:9c064c6d99c4c7c7744e6af83522adcdfa5fb507dd3ce85bc68fabcf2abe73bd
+    - cell_id: q4-n22-k10
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:d6e0672c1f891fab571d33d1413cad04cf3af16365a8b848c9098197ca4ce61b
+    - cell_id: q4-n26-k6
+      direction: lower
+      claimed_value: 8
+      certified_value: 9
+      trust_level: L2
+      cell_verification_id: sha256:a44edd273d53a4386f52bda745901e2e279ba25bf656175f205c31ea16f40697
+    - cell_id: q4-n26-k8
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:b042ba1adde6193fa87bc35204e087a57a4da2fa6d40f6bf8a294ee6a049b68f
+    - cell_id: q4-n30-k16
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:e59034433e10356b3d94247b11dc309d1e96dcb516d52a21a47cd5353766ae89
+    - cell_id: q4-n30-k18
+      direction: lower
+      claimed_value: 5
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:a9389d392dcd4e3d7381283832683cb27a6cccbd2a0e4ddc833c1ffcfcd1e276
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

@@ -1,0 +1,96 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24624905#ququart-extensions
+source:
+  doi: 10.5281/zenodo.24624905
+  title: Sixteen Hundred Fifty-Four Improved Minimum-Distance Bounds and Eighteen Exact-Optimal Closures
+    for Quantum Stabilizer Codes over GF(q) (q in {2, 3, 4, 5, 7, 8})
+  authors:
+  - Katsutoshi Hashimoto
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1.2.1 archive, v1.2.0 impact report transitive_pure_cells, terminal Extend rows with pure=false
+statement:
+  kind: bound_table
+  linked_cells:
+  - q4-n12-k3
+  - q4-n20-k7
+  - q4-n26-k9
+  cell_bounds:
+  - cell_id: q4-n12-k3
+    q: 4
+    n: 12
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1.2.1 archive, v1.2.0 impact report transitive_pure_cells, terminal Extend rows with pure=false,
+      parent n=11 (n=12, k=3)
+  - cell_id: q4-n20-k7
+    q: 4
+    n: 20
+    k: 7
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1.2.1 archive, v1.2.0 impact report transitive_pure_cells, terminal Extend rows with pure=false,
+      parent n=19 (n=20, k=7)
+  - cell_id: q4-n26-k9
+    q: 4
+    n: 26
+    k: 9
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1.2.1 archive, v1.2.0 impact report transitive_pure_cells, terminal Extend rows with pure=false,
+      parent n=25 (n=26, k=9)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Appending a fixed ququart retains the logical lower bound and introduces a weight-one stabilizer.
+      No purity assertion is made for these children.
+  summary: v1.2.1 archive, v1.2.0 impact report transitive_pure_cells, terminal Extend rows with pure=false.
+    Reported lower bounds for unassisted stabilizers over q = 4 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:e4cb5e744fb0de91af04f0b119307a14e45c8c96a92d96ce80b719bab4f0a59b
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 3 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n12-k3
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.LinearReplay.q4_n12_k3_f4_linear
+    - cell_id: q4-n20-k7
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q4-n19-k7-to-q4-n20-k7
+    - cell_id: q4-n26-k9
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:fe4e2c426929e407cd3834bd97471a255b3862ca60d334cae998bd082d32f8fb
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
+disputes: []

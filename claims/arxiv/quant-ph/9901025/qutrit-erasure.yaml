@@ -1,0 +1,64 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9901025#qutrit-erasure
+source:
+  arxiv: quant-ph/9901025
+  version: v1
+  title: How to share a quantum secret
+  authors:
+  - Richard Cleve
+  - Daniel Gottesman
+  - Hoi-Kwong Lo
+  year: 1999
+  accessed: '2026-12-13'
+  locator: Equation (1), p. 1, and the one-erasure argument on p. 2
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n3-k1
+  cell_bounds:
+  - cell_id: q3-n3-k1
+    q: 3
+    n: 3
+    k: 1
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Equation (1), p. 1, and the one-erasure argument on p. 2 (n=3, k=1)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The three encoded basis states are uniform translates of the ternary repetition line with
+      coordinate sum zero. The constant X and Z checks stabilize the code. Correcting any one erasure
+      gives distance at least two.
+  summary: Equation (1), p. 1, and the one-erasure argument on p. 2. Reported lower bounds for unassisted
+    stabilizers over q = 3 (d >= the listed value).
+status: certified
+highest_trust_level: L3
+verifications:
+- verification_id: cells:a94d682d3205ea6be0d4cac4432e3ca2ee94281e666d5345546347a55fb73842
+  outcome: confirmed
+  trust_level: L3
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n3-k1
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q3_n3_k1_d_lower
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-11T00:00:00Z'
+disputes: []

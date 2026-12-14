@@ -11,8 +11,16 @@ claimed:
     value: 6
     trust_level: L0
     source_type: paper_claim
-    source_claim_id: doi:10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T#twisted-binary
+    source_claim_id: arxiv:quant-ph/9802061#bch-enlargements
     sources:
+    - arxiv: quant-ph/9802061
+      version: v2
+      title: Enlargement of Calderbank Shor Steane quantum codes
+      authors:
+      - Andrew M. Steane
+      year: 1998
+      accessed: '2026-12-13'
+      credit_note: Theorem 1 and Tables 1–2, pages 11 and 12, Table 2 (n=22, k=5)
     - doi: 10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T
       title: Quantum twisted codes
       authors:
@@ -25,8 +33,8 @@ claimed:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: The defining interval [1,4] and kappa three give a pure length-21 code. Theorem 8 lengthens
-        it by one coordinate.
+      proves: For the extended BCH pairs, Theorem 1 gives pure distance at least the smaller of d and
+        the ceiling of three halves of the enlarged code's distance.
   d_upper:
     value: 7
     trust_level: L0
@@ -50,27 +58,23 @@ claimed:
         not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L2
-    verification_id: prop:lengthen-q2-n21-k5-to-q2-n22-k5
+    verification_id: sha256:1adcea4ea332ec273e60dffae8320e130386c5a5690068e39f8e2874a180cfbb
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q2-n21-k5 yields
-        degenerate fq_linear_stabilizer [[22, 5, >=5]]_2; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Stabilizer witness from doi:10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T. Full
+        syndrome rank on each set of 5 sites proves d ≥ 6 for [[22, 5]]_2.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q2-n21-k5
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:1adcea4ea332ec273e60dffae8320e130386c5a5690068e39f8e2874a180cfbb
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-07T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'
   d_upper:
     value: 7
     trust_level: L2
@@ -163,4 +167,28 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-14T03:00:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:lengthen-q2-n21-k5-to-q2-n22-k5
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q2-n21-k5 yields
+        degenerate fq_linear_stabilizer [[22, 5, >=5]]_2; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q2-n21-k5
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'
 disputes: []

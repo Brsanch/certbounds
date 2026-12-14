@@ -63,26 +63,23 @@ claimed:
         separately.
 certified:
   d_lower:
-    value: 5
+    value: 9
     trust_level: L2
-    verification_id: prop:subcode-q3-n28-k7-to-q3-n28-k6
+    verification_id: sha256:bd0cf290dabfb8fe7c32b770f4bc474642bcee9955a5762c45b72c6361502a49
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified subcode (lower) propagation from CI-certified premise cell q3-n28-k7 yields degenerate
-        fq_linear_stabilizer [[28, 6, >=5]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Explicit tableau in evidence/literature-matrices/rows.txt. Full syndrome rank on each set
+        of 8 sites proves d ≥ 9 for [[28, 6]]_3.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: subcode
-        direction: lower
-        parent_cell_id: q3-n28-k7
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:bd0cf290dabfb8fe7c32b770f4bc474642bcee9955a5762c45b72c6361502a49
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-11T21:53:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'
   d_upper:
     value: 10
     trust_level: L2
@@ -175,4 +172,27 @@ history:
         - name: CertBounds L3 Lean comparator
           role: system
       verified_at: '2026-12-11T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-14T03:00:00Z'
+    bound:
+      value: 5
+      trust_level: L2
+      verification_id: prop:subcode-q3-n28-k7-to-q3-n28-k6
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified subcode (lower) propagation from CI-certified premise cell q3-n28-k7 yields degenerate
+          fq_linear_stabilizer [[28, 6, >=5]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: subcode
+          direction: lower
+          parent_cell_id: q3-n28-k7
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-11T21:53:00Z'
 disputes: []

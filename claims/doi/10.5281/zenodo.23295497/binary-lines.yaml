@@ -1,0 +1,140 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.23295497#binary-lines
+source:
+  doi: 10.5281/zenodo.23295497
+  title: New optimal pure stabilizer codes of minimum distance 4 (15 qubit codes, 1 qutrit code)
+  authors:
+  - Mohamed Farhan S.
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1.0 README.md Summary, qubit row of rank nine
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n19-k10
+  - q2-n20-k11
+  - q2-n21-k12
+  - q2-n22-k13
+  - q2-n24-k15
+  - q2-n28-k19
+  cell_bounds:
+  - cell_id: q2-n19-k10
+    q: 2
+    n: 19
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.0 README.md Summary, qubit row of rank nine, codes/q19_10_4.txt (n=19, k=10)
+  - cell_id: q2-n20-k11
+    q: 2
+    n: 20
+    k: 11
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.0 README.md Summary, qubit row of rank nine, codes/q20_11_4.txt (n=20, k=11)
+  - cell_id: q2-n21-k12
+    q: 2
+    n: 21
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.0 README.md Summary, qubit row of rank nine, codes/q21_12_4.txt (n=21, k=12)
+  - cell_id: q2-n22-k13
+    q: 2
+    n: 22
+    k: 13
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.0 README.md Summary, qubit row of rank nine, codes/q22_13_4.txt (n=22, k=13)
+  - cell_id: q2-n24-k15
+    q: 2
+    n: 24
+    k: 15
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.0 README.md Summary, qubit row of rank nine, codes/q24_15_4.txt (n=24, k=15)
+  - cell_id: q2-n28-k19
+    q: 2
+    n: 28
+    k: 19
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.0 README.md Summary, qubit row of rank nine, codes/q28_19_4.txt (n=28, k=19)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Six binary matrices of rank nine have pure distance at least four. The other binary lengths
+      exceed 30.
+  summary: v1.0 README.md Summary, qubit row of rank nine. Reported lower bounds for unassisted stabilizers
+    over q = 2 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:3777e08f58bc6d3f52f278dcb20833399775f6b36068548f20d0ebddf3d13693
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 6 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n19-k10
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:211f289eef6cc663b56f8982785f065b040f8704f5b0bde76287e8548ee5a511
+    - cell_id: q2-n20-k11
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:52b77507ed28729475231a4df243fbc7ddaffd344c6ddbb8f95fee36a9cbe771
+    - cell_id: q2-n21-k12
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:17752c6f79d36cf8e08c4458b8f4432bc97d6e6e4feff1f7bb3d6f5b7b671348
+    - cell_id: q2-n22-k13
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:7ed6b573afa1b97448d84143995e66710cdb7538d178760e73c1dc93069136ca
+    - cell_id: q2-n24-k15
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:584ce345763ad21869ef3487810436b6b2d31ed80c5fa7b0979afc3a43b89872
+    - cell_id: q2-n28-k19
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:0dd48b63925cba9c6473e0471f10fd0d602f28b1a0f07bf796bd8bbb55128c69
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
+disputes: []

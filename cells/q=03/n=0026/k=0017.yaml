@@ -98,3 +98,23 @@ history:
           role: system
       verified_at: '2026-12-11T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:f3da301c99d773b00ba135072894ae6dc711dd61257f2fd1c67dd235619ae891
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from doi:10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T. Full
+        syndrome rank on each set of 3 sites proves d ≥ 4 for [[26, 17]]_3.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:f3da301c99d773b00ba135072894ae6dc711dd61257f2fd1c67dd235619ae891
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'

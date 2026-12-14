@@ -42,7 +42,36 @@ statement:
       The lengthening adds an ancilla.
   summary: v1 README.md parameter table, derived entries and codes/code_n_k_d.txt. Reported lower bounds
     for unassisted stabilizers over q = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:d935c3d3f39960667ed3b79e70a3dcf118ac34f2572aaee27d6b6a2d9e046e95
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 2 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n24-k7
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:8a84f2f7dfb280ba1ca47d700aa75fc0a6625ce4d3f070fcb2f442aabc54805a
+    - cell_id: q2-n25-k8
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:7790cbca172f7c5daab01817927fa9dbc308f53aeb63263f048212cdfa645d9c
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

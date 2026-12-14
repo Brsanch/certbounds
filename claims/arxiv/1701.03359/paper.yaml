@@ -1,0 +1,13 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '1701.03359'
+  version: v2
+  title: Constructing optimal quantum error correcting codes from absolute maximally entangled states
+  authors:
+  - Zahra Raissi
+  - Christian Gogolin
+  - Arnau Riera
+  - Antonio Acín
+  year: 2017
+  accessed: '2026-12-13'

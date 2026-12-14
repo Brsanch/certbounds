@@ -34,7 +34,30 @@ statement:
     proves: Puncturing the reported binary length-31 code gives the stated length-30 consequence.
   summary: Example 5, p. 3 and p. 4 and Proposition 1. Reported lower bounds for unassisted stabilizers
     over q = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:7a262b59f9f519969a4af5b0fe67577e743beb1bdb19cfc3761a161d986cc93b
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n30-k9
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:4b2a2a04459fe420b5c6299e8b128c4085ce1b57bf18134fb27f1b091863cf05
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

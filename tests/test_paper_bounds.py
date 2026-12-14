@@ -90,6 +90,13 @@ def test_classifications_are_scored_by_the_required_side():
             cells[b["cell_id"]] = summarize_cell(q, n, k, cell(q, n, k))
         assert compute_claim_bound_progress(claim, cells)["certified"] == positive + negative
         if q == 4:
+            # The claim covers existence in *both* families. The F4-only primary
+            # proof at length nine cannot replace the additional Hermitian one.
+            assert all(b["code_family"] == ("fq2_hermitian" if b["direction"] == "lower" else F4)
+                       for b in bounds)
+            cells["q4-n9-k1"].record.pop("subfamily_bounds")
+            assert compute_claim_bound_progress(claim, cells)["literature-cited"] == 1
+            cells["q4-n9-k1"] = summarize_cell(4, 9, 1, cell(4, 9, 1))
             # The additive cell is exact at 5 but cannot prove the F4-only upper 4.
             cells["q4-n12-k4"].record.pop("subfamily_bounds")
             assert compute_claim_bound_progress(claim, cells)["literature-cited"] == 1

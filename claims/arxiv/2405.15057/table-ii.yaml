@@ -46,7 +46,36 @@ statement:
       on p. 14 applies.
   summary: Sections VI.B–C, Table II, p. 15. Reported lower bounds for unassisted stabilizers over q =
     4 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:7efafe92010dc33ec1d40513fabff825878d3237378f67ba0f8a3d6815c5f7cd
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 2 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n11-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:4e6f645072cbaab43b73fc9ffec7ec7ee4e8d8b6d38ff3b252dedaf9e6d899b6
+    - cell_id: q4-n22-k5
+      direction: lower
+      claimed_value: 7
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:21ade07287f81cda3259a83b7c80e0aad4ed11b5019bdbba222ed303565b776c
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-13T21:46:00Z'
 disputes: []

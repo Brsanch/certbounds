@@ -188,3 +188,23 @@ history:
         role: system
     verified_at: '2026-12-07T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 11
+    trust_level: L2
+    verification_id: sha256:671410c54c8953f1436e52cb4f8d158efd4c0ad0633728f4726f9d9498339066
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from arxiv:quant-ph/9605005 (version v3). Full syndrome rank on each set of 10 sites
+        proves d ≥ 11 for [[29, 1]]_2.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:671410c54c8953f1436e52cb4f8d158efd4c0ad0633728f4726f9d9498339066
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'

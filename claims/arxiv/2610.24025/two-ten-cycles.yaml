@@ -33,7 +33,30 @@ statement:
       weight twelve. The authors report distance four for this code. The comparison upper bound is excluded.
   summary: Section 4, first code and Appendix A.3, nine generators. Reported lower bounds for unassisted
     stabilizers over q = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:ba9e8c092ad9760b94d5f7d731e723568c1ccdcafbe143922816295123008e72
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n20-k11
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:52b77507ed28729475231a4df243fbc7ddaffd344c6ddbb8f95fee36a9cbe771
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

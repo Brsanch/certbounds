@@ -1,0 +1,79 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.24624905#ternary-parents
+source:
+  doi: 10.5281/zenodo.24624905
+  title: Sixteen Hundred Fifty-Four Improved Minimum-Distance Bounds and Eighteen Exact-Optimal Closures
+    for Quantum Stabilizer Codes over GF(q) (q in {2, 3, 4, 5, 7, 8})
+  authors:
+  - Katsutoshi Hashimoto
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n13-k1
+  - q3-n20-k10
+  cell_bounds:
+  - cell_id: q3-n13-k1
+    q: 3
+    n: 13
+    k: 1
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q3_n13_k1_d6.json
+      (n=13, k=1)
+  - cell_id: q3-n20-k10
+    q: 3
+    n: 20
+    k: 10
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory, QECC_q3_n20_k10_d5.json
+      (n=20, k=10)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The two in-grid ternary parents have explicit pure stabilizer matrices. Each lower bound counts
+      once for this release.
+  summary: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory. Reported
+    lower bounds for unassisted stabilizers over q = 3 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:fe288b7bf593e684d43acb54172cd204002f2b8c0e197a874601f6818a7bb273
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 2 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n13-k1
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:258cf5f5f0d6d4270341e4127bf91c9a82cf5f131064e8dfb3b7a1feadf2d1d0
+    - cell_id: q3-n20-k10
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:fe055a306b034b9950baa48f60a40a77322e1a64b498faa5efdabdf49fa4d86f
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-11T23:35:00Z'
+disputes: []

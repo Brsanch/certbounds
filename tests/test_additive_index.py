@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_additive_evidence_replays_offline():
     subprocess.run([sys.executable, "scripts/index_additive.py", "--check"], cwd=ROOT, check=True)
     doc = yaml.safe_load((ROOT / "evidence/literature/additive.yaml").read_text())
-    assert len(doc["papers"]) == 22
+    assert len(doc["papers"]) == 31
     rows = []
     for paper in doc["papers"]:
         source = paper["source"]
@@ -28,14 +28,21 @@ def test_additive_evidence_replays_offline():
         assert {p.stem for p in folder.glob("*.yaml")} == {"paper", *(g["slug"] for g in paper["groups"])}
         for group in paper["groups"]:
             claim = yaml.safe_load((folder / (group["slug"] + ".yaml")).read_text())
-            assert (claim["status"], claim["highest_trust_level"]) == ("literature-cited", "L0")
-            assert claim["verifications"] == []
+            assert claim["status"] == "certified"
+            verification, = claim["verifications"]
+            cert = verification["certificate"]
+            assert cert["certificate_kind"] == "cell_registry_discharge"
+            manifest = cert["discharged_cells"]
+            assert claim["highest_trust_level"] == min(r["trust_level"] for r in manifest)
+            assert [(r["cell_id"], r["direction"], r["claimed_value"]) for r in manifest] == [
+                (r["cell_id"], r["direction"], r["value"]) for r in claim["statement"]["cell_bounds"]
+            ]
             for bound in claim["statement"]["cell_bounds"]:
                 assert bound["code_family"] == "additive_stabilizer"
                 assert bound["locator"]
                 rows.append((bound["cell_id"], bound["direction"]))
-    assert (len(rows), len(set(rows))) == (195, 171)
-    assert Counter(side for _, side in rows) == {"lower": 191, "upper": 4}
+    assert (len(rows), len(set(rows))) == (245, 204)
+    assert Counter(side for _, side in rows) == {"lower": 241, "upper": 4}
 
 
 def test_only_explicit_zero_ebit_inputs():
@@ -48,40 +55,39 @@ def test_only_explicit_zero_ebit_inputs():
     }
 
 
-@pytest.mark.parametrize("cid,side,value,certified,mode", [
-    ("q4-n7-k1", "d_upper", 3, 4, "degenerate"),
-    ("q4-n8-k0", "d_upper", 4, 5, "pure"),
-    ("q2-n28-k12", "d_lower", 6, 5, "pure"),
-    ("q3-n28-k6", "d_lower", 9, 5, "pure"),
-    ("q3-n23-k11", "d_lower", 5, 4, "pure"),
-    ("q2-n20-k4", "d_lower", 6, 5, "degenerate"),
-    ("q2-n21-k5", "d_lower", 6, 5, "degenerate"),
-    ("q3-n25-k0", "d_lower", 10, 6, "pure"),
-    ("q3-n25-k5", "d_lower", 8, 5, "pure"),
-    ("q3-n28-k8", "d_lower", 8, 5, "pure"),
-    ("q3-n29-k8", "d_lower", 8, 5, "degenerate"),
+@pytest.mark.parametrize("cid,side,value,mode", [
+    ("q4-n7-k1", "d_upper", 3, "degenerate"),
+    ("q4-n8-k0", "d_upper", 4, "pure"),
+    ("q2-n28-k12", "d_lower", 6, "pure"),
+    ("q3-n28-k6", "d_lower", 9, "pure"),
+    ("q3-n23-k11", "d_lower", 5, "pure"),
+    ("q2-n20-k4", "d_lower", 6, "degenerate"),
+    ("q2-n21-k5", "d_lower", 6, "degenerate"),
+    ("q3-n25-k0", "d_lower", 10, "pure"),
+    ("q3-n25-k5", "d_lower", 8, "pure"),
+    ("q3-n28-k8", "d_lower", 8, "pure"),
+    ("q3-n29-k8", "d_lower", 8, "degenerate"),
 ])
-def test_direct_literature_is_not_a_certificate(site_dataset, cid, side, value, certified, mode):
+def test_direct_literature_is_not_a_certificate(site_dataset, cid, side, value, mode):
     rec = site_dataset.cells_by_id[cid].record
     lit = rec["claimed"][side]
     assert (lit["value"], lit["trust_level"], lit["scope"]["distance_mode"]) == (value, "L0", mode)
-    assert rec["certified"][side]["value"] == certified
+    proof = rec["certified"][side]
+    assert proof["trust_level"] in {"L2", "L3"}
+    assert (proof["value"] >= value if side == "d_lower" else proof["value"] <= value)
     if cid == "q3-n23-k11":
         assert {s["arxiv"] for s in lit["sources"]} == {"1906.04964", "2009.02543"}
-    assert getattr(site_dataset.left_to_certify[cid], side).kind == "literature"
+    assert getattr(site_dataset.left_to_certify[cid], side).kind == "certified"
 
 
 def test_literature_propagation_counts_and_intervals(site_dataset):
     propagated = site_dataset.left_to_certify["q2-n27-k8"].d_lower
     assert (propagated.kind, propagated.value, propagated.basis) == (
-        "literature", 6, "propagation lengthening from q2-n26-k8",
+        "certified", 6, "L2 propagation_step",
     )
     slots = site_dataset.left_to_certify.values()
     assert all(s.d_lower.value <= s.d_upper.value for s in slots)
-    assert Counter(s.q for s in slots if s.d_lower.kind == "literature") == {2: 76, 3: 149}
-    assert {s.cell_id for s in slots if s.q == 4 and s.d_upper.kind == "literature"} == {
-        "q4-n7-k1", "q4-n8-k0",
-    }
+    assert all("literature" not in (s.d_lower.kind, s.d_upper.kind) for s in slots)
 
 
 def test_corrected_twisted_codes_and_new_ternary_bounds(site_dataset):
@@ -103,8 +109,8 @@ def test_corrected_twisted_codes_and_new_ternary_bounds(site_dataset):
         record = site_dataset.cells_by_id[cid].record
         lower = record["claimed"]["d_lower"]
         assert (lower["value"], lower["trust_level"]) == (value, "L0")
-        assert record["certified"]["d_lower"]["value"] < value
-        assert site_dataset.left_to_certify[cid].d_lower.basis == "original paper"
+        assert record["certified"]["d_lower"]["value"] >= value
+        assert site_dataset.left_to_certify[cid].d_lower.kind == "certified"
     # The matrix exists, but the original paper's table is still unavailable.
     missing = site_dataset.cells_by_id["q3-n22-k11"].record
     assert "d_lower" not in missing.get("claimed", {})
@@ -116,7 +122,7 @@ def test_independent_binary_source_preserves_the_deposit(site_dataset):
     assert bound["source_claim_id"] == "arxiv:2610.24025#two-ten-cycles"
     assert bound["scope"]["distance_mode"] == "pure"
     assert {s.get("doi") or s.get("arxiv") for s in bound["sources"]} == {
-        "2610.24025", "10.5281/zenodo.23303035",
+        "2610.24025", "10.5281/zenodo.23295497", "10.5281/zenodo.23303035",
     }
 
 
@@ -129,11 +135,11 @@ def test_graph_states_use_attained_distances_only(site_dataset):
     assert all((r["q"], r["k"], r["distance_mode"], r["direction"]) ==
                (3, 0, "pure", "lower") for r in bounds)
     slots = site_dataset.left_to_certify
-    assert slots["q3-n30-k0"].d_lower.value == 10
+    assert slots["q3-n30-k0"].d_lower.value == 12
     assert slots["q3-n24-k1"].d_lower.value == 9
-    assert slots["q3-n24-k1"].d_lower.basis == "propagation shortening from q3-n25-k0"
+    assert slots["q3-n24-k1"].d_lower.basis == "L2 stabilizer_cut_rank"
     for cid in ("q2-n20-k4", "q2-n21-k5"):
-        assert slots[cid].problem_status == "closed_literature_needs_result"
+        assert slots[cid].problem_status == "exact_certified"
 
 
 def test_o3_has_no_weight_22_puncture_word():

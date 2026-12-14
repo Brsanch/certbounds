@@ -1,0 +1,12 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: quant-ph/9901025
+  version: v1
+  title: How to share a quantum secret
+  authors:
+  - Richard Cleve
+  - Daniel Gottesman
+  - Hoi-Kwong Lo
+  year: 1999
+  accessed: '2026-12-13'

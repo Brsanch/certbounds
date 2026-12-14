@@ -33,7 +33,30 @@ statement:
     proves: The example combines length-nine Reed–Muller codes with Corollary 2 and Theorem 14.
   summary: p. 14, example following Theorem 14. Reported lower bounds for unassisted stabilizers over
     q = 3 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L3
+verifications:
+- verification_id: cells:648c6f462917acae3f0196858b24684cd5649afc6b46a6fb49092c1f146244a8
+  outcome: confirmed
+  trust_level: L3
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n18-k13
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n18_k13_d_lower
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-11T00:00:00Z'
 disputes: []

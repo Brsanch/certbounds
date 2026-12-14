@@ -44,7 +44,36 @@ statement:
       configuration for additive stabilizers and use projection to exclude the length-eight state.
   summary: Section 5.2, p. 23 and p. 24, Theorems 9 and 48 and Lemma 49. Reported upper bounds for unassisted
     stabilizers over q = 4 (d <= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:a5ea6ad41560bb84f581265253e3ee6459f6e08665e5bc5b9a21ff3c10b0feb8
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 2 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n7-k1
+      direction: upper
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:be0eaa8f59b71b4679c446c46a5b904de48ebe9563ac327d286854aac3c316ef
+    - cell_id: q4-n8-k0
+      direction: upper
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:787278b66a196aae6a8f6a35eb0f7b22442b07486ee15076b6a5ec5dba913f38
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T02:07:00Z'
 disputes: []

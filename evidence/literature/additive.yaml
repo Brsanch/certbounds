@@ -535,3 +535,229 @@ papers:
     - [22, 5, 7, parent q3_21_5_d7]
     - [23, 6, 7, parent q3_22_6_d7]
     - [29, 8, 8, parent q3_28_8_d8]
+- source:
+    arxiv: quant-ph/9512032
+    version: v2
+    title: Good Quantum Error-Correcting Codes Exist
+    authors: [A. R. Calderbank, Peter W. Shor]
+    year: 1995
+  pdf_sha256: 9b7572a561522b9937ce281e64da960af3d83a35f1053318744dcfc4ef4fa7f4
+  groups:
+  - slug: hamming-pair
+    locator: Equations (1), (3) and (4), pp. 5 and 7, and Theorem 1
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The binary Hamming code contains its dual. Both CSS normalizer components belong to the distance-three Hamming code.
+    rows: [[7, 1, 3]]
+- source:
+    arxiv: quant-ph/9605005
+    version: v3
+    title: Quantum Error Correction and Orthogonal Geometry
+    authors: [A. R. Calderbank, E. M. Rains, P. W. Shor, N. J. A. Sloane]
+    year: 1996
+  pdf_sha256: d52bb1370a5ad6069025e7090c850424c091542fb0e9dfbf9d294669784ca013
+  groups:
+  - slug: orthogonal-subspaces
+    locator: Examples 1, 3 and 4, pages 3 and 4
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The three displayed binary symplectic check matrices have independent columns on every two-site support.
+    rows:
+    - [5, 1, 3, Equation (13)]
+    - [8, 3, 3, Equation (14)]
+    - [10, 4, 3, Equation (15)]
+  - slug: quadratic-residue
+    locator: Example 5, p. 4
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: Cyclic shifts of the paired binary indicator vectors for nonzero quadratic residues and nonresidues generate commuting checks. The full symplectic dual has minimum weight five at length 13 and eleven at length 29.
+    rows:
+    - [13, 1, 5]
+    - [29, 1, 11]
+- source:
+    arxiv: quant-ph/9605021
+    version: v1
+    title: Simple Quantum Error Correcting Codes
+    authors: [Andrew M. Steane]
+    year: 1996
+  pdf_sha256: e08ca314ae7121f62f878d935a442421536f31e5c823b3774f13df9ed622f589
+  groups:
+  - slug: even-and-hamming
+    locator: Section 2, Equation (5) and Table 4, p. 13
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The even-weight, Hamming and extended Hamming rows use binary CSS pairs whose classical distance bounds both normalizer components.
+    rows:
+    - [4, 2, 2, even weight]
+    - [7, 1, 3, Hamming]
+    - [15, 7, 3, Hamming]
+    - [16, 6, 4, extended Hamming]
+- source:
+    arxiv: quant-ph/9802061
+    version: v2
+    title: Enlargement of Calderbank Shor Steane quantum codes
+    authors: [Andrew M. Steane]
+    year: 1998
+  pdf_sha256: 7a45c078230ffb8a7b9a98e9fcc3d5d0d27e4d68f2ef574cc45fd9930b42fde8
+  groups:
+  - slug: bch-enlargements
+    locator: Theorem 1 and Tables 1–2, pages 11 and 12
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: For the extended BCH pairs, Theorem 1 gives pure distance at least the smaller of d and the ceiling of three halves of the enlarged code's distance.
+    rows:
+    - [8, 3, 3, Table 1]
+    - [16, 10, 3, Table 1]
+    - [22, 5, 6, Table 2]
+  - slug: bch-enlargement-length-22
+    locator: Theorem 1, Equation (5) and Table 2, p. 12
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The first length-22 pair enlarges an extended binary BCH code of dimension 15 and distance four to the even-weight code of dimension 21. Theorem 1 gives a pure quantum code with dimension exponent 14 and distance at least three.
+    rows:
+    - [22, 14, 3]
+- source:
+    arxiv: quant-ph/9901025
+    version: v1
+    title: How to share a quantum secret
+    authors: [Richard Cleve, Daniel Gottesman, Hoi-Kwong Lo]
+    year: 1999
+  pdf_sha256: de483e5e47c30021167667b0f5b3ad1af6d60699edd82b5d3e540d4435cd8cbf
+  groups:
+  - slug: qutrit-erasure
+    locator: Equation (1), p. 1, and the one-erasure argument on p. 2
+    q: 3
+    direction: lower
+    mode: degenerate
+    evidence: The three encoded basis states are uniform translates of the ternary repetition line with coordinate sum zero. The constant X and Z checks stabilize the code. Correcting any one erasure gives distance at least two.
+    rows: [[3, 1, 2]]
+- source:
+    arxiv: '1506.08857'
+    version: v1
+    title: Absolutely Maximally Entangled states, combinatorial designs and multi-unitary matrices
+    authors: [Dardo Goyeneche, Daniel Alsina, José I. Latorre, Arnau Riera, Karol Życzkowski]
+    year: 2015
+  pdf_sha256: 92f043d87daf89ecab9f99a4652d41ac855300d86e7f4662a25de286472cb4ac
+  groups:
+  - slug: four-qutrits
+    locator: Equation (11), p. 5
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The uniform superposition on (i, j, i + j, i + 2j) is a linear CSS state. Every pair of columns of its generator is independent over GF(3).
+    rows: [[4, 0, 3]]
+  - slug: six-ququarts
+    locator: Equation (23), p. 8
+    q: 4
+    direction: lower
+    mode: pure
+    evidence: With digits 2 and 3 denoting w and w + 1 for w squared equal to w + 1, the 64 listed words span the GF(4) code generated by 100132, 010123 and 001111. Every triple of columns is independent.
+    rows: [[6, 0, 4]]
+- source:
+    arxiv: '1701.03359'
+    version: v2
+    title: Constructing optimal quantum error correcting codes from absolute maximally entangled states
+    authors: [Zahra Raissi, Christian Gogolin, Arnau Riera, Antonio Acín]
+    year: 2017
+  pdf_sha256: 768f70614685a881ba7902428164fe9e2cf0e78be123cd344c6e838ac072e673
+  groups:
+  - slug: extended-singleton-array
+    locator: Table II and Equations (51)–(55), p. 11
+    q: 4
+    direction: lower
+    mode: pure
+    evidence: Equation (55) gives a uniform superposition on the linear GF(4) code with generator formed by adjoining the matrix in Equation (54) to the identity. Every triple of positions determines the three inputs.
+    rows: [[6, 0, 4]]
+- source:
+    doi: 10.5281/zenodo.23295497
+    title: New optimal pure stabilizer codes of minimum distance 4 (15 qubit codes, 1 qutrit code)
+    authors: [Mohamed Farhan S.]
+    year: 2026
+  archive_sha256: 3d6e0cb3d8b7b3c341d494f3d57a53bef81d280c9fb296a6e1b31f78772d36a4
+  groups:
+  - slug: binary-lines
+    locator: v1.0 README.md Summary, qubit row of rank nine
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: Six binary matrices of rank nine have pure distance at least four. The other binary lengths exceed 30.
+    rows:
+    - [19, 10, 4, codes/q19_10_4.txt]
+    - [20, 11, 4, codes/q20_11_4.txt]
+    - [21, 12, 4, codes/q21_12_4.txt]
+    - [22, 13, 4, codes/q22_13_4.txt]
+    - [24, 15, 4, codes/q24_15_4.txt]
+    - [28, 19, 4, codes/q28_19_4.txt]
+  - slug: ternary-lines
+    locator: v1.0 README.md Summary, qutrit row and qutrit/q3_16_9_4.txt
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: Seven commuting stabilizer checks over GF(3) establish pure distance at least four.
+    rows: [[16, 9, 4]]
+- source:
+    doi: 10.5281/zenodo.24624905
+    title: 'Sixteen Hundred Fifty-Four Improved Minimum-Distance Bounds and Eighteen Exact-Optimal Closures for Quantum Stabilizer Codes over GF(q) (q in {2, 3, 4, 5, 7, 8})'
+    authors: [Katsutoshi Hashimoto]
+    year: 2026
+  archive_sha256: 1eccb3254cc47916fb9f1da5fa6f87de3bd249461541131c7d4343ef47db79f8
+  groups:
+  - slug: ternary-parents
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The two in-grid ternary parents have explicit pure stabilizer matrices. Each lower bound counts once for this release.
+    rows:
+    - [13, 1, 6, QECC_q3_n13_k1_d6.json]
+    - [20, 10, 5, QECC_q3_n20_k10_d5.json]
+  - slug: ququart-parents
+    locator: v1.2.1 archive, v1.2.0 impact report parent_certificates and certificates directory
+    q: 4
+    direction: lower
+    mode: pure
+    evidence: Thirteen Hermitian constructions and one symplectic construction at length 21 give pure ququart codes. Only lower bounds for the listed parameters are included.
+    rows:
+    - [11, 3, 5, QECC_q4_n11_k3_d5.json]
+    - [18, 6, 6, QECC_q4_n18_k6_d6.json]
+    - [19, 7, 6, QECC_q4_n19_k7_d6.json]
+    - [20, 10, 5, QECC_q4_n20_k10_d5.json]
+    - [21, 14, 4, QECC_q4_n21_k14_d4.json]
+    - [23, 13, 5, QECC_q4_n23_k13_d5.json]
+    - [24, 8, 7, QECC_q4_n24_k8_d7.json]
+    - [24, 14, 5, QECC_q4_n24_k14_d5.json]
+    - [25, 9, 7, QECC_q4_n25_k9_d7.json]
+    - [25, 15, 5, QECC_q4_n25_k15_d5.json]
+    - [26, 16, 5, QECC_q4_n26_k16_d5.json]
+    - [27, 17, 5, QECC_q4_n27_k17_d5.json]
+    - [28, 18, 5, QECC_q4_n28_k18_d5.json]
+    - [29, 19, 5, QECC_q4_n29_k19_d5.json]
+  - slug: ququart-subcodes
+    locator: v1.2.1 archive, v1.2.0 impact report pure_only_closure_cells, Subcode rows
+    q: 4
+    direction: lower
+    mode: pure
+    evidence: Adjoining an independent commuting generator over GF(4) reduces the logical dimension exponent by one. This restricts the normalizer and preserves the pure lower bound.
+    rows:
+    - [11, 2, 5, parent k=3]
+    - [19, 6, 6, parent k=7]
+    - [25, 8, 7, parent k=9]
+    - [25, 14, 5, parent k=15]
+    - [27, 16, 5, parent k=17]
+    - [29, 18, 5, parent k=19]
+  - slug: ququart-extensions
+    locator: v1.2.1 archive, v1.2.0 impact report transitive_pure_cells, terminal Extend rows with pure=false
+    q: 4
+    direction: lower
+    mode: degenerate
+    evidence: Appending a fixed ququart retains the logical lower bound and introduces a weight-one stabilizer. No purity assertion is made for these children.
+    rows:
+    - [12, 3, 5, parent n=11]
+    - [20, 7, 6, parent n=19]
+    - [26, 9, 7, parent n=25]

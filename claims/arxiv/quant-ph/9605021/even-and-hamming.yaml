@@ -1,0 +1,109 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:quant-ph/9605021#even-and-hamming
+source:
+  arxiv: quant-ph/9605021
+  version: v1
+  title: Simple Quantum Error Correcting Codes
+  authors:
+  - Andrew M. Steane
+  year: 1996
+  accessed: '2026-12-13'
+  locator: Section 2, Equation (5) and Table 4, p. 13
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n4-k2
+  - q2-n7-k1
+  - q2-n15-k7
+  - q2-n16-k6
+  cell_bounds:
+  - cell_id: q2-n4-k2
+    q: 2
+    n: 4
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Equation (5) and Table 4, p. 13, even weight (n=4, k=2)
+  - cell_id: q2-n7-k1
+    q: 2
+    n: 7
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Equation (5) and Table 4, p. 13, Hamming (n=7, k=1)
+  - cell_id: q2-n15-k7
+    q: 2
+    n: 15
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Equation (5) and Table 4, p. 13, Hamming (n=15, k=7)
+  - cell_id: q2-n16-k6
+    q: 2
+    n: 16
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Equation (5) and Table 4, p. 13, extended Hamming (n=16, k=6)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The even-weight, Hamming and extended Hamming rows use binary CSS pairs whose classical distance
+      bounds both normalizer components.
+  summary: Section 2, Equation (5) and Table 4, p. 13. Reported lower bounds for unassisted stabilizers
+    over q = 2 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:dc71a4938087d1ffe8fd8136e82b300b54398c52434b43d853193719ecd28422
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 4 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n4-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n4_k2_d_lower
+    - cell_id: q2-n7-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n7_k1_d_lower
+    - cell_id: q2-n15-k7
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:e22068902835ec76e492bededed8bfdc178eb7ae1dbfd96228300f9557c6aaaf
+    - cell_id: q2-n16-k6
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:867730f8124633199ded9ec383c3789545951689fdedd69c4124019a42f30ecf
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
+disputes: []

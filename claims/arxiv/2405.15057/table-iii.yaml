@@ -76,7 +76,54 @@ statement:
       these rows.
   summary: Sections VI.B–C, Table III, p. 15. Reported lower bounds for unassisted stabilizers over q
     = 2 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:6c8eb4a46e89b474ac344f31d6e5bac51dc0a4e17c633dc9649061a96c1aa450
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 5 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n22-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:28bb4b0e751b60396fa27402df589d67e16a79a184575ff81a5096ef63a99eba
+    - cell_id: q2-n25-k11
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:ea11947dac40ebb9144cc725ba1005e79e191d9caf0be2d9db3d78d82961fe6a
+    - cell_id: q2-n28-k6
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:53bf01b03a3c0194b951b0f7b4eb49e8c673fcbfbe3579b6b824fe69d8f7ddca
+    - cell_id: q2-n29-k7
+      direction: lower
+      claimed_value: 7
+      certified_value: 7
+      trust_level: L2
+      cell_verification_id: sha256:c33b184e85c63f2ea146914016d7b3b53ebfdbc8341d8a3440413a1a7b38269e
+    - cell_id: q2-n29-k15
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:41ab699f2e3076143c59913da13ba93a2c7afc0c0bbcbaa8fabb40d049bbc3c1
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

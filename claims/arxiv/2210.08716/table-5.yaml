@@ -86,7 +86,60 @@ statement:
       give quantum k by doubling and subtracting n.
   summary: Lemma 1, Tables 2 and 5, QECCs column on p. 11. Reported lower bounds for unassisted stabilizers
     over q = 3 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:e41429c2c7bcd4ba7e7fe74ca9cd178af48642ae97563ba59ada84989909a6af
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 6 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n10-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n10_k4_d_lower
+    - cell_id: q3-n16-k6
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:e031150cf3d300489d34b1ca9cba038c670a91bd17b820dd4dfac41cc01f03d8
+    - cell_id: q3-n20-k2
+      direction: lower
+      claimed_value: 7
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:3c2e66c1691a0de89efb3eb21929bb71b9e1a662e6587b48c4d38353d9e736d3
+    - cell_id: q3-n22-k2
+      direction: lower
+      claimed_value: 8
+      certified_value: 8
+      trust_level: L2
+      cell_verification_id: sha256:59e68868a084143a24d4d18e13af4ad642ec4ddc900b71eb2ff421b5c8c0b54d
+    - cell_id: q3-n26-k12
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:e50e3623d08ba309bfe7471b5a89a9706c6d2e89627d9fffdbfb60ce1fc1352a
+    - cell_id: q3-n28-k2
+      direction: lower
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:f0cfbf42c293bd65aecccd285d27d11d409e14bb9a559c541586aca3db9cc448
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

@@ -65,7 +65,48 @@ statement:
       coefficients.
   summary: Section 4.1, Table 1 p. 11 and Table 11 p. 24, rows O2–O5. Reported lower bounds for unassisted
     stabilizers over q = 3 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:7931134ce7b79cc42e5e814d1b46b72aacba754d433b711772c6cf912e58669a
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 4 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n13-k6
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:b68870602eab00b5035c0eb2e961f9b784ae5f278a06d3c9e90885cb26c3afae
+    - cell_id: q3-n23-k12
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:e562f88b771c17cc1a4eef2fe5255fefc070f342e8714c01ab5e67bf7192d92a
+    - cell_id: q3-n16-k6
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:e031150cf3d300489d34b1ca9cba038c670a91bd17b820dd4dfac41cc01f03d8
+    - cell_id: q3-n30-k3
+      direction: lower
+      claimed_value: 10
+      certified_value: 10
+      trust_level: L2
+      cell_verification_id: sha256:64f07256bb282bcfc421c488cf7dd20764403f238d8b3d37c60feff2fd638e7a
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []

@@ -185,3 +185,23 @@ history:
         role: system
     verified_at: '2026-12-06T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:e22068902835ec76e492bededed8bfdc178eb7ae1dbfd96228300f9557c6aaaf
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from doi:10.13069/jacodesmath.25090. Full syndrome rank on each set of
+        2 sites proves d ≥ 3 for [[15, 7]]_2.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:e22068902835ec76e492bededed8bfdc178eb7ae1dbfd96228300f9557c6aaaf
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'

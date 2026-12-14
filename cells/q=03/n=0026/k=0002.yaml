@@ -38,26 +38,23 @@ claimed:
         arXiv:1907.07733; not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 7
+    value: 9
     trust_level: L2
-    verification_id: prop:lengthen-q3-n25-k2-to-q3-n26-k2
+    verification_id: sha256:1bbb9ffb67f576de359e90c90ea3c1e5689459a3762d83060183bea274e54896
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q3-n25-k2 yields degenerate
-        fq_linear_stabilizer [[26, 2, >=7]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Stabilizer witness from 2-site shortening of q3-n28-k0. Full syndrome rank on each set of
+        8 sites proves d ≥ 9 for [[26, 2]]_3.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q3-n25-k2
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:1bbb9ffb67f576de359e90c90ea3c1e5689459a3762d83060183bea274e54896
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-11T20:55:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T03:00:00Z'
   d_upper:
     value: 11
     trust_level: L2
@@ -150,4 +147,51 @@ history:
         - name: CertBounds L3 Lean comparator
           role: system
       verified_at: '2026-12-11T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-14T03:00:00Z'
+    bound:
+      value: 7
+      trust_level: L2
+      verification_id: prop:lengthen-q3-n25-k2-to-q3-n26-k2
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified lengthening (lower) propagation from CI-certified premise cell q3-n25-k2 yields
+          degenerate fq_linear_stabilizer [[26, 2, >=7]]_3; checked by the CertBounds propagation validator
+          (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: lengthening
+          direction: lower
+          parent_cell_id: q3-n25-k2
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-11T20:55:00Z'
+  - direction: lower
+    superseded_at: '2026-12-14T03:00:00Z'
+    bound:
+      value: 8
+      trust_level: L2
+      verification_id: prop:subcode-q3-n26-k3-to-q3-n26-k2
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: degenerate
+        assumptions: []
+        proves: Verified subcode (lower) propagation from CI-certified premise cell q3-n26-k3 yields degenerate
+          fq_linear_stabilizer [[26, 2, >=8]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+      certificate:
+        certificate_kind: propagation_step
+        propagation:
+          rule: subcode
+          direction: lower
+          parent_cell_id: q3-n26-k3
+      credits:
+        verification:
+        - name: CertBounds M3 Checker
+          role: system
+      verified_at: '2026-12-14T03:00:00Z'
 disputes: []

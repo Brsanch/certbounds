@@ -1,6 +1,9 @@
-# Pure distance from exact rank checks
+# Distance from exact rank checks
 
-A `stabilizer_cut_rank` artifact certifies a **pure L2 cell lower bound**.
+A `stabilizer_cut_rank` artifact certifies an **L2 cell lower bound**.
+The pure case is developed below. The [support-rank supplement](ternary_supports.md)
+also covers positive-dimensional binary codes allowing degeneracy, large
+ternary tableaux and the precise conditions for binary cyclic reduction.
 It stores the full generator matrix and field specification. The verifier
 recomputes all ranks from that matrix. It accepts no asserted ranks, lists of
 orbits, solver answers or external proof files. A positive result proves
@@ -142,8 +145,10 @@ no symmetry assumption about the final tableau.
 
 ## Replay and trust
 
-The trusted computation is the Python tableau validator, support enumeration
-and exact elimination or interpolation in `src/certbounds/cut_rank.py`. Binary elimination
+The trusted computation includes the Python tableau validator, support enumeration
+and exact elimination or interpolation in `src/certbounds/cut_rank.py`. For
+large ternary matrices it also includes the C++17 elimination backend and compiler.
+Binary elimination
 uses XOR. Other fields use the declared field operations. The verifier limits
 q to 2, 3 or 4, n to 30 and d to 12. The usual limit before symmetry
 reduction is one million supports. Binary circulants use cyclic orbits.

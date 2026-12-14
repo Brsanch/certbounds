@@ -65,7 +65,48 @@ statement:
       binary subscript later in the example. The authors give three consequences.
   summary: Example 6, p. 4 and Proposition 1. Reported lower bounds for unassisted stabilizers over q
     = 3 (d >= the listed value).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:ffa257a2828d25bc31177959649b8e8ed2e562cbe94e1fa79d5ba12b0b8c6716
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 4 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n17-k7
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:629dfddfde566ca0de24e8bbfb2153758a40816e4216485154284978a7fdec69
+    - cell_id: q3-n17-k6
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: prop:lengthen-q3-n16-k6-to-q3-n17-k6
+    - cell_id: q3-n18-k7
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:1a7b8271289ca43e871913b73c317c39d4c2be68112ca1d050de53ca7f9e9b9b
+    - cell_id: q3-n16-k7
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:subcode-q3-n16-k8-to-q3-n16-k7
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T03:00:00Z'
 disputes: []
