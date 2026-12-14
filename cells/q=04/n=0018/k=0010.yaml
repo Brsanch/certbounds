@@ -30,6 +30,27 @@ certified:
         role: system
     verified_at: '2026-12-04T00:00:00Z'
   d_upper:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:7b5027b650fca674baa3da95d252c4aadaf6ba2bfe900f3311b4551d355a0b18
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Binary subspace arc exclusion and an exact larger-distance Farkas dual exclude [[18, 10,
+        d]]_4 with d >= 5.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:7b5027b650fca674baa3da95d252c4aadaf6ba2bfe900f3311b4551d355a0b18
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T23:34:00Z'
+history:
+- direction: upper
+  superseded_at: '2026-12-13T23:34:00Z'
+  bound:
     value: 5
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n18_k10_d_upper
@@ -37,8 +58,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes
-        (CertBounds.quantum_singleton, standard axioms only) instantiated at [[18, 10]]_4 gives d <= 5.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[18, 10]]_4 gives
+        d <= 5.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -48,5 +70,4 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-04T23:00:00Z'
-history: []
 disputes: []

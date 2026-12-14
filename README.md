@@ -18,6 +18,8 @@ CertBounds separates literature claims (cited to their original papers) from CI-
 - **Per-paper claims** (`claims/<arxiv|doi>/<id>/...yaml`). Atomic claims from preprints and papers, keyed strictly by persistent identifier (`arXiv`, `DOI`, or repository commit). Each carries a status of `literature-cited`, `reproduced`, `certified`, or `could-not-reproduce`, along with verification records and neutral, evidence-anchored disputes.
 - **Content-addressed certificates** (`certificates/sha256/..` plus SHA-256-pinned GitHub Release `.lrat.zst` assets for oversized proofs), checked in CI by deterministic, fail-closed verifiers.
 
+The [binary subspace arc exclusion](docs/design/ququart_arc.md) gives thirteen ququart stabilizer ceilings. Run `.venv/bin/python scripts/certify_ququart_arc.py` to regenerate them. Replay needs a C++17 compiler named `c++`.
+
 The [signed orbit witness](docs/design/signed_orbits.md) and [coupled plane exclusions](docs/design/ternary_planes.md) can be regenerated with `.venv/bin/python scripts/certify_rank_seven.py`. Full replay requires a C++17 compiler (`c++`, GCC or Clang) for the finite plane checks.
 
 ## Layout
