@@ -172,3 +172,23 @@ history:
     verified_at: '2026-12-01T22:00:00Z'
     source_claim_id: doi:10.5281/zenodo.24603361#thm-2-ame-10-3-existence
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:4ea74eb81f01d7ffad47111e3112148683c9939d6438958116e304b8bc5daf1c
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from the circulant in arxiv:1907.04391v5, Section 6, shortened on 0 sites.
+        Full syndrome rank on each set of 5 sites proves d ≥ 6 for [[10, 0]]_3.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:4ea74eb81f01d7ffad47111e3112148683c9939d6438958116e304b8bc5daf1c
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T05:54:41Z'

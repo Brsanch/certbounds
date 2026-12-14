@@ -1,0 +1,432 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:0712.1979#graph-search-q3
+source:
+  arxiv: '0712.1979'
+  version: v4
+  title: Quantum Error Correcting Codes Using Qudit Graph States
+  authors:
+  - Shiang Yong Looi
+  - Li Yu
+  - Vlad Gheorghiu
+  - Robert B. Griffiths
+  year: 2007
+  accessed: '2026-12-13'
+  locator: Tables I–II, p. 6 and Sections III B, IV A and V
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n4-k0
+  - q3-n5-k1
+  - q3-n6-k0
+  - q3-n6-k2
+  - q3-n7-k0
+  - q3-n7-k3
+  - q3-n8-k2
+  - q3-n8-k3
+  - q3-n8-k4
+  - q3-n9-k2
+  - q3-n9-k5
+  - q3-n10-k3
+  - q3-n10-k5
+  - q3-n10-k6
+  - q3-n11-k4
+  - q3-n11-k6
+  - q3-n12-k4
+  - q3-n12-k7
+  - q3-n13-k5
+  - q3-n13-k8
+  - q3-n14-k6
+  - q3-n14-k9
+  - q3-n15-k7
+  - q3-n15-k10
+  cell_bounds:
+  - cell_id: q3-n4-k0
+    q: 3
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table I, d=3, K=1 (n=4, k=0)
+  - cell_id: q3-n5-k1
+    q: 3
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table I, d=3, K=3 (n=5, k=1)
+  - cell_id: q3-n6-k0
+    q: 3
+    n: 6
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=4, K=1 (n=6, k=0)
+  - cell_id: q3-n6-k2
+    q: 3
+    n: 6
+    k: 2
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table I, d=3, K=9 (n=6, k=2)
+  - cell_id: q3-n7-k0
+    q: 3
+    n: 7
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=4, K=1 (n=7, k=0)
+  - cell_id: q3-n7-k3
+    q: 3
+    n: 7
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table I, d=3, K=27 (n=7, k=3)
+  - cell_id: q3-n8-k2
+    q: 3
+    n: 8
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=4, K=9 (n=8, k=2)
+  - cell_id: q3-n8-k3
+    q: 3
+    n: 8
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=3, K=27 (n=8, k=3)
+  - cell_id: q3-n8-k4
+    q: 3
+    n: 8
+    k: 4
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table I, d=3, K=81 (n=8, k=4)
+  - cell_id: q3-n9-k2
+    q: 3
+    n: 9
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=4, K=9 (n=9, k=2)
+  - cell_id: q3-n9-k5
+    q: 3
+    n: 9
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table I, d=3, K=243 (n=9, k=5)
+  - cell_id: q3-n10-k3
+    q: 3
+    n: 10
+    k: 3
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=4, K=27 (n=10, k=3)
+  - cell_id: q3-n10-k5
+    q: 3
+    n: 10
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=3, K=243 (n=10, k=5)
+  - cell_id: q3-n10-k6
+    q: 3
+    n: 10
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table I, d=3, K=729 (n=10, k=6)
+  - cell_id: q3-n11-k4
+    q: 3
+    n: 11
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=4, K=81 (n=11, k=4)
+  - cell_id: q3-n11-k6
+    q: 3
+    n: 11
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table I, d=3, K=729 (n=11, k=6)
+  - cell_id: q3-n12-k4
+    q: 3
+    n: 12
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=4, K=81 (n=12, k=4)
+  - cell_id: q3-n12-k7
+    q: 3
+    n: 12
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table I, d=3, K=2187 (n=12, k=7)
+  - cell_id: q3-n13-k5
+    q: 3
+    n: 13
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=4, K=243 (n=13, k=5)
+  - cell_id: q3-n13-k8
+    q: 3
+    n: 13
+    k: 8
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=3, K=6561 (n=13, k=8)
+  - cell_id: q3-n14-k6
+    q: 3
+    n: 14
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=4, K=729 (n=14, k=6)
+  - cell_id: q3-n14-k9
+    q: 3
+    n: 14
+    k: 9
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=3, K=19683 (n=14, k=9)
+  - cell_id: q3-n15-k7
+    q: 3
+    n: 15
+    k: 7
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=4, K=2187 (n=15, k=7)
+  - cell_id: q3-n15-k10
+    q: 3
+    n: 15
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V, Table II, d=3, K=59049 (n=15, k=10)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The search restricts distance to at most the diagonal distance, giving pure codes. The entries
+      used here are additive under the table key and have K = q^k. Section V gives the stabilizer correspondence.
+  summary: Tables I–II, p. 6 and Sections III B, IV A and V. Reported lower bounds for unassisted stabilizers
+    over q = 3 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:b8bc490e0e53c989b1495b2f92221a41d7b75d4e3b6c293dcbcb06a649671ea8
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 24 listed distance bounds. This check
+      covers the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n4-k0
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n4_k0_d_lower
+    - cell_id: q3-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:5ba776b6cdf5d8a85badcd70bd77e3f52017edeec7adae8059e7e8621a2cf379
+    - cell_id: q3-n6-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n6_k0_d_lower
+    - cell_id: q3-n6-k2
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n6_k2_d_lower
+    - cell_id: q3-n7-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n7_k0_d_lower
+    - cell_id: q3-n7-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:363a5bf91fd76f64e68d19525a4799a8be4f3d47ba12fdaf128021a9d204838f
+    - cell_id: q3-n8-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:0f2acb08c813cc83803ff3c238e995a2fe660703dc666b166a180f5369617706
+    - cell_id: q3-n8-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:3a3de811d626dffdccd7666373f76b6a7a433874cd66ef6a73cc88fa42963d07
+    - cell_id: q3-n8-k4
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n8_k4_d_lower
+    - cell_id: q3-n9-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:618aec3d982278da88cd189d9fae05c0221288a25b59d30270813ce0e4a14b40
+    - cell_id: q3-n9-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n9_k5_d_lower
+    - cell_id: q3-n10-k3
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:ab47cc55fbb3346f9723d6318f428e0fb5006b1dd806dd918f4d1f618f52aa82
+    - cell_id: q3-n10-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:65cf42627a60b4866060d059bf5debb89be0f5e73a4df9d0e83c723097494455
+    - cell_id: q3-n10-k6
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n10_k6_d_lower
+    - cell_id: q3-n11-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:e6ce2c39f7bc0aeeb635877306ad93f976ea2b478e87e0756eace79ffc4667b1
+    - cell_id: q3-n11-k6
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n11_k6_d_lower
+    - cell_id: q3-n12-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:10081dcb16267cec4b62bbd69d316515ba9d475840d7eaa60c9eb568c883976e
+    - cell_id: q3-n12-k7
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n12_k7_d_lower
+    - cell_id: q3-n13-k5
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:2f928b6c5e70e65c05761f4a7f22e017a95385dc7561ff61f58939fc16b0d9fd
+    - cell_id: q3-n13-k8
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n13_k8_d_lower
+    - cell_id: q3-n14-k6
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:802e1f81e71403ee4423e9241a5a29719ff9d810966027e17457def614e88b31
+    - cell_id: q3-n14-k9
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n14_k9_d_lower
+    - cell_id: q3-n15-k7
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:cab88c5290c9a950fbb7cbdb01f83481587a70ae4ad5db5c35e8bdd9d8c12b27
+    - cell_id: q3-n15-k10
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n15_k10_d_lower
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T05:51:48Z'
+disputes: []

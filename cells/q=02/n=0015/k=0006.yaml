@@ -165,3 +165,23 @@ history:
         role: system
     verified_at: '2026-12-04T23:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:ad24cee606fb8fb6e6ace1cd1cdfc6484044c11d384d45090448102c7b26cfb7
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from independent wheel labels matching arxiv:0712.1979v4, Table II. Full syndrome
+        rank on each set of 3 sites proves d ≥ 4 for [[15, 6]]_2.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:ad24cee606fb8fb6e6ace1cd1cdfc6484044c11d384d45090448102c7b26cfb7
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T05:51:48Z'

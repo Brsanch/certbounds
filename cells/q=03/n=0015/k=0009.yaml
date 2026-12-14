@@ -151,3 +151,23 @@ history:
         role: system
     verified_at: '2026-12-07T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:b769ba44fb66f9a09e83330c924c69fbfa33300d5aa6fcd98467b9a88f107a28
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from independent GF(9) evaluation on y³ − y = x². Full syndrome rank
+        on each set of 2 sites proves d ≥ 3 for [[15, 9]]_3.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:b769ba44fb66f9a09e83330c924c69fbfa33300d5aa6fcd98467b9a88f107a28
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T05:41:00Z'

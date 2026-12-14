@@ -149,3 +149,143 @@ def test_linear_propagation_preserves_the_independent_pure_witness(repo_root):
     assert witness["scope"]["code_family"] == "additive_stabilizer"
     assert witness["certificate"]["certificate_kind"] == "stabilizer_cut_rank"
     assert witness in [x["bound"] for x in other["history"] if x["direction"] == "lower"]
+
+
+def test_hermitian_curve_bound_keeps_original_lean_statement(monkeypatch, repo_root):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_literature_matrices import artin_schreier_15
+
+    cell = yaml.safe_load((repo_root / "cells/q=03/n=0015/k=0009.yaml").read_bytes())
+    assert cell["certified"]["d_lower"]["trust_level"] == "L3"
+    entry = next(r["bound"] for r in cell["subfamily_bounds"]
+                 if r["direction"] == "lower" and r["bound"]["scope"]["code_family"] == "fq2_hermitian")
+    cert = artin_schreier_15()
+    assert jcs_sha256(cert) == entry["verification_id"]
+    assert cert["parameters"] == dict(q=3, n=15, k=9, d_target=3, distance_mode="pure")
+    assert not verify_certificate_math(cert)
+    rows = cert["stabilizer"]["hermitian_fq2_generators"]
+    for row in rows:
+        row[1] = row[0]
+    assert verify_certificate_math(cert)
+
+
+def test_graph_table_pure_witnesses_replay(monkeypatch, repo_root):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_graph_tables import witnesses
+
+    seen = set()
+    for cert, _ in witnesses():
+        p = cert["parameters"]
+        q, n, k = (p[key] for key in ("q", "n", "k"))
+        assert p["distance_mode"] == "pure"
+        seen.add((q, n, k))
+        path = repo_root / f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml"
+        cell = yaml.safe_load(path.read_bytes())
+        bound = next(r["bound"] for r in cell["subfamily_bounds"]
+                     if r["direction"] == "lower" and r["bound"]["verification_id"] == jcs_sha256(cert))
+        assert bound["scope"]["distance_mode"] == "pure"
+        assert bound["value"] == p["d_target"] <= cell["certified"]["d_lower"]["value"]
+        assert not verify_certificate_math(cert)
+    assert len(seen) == 21
+
+
+def test_mds_specializations_replay_in_hermitian_scope(monkeypatch, repo_root):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_literature_matrices import mds_hermitian
+
+    checked = set()
+    for cert, _ in mds_hermitian():
+        p = cert["parameters"]
+        q, n, k, d = (p[key] for key in ("q", "n", "k", "d_target"))
+        checked.add((q, n, k, d))
+        assert n - k == 2*(d-1)
+        path = repo_root / f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml"
+        cell = yaml.safe_load(path.read_bytes())
+        bound = next(r["bound"] for r in cell["subfamily_bounds"]
+                     if r["direction"] == "lower" and r["bound"]["scope"]["code_family"] == "fq2_hermitian")
+        assert bound["verification_id"] == jcs_sha256(cert)
+        assert not verify_certificate_math(cert)
+    assert checked == {(2, 5, 1, 3)} | {
+        (q, 10-r, r, 6-r) for q, start in ((3, 0), (4, 2)) for r in range(start, 5)
+    }
+
+
+def test_wheel_proof_locators_match_the_table_rows(monkeypatch, repo_root):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_graph_tables import witnesses
+
+    for cert, source in witnesses():
+        if "wheel" not in source:
+            continue
+        q, n, k = (cert["parameters"][key] for key in ("q", "n", "k"))
+        path = repo_root / f"claims/arxiv/0712.1979/graph-search-q{q}.yaml"
+        statement = yaml.safe_load(path.read_bytes())["statement"]
+        row = next(r for r in statement["cell_bounds"] if r["n"] == n and r["k"] == k)
+        assert f', {source.split(", ")[-1]}, d=' in row["locator"]
+        path = repo_root / f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml"
+        cell = yaml.safe_load(path.read_bytes())
+        proof = next(r["bound"] for r in cell["subfamily_bounds"]
+                     if r["bound"]["verification_id"] == jcs_sha256(cert))
+        assert source in proof["scope"]["proves"]
+
+
+def test_truncations_bind_the_paper_and_keep_extensions_separate(monkeypatch, repo_root):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_cyclic_truncations import witnesses
+
+    papers = repo_root / "claims/arxiv/2108.08088"
+    stated = set()
+    for path in papers.glob("*.yaml"):
+        claim = yaml.safe_load(path.read_bytes())
+        if claim["record_type"] != "paper_claim":
+            continue
+        for r in claim["statement"]["cell_bounds"]:
+            assert r["code_family"] == "fq2_hermitian" and r["distance_mode"] == "pure"
+            stated.add((r["q"], r["n"], r["k"], r["value"]))
+    assert len(stated) == 21
+    seen = set()
+    for cert, source in witnesses():
+        p = cert["parameters"]
+        q, n, k, d = (p[key] for key in ("q", "n", "k", "d_target"))
+        assert p["distance_mode"] == "pure"
+        assert not verify_certificate_math(cert)
+        seen.add((q, n, k, d))
+        if (q, n, k) == (3, 9, 1):
+            continue  # The active witness is from a separate construction.
+        path = repo_root / f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml"
+        cell = yaml.safe_load(path.read_bytes())
+        active = [cell["certified"]["d_lower"]]
+        active.extend(r["bound"] for r in cell.get("subfamily_bounds", []) if r["direction"] == "lower")
+        assert any(b["verification_id"] == jcs_sha256(cert) for b in active)
+        if (q, n, k, d) not in stated:
+            assert "independent" in source
+    assert seen == stated | {(3, 24, 10, 6), (3, 25, 11, 6)}
+    assert len(seen) == 23
+
+
+def test_puncture_spectra_and_logical_supports(repo_root):
+    import subprocess
+    import sys
+
+    result = subprocess.run([sys.executable, "scripts/check_puncture_endpoints.py"],
+                            cwd=repo_root, capture_output=True, text=True, check=True)
+    assert "Parent five-column supports covered 15020334" in result.stdout
+    assert "Pure [[55,41,6]]_3" in result.stdout
+    assert result.stdout.count("Pure [[") == 63
+
+
+def test_shortening_keeps_the_29_site_pure_witness(monkeypatch, repo_root):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_cyclic_truncations import shortened_ternary
+
+    cert = shortened_ternary()
+    assert not verify_certificate_math(cert)
+    assert cert["parameters"] == dict(q=3, n=29, k=17, d_target=5, distance_mode="pure")
+    short = yaml.safe_load((repo_root / "cells/q=03/n=0029/k=0017.yaml").read_bytes())
+    bound = short["certified"]["d_lower"]
+    assert bound["verification_id"] == jcs_sha256(cert)
+    assert bound["scope"]["distance_mode"] == "pure"
+    extended = yaml.safe_load((repo_root / "cells/q=03/n=0030/k=0017.yaml").read_bytes())
+    bound = extended["certified"]["d_lower"]
+    assert bound["value"] == 5 and bound["scope"]["distance_mode"] == "degenerate"
+    assert bound["certificate"]["propagation"]["parent_cell_id"] == short["cell_id"]

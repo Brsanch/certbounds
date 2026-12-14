@@ -93,3 +93,23 @@ certified:
       - name: CertBounds lp_farkas_exact checker
         role: system
     verified_at: '2026-12-06T00:00:00Z'
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:270b295ebb193a46dcdeaea8a9efc6eb5f3566b66a88692ec27ca6f98ff02642
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from independent wheel labels matching arxiv:0712.1979v4, Table III. Full syndrome
+        rank on each set of 2 sites proves d ≥ 3 for [[16, 9]]_2.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:270b295ebb193a46dcdeaea8a9efc6eb5f3566b66a88692ec27ca6f98ff02642
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T05:51:48Z'

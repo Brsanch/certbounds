@@ -1,0 +1,15 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '0801.0831'
+  version: v1
+  title: Graphical Nonbinary Quantum Error-Correcting Codes
+  authors:
+  - Dan Hu
+  - Weidong Tang
+  - Meisheng Zhao
+  - Qing Chen
+  - Sixia Yu
+  - C. H. Oh
+  year: 2008
+  accessed: '2026-12-13'

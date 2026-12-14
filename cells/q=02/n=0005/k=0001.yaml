@@ -148,3 +148,23 @@ history:
         role: human_and_agent
     verified_at: '2026-12-04T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:313ebdf4427365a7a7935e80e93efd6e2d441d31ca6a5afa4875b813e8615a41
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from arxiv:1907.04391 (version v5). Full syndrome rank on each set of
+        2 sites proves d ≥ 3 for [[5, 1]]_2.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:313ebdf4427365a7a7935e80e93efd6e2d441d31ca6a5afa4875b813e8615a41
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T05:54:41Z'

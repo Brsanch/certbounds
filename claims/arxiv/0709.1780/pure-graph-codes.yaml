@@ -1,0 +1,176 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:0709.1780#pure-graph-codes
+source:
+  arxiv: '0709.1780'
+  version: v1
+  title: Graphical Quantum Error-Correcting Codes
+  authors:
+  - Sixia Yu
+  - Qing Chen
+  - Choo Hiap Oh
+  year: 2007
+  accessed: '2026-12-13'
+  locator: Figures 2 and 3 and accompanying text, p. 4
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n2-k0
+  - q2-n3-k0
+  - q2-n4-k2
+  - q2-n5-k1
+  - q2-n6-k0
+  - q2-n7-k1
+  - q2-n8-k3
+  - q2-n10-k2
+  cell_bounds:
+  - cell_id: q2-n2-k0
+    q: 2
+    n: 2
+    k: 0
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Figures 2 and 3 and accompanying text, p. 4, Figure 2 (n=2, k=0)
+  - cell_id: q2-n3-k0
+    q: 2
+    n: 3
+    k: 0
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Figures 2 and 3 and accompanying text, p. 4, Figure 2 (n=3, k=0)
+  - cell_id: q2-n4-k2
+    q: 2
+    n: 4
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Figures 2 and 3 and accompanying text, p. 4, Figure 2 (n=4, k=2)
+  - cell_id: q2-n5-k1
+    q: 2
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Figures 2 and 3 and accompanying text, p. 4, Figure 2 (n=5, k=1)
+  - cell_id: q2-n6-k0
+    q: 2
+    n: 6
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Figures 2 and 3 and accompanying text, p. 4, Figure 2 (n=6, k=0)
+  - cell_id: q2-n7-k1
+    q: 2
+    n: 7
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Figures 2 and 3 and accompanying text, p. 4, Figure 3 (n=7, k=1)
+  - cell_id: q2-n8-k3
+    q: 2
+    n: 8
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Figures 2 and 3 and accompanying text, p. 4, Figure 2 and Appendix on uniqueness (n=8, k=3)
+  - cell_id: q2-n10-k2
+    q: 2
+    n: 10
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Figures 2 and 3 and accompanying text, p. 4, Figure 2 and final paragraph before Discussion
+      (n=10, k=2)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The graph coding groups give pure stabilizer codes at these parameters. The seven-qubit row
+      uses a blue graph from Figure 3.
+  summary: Figures 2 and 3 and accompanying text, p. 4. Reported lower bounds for unassisted stabilizers
+    over q = 2 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:22d80513147b972ff6194ca3879709cba9db6503ad806781e28fe9d9c1ecbc0c
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 8 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n2-k0
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n2_k0_d_lower
+    - cell_id: q2-n3-k0
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:aa0cadf3740b0d182386dcb6ac419c845f5ace045da9b6390efd83a27c69943c
+    - cell_id: q2-n4-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n4_k2_d_lower
+    - cell_id: q2-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n5_k1_d_lower
+    - cell_id: q2-n6-k0
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n6_k0_d_lower
+    - cell_id: q2-n7-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n7_k1_d_lower
+    - cell_id: q2-n8-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n8_k3_d_lower
+    - cell_id: q2-n10-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:4be98a0cf2ffedf63436c5efb13aacd79780ba5ed9b7e383e1518181947af26d
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T05:51:48Z'
+disputes: []

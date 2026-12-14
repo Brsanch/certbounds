@@ -213,3 +213,23 @@ history:
         role: system
     verified_at: '2026-12-07T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:458aba693c92226fe7c1ed4b3500511f958ed489ce183546413ab3b0727d7eae
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from Hermitian truncation for arxiv:2108.08088v1, Example 6. Full syndrome
+        rank on each set of 5 sites proves d ≥ 6 for [[30, 12]]_2.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:458aba693c92226fe7c1ed4b3500511f958ed489ce183546413ab3b0727d7eae
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T06:01:30Z'

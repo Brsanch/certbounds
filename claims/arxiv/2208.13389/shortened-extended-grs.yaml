@@ -1,0 +1,136 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2208.13389#shortened-extended-grs
+source:
+  arxiv: '2208.13389'
+  version: v3
+  title: Several classes of Galois self-orthogonal MDS codes and related applications
+  authors:
+  - Yang Li
+  - Yunfei Su
+  - Shixin Zhu
+  - Shitao Li
+  - Minjia Shi
+  year: 2022
+  accessed: '2026-12-13'
+  locator: Finite instances of Theorems 5.6(ii) and 5.9, pages 23 and 24, with Corollary 2.17 and Theorem
+    3.7
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n6-k2
+  - q3-n5-k3
+  - q3-n10-k4
+  - q3-n9-k5
+  - q3-n8-k6
+  cell_bounds:
+  - cell_id: q3-n6-k2
+    q: 3
+    n: 6
+    k: 2
+    direction: lower
+    value: 3
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Finite instances of Theorems 5.6(ii) and 5.9, pages 23 and 24, with Corollary 2.17 and Theorem
+      3.7, t=1, s=0 (n=6, k=2)
+  - cell_id: q3-n5-k3
+    q: 3
+    n: 5
+    k: 3
+    direction: lower
+    value: 2
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Finite instances of Theorems 5.6(ii) and 5.9, pages 23 and 24, with Corollary 2.17 and Theorem
+      3.7, t=1, s=1 (n=5, k=3)
+  - cell_id: q3-n10-k4
+    q: 3
+    n: 10
+    k: 4
+    direction: lower
+    value: 4
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Finite instances of Theorems 5.6(ii) and 5.9, pages 23 and 24, with Corollary 2.17 and Theorem
+      3.7, t=2, s=0 (n=10, k=4)
+  - cell_id: q3-n9-k5
+    q: 3
+    n: 9
+    k: 5
+    direction: lower
+    value: 3
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Finite instances of Theorems 5.6(ii) and 5.9, pages 23 and 24, with Corollary 2.17 and Theorem
+      3.7, t=2, s=1 (n=9, k=5)
+  - cell_id: q3-n8-k6
+    q: 3
+    n: 8
+    k: 6
+    direction: lower
+    value: 2
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Finite instances of Theorems 5.6(ii) and 5.9, pages 23 and 24, with Corollary 2.17 and Theorem
+      3.7, t=2, s=2 (n=8, k=6)
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: For p=3, h=2 and e=1 the classical alphabet is GF(9). Set N=4t+2, K=t+1. The Hermitian MDS
+      checks shortened on s positions give quantum length N−s, dimension exponent N−2K+s and pure distance
+      K+1−s.
+  summary: Finite instances of Theorems 5.6(ii) and 5.9, pages 23 and 24, with Corollary 2.17 and Theorem
+    3.7. Finite lower bounds for Hermitian stabilizers over q = 3 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:2a16c18d82bee1bc837328a256f8461aef7061d13bcef02529389a00c1183d45
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 5 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n6-k2
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:9e0979de289da3fb29ae495a2e7f736e4ce2b3b5c2b5c2ac3f70c230ccb39d06
+    - cell_id: q3-n5-k3
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:cc896b17dcc2ce591813fb97484b5a113b6082880d36fbb2ba5c4bbb9316f95e
+    - cell_id: q3-n10-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:8a692176fa9304bd097004565bc295600888e3df5e55445389e9068b824d05be
+    - cell_id: q3-n9-k5
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:797d034e713fe311be786d2ab343abd8a31036915fa3fbe26049c5a4dd2170da
+    - cell_id: q3-n8-k6
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:fc2694a994fc67b4e4b78be9185488645bd508addac6b47b801f3c26ac33c2bf
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-07T00:00:00Z'
+disputes: []

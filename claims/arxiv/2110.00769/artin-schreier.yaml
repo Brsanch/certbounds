@@ -1,0 +1,61 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2110.00769#artin-schreier
+source:
+  arxiv: '2110.00769'
+  version: v2
+  title: New families of quantum stabilizer codes from Hermitian self-orthogonal algebraic geometry codes
+  authors:
+  - Lin Sok
+  year: 2021
+  accessed: '2026-12-13'
+  locator: Example 7(1) and Lemma 6, p. 10, with the numerical entry in Table III, p. 13
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n15-k9
+  cell_bounds:
+  - cell_id: q3-n15-k9
+    q: 3
+    n: 15
+    k: 9
+    direction: lower
+    value: 3
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 7(1) and Lemma 6, p. 10, with the numerical entry in Table III, p. 13 (n=15, k=9)
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: The example reports a Hermitian self-orthogonal [15,3,12] code over GF(9) with dual distance
+      three. The numerical lower bound is checked by an independent evaluation witness.
+  summary: Example 7(1) and Lemma 6, p. 10, with the numerical entry in Table III, p. 13. Finite lower
+    bounds for Hermitian stabilizers over q = 3 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:d17671f1fb5fc940bd324a46542eb1f18ceee999943f7f7a83df3a3aa9ff9dc8
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n15-k9
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:b769ba44fb66f9a09e83330c924c69fbfa33300d5aa6fcd98467b9a88f107a28
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T05:41:00Z'
+disputes: []

@@ -92,3 +92,25 @@ history:
           role: system
       verified_at: '2026-12-07T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:fc2694a994fc67b4e4b78be9185488645bd508addac6b47b801f3c26ac33c2bf
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Explicit pure fq2_hermitian [[8, 6, >=2]]_3 stabilizer witness (arXiv:1502.05267 Theorem
+        12) checked by stabilizer tableau validation and a cake_lpr-verified binary LRAT UNSAT refutation
+        (qecc-dist-cnf-v1.2) proving no nonzero operator in N(S) has weight <= 1.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:fc2694a994fc67b4e4b78be9185488645bd508addac6b47b801f3c26ac33c2bf
+      lrat_sha256: sha256:960c90c9e80c9e3664134295cbbe1898477dd2eecc0ea94a83cc30671e1139fd
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-07T00:00:00Z'

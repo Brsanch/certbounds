@@ -117,3 +117,23 @@ history:
         role: system
     verified_at: '2026-12-04T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:bdfb61b0db2a876184350a97768e07884b1da2feba3fecb571ad4211326ec16d
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from the circulant in arxiv:1907.04391v5, Section 6, shortened on 4 sites.
+        Full syndrome rank on each set of 1 sites proves d ≥ 2 for [[6, 4]]_4.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:bdfb61b0db2a876184350a97768e07884b1da2feba3fecb571ad4211326ec16d
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T05:54:41Z'

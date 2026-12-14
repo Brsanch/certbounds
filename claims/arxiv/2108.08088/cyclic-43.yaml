@@ -1,0 +1,174 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2108.08088#cyclic-43
+source:
+  arxiv: '2108.08088'
+  version: v1
+  title: The geometry of Hermitian self-orthogonal codes
+  authors:
+  - Simeon Ball
+  - Ricard Vilar
+  year: 2021
+  accessed: '2026-12-13'
+  locator: Example 5, p. 5
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n14-k0
+  - q2-n18-k4
+  - q2-n20-k6
+  - q2-n22-k8
+  - q2-n24-k10
+  - q2-n26-k12
+  - q2-n28-k14
+  - q2-n30-k16
+  cell_bounds:
+  - cell_id: q2-n14-k0
+    q: 2
+    n: 14
+    k: 0
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 5, p. 5 (n=14, k=0)
+  - cell_id: q2-n18-k4
+    q: 2
+    n: 18
+    k: 4
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 5, p. 5 (n=18, k=4)
+  - cell_id: q2-n20-k6
+    q: 2
+    n: 20
+    k: 6
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 5, p. 5 (n=20, k=6)
+  - cell_id: q2-n22-k8
+    q: 2
+    n: 22
+    k: 8
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 5, p. 5 (n=22, k=8)
+  - cell_id: q2-n24-k10
+    q: 2
+    n: 24
+    k: 10
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 5, p. 5 (n=24, k=10)
+  - cell_id: q2-n26-k12
+    q: 2
+    n: 26
+    k: 12
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 5, p. 5 (n=26, k=12)
+  - cell_id: q2-n28-k14
+    q: 2
+    n: 28
+    k: 14
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 5, p. 5 (n=28, k=14)
+  - cell_id: q2-n30-k16
+    q: 2
+    n: 30
+    k: 16
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 5, p. 5 (n=30, k=16)
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: The length-43 cyclic divisor gives seven Hermitian checks after selecting a puncture word.
+      The length-14 code is self-dual. Each other listed dual has minimum distance at least five.
+  summary: Example 5, p. 5. Finite lower bounds for Hermitian stabilizers over q = 2 (d >= the listed
+    value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:ed074b4acf5ab4d80d5bbde3a9297709bbf036c9e44b0a2f5b8dbd9a6f18efe7
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 8 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n14-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:f3affb69429e2106542115042d0706b38022d589d26d561f615b9c98188b4ee0
+    - cell_id: q2-n18-k4
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:29866a56d7f138cec2e907b20a9433a05f47f93103933e2ff0491e9525c03b2a
+    - cell_id: q2-n20-k6
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:e76275adc3fde243adb9a7e818a7a1d8c25f9b55b77af91a5ed181af66ebec6d
+    - cell_id: q2-n22-k8
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:020ae11ac9a2699c9c21345dbd269a5a87916ea6f1bd8602ee6cf4caa7a30657
+    - cell_id: q2-n24-k10
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:f7e9216af7192967096d5794020a3b5c8cb47339a986130e1ac99411e28a8d04
+    - cell_id: q2-n26-k12
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:3ee925ab7780a8d232a065e2c75151807b0ea29153ccc54a04054851454db022
+    - cell_id: q2-n28-k14
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:b8ce5364cf7354a90d9480bf8be6a9d88cdf498e32c7bcc964225c553b1eac8e
+    - cell_id: q2-n30-k16
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:2242954cbf656188ec9b796d8da0abbbf9563242a5cded231c6fd9e453352539
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T06:01:30Z'
+disputes: []

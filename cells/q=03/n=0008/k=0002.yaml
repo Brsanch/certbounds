@@ -94,3 +94,42 @@ history:
           role: system
       verified_at: '2026-12-04T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:0f2acb08c813cc83803ff3c238e995a2fe660703dc666b166a180f5369617706
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from independent wheel labels matching arxiv:0712.1979v4, Table II. Full syndrome
+        rank on each set of 3 sites proves d ≥ 4 for [[8, 2]]_3.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:0f2acb08c813cc83803ff3c238e995a2fe660703dc666b166a180f5369617706
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T05:51:48Z'
+- direction: lower
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:d88b046bd5bf4f77721ae80f94c8fe867428272e653175343282b15ba51a361f
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from the circulant in arxiv:1907.04391v5, Section 6, shortened on 2 sites.
+        Full syndrome rank on each set of 3 sites proves d ≥ 4 for [[8, 2]]_3.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:d88b046bd5bf4f77721ae80f94c8fe867428272e653175343282b15ba51a361f
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T05:54:41Z'

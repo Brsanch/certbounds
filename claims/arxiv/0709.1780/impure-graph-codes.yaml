@@ -1,0 +1,96 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:0709.1780#impure-graph-codes
+source:
+  arxiv: '0709.1780'
+  version: v1
+  title: Graphical Quantum Error-Correcting Codes
+  authors:
+  - Sixia Yu
+  - Qing Chen
+  - Choo Hiap Oh
+  year: 2007
+  accessed: '2026-12-13'
+  locator: Figure 2 and accompanying text, pages 3 and 4
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n6-k1
+  - q2-n9-k1
+  - q2-n10-k1
+  cell_bounds:
+  - cell_id: q2-n6-k1
+    q: 2
+    n: 6
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Figure 2 and accompanying text, pages 3 and 4, Text on p. 4 describing the isolated ancillary
+      qubit (n=6, k=1)
+  - cell_id: q2-n9-k1
+    q: 2
+    n: 9
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Figure 2 and accompanying text, pages 3 and 4 (n=9, k=1)
+  - cell_id: q2-n10-k1
+    q: 2
+    n: 10
+    k: 1
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Figure 2 and accompanying text, pages 3 and 4 (n=10, k=1)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: These binary graph codes include a fixed ancillary qubit at length six, variants of the nine-qubit
+      code and an impure ten-qubit code. The distance bounds allow degeneracy.
+  summary: Figure 2 and accompanying text, pages 3 and 4. Reported lower bounds for unassisted stabilizers
+    over q = 2 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:98b8ad60bafc213ec18210ab50fe5894baa682d96cbff3f5b78f6102c916675b
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 3 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n6-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Replay.q2_n6_k1_d_lower
+    - cell_id: q2-n9-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n9_k1_d_lower
+    - cell_id: q2-n10-k1
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: prop:puncture-q2-n11-k1-to-q2-n10-k1
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-07T00:00:00Z'
+disputes: []

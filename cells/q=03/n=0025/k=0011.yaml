@@ -38,26 +38,24 @@ claimed:
         arXiv:1907.07733; not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L2
-    verification_id: prop:puncture-q3-n26-k11-to-q3-n25-k11
+    verification_id: sha256:6bcde642480685e962acd6397342c2a1fd63b03d5ae684d1cb84f0712c33c955
     scope:
-      code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      code_family: fq2_hermitian
+      distance_mode: pure
       assumptions: []
-      proves: Verified puncturing (lower) propagation from CI-certified premise cell q3-n26-k11 yields degenerate
-        fq_linear_stabilizer [[25, 11, >=5]]_3; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Stabilizer witness from independent weight-25 truncation using the divisor from arxiv:2108.08088v1,
+        Example 13 and the first 60 columns. Full syndrome rank on each set of 5 sites proves d ≥ 6 for
+        [[25, 11]]_3.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: puncturing
-        direction: lower
-        parent_cell_id: q3-n26-k11
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:6bcde642480685e962acd6397342c2a1fd63b03d5ae684d1cb84f0712c33c955
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-14T03:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T06:01:30Z'
   d_upper:
     value: 7
     trust_level: L2
@@ -199,4 +197,28 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-11T21:53:00Z'
+- direction: lower
+  superseded_at: '2026-12-14T06:01:30Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:puncture-q3-n26-k11-to-q3-n25-k11
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified puncturing (lower) propagation from CI-certified premise cell q3-n26-k11 yields
+        degenerate fq_linear_stabilizer [[25, 11, >=5]]_3; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: puncturing
+        direction: lower
+        parent_cell_id: q3-n26-k11
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-14T03:00:00Z'
 disputes: []

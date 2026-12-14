@@ -1,0 +1,94 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2108.08088#puncture-15
+source:
+  arxiv: '2108.08088'
+  version: v1
+  title: The geometry of Hermitian self-orthogonal codes
+  authors:
+  - Simeon Ball
+  - Ricard Vilar
+  year: 2021
+  accessed: '2026-12-13'
+  locator: Example 7, p. 6
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n9-k1
+  - q3-n12-k2
+  - q3-n15-k5
+  cell_bounds:
+  - cell_id: q3-n9-k1
+    q: 3
+    n: 9
+    k: 1
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 7, p. 6 (n=9, k=1)
+  - cell_id: q3-n12-k2
+    q: 3
+    n: 12
+    k: 2
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 7, p. 6 (n=12, k=2)
+  - cell_id: q3-n15-k5
+    q: 3
+    n: 15
+    k: 5
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 7, p. 6 (n=15, k=5)
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: With e² = e + 1 over GF(9), the three truncations have Hermitian check ranks four, five and
+      five and dual distance at least five.
+  summary: Example 7, p. 6. Finite lower bounds for Hermitian stabilizers over q = 3 (d >= the listed
+    value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:1fad1875a5a06c6d50856df34b9c7572431526ae0f3bd2c1e6cba5e823f43b7b
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 3 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n9-k1
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:fd9229ada36690dd97850f16a07ef27be3a12eacd0f2a7e557fa5aa1819a6a4f
+    - cell_id: q3-n12-k2
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:acf7c93e40905ad9fa52deaac9ca99e298051800e7bba6609a5967cb185984a7
+    - cell_id: q3-n15-k5
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:420e93680e35a99aae5fce8e18dd86a8f564df15ecdd6ebf90250a94eb2db3f0
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T06:01:30Z'
+disputes: []

@@ -13,7 +13,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
 
-from certbounds.stabilizer import rref_fp
+from certbounds.stabilizer import FiniteField, default_field_spec, rref_fp
 from certbounds.cut_rank import KIND, verify_cut_rank
 from certbounds.propagation_backfill import (
     apply_derived_lower_bounds, cell_path, compute_derived_lower_bounds, supersede_lower_entry,
@@ -96,6 +96,82 @@ def hermitian_shortening():
     return certificate(4, 9, 1, 5, dict(
         linearity="fq2_hermitian", hermitian_fq2_generators=[r[1:] for r in g[1:]],
     ))
+
+
+def artin_schreier_15():
+    """Independent GF(9) evaluation on y³ − y = x², using the registry basis."""
+    field = FiniteField.from_field_spec(default_field_spec(9))
+    points = [(x, y) for x in range(9) for y in range(9)
+              if field.sub(field.pow(y, 3), y) == field.mul(x, x)]
+    abscissae = sorted({x for x, _ in points})
+    columns = []
+    for x, y in points:
+        derivative = 1
+        for a in abscissae:
+            if x != a:
+                derivative = field.mul(derivative, field.sub(x, a))
+        # The selected multiplier has norm equal to the reciprocal derivative.
+        v = next(b for b in range(1, 9) if field.mul(field.pow(b, 4), derivative) == 1)
+        columns.append((v, field.mul(v, x), field.mul(v, y)))
+    return certificate(3, 15, 9, 3, dict(
+        linearity="fq2_hermitian", hermitian_fq2_generators=[list(r) for r in zip(*columns)],
+    ))
+
+
+def retain_hermitian_rows():
+    """Retain earlier GF(9) proofs alongside the broader Lean statements."""
+    for n, k, d in [(6, 2, 3), (5, 3, 2), (10, 4, 4), (9, 5, 3), (8, 6, 2), (10, 8, 2)]:
+        path = cell_path(ROOT, 3, n, k)
+        cell = yaml.safe_load(path.read_bytes())
+        def matches(item):
+            bound = item["bound"]
+            scope = bound["scope"]
+            return (item["direction"] == "lower" and bound["value"] == d
+                    and bound["trust_level"] in ("L2", "L3") and not scope["assumptions"]
+                    and scope["code_family"] == "fq2_hermitian" and scope["distance_mode"] == "pure")
+        primary = cell["certified"]["d_lower"]
+        if matches({"direction": "lower", "bound": primary}) or any(
+                matches(item) for item in cell.get("subfamily_bounds", [])):
+            continue
+        prior = [item["bound"] for item in cell.get("history", []) if matches(item)]
+        if len(prior) != 1 or "subfamily_bounds" in cell or primary["value"] < d:
+            raise ValueError(f"Inspect Hermitian scope at {path}")
+        extra = {"subfamily_bounds": [{"direction": "lower", "bound": prior[0]}]}
+        path.write_text(path.read_text().rstrip() + "\n" +
+                        yaml.safe_dump(extra, sort_keys=False, width=100, allow_unicode=True))
+
+
+def mds_hermitian():
+    """Theorem 4 and §6, k = 5, of arxiv:1907.04391v5."""
+    # Extended evaluation of 1 and X over GF(4), including the leading coefficient.
+    yield certificate(2, 5, 1, 3, dict(
+        linearity="fq2_hermitian",
+        hermitian_fq2_generators=[[1, 1, 1, 1, 0], [0, 1, 2, 3, 1]],
+    )), "arxiv:1907.04391v5"
+    for q, exponent, start in ((3, 3, 0), (4, 12, 2)):
+        # The first two ququart rows already have active Hermitian proofs.
+        field = FiniteField.from_field_spec(default_field_spec(q*q))
+        epsilon = next(x for x in range(q*q) if field.pow(x, 2 if q == 3 else 4) == field.add(x, 1))
+        seed = [field.pow(epsilon, e) for e in (2, exponent, exponent, 2, 0)]
+        norm = 0
+        for a in seed:
+            norm = field.add(norm, field.pow(a, q+1))
+        lam = next(x for x in range(1, q*q) if field.add(norm, field.pow(x, q+1)) == 0)
+        rows = [[lam if i == j else 0 for j in range(5)] + seed[-i:] + seed[:-i]
+                for i in range(5)]
+        # On systematic sites the zero constraints simply remove the same rows.
+        for r in range(start, 5):
+            yield certificate(q, 10-r, r, 6-r, dict(
+                linearity="fq2_hermitian",
+                hermitian_fq2_generators=[row[r:] for row in rows[r:]],
+            )), f"the circulant in arxiv:1907.04391v5, Section 6, shortened on {r} sites"
+
+
+def supplemental_hermitian():
+    retain_hermitian_rows()
+    count = install([(artin_schreier_15(), "independent GF(9) evaluation on y³ − y = x²")],
+                    verified_at="2026-12-14T05:41:00Z")
+    return count + install(mds_hermitian(), verified_at="2026-12-14T05:54:41Z")
 
 
 def double_circulant(first):
@@ -230,7 +306,7 @@ def derived_witnesses():
                           dict(linearity="fq_linear", generators=generators)), f"{label} of q3-n{n}-k{k}"
 
 
-def entry_for(cert, source):
+def entry_for(cert, source, *, verified_at=STAMP):
     p = cert["parameters"]
     q, n, k, d = (p[key] for key in ("q", "n", "k", "d_target"))
     digest = jcs_sha256(cert)
@@ -267,11 +343,11 @@ def entry_for(cert, source):
             "proves": f"{label}. {statement} on each set of {d-1} sites proves d ≥ {d} for [[{n}, {k}]]_{q}.",
         },
         "certificate": {"certificate_kind": KIND, "artifact_id": digest},
-        "credits": credits, "verified_at": STAMP,
+        "credits": credits, "verified_at": verified_at,
     }
 
 
-def install(witnesses, *, linear_subcodes=False):
+def install(witnesses, *, linear_subcodes=False, verified_at=STAMP):
     schemas = load_schema_bundle(default_schemas_dir())
     updates = []
     for cert, source in witnesses:
@@ -283,7 +359,7 @@ def install(witnesses, *, linear_subcodes=False):
             errors = verify_cut_rank(cert, str(path))
         if errors:
             raise ValueError([e.format() for e in errors])
-        entry = entry_for(cert, source)
+        entry = entry_for(cert, source, verified_at=verified_at)
         cell = yaml.safe_load(path.read_bytes())
         old = cell["certified"]["d_lower"]
         if entry["value"] > cell["certified"]["d_upper"]["value"]:
@@ -307,9 +383,13 @@ def install(witnesses, *, linear_subcodes=False):
         if primary:
             cell["certified"]["d_lower"] = entry
         else:
-            if "subfamily_bounds" in cell or entry["scope"]["distance_mode"] != "pure":
+            prior = cell.get("subfamily_bounds", [])
+            if (entry["scope"]["distance_mode"] != "pure" or any(
+                    x["direction"] == "lower" and
+                    x["bound"]["scope"]["code_family"] == entry["scope"]["code_family"]
+                    for x in prior)):
                 raise ValueError(f"Inspect existing scope at {path}")
-            cell["subfamily_bounds"] = [dict(direction="lower", bound=entry)]
+            cell["subfamily_bounds"] = prior + [dict(direction="lower", bound=entry)]
         errors = validate_record_schema(cell, "cell", str(path), schemas)
         if errors:
             raise ValueError([e.format() for e in errors])
@@ -323,11 +403,17 @@ def install(witnesses, *, linear_subcodes=False):
         elif json.loads(dest.read_bytes()) != cert:
             raise ValueError(f"Artifact mismatch at {dest}")
         if primary:
-            supersede_lower_entry(path, entry, STAMP)
+            supersede_lower_entry(path, entry, verified_at)
         else:
-            extra = {"subfamily_bounds": [dict(direction="lower", bound=entry)]}
-            path.write_text(path.read_text().rstrip() + "\n" +
-                            yaml.safe_dump(extra, sort_keys=False, width=100, allow_unicode=True))
+            text = path.read_text()
+            old = yaml.safe_load(text)
+            extra = [dict(direction="lower", bound=entry)]
+            addition = extra if "subfamily_bounds" in old else {"subfamily_bounds": extra}
+            updated = text.rstrip() + "\n" + yaml.safe_dump(
+                addition, sort_keys=False, width=100, allow_unicode=True)
+            if yaml.safe_load(updated) != {**old, "subfamily_bounds": old.get("subfamily_bounds", []) + extra}:
+                raise ValueError(f"Inspect subfamily layout at {path}")
+            path.write_text(updated)
     return len(updates)
 
 
@@ -361,6 +447,7 @@ if __name__ == "__main__":
             print(f"Installed {len(steps)} derived certificates")
     # These direct ternary witnesses remove the need for reversed history edges.
     install(derived_witnesses())
+    supplemental_hermitian()
     steps = compute_derived_lower_bounds(ROOT, rules=["lengthening"], q_values=[3])
     apply_derived_lower_bounds(ROOT, steps, verified_at=STAMP)
     print(f"Closed {close_registry()} additional implications")

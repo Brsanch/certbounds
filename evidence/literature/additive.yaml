@@ -761,3 +761,385 @@ papers:
     - [12, 3, 5, parent n=11]
     - [20, 7, 6, parent n=19]
     - [26, 9, 7, parent n=25]
+- source:
+    arxiv: '0709.1780'
+    version: v1
+    title: Graphical Quantum Error-Correcting Codes
+    authors:
+    - Sixia Yu
+    - Qing Chen
+    - Choo Hiap Oh
+    year: 2007
+  pdf_sha256: 55ee07b26555ff89f9bf10b86448e81d92a401ed0d28234ea1ceae7d48061022
+  groups:
+  - slug: pure-graph-codes
+    locator: Figures 2 and 3 and accompanying text, p. 4
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The graph coding groups give pure stabilizer codes at these parameters. The seven-qubit row uses a blue
+      graph from Figure 3.
+    rows:
+    - [2, 0, 2, Figure 2]
+    - [3, 0, 2, Figure 2]
+    - [4, 2, 2, Figure 2]
+    - [5, 1, 3, Figure 2]
+    - [6, 0, 4, Figure 2]
+    - [7, 1, 3, Figure 3]
+    - [8, 3, 3, Figure 2 and Appendix on uniqueness]
+    - [10, 2, 4, Figure 2 and final paragraph before Discussion]
+  - slug: impure-graph-codes
+    locator: Figure 2 and accompanying text, pages 3 and 4
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: These binary graph codes include a fixed ancillary qubit at length six, variants of the nine-qubit code
+      and an impure ten-qubit code. The distance bounds allow degeneracy.
+    rows:
+    - [6, 1, 3, Text on p. 4 describing the isolated ancillary qubit]
+    - [9, 1, 3]
+    - [10, 1, 4]
+- source:
+    arxiv: '0712.1979'
+    version: v4
+    title: Quantum Error Correcting Codes Using Qudit Graph States
+    authors:
+    - Shiang Yong Looi
+    - Li Yu
+    - Vlad Gheorghiu
+    - Robert B. Griffiths
+    year: 2007
+  pdf_sha256: b3452b5055d09d820ea32faac89a5fecafd43d84ee0771041c87a7ae6a4d1b33
+  groups:
+  - slug: bar-graphs-q2
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: Each vertex has a nonzero cross-partition degree modulo the prime alphabet size. The two independent
+      check constraints detect every single-site Pauli error.
+    rows:
+    - [4, 2, 2]
+    - [6, 4, 2]
+    - [8, 6, 2]
+    - [10, 8, 2]
+    - [12, 10, 2]
+    - [14, 12, 2]
+    - [16, 14, 2]
+    - [18, 16, 2]
+    - [20, 18, 2]
+    - [22, 20, 2]
+    - [24, 22, 2]
+    - [26, 24, 2]
+    - [28, 26, 2]
+    - [30, 28, 2]
+  - slug: graph-search-q2
+    locator: Tables I–III, pages 6 and 7 and Sections III B, IV A and V
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The search restricts distance to at most the diagonal distance, giving pure codes. The entries used
+      here are additive under the table key and have K = q^k. Section V gives the stabilizer correspondence.
+    rows:
+    - [5, 1, 3, 'Table I, d=3, K=2']
+    - [6, 0, 4, 'Table II, d=4, K=1']
+    - [7, 1, 3, 'Table I, d=3, K=2']
+    - [8, 0, 4, 'Table II, d=4, K=1']
+    - [8, 3, 3, 'Table I, d=3, K=8']
+    - [9, 0, 4, 'Table II, d=4, K=1']
+    - [9, 3, 3, 'Table II, d=3, K=8']
+    - [10, 2, 4, 'Table II, d=4, K=4']
+    - [11, 2, 4, 'Table II, d=4, K=4']
+    - [11, 5, 3, 'Table I, d=3, K=32']
+    - [12, 3, 4, 'Table II, d=4, K=8']
+    - [12, 6, 3, 'Table I, d=3, K=64']
+    - [13, 4, 4, 'Table II, d=4, K=16']
+    - [13, 7, 3, 'Table II, d=3, K=128']
+    - [14, 5, 4, 'Table II, d=4, K=32']
+    - [14, 8, 3, 'Table II, d=3, K=256']
+    - [15, 6, 4, 'Table II, d=4, K=64']
+    - [15, 9, 3, 'Table II, d=3, K=512']
+    - [16, 7, 4, 'Tables II–III, d=4, K=128 and Table IV']
+    - [16, 9, 3, 'Table III, d=3, K=512']
+    - [16, 10, 3, 'Table II, d=3, K=1024']
+  - slug: bar-graphs-q3
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: Each vertex has a nonzero cross-partition degree modulo the prime alphabet size. The two independent
+      check constraints detect every single-site Pauli error.
+    rows:
+    - [3, 1, 2]
+    - [4, 2, 2]
+    - [5, 3, 2]
+    - [6, 4, 2]
+    - [7, 5, 2]
+    - [8, 6, 2]
+    - [9, 7, 2]
+    - [10, 8, 2]
+    - [11, 9, 2]
+    - [12, 10, 2]
+    - [13, 11, 2]
+    - [14, 12, 2]
+    - [15, 13, 2]
+    - [16, 14, 2]
+    - [17, 15, 2]
+    - [18, 16, 2]
+    - [19, 17, 2]
+    - [20, 18, 2]
+    - [21, 19, 2]
+    - [22, 20, 2]
+    - [23, 21, 2]
+    - [24, 22, 2]
+    - [25, 23, 2]
+    - [26, 24, 2]
+    - [27, 25, 2]
+    - [28, 26, 2]
+    - [29, 27, 2]
+    - [30, 28, 2]
+  - slug: graph-search-q3
+    locator: Tables I–II, p. 6 and Sections III B, IV A and V
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The search restricts distance to at most the diagonal distance, giving pure codes. The entries used
+      here are additive under the table key and have K = q^k. Section V gives the stabilizer correspondence.
+    rows:
+    - [4, 0, 3, 'Table I, d=3, K=1']
+    - [5, 1, 3, 'Table I, d=3, K=3']
+    - [6, 0, 4, 'Table II, d=4, K=1']
+    - [6, 2, 3, 'Table I, d=3, K=9']
+    - [7, 0, 4, 'Table II, d=4, K=1']
+    - [7, 3, 3, 'Table I, d=3, K=27']
+    - [8, 2, 4, 'Table II, d=4, K=9']
+    - [8, 3, 3, 'Table II, d=3, K=27']
+    - [8, 4, 3, 'Table I, d=3, K=81']
+    - [9, 2, 4, 'Table II, d=4, K=9']
+    - [9, 5, 3, 'Table I, d=3, K=243']
+    - [10, 3, 4, 'Table II, d=4, K=27']
+    - [10, 5, 3, 'Table II, d=3, K=243']
+    - [10, 6, 3, 'Table I, d=3, K=729']
+    - [11, 4, 4, 'Table II, d=4, K=81']
+    - [11, 6, 3, 'Table I, d=3, K=729']
+    - [12, 4, 4, 'Table II, d=4, K=81']
+    - [12, 7, 3, 'Table I, d=3, K=2187']
+    - [13, 5, 4, 'Table II, d=4, K=243']
+    - [13, 8, 3, 'Table II, d=3, K=6561']
+    - [14, 6, 4, 'Table II, d=4, K=729']
+    - [14, 9, 3, 'Table II, d=3, K=19683']
+    - [15, 7, 4, 'Table II, d=4, K=2187']
+    - [15, 10, 3, 'Table II, d=3, K=59049']
+- source:
+    arxiv: '0801.0831'
+    version: v1
+    title: Graphical Nonbinary Quantum Error-Correcting Codes
+    authors:
+    - Dan Hu
+    - Weidong Tang
+    - Meisheng Zhao
+    - Qing Chen
+    - Sixia Yu
+    - C. H. Oh
+    year: 2008
+  pdf_sha256: 4df56a883f96881554fa310b37b6c674b1f032ef5d017c6e3c891c1a505169a7
+  groups:
+  - slug: qutrit-coding-groups
+    locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The table lists qutrit stabilizer codes attaining the quantum Singleton bound. At these parameters the
+      graph coding groups detect every nonidentity Pauli error of weight below the stated distance.
+    rows:
+    - [3, 1, 2]
+    - [4, 2, 2]
+    - [5, 3, 2, 'Equation (30), p. 7']
+    - [5, 1, 3]
+    - [6, 4, 2]
+    - [6, 2, 3, 'Equation (33), p. 7']
+    - [7, 3, 3]
+    - [8, 4, 3, 'Equation (37), p. 8']
+    - [8, 2, 4]
+- source:
+    arxiv: '1907.04391'
+    version: v5
+    title: Some constructions of quantum MDS codes
+    authors:
+    - Simeon Ball
+    year: 2019
+  pdf_sha256: 67c8c3278596fdbef998ad631dd3537281471b7597fa69f3fea46d75f2f2eb27
+  groups:
+  - slug: extended-grs-q2
+    locator: Theorems 3 and 4, pages 3 through 5
+    q: 2
+    direction: lower
+    mode: pure
+    family: fq2_hermitian
+    evidence: The extended generalized Reed–Solomon checks have dimension s with 1 ≤ s ≤ q and s ≠ q − 1. Their Hermitian
+      dual is MDS of distance s + 1, giving a pure stabilizer with n − 2s logical qudits.
+    rows:
+    - [5, 1, 3]
+  - slug: circulant-five-q3
+    locator: Theorem 9, pages 8 and 9, and Corollary 11 and Section 6, k = 5, p. 10
+    q: 3
+    direction: lower
+    mode: pure
+    family: fq2_hermitian
+    evidence: The circulant gives Hermitian self-dual MDS checks of length ten. For the propagated cases our Hermitian
+      witnesses shorten the checks on r positions and puncture the dual.
+    rows:
+    - [10, 0, 6]
+    - [9, 1, 5]
+    - [8, 2, 4]
+    - [7, 3, 3]
+    - [6, 4, 2]
+  - slug: extended-grs-q3
+    locator: Theorems 3 and 4, pages 3 through 5
+    q: 3
+    direction: lower
+    mode: pure
+    family: fq2_hermitian
+    evidence: The extended generalized Reed–Solomon checks have dimension s with 1 ≤ s ≤ q and s ≠ q − 1. Their Hermitian
+      dual is MDS of distance s + 1, giving a pure stabilizer with n − 2s logical qudits.
+    rows:
+    - [10, 8, 2]
+    - [10, 4, 4]
+  - slug: circulant-five-q4
+    locator: Theorem 9, pages 8 and 9, and Corollary 11 and Section 6, k = 5, p. 10
+    q: 4
+    direction: lower
+    mode: pure
+    family: fq2_hermitian
+    evidence: The circulant gives Hermitian self-dual MDS checks of length ten. For the propagated cases our Hermitian
+      witnesses shorten the checks on r positions and puncture the dual.
+    rows:
+    - [10, 0, 6]
+    - [9, 1, 5]
+    - [8, 2, 4]
+    - [7, 3, 3]
+    - [6, 4, 2]
+  - slug: extended-grs-q4
+    locator: Theorems 3 and 4, pages 3 through 5
+    q: 4
+    direction: lower
+    mode: pure
+    family: fq2_hermitian
+    evidence: The extended generalized Reed–Solomon checks have dimension s with 1 ≤ s ≤ q and s ≠ q − 1. Their Hermitian
+      dual is MDS of distance s + 1, giving a pure stabilizer with n − 2s logical qudits.
+    rows:
+    - [17, 15, 2]
+    - [17, 13, 3]
+    - [17, 9, 5]
+- source:
+    arxiv: '2110.00769'
+    version: v2
+    title: New families of quantum stabilizer codes from Hermitian self-orthogonal algebraic geometry codes
+    authors:
+    - Lin Sok
+    year: 2021
+  pdf_sha256: 04d8f8b89f8a624d5aab540d952145fa9915298dfae0289a82f181e978afae3a
+  groups:
+  - slug: artin-schreier
+    locator: Example 7(1) and Lemma 6, p. 10, with the numerical entry in Table III, p. 13
+    q: 3
+    family: fq2_hermitian
+    direction: lower
+    mode: pure
+    evidence: The example reports a Hermitian self-orthogonal [15,3,12] code over GF(9) with dual distance three.
+      The numerical lower bound is checked by an independent evaluation witness.
+    rows:
+    - [15, 9, 3]
+- source:
+    arxiv: '2208.13389'
+    version: v3
+    title: Several classes of Galois self-orthogonal MDS codes and related applications
+    authors:
+    - Yang Li
+    - Yunfei Su
+    - Shixin Zhu
+    - Shitao Li
+    - Minjia Shi
+    year: 2022
+  pdf_sha256: bcbfc2bfec7985a4d5bb61bd23eee34718290348709cd96f943d2ac3d205d084
+  groups:
+  - slug: shortened-extended-grs
+    locator: Finite instances of Theorems 5.6(ii) and 5.9, pages 23 and 24, with Corollary 2.17 and Theorem 3.7
+    q: 3
+    family: fq2_hermitian
+    direction: lower
+    mode: pure
+    evidence: For p=3, h=2 and e=1 the classical alphabet is GF(9). Set N=4t+2, K=t+1. The Hermitian MDS checks shortened
+      on s positions give quantum length N−s, dimension exponent N−2K+s and pure distance K+1−s.
+    rows:
+    - [6, 2, 3, 't=1, s=0']
+    - [5, 3, 2, 't=1, s=1']
+    - [10, 4, 4, 't=2, s=0']
+    - [9, 5, 3, 't=2, s=1']
+    - [8, 6, 2, 't=2, s=2']
+- source:
+    arxiv: '2108.08088'
+    version: v1
+    title: The geometry of Hermitian self-orthogonal codes
+    authors: [Simeon Ball, Ricard Vilar]
+    year: 2021
+  pdf_sha256: f270281461d13f866a6c2e0cbbf5d12901aacac813025790e2d565133c2dc6ff
+  groups:
+  - slug: cyclic-43
+    locator: Example 5, p. 5
+    q: 2
+    direction: lower
+    mode: pure
+    family: fq2_hermitian
+    evidence: The length-43 cyclic divisor gives seven Hermitian checks after selecting a puncture word.
+      The length-14 code is self-dual. Each other listed dual has minimum distance at least five.
+    rows:
+    - [14, 0, 6]
+    - [18, 4, 5]
+    - [20, 6, 5]
+    - [22, 8, 5]
+    - [24, 10, 5]
+    - [26, 12, 5]
+    - [28, 14, 5]
+    - [30, 16, 5]
+  - slug: cyclic-51
+    locator: Example 6, pages 5 and 6
+    q: 2
+    direction: lower
+    mode: pure
+    family: fq2_hermitian
+    evidence: The length-51 cyclic construction yields nine independent checks over GF(4)
+      and dual distance at least six at each listed length.
+    rows:
+    - [18, 0, 6]
+    - [22, 4, 6]
+    - [24, 6, 6]
+    - [26, 8, 6]
+    - [30, 12, 6]
+  - slug: puncture-15
+    locator: Example 7, p. 6
+    q: 3
+    direction: lower
+    mode: pure
+    family: fq2_hermitian
+    evidence: With e² = e + 1 over GF(9), the three truncations have Hermitian check ranks
+      four, five and five and dual distance at least five.
+    rows:
+    - [9, 1, 5]
+    - [12, 2, 5]
+    - [15, 5, 5]
+  - slug: cyclic-73
+    locator: Example 13, p. 8, lengths 26 through 30
+    q: 3
+    direction: lower
+    mode: pure
+    family: fq2_hermitian
+    evidence: The first 60 coordinates of the dual yield seven Hermitian checks of dual distance
+      at least six after truncation and scaling. Only the listed lengths are scored. The printed
+      puncture code lacks weight 55. A separate 62-coordinate truncation recovers that endpoint.
+    rows:
+    - [26, 12, 6]
+    - [27, 13, 6]
+    - [28, 14, 6]
+    - [29, 15, 6]
+    - [30, 16, 6]

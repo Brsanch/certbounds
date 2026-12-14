@@ -1,0 +1,272 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:0712.1979#bar-graphs-q2
+source:
+  arxiv: '0712.1979'
+  version: v4
+  title: Quantum Error Correcting Codes Using Qudit Graph States
+  authors:
+  - Shiang Yong Looi
+  - Li Yu
+  - Vlad Gheorghiu
+  - Robert B. Griffiths
+  year: 2007
+  accessed: '2026-12-13'
+  locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n4-k2
+  - q2-n6-k4
+  - q2-n8-k6
+  - q2-n10-k8
+  - q2-n12-k10
+  - q2-n14-k12
+  - q2-n16-k14
+  - q2-n18-k16
+  - q2-n20-k18
+  - q2-n22-k20
+  - q2-n24-k22
+  - q2-n26-k24
+  - q2-n28-k26
+  - q2-n30-k28
+  cell_bounds:
+  - cell_id: q2-n4-k2
+    q: 2
+    n: 4
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=4, k=2)
+  - cell_id: q2-n6-k4
+    q: 2
+    n: 6
+    k: 4
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=6, k=4)
+  - cell_id: q2-n8-k6
+    q: 2
+    n: 8
+    k: 6
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=8, k=6)
+  - cell_id: q2-n10-k8
+    q: 2
+    n: 10
+    k: 8
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=10, k=8)
+  - cell_id: q2-n12-k10
+    q: 2
+    n: 12
+    k: 10
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=12, k=10)
+  - cell_id: q2-n14-k12
+    q: 2
+    n: 14
+    k: 12
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=14, k=12)
+  - cell_id: q2-n16-k14
+    q: 2
+    n: 16
+    k: 14
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=16, k=14)
+  - cell_id: q2-n18-k16
+    q: 2
+    n: 18
+    k: 16
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=18, k=16)
+  - cell_id: q2-n20-k18
+    q: 2
+    n: 20
+    k: 18
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=20, k=18)
+  - cell_id: q2-n22-k20
+    q: 2
+    n: 22
+    k: 20
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=22, k=20)
+  - cell_id: q2-n24-k22
+    q: 2
+    n: 24
+    k: 22
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=24, k=22)
+  - cell_id: q2-n26-k24
+    q: 2
+    n: 26
+    k: 24
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=26, k=24)
+  - cell_id: q2-n28-k26
+    q: 2
+    n: 28
+    k: 26
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=28, k=26)
+  - cell_id: q2-n30-k28
+    q: 2
+    n: 30
+    k: 28
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=30, k=28)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Each vertex has a nonzero cross-partition degree modulo the prime alphabet size. The two independent
+      check constraints detect every single-site Pauli error.
+  summary: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B. Reported lower bounds
+    for unassisted stabilizers over q = 2 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:573f92806943b5f804bc7cb2d97926f9d1b4136123c8d85882d433b64d50963c
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 14 listed distance bounds. This check
+      covers the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n4-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q2_n4_k2_d_lower
+    - cell_id: q2-n6-k4
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:c8f66d7d7efb25b21f72cfb45318eb208458d1fd4cb7699416abdd50ab53e29f
+    - cell_id: q2-n8-k6
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:525ac2bef726064b2e04760d644ad5d21a6f28d4d16a8ec1ed846eaca9d19626
+    - cell_id: q2-n10-k8
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:84fcaef4608d0886c60da62548c5b6953b52683f86c985ad7b3cf08bf03d7950
+    - cell_id: q2-n12-k10
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:174f19b19b9bfcc2a333856114f3ebd697b8ff707eea69bb373bd4d6db3732d4
+    - cell_id: q2-n14-k12
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:f7704215e3c6b267dd221ac7d09d49fe1bf6e7de1edd759d35f52c360673dc2f
+    - cell_id: q2-n16-k14
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:7365e679fa97fc5130b905819bcd551e29a79b75f6c01e06904c40cf91f398cb
+    - cell_id: q2-n18-k16
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:cf4d84943d58ee1ed8a5ebf54b2c6f804d2404a105d4e5a9f66b7ef32bae3040
+    - cell_id: q2-n20-k18
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:4fe9918c947ac577ef8371956f951147b925e5bc39e79ce83ee184436ea9a1a5
+    - cell_id: q2-n22-k20
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:583cffa05a9925883bc1051f00cdd91ab2450e8d9a0b54c254cf42bd6f3edd4d
+    - cell_id: q2-n24-k22
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:747f6720ec51a11b958c456d0b6efcb6d9bf6bedd0515c0b4e65357b25f6b816
+    - cell_id: q2-n26-k24
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:4d9560daeac336f763fef327246ee22084970c0f223660663b903daa82316a25
+    - cell_id: q2-n28-k26
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:6f04ed3e521232e4cee419b5bbba7c2968f46b77be854ed13edc6711bcefaccc
+    - cell_id: q2-n30-k28
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:836c60a9441136e7138d845a44c6fe14e8dd594db33bec4ae503251d96b4fea4
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-07T00:00:00Z'
+disputes: []

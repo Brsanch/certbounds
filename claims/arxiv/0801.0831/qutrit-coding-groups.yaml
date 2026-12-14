@@ -1,0 +1,197 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:0801.0831#qutrit-coding-groups
+source:
+  arxiv: '0801.0831'
+  version: v1
+  title: Graphical Nonbinary Quantum Error-Correcting Codes
+  authors:
+  - Dan Hu
+  - Weidong Tang
+  - Meisheng Zhao
+  - Qing Chen
+  - Sixia Yu
+  - C. H. Oh
+  year: 2008
+  accessed: '2026-12-13'
+  locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n3-k1
+  - q3-n4-k2
+  - q3-n5-k3
+  - q3-n5-k1
+  - q3-n6-k4
+  - q3-n6-k2
+  - q3-n7-k3
+  - q3-n8-k4
+  - q3-n8-k2
+  cell_bounds:
+  - cell_id: q3-n3-k1
+    q: 3
+    n: 3
+    k: 1
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1 (n=3, k=1)
+  - cell_id: q3-n4-k2
+    q: 3
+    n: 4
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1 (n=4, k=2)
+  - cell_id: q3-n5-k3
+    q: 3
+    n: 5
+    k: 3
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1, Equation (30), p. 7 (n=5,
+      k=3)
+  - cell_id: q3-n5-k1
+    q: 3
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1 (n=5, k=1)
+  - cell_id: q3-n6-k4
+    q: 3
+    n: 6
+    k: 4
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1 (n=6, k=4)
+  - cell_id: q3-n6-k2
+    q: 3
+    n: 6
+    k: 2
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1, Equation (33), p. 7 (n=6,
+      k=2)
+  - cell_id: q3-n7-k3
+    q: 3
+    n: 7
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1 (n=7, k=3)
+  - cell_id: q3-n8-k4
+    q: 3
+    n: 8
+    k: 4
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1, Equation (37), p. 8 (n=8,
+      k=4)
+  - cell_id: q3-n8-k2
+    q: 3
+    n: 8
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table I and closing paragraph of Section IV, p. 6, with Theorem 1 (n=8, k=2)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The table lists qutrit stabilizer codes attaining the quantum Singleton bound. At these parameters
+      the graph coding groups detect every nonidentity Pauli error of weight below the stated distance.
+  summary: Table I and closing paragraph of Section IV, p. 6, with Theorem 1. Reported lower bounds for
+    unassisted stabilizers over q = 3 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:1859bb412461bc34b06f7e3973c2a713e660e495175e6078b992d83aef614580
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 9 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n3-k1
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:330eb45cc5d133014bc6c0584a922d5f4f55e9de575651a331c569239e4c5996
+    - cell_id: q3-n4-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:c72a9ad653ff08cad9f86e78996b0b7c34b53c492177d5c4b6396589a37d77fe
+    - cell_id: q3-n5-k3
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n5_k3_d_lower
+    - cell_id: q3-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:5ba776b6cdf5d8a85badcd70bd77e3f52017edeec7adae8059e7e8621a2cf379
+    - cell_id: q3-n6-k4
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:76272c03e0f890d052332df4e15a9fbd45d385e3e0ad2636913360d4c500972f
+    - cell_id: q3-n6-k2
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n6_k2_d_lower
+    - cell_id: q3-n7-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:363a5bf91fd76f64e68d19525a4799a8be4f3d47ba12fdaf128021a9d204838f
+    - cell_id: q3-n8-k4
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n8_k4_d_lower
+    - cell_id: q3-n8-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:0f2acb08c813cc83803ff3c238e995a2fe660703dc666b166a180f5369617706
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T05:51:48Z'
+disputes: []

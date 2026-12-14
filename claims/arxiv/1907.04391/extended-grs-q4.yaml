@@ -1,0 +1,93 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1907.04391#extended-grs-q4
+source:
+  arxiv: '1907.04391'
+  version: v5
+  title: Some constructions of quantum MDS codes
+  authors:
+  - Simeon Ball
+  year: 2019
+  accessed: '2026-12-13'
+  locator: Theorems 3 and 4, pages 3 through 5
+statement:
+  kind: bound_table
+  linked_cells:
+  - q4-n17-k15
+  - q4-n17-k13
+  - q4-n17-k9
+  cell_bounds:
+  - cell_id: q4-n17-k15
+    q: 4
+    n: 17
+    k: 15
+    direction: lower
+    value: 2
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorems 3 and 4, pages 3 through 5 (n=17, k=15)
+  - cell_id: q4-n17-k13
+    q: 4
+    n: 17
+    k: 13
+    direction: lower
+    value: 3
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorems 3 and 4, pages 3 through 5 (n=17, k=13)
+  - cell_id: q4-n17-k9
+    q: 4
+    n: 17
+    k: 9
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorems 3 and 4, pages 3 through 5 (n=17, k=9)
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: The extended generalized Reed–Solomon checks have dimension s with 1 ≤ s ≤ q and s ≠ q − 1.
+      Their Hermitian dual is MDS of distance s + 1, giving a pure stabilizer with n − 2s logical qudits.
+  summary: Theorems 3 and 4, pages 3 through 5. Finite lower bounds for Hermitian stabilizers over q =
+    4 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:5777059b745983e27798b06f2fd90c89fcbc7004ad4333ea8859c21f1e68ef75
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 3 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n17-k15
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:b0957de1969bcdd021402ba9ffde46a7aa65f09996751f9a41c7569b7bfb9798
+    - cell_id: q4-n17-k13
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:2ba3a382346d64b3e132e26718c2ab8c25b55b5341d1821b0d9e67d74b1cb6f5
+    - cell_id: q4-n17-k9
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:819d819a2e99cbdefa6fee80f79f6de3e80e34fdd5626ebedba454e509fea9a2
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-07T00:00:00Z'
+disputes: []

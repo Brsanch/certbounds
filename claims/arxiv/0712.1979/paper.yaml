@@ -1,0 +1,13 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '0712.1979'
+  version: v4
+  title: Quantum Error Correcting Codes Using Qudit Graph States
+  authors:
+  - Shiang Yong Looi
+  - Li Yu
+  - Vlad Gheorghiu
+  - Robert B. Griffiths
+  year: 2007
+  accessed: '2026-12-13'

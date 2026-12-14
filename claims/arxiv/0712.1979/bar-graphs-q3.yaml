@@ -1,0 +1,496 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:0712.1979#bar-graphs-q3
+source:
+  arxiv: '0712.1979'
+  version: v4
+  title: Quantum Error Correcting Codes Using Qudit Graph States
+  authors:
+  - Shiang Yong Looi
+  - Li Yu
+  - Vlad Gheorghiu
+  - Robert B. Griffiths
+  year: 2007
+  accessed: '2026-12-13'
+  locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n3-k1
+  - q3-n4-k2
+  - q3-n5-k3
+  - q3-n6-k4
+  - q3-n7-k5
+  - q3-n8-k6
+  - q3-n9-k7
+  - q3-n10-k8
+  - q3-n11-k9
+  - q3-n12-k10
+  - q3-n13-k11
+  - q3-n14-k12
+  - q3-n15-k13
+  - q3-n16-k14
+  - q3-n17-k15
+  - q3-n18-k16
+  - q3-n19-k17
+  - q3-n20-k18
+  - q3-n21-k19
+  - q3-n22-k20
+  - q3-n23-k21
+  - q3-n24-k22
+  - q3-n25-k23
+  - q3-n26-k24
+  - q3-n27-k25
+  - q3-n28-k26
+  - q3-n29-k27
+  - q3-n30-k28
+  cell_bounds:
+  - cell_id: q3-n3-k1
+    q: 3
+    n: 3
+    k: 1
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=3, k=1)
+  - cell_id: q3-n4-k2
+    q: 3
+    n: 4
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=4, k=2)
+  - cell_id: q3-n5-k3
+    q: 3
+    n: 5
+    k: 3
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=5, k=3)
+  - cell_id: q3-n6-k4
+    q: 3
+    n: 6
+    k: 4
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=6, k=4)
+  - cell_id: q3-n7-k5
+    q: 3
+    n: 7
+    k: 5
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=7, k=5)
+  - cell_id: q3-n8-k6
+    q: 3
+    n: 8
+    k: 6
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=8, k=6)
+  - cell_id: q3-n9-k7
+    q: 3
+    n: 9
+    k: 7
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=9, k=7)
+  - cell_id: q3-n10-k8
+    q: 3
+    n: 10
+    k: 8
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=10, k=8)
+  - cell_id: q3-n11-k9
+    q: 3
+    n: 11
+    k: 9
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=11, k=9)
+  - cell_id: q3-n12-k10
+    q: 3
+    n: 12
+    k: 10
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=12, k=10)
+  - cell_id: q3-n13-k11
+    q: 3
+    n: 13
+    k: 11
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=13, k=11)
+  - cell_id: q3-n14-k12
+    q: 3
+    n: 14
+    k: 12
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=14, k=12)
+  - cell_id: q3-n15-k13
+    q: 3
+    n: 15
+    k: 13
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=15, k=13)
+  - cell_id: q3-n16-k14
+    q: 3
+    n: 16
+    k: 14
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=16, k=14)
+  - cell_id: q3-n17-k15
+    q: 3
+    n: 17
+    k: 15
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=17, k=15)
+  - cell_id: q3-n18-k16
+    q: 3
+    n: 18
+    k: 16
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=18, k=16)
+  - cell_id: q3-n19-k17
+    q: 3
+    n: 19
+    k: 17
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=19, k=17)
+  - cell_id: q3-n20-k18
+    q: 3
+    n: 20
+    k: 18
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=20, k=18)
+  - cell_id: q3-n21-k19
+    q: 3
+    n: 21
+    k: 19
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=21, k=19)
+  - cell_id: q3-n22-k20
+    q: 3
+    n: 22
+    k: 20
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=22, k=20)
+  - cell_id: q3-n23-k21
+    q: 3
+    n: 23
+    k: 21
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=23, k=21)
+  - cell_id: q3-n24-k22
+    q: 3
+    n: 24
+    k: 22
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=24, k=22)
+  - cell_id: q3-n25-k23
+    q: 3
+    n: 25
+    k: 23
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=25, k=23)
+  - cell_id: q3-n26-k24
+    q: 3
+    n: 26
+    k: 24
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=26, k=24)
+  - cell_id: q3-n27-k25
+    q: 3
+    n: 27
+    k: 25
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=27, k=25)
+  - cell_id: q3-n28-k26
+    q: 3
+    n: 28
+    k: 26
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=28, k=26)
+  - cell_id: q3-n29-k27
+    q: 3
+    n: 29
+    k: 27
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=29, k=27)
+  - cell_id: q3-n30-k28
+    q: 3
+    n: 30
+    k: 28
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B (n=30, k=28)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Each vertex has a nonzero cross-partition degree modulo the prime alphabet size. The two independent
+      check constraints detect every single-site Pauli error.
+  summary: Partition theorem and bar graphs, Section IV B, p. 5 and Appendix B. Reported lower bounds
+    for unassisted stabilizers over q = 3 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:ae2ceea8c2ccecad4bd4eb3628389628ce328ed2e1ad33c2d00888e388a0723a
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 28 listed distance bounds. This check
+      covers the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n3-k1
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:330eb45cc5d133014bc6c0584a922d5f4f55e9de575651a331c569239e4c5996
+    - cell_id: q3-n4-k2
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:c72a9ad653ff08cad9f86e78996b0b7c34b53c492177d5c4b6396589a37d77fe
+    - cell_id: q3-n5-k3
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n5_k3_d_lower
+    - cell_id: q3-n6-k4
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:76272c03e0f890d052332df4e15a9fbd45d385e3e0ad2636913360d4c500972f
+    - cell_id: q3-n7-k5
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n7_k5_d_lower
+    - cell_id: q3-n8-k6
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n8_k6_d_lower
+    - cell_id: q3-n9-k7
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n9_k7_d_lower
+    - cell_id: q3-n10-k8
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n10_k8_d_lower
+    - cell_id: q3-n11-k9
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n11_k9_d_lower
+    - cell_id: q3-n12-k10
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n12_k10_d_lower
+    - cell_id: q3-n13-k11
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n13_k11_d_lower
+    - cell_id: q3-n14-k12
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n14_k12_d_lower
+    - cell_id: q3-n15-k13
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n15_k13_d_lower
+    - cell_id: q3-n16-k14
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n16_k14_d_lower
+    - cell_id: q3-n17-k15
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n17_k15_d_lower
+    - cell_id: q3-n18-k16
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n18_k16_d_lower
+    - cell_id: q3-n19-k17
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n19_k17_d_lower
+    - cell_id: q3-n20-k18
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n20_k18_d_lower
+    - cell_id: q3-n21-k19
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n21_k19_d_lower
+    - cell_id: q3-n22-k20
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n22_k20_d_lower
+    - cell_id: q3-n23-k21
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n23_k21_d_lower
+    - cell_id: q3-n24-k22
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n24_k22_d_lower
+    - cell_id: q3-n25-k23
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n25_k23_d_lower
+    - cell_id: q3-n26-k24
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n26_k24_d_lower
+    - cell_id: q3-n27-k25
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n27_k25_d_lower
+    - cell_id: q3-n28-k26
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n28_k26_d_lower
+    - cell_id: q3-n29-k27
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n29_k27_d_lower
+    - cell_id: q3-n30-k28
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L3
+      cell_verification_id: lean:CertBounds.Witnesses.q3_n30_k28_d_lower
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T05:51:48Z'
+disputes: []

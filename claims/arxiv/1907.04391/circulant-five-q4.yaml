@@ -1,0 +1,125 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1907.04391#circulant-five-q4
+source:
+  arxiv: '1907.04391'
+  version: v5
+  title: Some constructions of quantum MDS codes
+  authors:
+  - Simeon Ball
+  year: 2019
+  accessed: '2026-12-13'
+  locator: Theorem 9, pages 8 and 9, and Corollary 11 and Section 6, k = 5, p. 10
+statement:
+  kind: bound_table
+  linked_cells:
+  - q4-n10-k0
+  - q4-n9-k1
+  - q4-n8-k2
+  - q4-n7-k3
+  - q4-n6-k4
+  cell_bounds:
+  - cell_id: q4-n10-k0
+    q: 4
+    n: 10
+    k: 0
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorem 9, pages 8 and 9, and Corollary 11 and Section 6, k = 5, p. 10 (n=10, k=0)
+  - cell_id: q4-n9-k1
+    q: 4
+    n: 9
+    k: 1
+    direction: lower
+    value: 5
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorem 9, pages 8 and 9, and Corollary 11 and Section 6, k = 5, p. 10 (n=9, k=1)
+  - cell_id: q4-n8-k2
+    q: 4
+    n: 8
+    k: 2
+    direction: lower
+    value: 4
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorem 9, pages 8 and 9, and Corollary 11 and Section 6, k = 5, p. 10 (n=8, k=2)
+  - cell_id: q4-n7-k3
+    q: 4
+    n: 7
+    k: 3
+    direction: lower
+    value: 3
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorem 9, pages 8 and 9, and Corollary 11 and Section 6, k = 5, p. 10 (n=7, k=3)
+  - cell_id: q4-n6-k4
+    q: 4
+    n: 6
+    k: 4
+    direction: lower
+    value: 2
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorem 9, pages 8 and 9, and Corollary 11 and Section 6, k = 5, p. 10 (n=6, k=4)
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: The circulant gives Hermitian self-dual MDS checks of length ten. For the propagated cases
+      our Hermitian witnesses shorten the checks on r positions and puncture the dual.
+  summary: Theorem 9, pages 8 and 9, and Corollary 11 and Section 6, k = 5, p. 10. Finite lower bounds
+    for Hermitian stabilizers over q = 4 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:c560b2ce7f8fc5ec098ed31c91a3106c60f06a8a18e778c3d8803be256aaccb2
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 5 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q4-n10-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:7ce5e88707ce61c8f2d0de13025f60355aee5fa4e3b377e775d7e61a3247388e
+    - cell_id: q4-n9-k1
+      direction: lower
+      claimed_value: 5
+      certified_value: 5
+      trust_level: L2
+      cell_verification_id: sha256:cd8ad000e231b3a21d03caaa7c55036acad283a5ee7cfe8803bcdbd5c97bb3e4
+    - cell_id: q4-n8-k2
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:a59248ee6b709518ec3611849e30bf202b91bb8c26851ee693bc2167dc9601a3
+    - cell_id: q4-n7-k3
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:5b84843e12b5f46c5bc10dde38a7ec80753535a3166707e566969090f4c5e9c1
+    - cell_id: q4-n6-k4
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:bdfb61b0db2a876184350a97768e07884b1da2feba3fecb571ad4211326ec16d
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T05:54:41Z'
+disputes: []

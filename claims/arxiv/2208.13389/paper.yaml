@@ -1,0 +1,14 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '2208.13389'
+  version: v3
+  title: Several classes of Galois self-orthogonal MDS codes and related applications
+  authors:
+  - Yang Li
+  - Yunfei Su
+  - Shixin Zhu
+  - Shitao Li
+  - Minjia Shi
+  year: 2022
+  accessed: '2026-12-13'

@@ -4649,7 +4649,7 @@ statement:
 status: certified
 highest_trust_level: L2
 verifications:
-- verification_id: cells:87bcf96f3356f1531513f33239fc61273978e9ecdbbf00cef8785f3e0526d7e8
+- verification_id: cells:616df3f83a9d7ddcfc89f25a048e46d5103d0856fe98f65821a0cc0be8fec89a
   outcome: confirmed
   trust_level: L2
   scope:
@@ -6788,9 +6788,9 @@ verifications:
     - cell_id: q2-n26-k12
       direction: lower
       claimed_value: 4
-      certified_value: 4
+      certified_value: 5
       trust_level: L2
-      cell_verification_id: prop:subcode-q2-n26-k13-to-q2-n26-k12
+      cell_verification_id: sha256:3ee925ab7780a8d232a065e2c75151807b0ea29153ccc54a04054851454db022
     - cell_id: q2-n26-k13
       direction: lower
       claimed_value: 4
@@ -7388,9 +7388,9 @@ verifications:
     - cell_id: q2-n30-k16
       direction: lower
       claimed_value: 4
-      certified_value: 4
+      certified_value: 5
       trust_level: L2
-      cell_verification_id: prop:subcode-q2-n30-k17-to-q2-n30-k16
+      cell_verification_id: sha256:2242954cbf656188ec9b796d8da0abbbf9563242a5cded231c6fd9e453352539
     - cell_id: q2-n30-k17
       direction: lower
       claimed_value: 4
@@ -7437,5 +7437,5 @@ verifications:
     verification:
     - name: CertBounds cell-registry claim verifier
       role: system
-  verified_at: '2026-12-14T03:00:00Z'
+  verified_at: '2026-12-14T06:01:30Z'
 disputes: []

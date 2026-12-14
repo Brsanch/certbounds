@@ -1,0 +1,61 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1907.04391#extended-grs-q2
+source:
+  arxiv: '1907.04391'
+  version: v5
+  title: Some constructions of quantum MDS codes
+  authors:
+  - Simeon Ball
+  year: 2019
+  accessed: '2026-12-13'
+  locator: Theorems 3 and 4, pages 3 through 5
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n5-k1
+  cell_bounds:
+  - cell_id: q2-n5-k1
+    q: 2
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorems 3 and 4, pages 3 through 5 (n=5, k=1)
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: The extended generalized Reed–Solomon checks have dimension s with 1 ≤ s ≤ q and s ≠ q − 1.
+      Their Hermitian dual is MDS of distance s + 1, giving a pure stabilizer with n − 2s logical qudits.
+  summary: Theorems 3 and 4, pages 3 through 5. Finite lower bounds for Hermitian stabilizers over q =
+    2 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:52b5f25f16ea45cc821ae249bb0b2e7f324fca0f97bee17d3103d1ae882507f2
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 1 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n5-k1
+      direction: lower
+      claimed_value: 3
+      certified_value: 3
+      trust_level: L2
+      cell_verification_id: sha256:313ebdf4427365a7a7935e80e93efd6e2d441d31ca6a5afa4875b813e8615a41
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T05:54:41Z'
+disputes: []

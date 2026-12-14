@@ -103,3 +103,23 @@ history:
           role: system
       verified_at: '2026-12-04T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:330eb45cc5d133014bc6c0584a922d5f4f55e9de575651a331c569239e4c5996
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from the bar graph construction of arxiv:0712.1979v4, Appendix B. Full
+        syndrome rank on each set of 1 sites proves d ≥ 2 for [[3, 1]]_3.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:330eb45cc5d133014bc6c0584a922d5f4f55e9de575651a331c569239e4c5996
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T05:51:48Z'

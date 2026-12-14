@@ -112,3 +112,23 @@ history:
           role: system
       verified_at: '2026-12-04T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: lower
+  bound:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:5ba776b6cdf5d8a85badcd70bd77e3f52017edeec7adae8059e7e8621a2cf379
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Stabilizer witness from the pentagon of arxiv:0801.0831v1, equation (22). Full syndrome
+        rank on each set of 2 sites proves d ≥ 3 for [[5, 1]]_3.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:5ba776b6cdf5d8a85badcd70bd77e3f52017edeec7adae8059e7e8621a2cf379
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T05:51:48Z'

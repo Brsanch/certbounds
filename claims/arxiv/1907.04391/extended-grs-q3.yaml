@@ -1,0 +1,77 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1907.04391#extended-grs-q3
+source:
+  arxiv: '1907.04391'
+  version: v5
+  title: Some constructions of quantum MDS codes
+  authors:
+  - Simeon Ball
+  year: 2019
+  accessed: '2026-12-13'
+  locator: Theorems 3 and 4, pages 3 through 5
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n10-k8
+  - q3-n10-k4
+  cell_bounds:
+  - cell_id: q3-n10-k8
+    q: 3
+    n: 10
+    k: 8
+    direction: lower
+    value: 2
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorems 3 and 4, pages 3 through 5 (n=10, k=8)
+  - cell_id: q3-n10-k4
+    q: 3
+    n: 10
+    k: 4
+    direction: lower
+    value: 4
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Theorems 3 and 4, pages 3 through 5 (n=10, k=4)
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: The extended generalized Reed–Solomon checks have dimension s with 1 ≤ s ≤ q and s ≠ q − 1.
+      Their Hermitian dual is MDS of distance s + 1, giving a pure stabilizer with n − 2s logical qudits.
+  summary: Theorems 3 and 4, pages 3 through 5. Finite lower bounds for Hermitian stabilizers over q =
+    3 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:aeeb51120306a000ad16fd961cf56141841d49c0902ea7062c33c94f31c255d3
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 2 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n10-k8
+      direction: lower
+      claimed_value: 2
+      certified_value: 2
+      trust_level: L2
+      cell_verification_id: sha256:7996b0596a570ab4cf604dd6a321402b1001164f79b25929a73a86f6e86a0be9
+    - cell_id: q3-n10-k4
+      direction: lower
+      claimed_value: 4
+      certified_value: 4
+      trust_level: L2
+      cell_verification_id: sha256:8a692176fa9304bd097004565bc295600888e3df5e55445389e9068b824d05be
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-07T00:00:00Z'
+disputes: []

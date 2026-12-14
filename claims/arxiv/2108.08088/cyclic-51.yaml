@@ -1,0 +1,126 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2108.08088#cyclic-51
+source:
+  arxiv: '2108.08088'
+  version: v1
+  title: The geometry of Hermitian self-orthogonal codes
+  authors:
+  - Simeon Ball
+  - Ricard Vilar
+  year: 2021
+  accessed: '2026-12-13'
+  locator: Example 6, pages 5 and 6
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n18-k0
+  - q2-n22-k4
+  - q2-n24-k6
+  - q2-n26-k8
+  - q2-n30-k12
+  cell_bounds:
+  - cell_id: q2-n18-k0
+    q: 2
+    n: 18
+    k: 0
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 6, pages 5 and 6 (n=18, k=0)
+  - cell_id: q2-n22-k4
+    q: 2
+    n: 22
+    k: 4
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 6, pages 5 and 6 (n=22, k=4)
+  - cell_id: q2-n24-k6
+    q: 2
+    n: 24
+    k: 6
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 6, pages 5 and 6 (n=24, k=6)
+  - cell_id: q2-n26-k8
+    q: 2
+    n: 26
+    k: 8
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 6, pages 5 and 6 (n=26, k=8)
+  - cell_id: q2-n30-k12
+    q: 2
+    n: 30
+    k: 12
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 6, pages 5 and 6 (n=30, k=12)
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: The length-51 cyclic construction yields nine independent checks over GF(4) and dual distance
+      at least six at each listed length.
+  summary: Example 6, pages 5 and 6. Finite lower bounds for Hermitian stabilizers over q = 2 (d >= the
+    listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:9923552ecc3b52fa153596d05cbaf6d2bd300466e7053bc451af21274f4d76f5
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 5 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q2-n18-k0
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:15dcd804589dd7f13b3b85b40664aa456fa93ba1bcbfa1f4b7e923155aaea6e8
+    - cell_id: q2-n22-k4
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:92f66e0bd1465aa8ce8cdb0e4a57ea3c5e4f634145dc10643f58581bbcd1bacd
+    - cell_id: q2-n24-k6
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:cafeddca0cb4f0a3bf02d0be0a67e3cba77f7f7e53ad2c9581466d37907ee48c
+    - cell_id: q2-n26-k8
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:c84986a7089511aff400bdb3460f1f59bf4dc73a1f5aca79167dbdfd78cf4a04
+    - cell_id: q2-n30-k12
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:458aba693c92226fe7c1ed4b3500511f958ed489ce183546413ab3b0727d7eae
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T06:01:30Z'
+disputes: []

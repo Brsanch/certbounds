@@ -1,0 +1,127 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2108.08088#cyclic-73
+source:
+  arxiv: '2108.08088'
+  version: v1
+  title: The geometry of Hermitian self-orthogonal codes
+  authors:
+  - Simeon Ball
+  - Ricard Vilar
+  year: 2021
+  accessed: '2026-12-13'
+  locator: Example 13, p. 8, lengths 26 through 30
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n26-k12
+  - q3-n27-k13
+  - q3-n28-k14
+  - q3-n29-k15
+  - q3-n30-k16
+  cell_bounds:
+  - cell_id: q3-n26-k12
+    q: 3
+    n: 26
+    k: 12
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 13, p. 8, lengths 26 through 30 (n=26, k=12)
+  - cell_id: q3-n27-k13
+    q: 3
+    n: 27
+    k: 13
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 13, p. 8, lengths 26 through 30 (n=27, k=13)
+  - cell_id: q3-n28-k14
+    q: 3
+    n: 28
+    k: 14
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 13, p. 8, lengths 26 through 30 (n=28, k=14)
+  - cell_id: q3-n29-k15
+    q: 3
+    n: 29
+    k: 15
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 13, p. 8, lengths 26 through 30 (n=29, k=15)
+  - cell_id: q3-n30-k16
+    q: 3
+    n: 30
+    k: 16
+    direction: lower
+    value: 6
+    code_family: fq2_hermitian
+    distance_mode: pure
+    locator: Example 13, p. 8, lengths 26 through 30 (n=30, k=16)
+  declared_scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: The first 60 coordinates of the dual yield seven Hermitian checks of dual distance at least
+      six after truncation and scaling. Only the listed lengths are scored. The printed puncture code
+      lacks weight 55. A separate 62-coordinate truncation recovers that endpoint.
+  summary: Example 13, p. 8, lengths 26 through 30. Finite lower bounds for Hermitian stabilizers over
+    q = 3 (d >= the listed value).
+status: certified
+highest_trust_level: L2
+verifications:
+- verification_id: cells:b63df51bb66d9e1dc76c05977230a7a0ca5cd4c72733dbef1bfb1a84d63b7742
+  outcome: confirmed
+  trust_level: L2
+  scope:
+    code_family: fq2_hermitian
+    distance_mode: pure
+    assumptions: []
+    proves: Assumption-free certified cell bounds establish all 5 listed distance bounds. This check covers
+      the finite parameters only.
+  certificate:
+    certificate_kind: cell_registry_discharge
+    discharged_cells:
+    - cell_id: q3-n26-k12
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:37931a840ed75ae127119f0c5da7130086f6f4ebee0e0e5c211b38fb0d5c1b33
+    - cell_id: q3-n27-k13
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:46c5db073002379f9ac0d480f50c42b3294274475842485cb5263b5185345913
+    - cell_id: q3-n28-k14
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:db756708b50f8524f12a8ffbc04cbd392ce110cb48af61d4e68938d23db83f02
+    - cell_id: q3-n29-k15
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:12fe3e56bcbcd0c4ba5c0ae548dfdf932102eca879f9e33ffe7b2b148000c1fd
+    - cell_id: q3-n30-k16
+      direction: lower
+      claimed_value: 6
+      certified_value: 6
+      trust_level: L2
+      cell_verification_id: sha256:415eff9ace5981aeb23494eabdda7135f430a97d9963d75176f4d9d9300d2f0b
+  credits:
+    verification:
+    - name: CertBounds additive table verifier
+      role: agent
+  verified_at: '2026-12-14T06:01:30Z'
+disputes: []

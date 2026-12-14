@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_additive_evidence_replays_offline():
     subprocess.run([sys.executable, "scripts/index_additive.py", "--check"], cwd=ROOT, check=True)
     doc = yaml.safe_load((ROOT / "evidence/literature/additive.yaml").read_text())
-    assert len(doc["papers"]) == 31
+    assert len(doc["papers"]) == 38
     rows = []
     for paper in doc["papers"]:
         source = paper["source"]
@@ -37,12 +37,15 @@ def test_additive_evidence_replays_offline():
             assert [(r["cell_id"], r["direction"], r["claimed_value"]) for r in manifest] == [
                 (r["cell_id"], r["direction"], r["value"]) for r in claim["statement"]["cell_bounds"]
             ]
+            family = group.get("family", "additive_stabilizer")
+            assert claim["statement"]["declared_scope"]["code_family"] == family
+            assert verification["scope"]["code_family"] == family
             for bound in claim["statement"]["cell_bounds"]:
-                assert bound["code_family"] == "additive_stabilizer"
+                assert bound["code_family"] == family
                 assert bound["locator"]
                 rows.append((bound["cell_id"], bound["direction"]))
-    assert (len(rows), len(set(rows))) == (245, 204)
-    assert Counter(side for _, side in rows) == {"lower": 241, "upper": 4}
+    assert (len(rows), len(set(rows))) == (395, 307)
+    assert Counter(side for _, side in rows) == {"lower": 391, "upper": 4}
 
 
 def test_only_explicit_zero_ebit_inputs():
@@ -190,3 +193,41 @@ def test_ternary_matrix_crosscheck_rejects_altered_inputs():
     rows[-1] = rows[0]
     with pytest.raises(ValueError, match="rank"):
         replay["check"](9, 1, rows)
+
+
+def test_hermitian_rows_need_family_evidence(tmp_path):
+    """A broader Lean existence statement cannot certify Hermitian linearity."""
+    from runpy import run_path
+
+    index = run_path(str(ROOT / "scripts/index_additive.py"))
+    doc = yaml.safe_load((ROOT / index["INPUT"]).read_bytes())
+    paper = next(p for p in doc["papers"] if p["source"].get("arxiv") == "2208.13389")
+    path = tmp_path / index["INPUT"]
+    path.parent.mkdir(parents=True)
+    path.write_text(yaml.safe_dump({**doc, "papers": [paper]}))
+    _, (_, claim) = index["claims"]({**doc, "papers": [paper]})
+    rows = claim["statement"]["cell_bounds"]
+    assert [(r["n"], r["k"], r["value"]) for r in rows] == [
+        (4*t + 2 - s, 2*t + s, t + 2 - s) for t in (1, 2) for s in range(t+1)
+    ]
+    for row in rows:
+        rel = index["cell_path"](row)
+        record = yaml.safe_load((ROOT / rel).read_bytes())
+        active = record["certified"]["d_lower"]
+        assert active["trust_level"] == "L3"
+        assert active["scope"]["code_family"] == "fq_linear_stabilizer"
+        saved = next(item["bound"] for item in record["subfamily_bounds"]
+                     if item["direction"] == "lower" and item["bound"]["scope"]["code_family"] == "fq2_hermitian")
+        assert any(item["direction"] == "lower" and item["bound"] == saved for item in record["history"])
+        assert saved["scope"]["distance_mode"] == "pure"
+        if row["n"] == 10:
+            del record["subfamily_bounds"]
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(yaml.safe_dump(record))
+    outputs = index["render"](tmp_path)
+    assert all(p.parts[0] == "claims" for p in outputs)
+    missing = yaml.safe_load(outputs[Path("claims/arxiv/2208.13389/shortened-extended-grs.yaml")])
+    assert missing["status"] == "literature-cited" and missing["verifications"] == []
+    paper["groups"][0]["family"] = "unknown"
+    with pytest.raises(ValueError, match="Unknown supplement family"):
+        list(index["claims"]({**doc, "papers": [paper]}))

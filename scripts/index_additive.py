@@ -53,6 +53,9 @@ def claims(doc: dict):
         seen = set()
         for group in paper["groups"]:
             direction, q = group["direction"], group["q"]
+            family = group.get("family", FAMILY)
+            if family not in {FAMILY, "fq2_hermitian"}:
+                raise ValueError(f"Unknown supplement family for {identifier}: {family}")
             if direction not in {"lower", "upper"} or q not in {2, 3, 4}:
                 raise ValueError(f"Invalid direction or alphabet for {identifier}")
             slug = group["slug"]
@@ -68,7 +71,7 @@ def claims(doc: dict):
                 where = f"{locator}, {detail[0]}" if detail else locator
                 rows.append({
                     "cell_id": cid, "q": q, "n": n, "k": k, "direction": direction,
-                    "value": d, "code_family": FAMILY,
+                    "value": d, "code_family": family,
                     "distance_mode": "pure" if k == 0 else group["mode"],
                     "locator": f"{where} (n={n}, k={k})",
                 })
@@ -76,6 +79,10 @@ def claims(doc: dict):
                 raise ValueError(f"Empty group {slug}")
             mode = "pure" if all(r["distance_mode"] == "pure" for r in rows) else "degenerate"
             relation = ">=" if direction == "lower" else "<="
+            if family == "fq2_hermitian":
+                description = f"Finite {direction} bounds for Hermitian stabilizers"
+            else:
+                description = f"Reported {direction} bounds for unassisted stabilizers"
             yield folder / f"{slug}.yaml", {
                 "schema_version": "1.2", "record_type": "paper_claim",
                 "claim_id": f"{kind}:{identifier}#{slug}",
@@ -85,11 +92,11 @@ def claims(doc: dict):
                     "linked_cells": [r["cell_id"] for r in rows],
                     "cell_bounds": rows,
                     "declared_scope": {
-                        "code_family": FAMILY, "distance_mode": mode, "assumptions": [],
+                        "code_family": family, "distance_mode": mode, "assumptions": [],
                         "proves": group["evidence"],
                     },
                     "summary": (
-                        f"{locator}. Reported {direction} bounds for unassisted stabilizers "
+                        f"{locator}. {description} "
                         f"over q = {q} (d {relation} the listed value)."
                     ),
                 },
@@ -185,7 +192,10 @@ def render(root: Path) -> dict[Path, str]:
                 cells[rel] = yaml.safe_load((root / rel).read_text(encoding="utf-8"))
             if cells[rel]["cell_id"] != row["cell_id"]:
                 raise ValueError(f"Cell mismatch at {rel}")
-            candidates[rel, "d_" + row["direction"]].append((row, claim))
+            # Keep narrower assertions on the paper page. In particular their upper
+            # bounds cannot act as ceilings for unrestricted additive codes.
+            if row["code_family"] == FAMILY:
+                candidates[rel, "d_" + row["direction"]].append((row, claim))
         if claim["record_type"] == "paper_claim":
             claim = _discharge(claim, cells)
         output[path] = dump(claim)

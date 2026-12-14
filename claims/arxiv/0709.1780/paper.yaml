@@ -1,0 +1,12 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '0709.1780'
+  version: v1
+  title: Graphical Quantum Error-Correcting Codes
+  authors:
+  - Sixia Yu
+  - Qing Chen
+  - Choo Hiap Oh
+  year: 2007
+  accessed: '2026-12-13'
