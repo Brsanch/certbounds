@@ -6,7 +6,7 @@ Machine-checked minimum distance bounds for `[[n, k, d]]_q` quantum codes — co
 
 **Live site:** <https://brsanch.github.io/certbounds/> (static, free GitHub Pages; verified highlights at `/highlights/`, JSON/CSV feeds under `/api/`, agent summary at `/llms.txt`).
 
-**DOI:** concept [10.5281/zenodo.24740076](https://doi.org/10.5281/zenodo.24740076) (all versions); this version (`v1.0.0`) [10.5281/zenodo.24740085](https://doi.org/10.5281/zenodo.24740085).
+**DOI:** concept [10.5281/zenodo.24740076](https://doi.org/10.5281/zenodo.24740076) (all versions); this version (`v1.1.0`) [10.5281/zenodo.25200278](https://doi.org/10.5281/zenodo.25200278).
 
 **Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), exact rational LP Farkas dual checker, propagation checker, Lean 4 `QeccFarkas` axiom gate, Lean 4 quantum Singleton and constructive/replayed witness theorems with an L3 declaration comparator, full `q=2`, `q=3`, and `q=4` (`n ≤ 30`) cell coverage and per-paper claims, and deterministic static site generator.
 
