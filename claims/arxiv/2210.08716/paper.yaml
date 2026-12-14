@@ -1,0 +1,14 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '2210.08716'
+  version: v1
+  title: On construction of quantum codes with dual-containing quasi-cyclic codes
+  authors:
+  - Chaofeng Guan
+  - Ruihu Li
+  - Liangdong Lu
+  - Yang Liu
+  - Hao Song
+  year: 2022
+  accessed: '2026-12-13'

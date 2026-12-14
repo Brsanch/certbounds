@@ -8,26 +8,25 @@ parameters:
 default_family: additive_stabilizer
 claimed:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L0
     source_type: paper_claim
-    source_claim_id: arxiv:quant-ph/9608006#table-iii-lower-bounds
+    source_claim_id: doi:10.5281/zenodo.23303035#derived-matrices
     sources:
-    - arxiv: quant-ph/9608006
-      title: Quantum Error Correction via Codes over GF(4)
+    - doi: 10.5281/zenodo.23303035
+      title: Qubit stabilizer codes improving lower bounds … (v1)
       authors:
-      - A. R. Calderbank
-      - E. M. Rains
-      - P. W. Shor
-      - N. J. A. Sloane
-      year: 1996
-      accessed: '2026-12-05'
-      credit_note: Table III, row n=24, column k=7
+      - Michel de Messieres
+      year: 2026
+      accessed: '2026-12-13'
+      credit_note: v1 README.md parameter table, derived entries and codes/code_n_k_d.txt, subcode (n=24,
+        k=7)
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate
-      proves: Literature-cited lower bound d >= 5 for [[24, 7]]_2 as stated in arXiv:quant-ph/9608006;
-        not certified (L0, not rechecked).
+      assumptions: []
+      proves: The author reports a subcode and a lengthening of the length-24 dimension-eight stabilizer.
+        The lengthening adds an ancilla.
   d_upper:
     value: 7
     trust_level: L0

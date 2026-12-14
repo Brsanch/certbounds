@@ -1,0 +1,50 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2009.02543#extended-ternary
+source:
+  arxiv: '2009.02543'
+  version: v1
+  title: Extended quasi-cyclic constructions of quantum codes and entanglement-assisted quantum codes
+  authors:
+  - Jingjie Lv
+  - Ruihu Li
+  - Yu Yao
+  year: 2020
+  accessed: '2026-12-13'
+  locator: Example 2, p. 7 and p. 8 and Tables 3–4, p. 10
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n22-k10
+  - q3-n23-k11
+  cell_bounds:
+  - cell_id: q3-n22-k10
+    q: 3
+    n: 22
+    k: 10
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Example 2, p. 7 and p. 8 and Tables 3–4, p. 10, Example 2 (n=22, k=10)
+  - cell_id: q3-n23-k11
+    q: 3
+    n: 23
+    k: 11
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Example 2, p. 7 and p. 8 and Tables 3–4, p. 10, Table 4 first row (n=23, k=11)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Theorem 4 applies to the extended Hermitian self-orthogonal codes over GF(9) with dual distance
+      five. Section 4 treats assisted codes separately.
+  summary: Example 2, p. 7 and p. 8 and Tables 3–4, p. 10. Reported lower bounds for unassisted stabilizers
+    over q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

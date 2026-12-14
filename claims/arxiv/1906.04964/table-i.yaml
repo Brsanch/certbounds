@@ -1,0 +1,411 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1906.04964#table-i
+source:
+  arxiv: '1906.04964'
+  version: v1
+  title: Good Stabilizer Codes from Quasi-Cyclic Codes over F4 and F9
+  authors:
+  - Martianus Frederic Ezerman
+  - San Ling
+  - Buket Özkaya
+  - Patrick Solé
+  year: 2019
+  accessed: '2026-12-13'
+  locator: Table I, p. 4 and Theorem 2
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n8-k2
+  - q3-n10-k6
+  - q3-n16-k6
+  - q3-n16-k8
+  - q3-n20-k4
+  - q3-n20-k6
+  - q3-n20-k8
+  - q3-n20-k10
+  - q3-n20-k12
+  - q3-n20-k14
+  - q3-n22-k12
+  - q3-n28-k18
+  - q3-n12-k6
+  - q3-n15-k9
+  - q3-n30-k24
+  - q3-n8-k4
+  - q3-n10-k2
+  - q3-n25-k15
+  - q3-n25-k19
+  - q3-n5-k1
+  - q3-n9-k3
+  - q3-n11-k5
+  - q3-n17-k3
+  - q3-n21-k5
+  - q3-n21-k9
+  - q3-n21-k13
+  - q3-n23-k11
+  - q3-n7-k3
+  - q3-n13-k5
+  - q3-n13-k7
+  - q3-n11-k3
+  - q3-n26-k16
+  - q3-n12-k4
+  - q3-n18-k6
+  - q3-n18-k8
+  - q3-n18-k12
+  - q3-n22-k8
+  - q3-n22-k16
+  cell_bounds:
+  - cell_id: q3-n8-k2
+    q: 3
+    n: 8
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 3 (n=8, k=2)
+  - cell_id: q3-n10-k6
+    q: 3
+    n: 10
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 4 (n=10, k=6)
+  - cell_id: q3-n16-k6
+    q: 3
+    n: 16
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 5 (n=16, k=6)
+  - cell_id: q3-n16-k8
+    q: 3
+    n: 16
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 6 (n=16, k=8)
+  - cell_id: q3-n20-k4
+    q: 3
+    n: 20
+    k: 4
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 7 (n=20, k=4)
+  - cell_id: q3-n20-k6
+    q: 3
+    n: 20
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 8 (n=20, k=6)
+  - cell_id: q3-n20-k8
+    q: 3
+    n: 20
+    k: 8
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 9 (n=20, k=8)
+  - cell_id: q3-n20-k10
+    q: 3
+    n: 20
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 10 (n=20, k=10)
+  - cell_id: q3-n20-k12
+    q: 3
+    n: 20
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 11 (n=20, k=12)
+  - cell_id: q3-n20-k14
+    q: 3
+    n: 20
+    k: 14
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 12 (n=20, k=14)
+  - cell_id: q3-n22-k12
+    q: 3
+    n: 22
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 13 and 44 (n=22, k=12)
+  - cell_id: q3-n28-k18
+    q: 3
+    n: 28
+    k: 18
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 14 (n=28, k=18)
+  - cell_id: q3-n12-k6
+    q: 3
+    n: 12
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 15 (n=12, k=6)
+  - cell_id: q3-n15-k9
+    q: 3
+    n: 15
+    k: 9
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 16 (n=15, k=9)
+  - cell_id: q3-n30-k24
+    q: 3
+    n: 30
+    k: 24
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 17 (n=30, k=24)
+  - cell_id: q3-n8-k4
+    q: 3
+    n: 8
+    k: 4
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 18 (n=8, k=4)
+  - cell_id: q3-n10-k2
+    q: 3
+    n: 10
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 19 (n=10, k=2)
+  - cell_id: q3-n25-k15
+    q: 3
+    n: 25
+    k: 15
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 20 (n=25, k=15)
+  - cell_id: q3-n25-k19
+    q: 3
+    n: 25
+    k: 19
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 21 (n=25, k=19)
+  - cell_id: q3-n5-k1
+    q: 3
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 22 (n=5, k=1)
+  - cell_id: q3-n9-k3
+    q: 3
+    n: 9
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 23 (n=9, k=3)
+  - cell_id: q3-n11-k5
+    q: 3
+    n: 11
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 24 (n=11, k=5)
+  - cell_id: q3-n17-k3
+    q: 3
+    n: 17
+    k: 3
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 25 (n=17, k=3)
+  - cell_id: q3-n21-k5
+    q: 3
+    n: 21
+    k: 5
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 26 (n=21, k=5)
+  - cell_id: q3-n21-k9
+    q: 3
+    n: 21
+    k: 9
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 27 (n=21, k=9)
+  - cell_id: q3-n21-k13
+    q: 3
+    n: 21
+    k: 13
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 28 (n=21, k=13)
+  - cell_id: q3-n23-k11
+    q: 3
+    n: 23
+    k: 11
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 29 (n=23, k=11)
+  - cell_id: q3-n7-k3
+    q: 3
+    n: 7
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 32 (n=7, k=3)
+  - cell_id: q3-n13-k5
+    q: 3
+    n: 13
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 33 (n=13, k=5)
+  - cell_id: q3-n13-k7
+    q: 3
+    n: 13
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 34 (n=13, k=7)
+  - cell_id: q3-n11-k3
+    q: 3
+    n: 11
+    k: 3
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 37 (n=11, k=3)
+  - cell_id: q3-n26-k16
+    q: 3
+    n: 26
+    k: 16
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 38 (n=26, k=16)
+  - cell_id: q3-n12-k4
+    q: 3
+    n: 12
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 39 (n=12, k=4)
+  - cell_id: q3-n18-k6
+    q: 3
+    n: 18
+    k: 6
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 40 (n=18, k=6)
+  - cell_id: q3-n18-k8
+    q: 3
+    n: 18
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 41 (n=18, k=8)
+  - cell_id: q3-n18-k12
+    q: 3
+    n: 18
+    k: 12
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 42 (n=18, k=12)
+  - cell_id: q3-n22-k8
+    q: 3
+    n: 22
+    k: 8
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 43 (n=22, k=8)
+  - cell_id: q3-n22-k16
+    q: 3
+    n: 22
+    k: 16
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Table I, p. 4 and Theorem 2, 45 (n=22, k=16)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Positive-dimension qutrit stabilizers from quasi-cyclic codes over GF(9). The hull deficit
+      e counts added coordinates. Rows 13 and 44 have the same parameters.
+  summary: Table I, p. 4 and Theorem 2. Reported lower bounds for unassisted stabilizers over q = 3 (d
+    >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

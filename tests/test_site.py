@@ -291,8 +291,21 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     # design). The set must equal the independent YAML derivation above.
     assert gaps["count"] == idx["totals"]["cells_with_gap"] == len(yaml_gap_cells)
     assert {g["cell_id"] for g in gaps["gaps"]} == yaml_gap_cells
-    # The q=3 literature ceilings that remain strictly below LP/Singleton stay gaps; q3-n14-k0 is now L2 certified.
-    assert {"q3-n11-k2"} == yaml_gap_cells
+    # Direct paper gaps only. The grid also shows derived literature bounds.
+    assert yaml_gap_cells == {
+        "q3-n11-k2", "q4-n7-k1", "q4-n8-k0",
+        "q2-n17-k5", "q2-n18-k3", "q2-n19-k3", "q2-n19-k10", "q2-n20-k7",
+        "q2-n20-k11", "q2-n21-k8", "q2-n21-k12", "q2-n22-k13", "q2-n23-k3",
+        "q2-n23-k9", "q2-n23-k10", "q2-n24-k4", "q2-n24-k7", "q2-n24-k8",
+        "q2-n24-k15", "q2-n25-k7", "q2-n25-k8", "q2-n28-k19",
+        "q2-n22-k2", "q2-n22-k6", "q2-n23-k6", "q2-n25-k11", "q2-n27-k13",
+        "q2-n28-k6", "q2-n28-k12", "q2-n29-k7", "q2-n29-k15", "q2-n30-k9",
+        "q3-n16-k4", "q3-n17-k3", "q3-n17-k7", "q3-n18-k2", "q3-n18-k7",
+        "q3-n20-k2", "q3-n20-k4", "q3-n20-k6", "q3-n21-k5", "q3-n22-k2",
+        "q3-n22-k8", "q3-n23-k11", "q3-n24-k8", "q3-n26-k6", "q3-n26-k8",
+        "q3-n26-k12", "q3-n28-k2", "q3-n28-k6", "q3-n28-k8", "q3-n28-k12",
+        "q3-n28-k16", "q3-n30-k8", "q3-n30-k10",
+    }
     assert "q3-n14-k0" not in yaml_gap_cells
     sort_keys = []
     for entry in gaps["gaps"]:
@@ -958,10 +971,12 @@ def test_grid_fill_legend_badges_and_record_disclosure(
     assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in home
     assert "cells with records" in home
 
-    # Literature ceilings still carry L0 after certification of every literature floor.
+    # Both literature floors and ceilings can set the displayed badge.
     # formerly uncertified right-edge pairs (q4-n17-k14..15, q3-n10-k7..8, q2-n26..28-k24) are now L2/L3 exact.
     for q_idx, pair in (
-        (3, ("q3-n11-k2",)),
+        (2, ("q2-n28-k12", "q2-n27-k8")),
+        (3, ("q3-n11-k2", "q3-n28-k6")),
+        (4, ("q4-n7-k1", "q4-n8-k0")),
     ):
         page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
         for cid in pair:
@@ -972,7 +987,7 @@ def test_grid_fill_legend_badges_and_record_disclosure(
     for q_idx, pair in (
         (4, ("q4-n17-k14", "q4-n17-k15")),
         (3, ("q3-n10-k7", "q3-n10-k8", "q3-n16-k2")),
-        (2, ("q2-n26-k24", "q2-n27-k24", "q2-n28-k24", "q2-n27-k8", "q2-n15-k4", "q2-n13-k5")),
+        (2, ("q2-n26-k24", "q2-n27-k24", "q2-n28-k24", "q2-n15-k4", "q2-n13-k5")),
     ):
         page_html = (out_dir / f"q{q_idx}" / "index.html").read_text(encoding="utf-8")
         for cid in pair:
@@ -1235,13 +1250,15 @@ def test_papers_page_lists_every_citation_in_the_data(
     out_dir = built_repo_site
     papers_html = (out_dir / "papers" / "index.html").read_text(encoding="utf-8")
     index = json.loads((out_dir / "api" / "index.json").read_text(encoding="utf-8"))
-    index_ids = {row["display_id"] for row in index["papers"]}
-    index_keys = {row["paper_key"] for row in index["papers"]}
+    index_ids = {row["paper_key"]: row["display_id"] for row in index["papers"]}
+    assert len(index_ids) == len(index["papers"])
+    versions = {p.paper_key: p.paper_record["source"].get("version", "") for p in scored_papers}
 
     for citation in citations.values():
-        assert citation.display_id in papers_html, f"Papers page missing {citation.display_id}"
-        assert citation.display_id in index_ids
-        assert citation.paper_key in index_keys
+        # Citation keys deliberately omit arXiv versions. The display ID retains them.
+        display = citation.display_id + versions.get(citation.paper_key, "")
+        assert display in papers_html, f"Papers page missing {display}"
+        assert index_ids[citation.paper_key] == display
         api_path = out_dir / "api" / "papers" / f"{citation.paper_key}.json"
         html_path = out_dir / "papers" / citation.paper_key / "index.html"
         assert api_path.is_file(), f"missing {api_path}"
@@ -1273,7 +1290,7 @@ def test_papers_page_lists_every_citation_in_the_data(
     assert "Not yet scored" in syn_index
     assert "not yet scored" in syn_page
     assert "Open scorecard (0 claims)" not in syn_index
-    assert {pb.display_id for pb in dataset.papers} == index_ids
+    assert {pb.display_id for pb in dataset.papers} == set(index_ids.values())
 
 
 def test_synthetic_fixture_exact_cell_and_all_four_claim_statuses(

@@ -1,0 +1,10 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  doi: 10.3934/amc.2023036
+  title: Polynomial representation of additive cyclic codes and new quantum codes
+  authors:
+  - Reza Dastbasteh
+  - Khalil Shivji
+  year: 2023
+  accessed: '2026-12-13'

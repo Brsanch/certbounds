@@ -1,0 +1,12 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '2401.06618'
+  version: v2
+  title: Stabiliser codes over fields of even order
+  authors:
+  - Simeon Ball
+  - Edgar Moreno
+  - Robin Simoens
+  year: 2024
+  accessed: '2026-12-13'

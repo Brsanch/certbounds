@@ -1,0 +1,92 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2210.08716#table-5
+source:
+  arxiv: '2210.08716'
+  version: v1
+  title: On construction of quantum codes with dual-containing quasi-cyclic codes
+  authors:
+  - Chaofeng Guan
+  - Ruihu Li
+  - Liangdong Lu
+  - Yang Liu
+  - Hao Song
+  year: 2022
+  accessed: '2026-12-13'
+  locator: Lemma 1, Tables 2 and 5, QECCs column on p. 11
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n10-k4
+  - q3-n16-k6
+  - q3-n20-k2
+  - q3-n22-k2
+  - q3-n26-k12
+  - q3-n28-k2
+  cell_bounds:
+  - cell_id: q3-n10-k4
+    q: 3
+    n: 10
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 2 and 5, QECCs column on p. 11 (n=10, k=4)
+  - cell_id: q3-n16-k6
+    q: 3
+    n: 16
+    k: 6
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 2 and 5, QECCs column on p. 11 (n=16, k=6)
+  - cell_id: q3-n20-k2
+    q: 3
+    n: 20
+    k: 2
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 2 and 5, QECCs column on p. 11 (n=20, k=2)
+  - cell_id: q3-n22-k2
+    q: 3
+    n: 22
+    k: 2
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 2 and 5, QECCs column on p. 11 (n=22, k=2)
+  - cell_id: q3-n26-k12
+    q: 3
+    n: 26
+    k: 12
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 2 and 5, QECCs column on p. 11 (n=26, k=12)
+  - cell_id: q3-n28-k2
+    q: 3
+    n: 28
+    k: 2
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 2 and 5, QECCs column on p. 11 (n=28, k=2)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The Hermitian dual-containing GF(9) inputs have the listed classical distances. Their dimensions
+      give quantum k by doubling and subtracting n.
+  summary: Lemma 1, Tables 2 and 5, QECCs column on p. 11. Reported lower bounds for unassisted stabilizers
+    over q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

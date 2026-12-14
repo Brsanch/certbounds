@@ -1,0 +1,52 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2405.15057#table-ii
+source:
+  arxiv: '2405.15057'
+  version: v2
+  title: Characterization of Nearly Self-Orthogonal Quasi-Twisted Codes and Related Quantum Codes
+  authors:
+  - Martianus Frederic Ezerman
+  - Markus Grassl
+  - San Ling
+  - Ferruh Özbudak
+  - Buket Özkaya
+  year: 2024
+  accessed: '2026-12-13'
+  locator: Sections VI.B–C, Table II, p. 15
+statement:
+  kind: bound_table
+  linked_cells:
+  - q4-n11-k0
+  - q4-n22-k5
+  cell_bounds:
+  - cell_id: q4-n11-k0
+    q: 4
+    n: 11
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table II, p. 15 (n=11, k=0)
+  - cell_id: q4-n22-k5
+    q: 4
+    n: 22
+    k: 5
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table II, p. 15 (n=22, k=5)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Symplectic constructions over GF(4) use twice the quantum length. Neither purity exception
+      on p. 14 applies.
+  summary: Sections VI.B–C, Table II, p. 15. Reported lower bounds for unassisted stabilizers over q =
+    4 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

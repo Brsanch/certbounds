@@ -1,0 +1,42 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2405.15057#example-iv-3
+source:
+  arxiv: '2405.15057'
+  version: v2
+  title: Characterization of Nearly Self-Orthogonal Quasi-Twisted Codes and Related Quantum Codes
+  authors:
+  - Martianus Frederic Ezerman
+  - Markus Grassl
+  - San Ling
+  - Ferruh Özbudak
+  - Buket Özkaya
+  year: 2024
+  accessed: '2026-12-13'
+  locator: Example IV.3, conclusion and Proposition VI.2(ii)
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n23-k6
+  cell_bounds:
+  - cell_id: q2-n23-k6
+    q: 2
+    n: 23
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Example IV.3, conclusion and Proposition VI.2(ii) (n=23, k=6)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The authors lengthen the qubit code of length 22 and dimension six. No purity is inferred
+      for the lengthened code.
+  summary: Example IV.3, conclusion and Proposition VI.2(ii). Reported lower bounds for unassisted stabilizers
+    over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

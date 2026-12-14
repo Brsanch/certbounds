@@ -1,0 +1,14 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '2202.08084'
+  version: v1
+  title: Entanglement-assisted concatenated quantum codes
+  authors:
+  - Jihao Fan
+  - Jun Li
+  - Yongbin Zhou
+  - Min-Hsiu Hsieh
+  - H. Vincent Poor
+  year: 2022
+  accessed: '2026-12-13'

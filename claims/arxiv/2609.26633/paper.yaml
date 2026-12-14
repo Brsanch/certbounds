@@ -1,0 +1,12 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '2609.26633'
+  version: v1
+  title: Annihilator and twisted Euclidean duality for quasi-polycyclic codes
+  authors:
+  - Tushar Bag
+  - Edgar Martínez-Moro
+  - Daniel Panario
+  year: 2026
+  accessed: '2026-12-13'

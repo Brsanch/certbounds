@@ -1,0 +1,70 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2609.26633#table-1-binary
+source:
+  arxiv: '2609.26633'
+  version: v1
+  title: Annihilator and twisted Euclidean duality for quasi-polycyclic codes
+  authors:
+  - Tushar Bag
+  - Edgar Martínez-Moro
+  - Daniel Panario
+  year: 2026
+  accessed: '2026-12-13'
+  locator: Section 8, Table 1, p. 23, binary rows and Table 3
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n16-k6
+  - q2-n20-k8
+  - q2-n21-k12
+  - q2-n24-k4
+  cell_bounds:
+  - cell_id: q2-n16-k6
+    q: 2
+    n: 16
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, binary rows and Table 3 (n=16, k=6)
+  - cell_id: q2-n20-k8
+    q: 2
+    n: 20
+    k: 8
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, binary rows and Table 3 (n=20, k=8)
+  - cell_id: q2-n21-k12
+    q: 2
+    n: 21
+    k: 12
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, binary rows and Table 3 (n=21, k=12)
+  - cell_id: q2-n24-k4
+    q: 2
+    n: 24
+    k: 4
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, binary rows and Table 3 (n=24, k=4)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: CSS and Steane constructions yield stabilizers. The code column supplies the distances, independently
+      of the comparison intervals.
+  summary: Section 8, Table 1, p. 23, binary rows and Table 3. Reported lower bounds for unassisted stabilizers
+    over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

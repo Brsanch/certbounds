@@ -1,0 +1,87 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.13069/jacodesmath.25090#doubled-codes
+source:
+  doi: 10.13069/jacodesmath.25090
+  title: The existence of optimal quaternary [28, 20, 6] and quantum [[28, 12, 6]] codes
+  authors:
+  - Vladimir D. Tonchev
+  year: 2014
+  accessed: '2026-12-13'
+  locator: Corollary 2.2, Examples 2.3–2.4 and Section 3
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n11-k5
+  - q2-n12-k4
+  - q2-n15-k7
+  - q2-n16-k6
+  - q2-n27-k13
+  - q2-n28-k12
+  cell_bounds:
+  - cell_id: q2-n11-k5
+    q: 2
+    n: 11
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Corollary 2.2, Examples 2.3–2.4 and Section 3, Example 2.3 (n=11, k=5)
+  - cell_id: q2-n12-k4
+    q: 2
+    n: 12
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Corollary 2.2, Examples 2.3–2.4 and Section 3, Example 2.3 (n=12, k=4)
+  - cell_id: q2-n15-k7
+    q: 2
+    n: 15
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Corollary 2.2, Examples 2.3–2.4 and Section 3, Example 2.4 (n=15, k=7)
+  - cell_id: q2-n16-k6
+    q: 2
+    n: 16
+    k: 6
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Corollary 2.2, Examples 2.3–2.4 and Section 3, Example 2.4 (n=16, k=6)
+  - cell_id: q2-n27-k13
+    q: 2
+    n: 27
+    k: 13
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Corollary 2.2, Examples 2.3–2.4 and Section 3, Section 3 p. 16 (n=27, k=13)
+  - cell_id: q2-n28-k12
+    q: 2
+    n: 28
+    k: 12
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Corollary 2.2, Examples 2.3–2.4 and Section 3, Section 3 p. 16 (n=28, k=12)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The Hermitian self-orthogonal codes over GF(4) give binary stabilizers via the stated dual
+      distances.
+  summary: Corollary 2.2, Examples 2.3–2.4 and Section 3. Reported lower bounds for unassisted stabilizers
+    over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

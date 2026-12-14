@@ -1,0 +1,92 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2405.15057#table-v
+source:
+  arxiv: '2405.15057'
+  version: v2
+  title: Characterization of Nearly Self-Orthogonal Quasi-Twisted Codes and Related Quantum Codes
+  authors:
+  - Martianus Frederic Ezerman
+  - Markus Grassl
+  - San Ling
+  - Ferruh Özbudak
+  - Buket Özkaya
+  year: 2024
+  accessed: '2026-12-13'
+  locator: Sections VI.B–C, Table V, p. 16
+statement:
+  kind: bound_table
+  linked_cells:
+  - q4-n23-k7
+  - q4-n27-k7
+  - q4-n28-k8
+  - q4-n29-k9
+  - q4-n30-k10
+  - q4-n30-k20
+  cell_bounds:
+  - cell_id: q4-n23-k7
+    q: 4
+    n: 23
+    k: 7
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table V, p. 16 (n=23, k=7)
+  - cell_id: q4-n27-k7
+    q: 4
+    n: 27
+    k: 7
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table V, p. 16 (n=27, k=7)
+  - cell_id: q4-n28-k8
+    q: 4
+    n: 28
+    k: 8
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table V, p. 16 (n=28, k=8)
+  - cell_id: q4-n29-k9
+    q: 4
+    n: 29
+    k: 9
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table V, p. 16 (n=29, k=9)
+  - cell_id: q4-n30-k10
+    q: 4
+    n: 30
+    k: 10
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table V, p. 16 (n=30, k=10)
+  - cell_id: q4-n30-k20
+    q: 4
+    n: 30
+    k: 20
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table V, p. 16 (n=30, k=20)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Hermitian construction over GF(16) with purity as stated on p. 14. The length-32 exception
+      falls outside the grid.
+  summary: Sections VI.B–C, Table V, p. 16. Reported lower bounds for unassisted stabilizers over q =
+    4 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

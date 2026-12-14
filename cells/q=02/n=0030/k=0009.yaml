@@ -8,26 +8,27 @@ parameters:
 default_family: additive_stabilizer
 claimed:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L0
     source_type: paper_claim
-    source_claim_id: arxiv:quant-ph/9608006#table-iii-lower-bounds
+    source_claim_id: arxiv:1906.04964#example-5
     sources:
-    - arxiv: quant-ph/9608006
-      title: Quantum Error Correction via Codes over GF(4)
+    - arxiv: '1906.04964'
+      version: v1
+      title: Good Stabilizer Codes from Quasi-Cyclic Codes over F4 and F9
       authors:
-      - A. R. Calderbank
-      - E. M. Rains
-      - P. W. Shor
-      - N. J. A. Sloane
-      year: 1996
-      accessed: '2026-12-05'
-      credit_note: Table III, row n=30, column k=9
+      - Martianus Frederic Ezerman
+      - San Ling
+      - Buket Özkaya
+      - Patrick Solé
+      year: 2019
+      accessed: '2026-12-13'
+      credit_note: Example 5, p. 3 and p. 4 and Proposition 1 (n=30, k=9)
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate
-      proves: Literature-cited lower bound d >= 5 for [[30, 9]]_2 as stated in arXiv:quant-ph/9608006;
-        not certified (L0, not rechecked).
+      assumptions: []
+      proves: Puncturing the reported binary length-31 code gives the stated length-30 consequence.
   d_upper:
     value: 8
     trust_level: L0

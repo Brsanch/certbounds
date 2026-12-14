@@ -1,0 +1,132 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.1587/transfun.2024EAP1055#table-2
+source:
+  doi: 10.1587/transfun.2024EAP1055
+  title: Ternary Quantum Codes Constructed from a Class of Quasi-Twisted Codes
+  authors:
+  - Zhihao Li
+  - Ruihu Li
+  - Chaofeng Guan
+  - Liangdong Lu
+  - Hao Song
+  - Qiang Fu
+  year: 2025
+  accessed: '2026-12-13'
+  locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n20-k6
+  - q3-n20-k8
+  - q3-n24-k8
+  - q3-n26-k8
+  - q3-n26-k12
+  - q3-n28-k8
+  - q3-n28-k12
+  - q3-n28-k16
+  - q3-n30-k8
+  - q3-n30-k10
+  cell_bounds:
+  - cell_id: q3-n20-k6
+    q: 3
+    n: 20
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q (n=20, k=6)
+  - cell_id: q3-n20-k8
+    q: 3
+    n: 20
+    k: 8
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q (n=20, k=8)
+  - cell_id: q3-n24-k8
+    q: 3
+    n: 24
+    k: 8
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q (n=24, k=8)
+  - cell_id: q3-n26-k8
+    q: 3
+    n: 26
+    k: 8
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q (n=26, k=8)
+  - cell_id: q3-n26-k12
+    q: 3
+    n: 26
+    k: 12
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q (n=26, k=12)
+  - cell_id: q3-n28-k8
+    q: 3
+    n: 28
+    k: 8
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q (n=28, k=8)
+  - cell_id: q3-n28-k12
+    q: 3
+    n: 28
+    k: 12
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q (n=28, k=12)
+  - cell_id: q3-n28-k16
+    q: 3
+    n: 28
+    k: 16
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q (n=28, k=16)
+  - cell_id: q3-n30-k8
+    q: 3
+    n: 30
+    k: 8
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q (n=30, k=8)
+  - cell_id: q3-n30-k10
+    q: 3
+    n: 30
+    k: 10
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q (n=30, k=10)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The authors construct known parameters using Hermitian self-orthogonal one-generator codes
+      over GF(9). Table 1 lists the Hermitian dual distances.
+  summary: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q. Reported lower bounds for unassisted
+    stabilizers over q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

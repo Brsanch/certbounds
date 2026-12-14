@@ -8,26 +8,24 @@ parameters:
 default_family: additive_stabilizer
 claimed:
   d_lower:
-    value: 4
+    value: 5
     trust_level: L0
     source_type: paper_claim
-    source_claim_id: arxiv:quant-ph/9608006#table-iii-lower-bounds
+    source_claim_id: doi:10.5281/zenodo.23481970#supplement-matrices
     sources:
-    - arxiv: quant-ph/9608006
-      title: Quantum Error Correction via Codes over GF(4)
+    - doi: 10.5281/zenodo.23481970
+      title: Qubit stabilizer codes improving lower bounds … (v2)
       authors:
-      - A. R. Calderbank
-      - E. M. Rains
-      - P. W. Shor
-      - N. J. A. Sloane
-      year: 1996
-      accessed: '2026-12-05'
-      credit_note: Table III, row n=20, column k=7
+      - Michel de Messieres
+      year: 2026
+      accessed: '2026-12-13'
+      credit_note: v2 codes_summary.csv, first three data rows and codes/code_n_k_d.txt (n=20, k=7)
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate
-      proves: Literature-cited lower bound d >= 4 for [[20, 7]]_2 as stated in arXiv:quant-ph/9608006;
-        not certified (L0, not rechecked).
+      assumptions: []
+      proves: This supplement reports three additional binary stabilizer matrices within the grid. Its
+        earlier release is indexed separately.
   d_upper:
     value: 5
     trust_level: L0

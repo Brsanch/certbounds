@@ -36,6 +36,30 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 10 for [[22, 2]]_3 as stated in arXiv:quant-ph/0508070,
         arXiv:1907.07733; not certified (L0, not rechecked).
+  d_lower:
+    value: 8
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:2210.08716#table-5
+    sources:
+    - arxiv: '2210.08716'
+      version: v1
+      title: On construction of quantum codes with dual-containing quasi-cyclic codes
+      authors:
+      - Chaofeng Guan
+      - Ruihu Li
+      - Liangdong Lu
+      - Yang Liu
+      - Hao Song
+      year: 2022
+      accessed: '2026-12-13'
+      credit_note: Lemma 1, Tables 2 and 5, QECCs column on p. 11 (n=22, k=2)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: The Hermitian dual-containing GF(9) inputs have the listed classical distances. Their dimensions
+        give quantum k by doubling and subtracting n.
 certified:
   d_lower:
     value: 7
