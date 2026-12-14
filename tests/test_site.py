@@ -105,10 +105,12 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(
         "q2/index.html",
         "q3/index.html",
         "q4/index.html",
+        "highlights/index.html",
         "papers/index.html",
         "papers/doi/10.5281/zenodo.24603361/index.html",
         "papers/doi/10.5281/zenodo.24613225/index.html",
         "api/index.json",
+        "api/highlights.json",
         "api/gaps.json",
         "api/literature-cited-claims.json",
         "api/cells.csv",
@@ -1730,6 +1732,7 @@ def test_certify_site_cli_makefile_and_localhost_preview_server(tmp_path: Path) 
             ("/q4/n11/k3/", "text/html"),
             ("/q4/n11/k3/index.html", "text/html"),
             ("/cells/q4-n11-k3/index.html", "text/html"),
+            ("/highlights/index.html", "text/html"),
             ("/papers/index.html", "text/html"),
             ("/papers/doi/10.5281/zenodo.24603361/index.html", "text/html"),
             ("/llms.txt", "text/plain"),
@@ -1738,6 +1741,7 @@ def test_certify_site_cli_makefile_and_localhost_preview_server(tmp_path: Path) 
             ("/LICENSE", "text/plain"),
             ("/LICENSE-DATA", "text/plain"),
             ("/api/index.json", "application/json"),
+            ("/api/highlights.json", "application/json"),
             ("/api/gaps.json", "application/json"),
             ("/api/literature-cited-claims.json", "application/json"),
             ("/api/cells.csv", "text/csv"),
@@ -2291,3 +2295,191 @@ def test_lean_decl_is_redundant_when_verification_id_names_the_same_symbol() -> 
     assert lean_decl_is_redundant(decl, decl)
     assert not lean_decl_is_redundant("sha256:c4d831b7c65e4699bf3ad7691ddd2067777eb5b5ac006927b72257ec2600edad", decl)
     assert not lean_decl_is_redundant("lean:CertBounds.Cells.q2_n30_k29_d_lower", decl)
+
+
+def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site: Path) -> None:
+    """Homepage, /highlights/, /api/highlights.json, README, and .zenodo.json expose key parameters."""
+    out_dir = built_repo_site
+
+    idx = _load_json(out_dir / "api" / "index.json")
+    assert idx["endpoints"]["highlights"] == "/highlights/"
+    assert idx["endpoints"]["highlights_json"] == "/api/highlights.json"
+
+    hl_json = _load_json(out_dir / "api" / "highlights.json")
+    assert hl_json["schema_version"] == "1.2"
+    assert hl_json["totals"]["cells_total"] == idx["totals"]["cells_in_v1_grid"]
+    assert hl_json["totals"]["cells_total"] == sum(q["cells_total"] for q in hl_json["by_q"])
+    assert hl_json["totals"]["cells_exact_certified"] == sum(q["exact_certified"] for q in hl_json["by_q"])
+    obs_by_id = {g["profile_id"]: g for g in hl_json["obstruction_groups"]}
+    assert "ququart_binary_arc_v1" in obs_by_id
+    arc_group = obs_by_id["ququart_binary_arc_v1"]
+    assert arc_group["count"] >= 13
+    assert 7 <= arc_group["exact_count"] <= arc_group["count"]
+    arc_ids = {e["cell_id"] for e in arc_group["entries"]}
+    assert {"q4-n18-k10", "q4-n21-k7", "q4-n26-k4"}.issubset(arc_ids)
+    assert "ternary_three_site_shortening_v1" in obs_by_id
+    assert "ternary_coupled_planes_v1" in obs_by_id
+
+    sub_by_id = {g["profile_id"]: g for g in hl_json["subfamily_groups"]}
+    assert "ququart_linear_arcs_v1" in sub_by_id
+    lin_group = sub_by_id["ququart_linear_arcs_v1"]
+    assert lin_group["count"] >= 19
+    assert "exact_count" not in lin_group
+    lin_by_id = {e["cell_id"]: e for e in lin_group["entries"]}
+    assert "q4-n12-k4" in lin_by_id
+    # Subfamily upper entries must never inherit a conflicting additive d_lower or exact flag
+    assert lin_by_id["q4-n12-k4"]["d_lower"] is None
+    assert lin_by_id["q4-n12-k4"]["d_upper"] == 4
+    assert lin_by_id["q4-n12-k4"]["is_exact_certified"] is False
+
+    # Sitemap includes canonical /highlights/ URL
+    sitemap_xml = (out_dir / "sitemap.xml").read_text(encoding="utf-8")
+    assert f"{DEFAULT_SITE_BASE_URL}highlights/" in sitemap_xml
+
+    # Homepage renders crawlable highlights below the interactive grid and exposes exact parameters
+    home_html = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert home_html.index('<table id="qec-grid"') < home_html.index('id="registry-highlights"')
+    assert 'href="highlights/index.html"' in home_html
+    for param, rel_href in (
+        ("[[18, 10, 4]]_4", 'href="q4/n18/k10/"'),
+        ("[[21, 7, 7]]_4", 'href="q4/n21/k7/"'),
+        ("[[11, 2, 4]]_3", 'href="q3/n11/k2/"'),
+        ("[[11, 0, 5]]_3", 'href="q3/n11/k0/"'),
+        ("[[15, 0, 7]]_3", 'href="q3/n15/k0/"'),
+        ("[[27, 15, 4]]_2", 'href="q2/n27/k15/"'),
+    ):
+        assert param in home_html, f"Missing {param} on homepage"
+        assert rel_href in home_html, f"Missing {rel_href} on homepage"
+
+    # Dedicated /highlights/ page lists obstructions, scoped subfamilies, and direct exact witnesses
+    hl_html = (out_dir / "highlights" / "index.html").read_text(encoding="utf-8")
+    assert _extract_canonical(hl_html) == f"{DEFAULT_SITE_BASE_URL}highlights/"
+    for token in (
+        "ququart_binary_arc_v1",
+        "ququart_linear_arcs_v1",
+        "[[18, 10, 4]]_4",
+        "[[21, 7, 7]]_4",
+        "[[11, 3, 5]]_4",
+        "[[30, 18, 6]]_4",
+        "[[11, 2, 4]]_3",
+        "[[15, 0, 7]]_3",
+        'href="../q4/n18/k10/"',
+        'href="../q4/n11/k3/"',
+    ):
+        assert token in hl_html, f"Missing {token!r} in highlights/index.html"
+
+    # README.md and .zenodo.json expose the verified headline parameters without venue/catalog leaks
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    assert "https://brsanch.github.io/certbounds/highlights/" in readme
+    for param in ("[[18, 10, 4]]_4", "[[21, 7, 7]]_4", "[[11, 2, 4]]_3", "[[15, 0, 7]]_3"):
+        assert param in readme, f"Missing {param} in README.md"
+
+    zen = _load_json(REPO_ROOT / ".zenodo.json")
+    for token in ("[[18, 10, 4]]_4", "[[21, 7, 7]]_4", "[[11, 2, 4]]_3", "binary subspace arc"):
+        assert token in zen["description"], f"Missing {token!r} in .zenodo.json description"
+    assert {"ququart", "qutrit", "qubit", "additive stabilizer codes"}.issubset(set(zen["keywords"]))
+
+
+def test_collect_highlights_synthetic_edge_cases(tmp_path: Path) -> None:
+    """Synthetic edge cases: empty dataset, subfamily isolation, has_gap, out-of-v1 cells, bad digest."""
+    from certbounds.site.data import SiteDataset, summarize_cell
+    from certbounds.site.highlights import build_highlights_feed, collect_highlights
+    from certbounds.site.render import render_highlights_page
+
+    # 1. Empty dataset renders cleanly with zero totals
+    empty_ds = SiteDataset(
+        repo_root=tmp_path,
+        cells_by_id={},
+        papers=(),
+        claims_by_id={},
+        linked_claims_by_cell={},
+        recent_commits=(),
+        latest_merged_prs=(),
+        left_to_certify={},
+    )
+    empty_hl = collect_highlights(empty_ds)
+    assert empty_hl.cells_total == 0
+    assert empty_hl.exact_certified_total == 0
+    assert empty_hl.obstruction_groups == ()
+    assert empty_hl.subfamily_groups == ()
+    empty_html = render_highlights_page(empty_ds, base="../")
+    assert "Verified Highlights" in empty_html
+
+    # 2. Subfamily isolation + has_gap exactness + out-of-v1 filtering + bad digest rejection
+    good_digest = "a" * 64
+    cert_dir = tmp_path / "certificates" / "sha256" / "aa"
+    cert_dir.mkdir(parents=True)
+    (cert_dir / f"{good_digest}.cert.json").write_text(
+        json.dumps({"lp_farkas": {"encoding_profile": "ququart_linear_arcs_v1"}}),
+        encoding="utf-8",
+    )
+
+    rec_v1 = {
+        "parameters": {"q": 4, "n": 12, "k": 4},
+        "cell_id": "q4-n12-k4",
+        "default_family": "additive_stabilizer",
+        "claimed": {
+            # Overclaiming L0 lower bound creates has_gap=True despite certified d_lower == d_upper == 5
+            "d_lower": {"value": 6, "trust_level": "L0", "source_type": "literature", "sources": []},
+        },
+        "certified": {
+            "d_lower": {
+                "value": 5,
+                "trust_level": "L2",
+                "scope": {"code_family": "additive_stabilizer", "distance_mode": "pure"},
+                "certificate": {"certificate_kind": "stabilizer_and_lrat", "artifact_id": "sha256:../../bad"},
+            },
+            "d_upper": {
+                "value": 5,
+                "trust_level": "L3",
+                "scope": {"code_family": "general_quantum", "distance_mode": "degenerate"},
+                "certificate": {"certificate_kind": "lp_farkas_exact", "artifact_id": "sha256:../../bad"},
+            },
+        },
+        "subfamily_bounds": [
+            {
+                "direction": "upper",
+                "bound": {
+                    "value": 4,
+                    "trust_level": "L2",
+                    "scope": {"code_family": "fq_linear_stabilizer", "distance_mode": "degenerate"},
+                    "certificate": {"certificate_kind": "lp_farkas_exact", "artifact_id": f"sha256:{good_digest}"},
+                },
+            }
+        ],
+    }
+    rec_out_of_v1 = {
+        "parameters": {"q": 5, "n": 6, "k": 0},
+        "cell_id": "q5-n6-k0",
+        "default_family": "additive_stabilizer",
+        "certified": {
+            "d_lower": {"value": 4, "trust_level": "L2", "scope": {}, "certificate": {"certificate_kind": "stabilizer_and_lrat"}},
+            "d_upper": {"value": 4, "trust_level": "L3", "scope": {}, "certificate": {"certificate_kind": "closed_form_bound"}},
+        },
+    }
+    syn_ds = SiteDataset(
+        repo_root=tmp_path,
+        cells_by_id={
+            "q4-n12-k4": summarize_cell(4, 12, 4, rec_v1),
+            "q5-n6-k0": summarize_cell(5, 6, 0, rec_out_of_v1),
+        },
+        papers=(),
+        claims_by_id={},
+        linked_claims_by_cell={},
+        recent_commits=(),
+        latest_merged_prs=(),
+        left_to_certify={},
+    )
+    feed = build_highlights_feed(syn_ds)
+    # Out-of-v1 cell (q=5) is excluded from v1 totals; has_gap cell is not counted as exact
+    assert feed["totals"]["cells_total"] == 1
+    assert feed["totals"]["cells_exact_certified"] == 0
+    assert feed["obstruction_groups"] == []
+    assert len(feed["subfamily_groups"]) == 1
+    sub_g = feed["subfamily_groups"][0]
+    assert "exact_count" not in sub_g
+    entry = sub_g["entries"][0]
+    assert entry["d_lower"] is None
+    assert entry["d_upper"] == 4
+    assert entry["is_exact_certified"] is False
+    assert entry["parameter"] == "[[12, 4, <= 4]]_4"

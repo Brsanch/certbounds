@@ -1,6 +1,6 @@
 {
   "title": "CertBounds: machine-checked bounds for quantum error-correcting codes",
-  "description": "CertBounds is a machine-checked registry of [[n, k, d]]_q quantum error-correcting code bounds and identifier-indexed per-paper claim verifications. Entries are certified by SAT/LRAT proofs checked with cake_lpr and by Lean 4 kernel-checked theorems; code witnesses and literature-cited bounds are kept in separate layers.",
+  "description": "CertBounds is a CI-verified registry of machine-checked [[n, k, d]]_q quantum error-correcting code bounds (q in {2, 3, 4}, n <= 30; 1,485 cells with certified lower and upper bounds, including 883 exact distances across qubit, qutrit, and ququart additive stabilizer codes) paired with identifier-indexed per-paper claim verifications. Official L2 and L3 records are separated from L0 literature claims and backed by SAT/LRAT proofs checked with cake_lpr, exact pure cut ranks, exact rational MacWilliams/Rains shadow LP Farkas duals, finite-geometry exclusions, propagation, and Lean 4 kernel-checked theorems. Highlighted verified bounds include thirteen additive ququart ceilings from binary subspace arc exclusions in dimension 16 over GF(2) (closing [[18, 10, 4]]_4, [[19, 9, 5]]_4, [[19, 11, 4]]_4, [[20, 8, 6]]_4, [[20, 10, 5]]_4, [[21, 7, 7]]_4, and [[21, 9, 6]]_4, and narrowing [[22, 6, 7-8]]_4 through [[26, 4, 9-11]]_4), qutrit ceilings [[11, 2, 4]]_3, [[11, 0, 5]]_3, [[15, 0, 7]]_3, [[11, 3, 4]]_3, [[11, 5, 3]]_3, [[29, 24, 2]]_3, and [[30, 23, 3]]_3, qubit ceilings [[13, 0, 5]]_2, [[19, 0, 7]]_2, [[27, 15, 4]]_2, and [[28, 14, 5]]_2, and explicit ququart stabilizer witnesses such as [[11, 3, 5]]_4, [[17, 5, 7]]_4, [[24, 8, 8]]_4, [[28, 16, 6]]_4, and [[30, 18, 6]]_4.",
   "upload_type": "dataset",
   "creators": [
     {
@@ -13,8 +13,15 @@
     "quantum error correction",
     "quantum codes",
     "stabilizer codes",
+    "additive stabilizer codes",
+    "quantum MDS codes",
     "qudit",
+    "qubit",
+    "qutrit",
+    "ququart",
     "coding theory",
+    "binary subspace arcs",
+    "Farkas dual",
     "Lean 4",
     "SAT",
     "LRAT",

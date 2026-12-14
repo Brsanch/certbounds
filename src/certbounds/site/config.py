@@ -32,10 +32,16 @@ SITE_KEYWORDS: tuple[str, ...] = (
     "quantum error-correcting codes",
     "quantum codes",
     "stabilizer codes",
+    "additive stabilizer codes",
+    "quantum MDS codes",
     "qudit",
+    "qubit",
+    "qutrit",
+    "ququart",
     "minimum distance bounds",
     "Lean",
     "SAT/LRAT",
+    "LP Farkas duals",
 )
 
 

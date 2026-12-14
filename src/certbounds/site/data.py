@@ -1271,6 +1271,8 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
             "llms_txt": "/llms.txt",
             "robots_txt": "/robots.txt",
             "sitemap_xml": "/sitemap.xml",
+            "highlights": "/highlights/",
+            "highlights_json": "/api/highlights.json",
             "index": "/api/index.json",
             "gaps": "/api/gaps.json",
             "gaps_csv": "/api/gaps.csv",

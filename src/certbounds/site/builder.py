@@ -39,9 +39,11 @@ from certbounds.site.data import (
     cell_pretty_url_path,
     load_site_dataset,
 )
+from certbounds.site.highlights import build_highlights_feed
 from certbounds.site.render import (
     render_cell_page,
     render_grid_page,
+    render_highlights_page,
     render_paper_scorecard_page,
     render_papers_index_page,
     render_robots_txt,
@@ -60,6 +62,7 @@ _MANAGED_TOP_ENTRIES: tuple[str, ...] = (
     "q3",
     "q4",
     "cells",
+    "highlights",
     "papers",
     "api",
     "schemas",
@@ -277,10 +280,12 @@ def build_site(
     index_feed = build_index_feed(dataset)
     gaps_feed = build_gaps_feed(dataset)
     lit_feed = build_literature_cited_feed(dataset)
+    highlights_feed = build_highlights_feed(dataset)
 
     _write_bytes("api/index.json", _dump_json_bytes(index_feed))
     _write_bytes("api/gaps.json", _dump_json_bytes(gaps_feed))
     _write_bytes("api/literature-cited-claims.json", _dump_json_bytes(lit_feed))
+    _write_bytes("api/highlights.json", _dump_json_bytes(highlights_feed))
     _write_text("api/cells.csv", build_cells_csv(dataset))
     _write_text("api/claims.csv", build_claims_csv(dataset))
     _write_text("api/gaps.csv", build_gaps_csv(dataset))
@@ -338,6 +343,13 @@ def build_site(
             legacy_rel,
             render_cell_page(dataset, summary, base=_base_prefix(legacy_rel), config=site_config),
         )
+
+    highlights_rel = "highlights/index.html"
+    _write_text(
+        highlights_rel,
+        render_highlights_page(dataset, base=_base_prefix(highlights_rel), config=site_config),
+    )
+    sitemap_urls.append(site_config.abs_url("highlights/"))
 
     papers_idx_rel = "papers/index.html"
     _write_text(
