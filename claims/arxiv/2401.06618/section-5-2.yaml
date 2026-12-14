@@ -1,0 +1,50 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2401.06618#section-5-2
+source:
+  arxiv: '2401.06618'
+  version: v2
+  title: Stabiliser codes over fields of even order
+  authors:
+  - Simeon Ball
+  - Edgar Moreno
+  - Robin Simoens
+  year: 2024
+  accessed: '2026-12-13'
+  locator: Section 5.2, p. 23 and p. 24, Theorems 9 and 48 and Lemma 49
+statement:
+  kind: bound_table
+  linked_cells:
+  - q4-n7-k1
+  - q4-n8-k0
+  cell_bounds:
+  - cell_id: q4-n7-k1
+    q: 4
+    n: 7
+    k: 1
+    direction: upper
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 5.2, p. 23 and p. 24, Theorems 9 and 48 and Lemma 49, exclusion on p. 24 (n=7, k=1)
+  - cell_id: q4-n8-k0
+    q: 4
+    n: 8
+    k: 0
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 5.2, p. 23 and p. 24, Theorems 9 and 48 and Lemma 49, projection on p. 24 (n=8, k=0)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Singleton equality forces purity at length seven. The authors exclude the binary symplectic
+      configuration for additive stabilizers and use projection to exclude the length-eight state.
+  summary: Section 5.2, p. 23 and p. 24, Theorems 9 and 48 and Lemma 49. Reported upper bounds for unassisted
+    stabilizers over q = 4 (d <= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

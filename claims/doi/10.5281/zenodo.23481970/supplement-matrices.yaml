@@ -1,0 +1,57 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.23481970#supplement-matrices
+source:
+  doi: 10.5281/zenodo.23481970
+  title: Qubit stabilizer codes improving lower bounds … (v2)
+  authors:
+  - Michel de Messieres
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v2 codes_summary.csv, first three data rows and codes/code_n_k_d.txt
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n18-k3
+  - q2-n20-k7
+  - q2-n24-k15
+  cell_bounds:
+  - cell_id: q2-n18-k3
+    q: 2
+    n: 18
+    k: 3
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v2 codes_summary.csv, first three data rows and codes/code_n_k_d.txt (n=18, k=3)
+  - cell_id: q2-n20-k7
+    q: 2
+    n: 20
+    k: 7
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v2 codes_summary.csv, first three data rows and codes/code_n_k_d.txt (n=20, k=7)
+  - cell_id: q2-n24-k15
+    q: 2
+    n: 24
+    k: 15
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v2 codes_summary.csv, first three data rows and codes/code_n_k_d.txt (n=24, k=15)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: This supplement reports three additional binary stabilizer matrices within the grid. Its earlier
+      release is indexed separately.
+  summary: v2 codes_summary.csv, first three data rows and codes/code_n_k_d.txt. Reported lower bounds
+    for unassisted stabilizers over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

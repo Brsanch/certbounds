@@ -1,0 +1,39 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1406.0650#length-18
+source:
+  arxiv: '1406.0650'
+  version: v3
+  title: New quantum codes from evaluation and matrix-product codes
+  authors:
+  - Carlos Galindo
+  - Fernando Hernando
+  - Diego Ruano
+  year: 2014
+  accessed: '2026-12-13'
+  locator: p. 14, example following Theorem 14
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n18-k13
+  cell_bounds:
+  - cell_id: q3-n18-k13
+    q: 3
+    n: 18
+    k: 13
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: p. 14, example following Theorem 14 (n=18, k=13)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The example combines length-nine Reed–Muller codes with Corollary 2 and Theorem 14.
+  summary: p. 14, example following Theorem 14. Reported lower bounds for unassisted stabilizers over
+    q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

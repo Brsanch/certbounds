@@ -1,0 +1,82 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2405.15057#table-iii
+source:
+  arxiv: '2405.15057'
+  version: v2
+  title: Characterization of Nearly Self-Orthogonal Quasi-Twisted Codes and Related Quantum Codes
+  authors:
+  - Martianus Frederic Ezerman
+  - Markus Grassl
+  - San Ling
+  - Ferruh Özbudak
+  - Buket Özkaya
+  year: 2024
+  accessed: '2026-12-13'
+  locator: Sections VI.B–C, Table III, p. 15
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n22-k6
+  - q2-n25-k11
+  - q2-n28-k6
+  - q2-n29-k7
+  - q2-n29-k15
+  cell_bounds:
+  - cell_id: q2-n22-k6
+    q: 2
+    n: 22
+    k: 6
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table III, p. 15 (n=22, k=6)
+  - cell_id: q2-n25-k11
+    q: 2
+    n: 25
+    k: 11
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table III, p. 15 (n=25, k=11)
+  - cell_id: q2-n28-k6
+    q: 2
+    n: 28
+    k: 6
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table III, p. 15 (n=28, k=6)
+  - cell_id: q2-n29-k7
+    q: 2
+    n: 29
+    k: 7
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table III, p. 15 (n=29, k=7)
+  - cell_id: q2-n29-k15
+    q: 2
+    n: 29
+    k: 15
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table III, p. 15 (n=29, k=15)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The GF(4) Hermitian construction gives qubit codes. The search reports purity on p. 14 for
+      these rows.
+  summary: Sections VI.B–C, Table III, p. 15. Reported lower bounds for unassisted stabilizers over q
+    = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

@@ -6,6 +6,30 @@ parameters:
   n: 18
   k: 7
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 5
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:1906.04964#example-6
+    sources:
+    - arxiv: '1906.04964'
+      version: v1
+      title: Good Stabilizer Codes from Quasi-Cyclic Codes over F4 and F9
+      authors:
+      - Martianus Frederic Ezerman
+      - San Ling
+      - Buket Özkaya
+      - Patrick Solé
+      year: 2019
+      accessed: '2026-12-13'
+      credit_note: Example 6, p. 4 and Proposition 1 (n=18, k=7)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: The opening statement and the GF(9) calculation identify a qutrit code despite a conflicting
+        binary subscript later in the example. The authors give three consequences.
 certified:
   d_lower:
     value: 4

@@ -8,26 +8,29 @@ parameters:
 default_family: additive_stabilizer
 claimed:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L0
     source_type: paper_claim
-    source_claim_id: arxiv:quant-ph/9608006#table-iii-lower-bounds
+    source_claim_id: arxiv:2405.15057#example-iv-3
     sources:
-    - arxiv: quant-ph/9608006
-      title: Quantum Error Correction via Codes over GF(4)
+    - arxiv: '2405.15057'
+      version: v2
+      title: Characterization of Nearly Self-Orthogonal Quasi-Twisted Codes and Related Quantum Codes
       authors:
-      - A. R. Calderbank
-      - E. M. Rains
-      - P. W. Shor
-      - N. J. A. Sloane
-      year: 1996
-      accessed: '2026-12-05'
-      credit_note: Table III, row n=23, column k=6
+      - Martianus Frederic Ezerman
+      - Markus Grassl
+      - San Ling
+      - Ferruh Özbudak
+      - Buket Özkaya
+      year: 2024
+      accessed: '2026-12-13'
+      credit_note: Example IV.3, conclusion and Proposition VI.2(ii) (n=23, k=6)
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate
-      proves: Literature-cited lower bound d >= 5 for [[23, 6]]_2 as stated in arXiv:quant-ph/9608006;
-        not certified (L0, not rechecked).
+      assumptions: []
+      proves: The authors lengthen the qubit code of length 22 and dimension six. No purity is inferred
+        for the lengthened code.
   d_upper:
     value: 7
     trust_level: L0

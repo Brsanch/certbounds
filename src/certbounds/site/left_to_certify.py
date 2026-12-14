@@ -293,12 +293,6 @@ def compute_left_to_certify(
 
     for claim in sorted(claims, key=lambda c: c["claim_id"]):
         statement = claim["statement"]
-        params = statement.get("parameters") or {}
-        if not all(p in params for p in ("q", "n", "k")):
-            continue
-        q, n, k = (params[p] for p in ("q", "n", "k"))
-        if f"q{q}-n{n}-k{k}" not in statement.get("linked_cells", []):
-            continue
         citations = original_citations([claim["source"]])
         if not citations:
             continue
@@ -307,6 +301,25 @@ def compute_left_to_certify(
             if claim.get("highest_trust_level") == "L1" or claim.get("status") == "reproduced"
             else "L0"
         )
+        linked = set(statement.get("linked_cells", []))
+        # The cell projection keeps only improvements. A table row that ties
+        # the certificate still establishes the published comparison value.
+        for row in statement.get("cell_bounds", []):
+            q, n, k = (row[p] for p in ("q", "n", "k"))
+            if row["cell_id"] != f"q{q}-n{n}-k{k}" or row["cell_id"] not in linked:
+                continue
+            scope = dict(statement["declared_scope"], code_family=row["code_family"],
+                         distance_mode=row["distance_mode"])
+            entry = {"value": row["value"], "trust_level": claim_trust, "scope": scope}
+            record_bound(q, n, k, "d_" + row["direction"], entry,
+                         "literature", "original paper claim", citations)
+
+        params = statement.get("parameters") or {}
+        if not all(p in params for p in ("q", "n", "k")):
+            continue
+        q, n, k = (params[p] for p in ("q", "n", "k"))
+        if f"q{q}-n{n}-k{k}" not in linked:
+            continue
         for side in ("d_lower", "d_upper"):
             if params.get(side) is not None:
                 entry = {

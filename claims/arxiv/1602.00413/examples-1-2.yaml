@@ -1,0 +1,50 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1602.00413#examples-1-2
+source:
+  arxiv: '1602.00413'
+  version: v4
+  title: Linear Programming Bounds for Entanglement-Assisted Quantum Error-Correcting Codes by Split Weight
+    Enumerators
+  authors:
+  - Ching-Yi Lai
+  - Alexei Ashikhmin
+  year: 2016
+  accessed: '2026-12-13'
+  locator: p. 13 and p. 14, Examples 1 and 2
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n27-k15
+  - q2-n28-k14
+  cell_bounds:
+  - cell_id: q2-n27-k15
+    q: 2
+    n: 27
+    k: 15
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: p. 13 and p. 14, Examples 1 and 2, Example 1 (n=27, k=15)
+  - cell_id: q2-n28-k14
+    q: 2
+    n: 28
+    k: 14
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: p. 13 and p. 14, Examples 1 and 2, Example 2 (n=28, k=14)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: With zero ebits, Example 1 excludes distance five. Example 2 forces nondegeneracy at six and
+      reduces to Example 1.
+  summary: p. 13 and p. 14, Examples 1 and 2. Reported upper bounds for unassisted stabilizers over q
+    = 2 (d <= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

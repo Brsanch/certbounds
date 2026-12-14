@@ -1,0 +1,123 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2405.15057#table-iv
+source:
+  arxiv: '2405.15057'
+  version: v2
+  title: Characterization of Nearly Self-Orthogonal Quasi-Twisted Codes and Related Quantum Codes
+  authors:
+  - Martianus Frederic Ezerman
+  - Markus Grassl
+  - San Ling
+  - Ferruh Özbudak
+  - Buket Özkaya
+  year: 2024
+  accessed: '2026-12-13'
+  locator: Sections VI.B–C, Table IV, p. 16
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n14-k2
+  - q3-n16-k4
+  - q3-n17-k7
+  - q3-n18-k2
+  - q3-n20-k2
+  - q3-n20-k4
+  - q3-n22-k8
+  - q3-n26-k6
+  - q3-n28-k6
+  cell_bounds:
+  - cell_id: q3-n14-k2
+    q: 3
+    n: 14
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table IV, p. 16 (n=14, k=2)
+  - cell_id: q3-n16-k4
+    q: 3
+    n: 16
+    k: 4
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table IV, p. 16 (n=16, k=4)
+  - cell_id: q3-n17-k7
+    q: 3
+    n: 17
+    k: 7
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table IV, p. 16 (n=17, k=7)
+  - cell_id: q3-n18-k2
+    q: 3
+    n: 18
+    k: 2
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table IV, p. 16 (n=18, k=2)
+  - cell_id: q3-n20-k2
+    q: 3
+    n: 20
+    k: 2
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table IV, p. 16 (n=20, k=2)
+  - cell_id: q3-n20-k4
+    q: 3
+    n: 20
+    k: 4
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table IV, p. 16 (n=20, k=4)
+  - cell_id: q3-n22-k8
+    q: 3
+    n: 22
+    k: 8
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table IV, p. 16 (n=22, k=8)
+  - cell_id: q3-n26-k6
+    q: 3
+    n: 26
+    k: 6
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table IV, p. 16 (n=26, k=6)
+  - cell_id: q3-n28-k6
+    q: 3
+    n: 28
+    k: 6
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Sections VI.B–C, Table IV, p. 16 (n=28, k=6)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Hermitian construction over GF(9) with purity as stated on p. 14. The extension parameter
+      e counts added positions. The disputed co-index of the length-18 dimension-eight row is treated
+      separately.
+  summary: Sections VI.B–C, Table IV, p. 16. Reported lower bounds for unassisted stabilizers over q =
+    3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

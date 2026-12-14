@@ -1,0 +1,132 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2202.08084#unassisted-inner
+source:
+  arxiv: '2202.08084'
+  version: v1
+  title: Entanglement-assisted concatenated quantum codes
+  authors:
+  - Jihao Fan
+  - Jun Li
+  - Yongbin Zhou
+  - Min-Hsiu Hsieh
+  - H. Vincent Poor
+  year: 2022
+  accessed: '2026-12-13'
+  locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n5-k1
+  - q2-n8-k3
+  - q2-n4-k2
+  - q2-n5-k2
+  - q2-n10-k2
+  - q2-n11-k2
+  - q2-n16-k2
+  - q2-n17-k2
+  - q2-n28-k2
+  - q2-n29-k2
+  cell_bounds:
+  - cell_id: q2-n5-k1
+    q: 2
+    n: 5
+    k: 1
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes, p. 5 (n=5, k=1)
+  - cell_id: q2-n8-k3
+    q: 2
+    n: 8
+    k: 3
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes, p. 6 (n=8, k=3)
+  - cell_id: q2-n4-k2
+    q: 2
+    n: 4
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes, Table 1 (n=4, k=2)
+  - cell_id: q2-n5-k2
+    q: 2
+    n: 5
+    k: 2
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes, Table 1 (n=5, k=2)
+  - cell_id: q2-n10-k2
+    q: 2
+    n: 10
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes, Table 2 (n=10, k=2)
+  - cell_id: q2-n11-k2
+    q: 2
+    n: 11
+    k: 2
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes, Table 2 (n=11, k=2)
+  - cell_id: q2-n16-k2
+    q: 2
+    n: 16
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes, Table 2 (n=16, k=2)
+  - cell_id: q2-n17-k2
+    q: 2
+    n: 17
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes, Table 2 (n=17, k=2)
+  - cell_id: q2-n28-k2
+    q: 2
+    n: 28
+    k: 2
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes, Table 2 (n=28, k=2)
+  - cell_id: q2-n29-k2
+    q: 2
+    n: 29
+    k: 2
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes, Table 2 (n=29, k=2)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Binary stabilizer inputs explicitly printed with zero ebits. The outer and concatenated columns
+      report net transmission and are excluded.
+  summary: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes. Reported lower bounds
+    for unassisted stabilizers over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

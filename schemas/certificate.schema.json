@@ -242,6 +242,7 @@
                 "ternary_coupled_planes_v1",
                 "ternary_partial_spread_v1",
                 "ternary_three_site_shortening_v1",
+                "ququart_binary_arc_v1",
                 "ququart_linear_arcs_v1",
                 "binary_sections_v1"
               ]

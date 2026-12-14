@@ -1,0 +1,13 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '1906.04964'
+  version: v1
+  title: Good Stabilizer Codes from Quasi-Cyclic Codes over F4 and F9
+  authors:
+  - Martianus Frederic Ezerman
+  - San Ling
+  - Buket Özkaya
+  - Patrick Solé
+  year: 2019
+  accessed: '2026-12-13'

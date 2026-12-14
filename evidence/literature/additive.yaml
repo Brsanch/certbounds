@@ -1,0 +1,420 @@
+# Transcribed from the specified versions. Rows are [n, k, d, optional row locator].
+# Each group selects one direction and alphabet. Repeated citations are not new cells.
+accessed: '2026-12-13'
+papers:
+- source:
+    doi: 10.13069/jacodesmath.25090
+    title: The existence of optimal quaternary [28, 20, 6] and quantum [[28, 12, 6]] codes
+    authors: [Vladimir D. Tonchev]
+    year: 2014
+  pdf_sha256: 16b4279ccd0097a5eb6583ffa49155203661ddf590afa66a44ca9ba8fe9adbb8
+  groups:
+  - slug: doubled-codes
+    locator: Corollary 2.2, Examples 2.3–2.4 and Section 3
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The Hermitian self-orthogonal codes over GF(4) give binary stabilizers via the stated dual distances.
+    rows:
+    - [11, 5, 3, Example 2.3]
+    - [12, 4, 4, Example 2.3]
+    - [15, 7, 3, Example 2.4]
+    - [16, 6, 4, Example 2.4]
+    - [27, 13, 5, Section 3 p. 16]
+    - [28, 12, 6, Section 3 p. 16]
+- source:
+    arxiv: '1406.0650'
+    version: v3
+    title: New quantum codes from evaluation and matrix-product codes
+    authors: [Carlos Galindo, Fernando Hernando, Diego Ruano]
+    year: 2014
+  pdf_sha256: 356238accbb7143c6d1d72cc20938cc4a8847ae81ce0f690cf27cff3eaabfae8
+  groups:
+  - slug: length-18
+    locator: p. 14, example following Theorem 14
+    q: 3
+    direction: lower
+    mode: degenerate
+    evidence: The example combines length-nine Reed–Muller codes with Corollary 2 and Theorem 14.
+    rows: [[18, 13, 3]]
+- source:
+    arxiv: '1602.00413'
+    version: v4
+    title: Linear Programming Bounds for Entanglement-Assisted Quantum Error-Correcting Codes by Split Weight Enumerators
+    authors: [Ching-Yi Lai, Alexei Ashikhmin]
+    year: 2016
+  pdf_sha256: fd127467c4850999acf760003cadc5d5c225d47cc7dfa9bc13d509da15d8ba8d
+  groups:
+  - slug: examples-1-2
+    locator: p. 13 and p. 14, Examples 1 and 2
+    q: 2
+    direction: upper
+    mode: degenerate
+    evidence: With zero ebits, Example 1 excludes distance five. Example 2 forces nondegeneracy at six and reduces to Example 1.
+    rows: [[27, 15, 4, Example 1], [28, 14, 5, Example 2]]
+- source:
+    arxiv: '1906.04964'
+    version: v1
+    title: Good Stabilizer Codes from Quasi-Cyclic Codes over F4 and F9
+    authors: [Martianus Frederic Ezerman, San Ling, Buket Özkaya, Patrick Solé]
+    year: 2019
+  pdf_sha256: 3c468843c70d3f22449988a299f9d405e2a20be080b234446ddf033d4ceb6bd3
+  groups:
+  - slug: example-5
+    locator: Example 5, p. 3 and p. 4 and Proposition 1
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: Puncturing the reported binary length-31 code gives the stated length-30 consequence.
+    rows: [[30, 9, 6]]
+  - slug: example-6
+    locator: Example 6, p. 4 and Proposition 1
+    q: 3
+    direction: lower
+    mode: degenerate
+    evidence: The opening statement and the GF(9) calculation identify a qutrit code despite a conflicting binary subscript later in the example. The authors give three consequences.
+    rows: [[17, 7, 5], [17, 6, 5], [18, 7, 5], [16, 7, 4]]
+  - slug: table-i
+    locator: Table I, p. 4 and Theorem 2
+    q: 3
+    direction: lower
+    mode: degenerate
+    evidence: Positive-dimension qutrit stabilizers from quasi-cyclic codes over GF(9). The hull deficit e counts added coordinates. Rows 13 and 44 have the same parameters.
+    rows:
+    - [8, 2, 4, 3]
+    - [10, 6, 3, 4]
+    - [16, 6, 4, 5]
+    - [16, 8, 4, 6]
+    - [20, 4, 6, 7]
+    - [20, 6, 6, 8]
+    - [20, 8, 5, 9]
+    - [20, 10, 4, 10]
+    - [20, 12, 4, 11]
+    - [20, 14, 3, 12]
+    - [22, 12, 4, '13 and 44']
+    - [28, 18, 4, 14]
+    - [12, 6, 3, 15]
+    - [15, 9, 3, 16]
+    - [30, 24, 3, 17]
+    - [8, 4, 3, 18]
+    - [10, 2, 4, 19]
+    - [25, 15, 4, 20]
+    - [25, 19, 3, 21]
+    - [5, 1, 3, 22]
+    - [9, 3, 3, 23]
+    - [11, 5, 3, 24]
+    - [17, 3, 6, 25]
+    - [21, 5, 6, 26]
+    - [21, 9, 5, 27]
+    - [21, 13, 4, 28]
+    - [23, 11, 5, 29]
+    - [7, 3, 3, 32]
+    - [13, 5, 4, 33]
+    - [13, 7, 3, 34]
+    - [11, 3, 4, 37]
+    - [26, 16, 4, 38]
+    - [12, 4, 4, 39]
+    - [18, 6, 5, 40]
+    - [18, 8, 4, 41]
+    - [18, 12, 3, 42]
+    - [22, 8, 5, 43]
+    - [22, 16, 3, 45]
+- source:
+    arxiv: '2009.02543'
+    version: v1
+    title: Extended quasi-cyclic constructions of quantum codes and entanglement-assisted quantum codes
+    authors: [Jingjie Lv, Ruihu Li, Yu Yao]
+    year: 2020
+  pdf_sha256: 8db8fca09a021deac1db217c008f1faadfc8ae2d68633541b2ea86483ca7755d
+  groups:
+  - slug: table-2
+    locator: Tables 1 and 2, p. 9 and Theorem 4
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The Hermitian dual of the length-15 extended code over GF(4) has distance three.
+    rows: [[15, 7, 3]]
+  - slug: extended-ternary
+    locator: Example 2, p. 7 and p. 8 and Tables 3–4, p. 10
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: Theorem 4 applies to the extended Hermitian self-orthogonal codes over GF(9) with dual distance five. Section 4 treats assisted codes separately.
+    rows: [[22, 10, 5, Example 2], [23, 11, 5, Table 4 first row]]
+- source:
+    arxiv: '2202.08084'
+    version: v1
+    title: Entanglement-assisted concatenated quantum codes
+    authors: [Jihao Fan, Jun Li, Yongbin Zhou, Min-Hsiu Hsieh, H. Vincent Poor]
+    year: 2022
+  pdf_sha256: 7d89144d02183b50b7c929eb526e1da485977a6a4f5fc568f3b0dc7668edb2f2
+  groups:
+  - slug: unassisted-inner
+    locator: Sections 2–3, examples on p. 5 and p. 6 and Tables 1–2, inner codes
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: Binary stabilizer inputs explicitly printed with zero ebits. The outer and concatenated columns report net transmission and are excluded.
+    rows:
+    - [5, 1, 3, p. 5]
+    - [8, 3, 3, p. 6]
+    - [4, 2, 2, Table 1]
+    - [5, 2, 2, Table 1]
+    - [10, 2, 4, Table 2]
+    - [11, 2, 4, Table 2]
+    - [16, 2, 6, Table 2]
+    - [17, 2, 6, Table 2]
+    - [28, 2, 10, Table 2]
+    - [29, 2, 10, Table 2]
+- source:
+    arxiv: '2210.08716'
+    version: v1
+    title: On construction of quantum codes with dual-containing quasi-cyclic codes
+    authors: [Chaofeng Guan, Ruihu Li, Liangdong Lu, Yang Liu, Hao Song]
+    year: 2022
+  pdf_sha256: 75bf54f1b3688cb01619586db35e3381bbcbdfb43520dd7622c9cbfe984e8d37
+  groups:
+  - slug: table-5
+    locator: Lemma 1, Tables 2 and 5, QECCs column on p. 11
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The Hermitian dual-containing GF(9) inputs have the listed classical distances. Their dimensions give quantum k by doubling and subtracting n.
+    rows: [[10, 4, 4], [16, 6, 5], [20, 2, 7], [22, 2, 8], [26, 12, 6], [28, 2, 10]]
+  - slug: table-6
+    locator: Lemma 1, Tables 3 and 6, QECCs column on p. 12
+    q: 4
+    direction: lower
+    mode: pure
+    evidence: The Hermitian dual-containing GF(16) inputs have the listed classical distances. Only the authors’ quantum column is included.
+    rows: [[10, 4, 4], [14, 2, 6], [18, 4, 6], [22, 10, 6], [26, 6, 8], [26, 8, 7], [30, 16, 6], [30, 18, 5]]
+- source:
+    doi: 10.3934/amc.2023036
+    title: Polynomial representation of additive cyclic codes and new quantum codes
+    authors: [Reza Dastbasteh, Khalil Shivji]
+    year: 2023
+  groups:
+  - slug: table-1
+    locator: Online text of 10 October 2023, Tables 1 and 2, row 1
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: The additive cyclic input over GF(4) has length 21. The binary quantum parameters column gives length 22 after extension.
+    rows: [[22, 2, 7]]
+- source:
+    arxiv: '2401.06618'
+    version: v2
+    title: Stabiliser codes over fields of even order
+    authors: [Simeon Ball, Edgar Moreno, Robin Simoens]
+    year: 2024
+  pdf_sha256: 9c4e94a0b2af8c76aabfdc7dedb6db7892d199c32cde9aa76523566907d8efd1
+  groups:
+  - slug: section-5-2
+    locator: Section 5.2, p. 23 and p. 24, Theorems 9 and 48 and Lemma 49
+    q: 4
+    direction: upper
+    mode: degenerate
+    evidence: Singleton equality forces purity at length seven. The authors exclude the binary symplectic configuration for additive stabilizers and use projection to exclude the length-eight state.
+    rows: [[7, 1, 3, exclusion on p. 24], [8, 0, 4, projection on p. 24]]
+- source:
+    arxiv: '2405.15057'
+    version: v2
+    title: Characterization of Nearly Self-Orthogonal Quasi-Twisted Codes and Related Quantum Codes
+    authors: [Martianus Frederic Ezerman, Markus Grassl, San Ling, Ferruh Özbudak, Buket Özkaya]
+    year: 2024
+  pdf_sha256: ca17518c77acb07dfd13c3d7acd7181b383c1af0e16ffd27b82b3c8722f1247b
+  groups:
+  - slug: table-ii
+    locator: Sections VI.B–C, Table II, p. 15
+    q: 4
+    direction: lower
+    mode: pure
+    evidence: Symplectic constructions over GF(4) use twice the quantum length. Neither purity exception on p. 14 applies.
+    rows: [[11, 0, 6], [22, 5, 7]]
+  - slug: table-iii
+    locator: Sections VI.B–C, Table III, p. 15
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The GF(4) Hermitian construction gives qubit codes. The search reports purity on p. 14 for these rows.
+    rows: [[22, 6, 6], [25, 11, 5], [28, 6, 7], [29, 7, 7], [29, 15, 5]]
+  - slug: example-iv-3
+    locator: Example IV.3, conclusion and Proposition VI.2(ii)
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: The authors lengthen the qubit code of length 22 and dimension six. No purity is inferred for the lengthened code.
+    rows: [[23, 6, 6]]
+  - slug: table-iv
+    locator: Sections VI.B–C, Table IV, p. 16
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: Hermitian construction over GF(9) with purity as stated on p. 14. The extension parameter e counts added positions. The disputed co-index of the length-18 dimension-eight row is treated separately.
+    rows: [[14, 2, 6], [16, 4, 6], [17, 7, 5], [18, 2, 7], [20, 2, 8], [20, 4, 7], [22, 8, 6], [26, 6, 8], [28, 6, 9]]
+  - slug: table-iv-length-18
+    locator: Table IV, p. 16, length 18 and dimension eight, with the linked construction of Section VI.A
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: Table IV reports this ternary stabilizer. The co-index seven printed there is inconsistent. The accompanying degree-two construction uses a length-16 input and two added coordinates. The purity statement on p. 14 applies.
+    rows: [[18, 8, 5]]
+  - slug: table-v
+    locator: Sections VI.B–C, Table V, p. 16
+    q: 4
+    direction: lower
+    mode: pure
+    evidence: Hermitian construction over GF(16) with purity as stated on p. 14. The length-32 exception falls outside the grid.
+    rows: [[23, 7, 7], [27, 7, 8], [28, 8, 8], [29, 9, 8], [30, 10, 8], [30, 20, 5]]
+- source:
+    doi: 10.1587/transfun.2024EAP1055
+    title: Ternary Quantum Codes Constructed from a Class of Quasi-Twisted Codes
+    authors: [Zhihao Li, Ruihu Li, Chaofeng Guan, Liangdong Lu, Hao Song, Qiang Fu]
+    year: 2025
+  pdf_sha256: c437f8575daae5fdfa71590c55dfe8cb4230fc46d6df4dbb7a657ff916724ee0
+  groups:
+  - slug: table-2
+    locator: Theorem 2 and Tables 1–2, p. 120, first ten rows of column Q
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The authors construct known parameters using Hermitian self-orthogonal one-generator codes over GF(9). Table 1 lists the Hermitian dual distances.
+    rows: [[20, 6, 6], [20, 8, 5], [24, 8, 6], [26, 8, 7], [26, 12, 6], [28, 8, 7], [28, 12, 6], [28, 16, 5], [30, 8, 8], [30, 10, 7]]
+- source:
+    arxiv: '2609.26633'
+    version: v1
+    title: Annihilator and twisted Euclidean duality for quasi-polycyclic codes
+    authors: [Tushar Bag, Edgar Martínez-Moro, Daniel Panario]
+    year: 2026
+  pdf_sha256: 9fa39660ab2c45acb9018e189b6a22fed9a499108bdeccdb947e99c086ed989a
+  groups:
+  - slug: table-1-binary
+    locator: Section 8, Table 1, p. 23, binary rows and Table 3
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: CSS and Steane constructions yield stabilizers. The code column supplies the distances, independently of the comparison intervals.
+    rows: [[16, 6, 4], [20, 8, 4], [21, 12, 3], [24, 4, 6]]
+  - slug: table-1-ternary
+    locator: Section 8, Table 1, p. 23, ternary rows and Table 3
+    q: 3
+    direction: lower
+    mode: degenerate
+    evidence: Steane enlargement gives the ternary stabilizer parameters in the code column. Comparison intervals are excluded.
+    rows: [[12, 5, 3], [12, 6, 3], [14, 8, 3], [15, 8, 3], [16, 10, 3], [18, 12, 3], [20, 14, 3]]
+- source:
+    doi: 10.5281/zenodo.23303035
+    title: Qubit stabilizer codes improving lower bounds … (v1)
+    authors: [Michel de Messieres]
+    year: 2026
+  archive_sha256: 9bc61ad76bdc14d3d42e4b1de8b8cb439281830686a4bccef23acf135388ba11
+  groups:
+  - slug: direct-matrices
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: The deposited binary stabilizer matrices give the reported distance lower bounds. The archive comparisons supply no upper bounds here.
+    rows:
+    - [17, 5, 5]
+    - [19, 3, 6]
+    - [19, 10, 4]
+    - [20, 11, 4]
+    - [21, 8, 5]
+    - [21, 12, 4]
+    - [22, 13, 4]
+    - [23, 3, 7]
+    - [23, 9, 5]
+    - [23, 10, 5]
+    - [24, 4, 7]
+    - [24, 8, 6]
+    - [25, 7, 6]
+    - [28, 19, 4]
+  - slug: derived-matrices
+    locator: v1 README.md parameter table, derived entries and codes/code_n_k_d.txt
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: The author reports a subcode and a lengthening of the length-24 dimension-eight stabilizer. The lengthening adds an ancilla.
+    rows: [[24, 7, 6, subcode], [25, 8, 6, lengthening]]
+- source:
+    doi: 10.5281/zenodo.23481970
+    title: Qubit stabilizer codes improving lower bounds … (v2)
+    authors: [Michel de Messieres]
+    year: 2026
+  archive_sha256: f7226ec383c2114e8ace29788d6cc2441b4f10fb900c32d121a08e7c12c4680f
+  groups:
+  - slug: supplement-matrices
+    locator: v2 codes_summary.csv, first three data rows and codes/code_n_k_d.txt
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: This supplement reports three additional binary stabilizer matrices within the grid. Its earlier release is indexed separately.
+    rows: [[18, 3, 6], [20, 7, 5], [24, 15, 4]]
+- source:
+    doi: '10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T'
+    title: Quantum twisted codes
+    authors: [Jürgen Bierbrauer, Yves Edel]
+    year: 2000
+  pdf_sha256: c3d2884f794f61f9fde22b97dec3316dad765109f669d27ec9fe65ae35ae0333
+  # Author supplement QTBCH, regenerated 10/9/2020 as printed in its index.
+  supplement_sha256:
+    QTBCHIndex.html: 2ccaa224f739bc10bbab282b44cd5db82354103e58759dab2e14b639bb8b97ec
+    QTBCHTab3.html: f9e9a689764f9e75b95b179f80b100ce28d94cd2ac7938021d66c812092f6ee8
+    errata.html: 5ab7aec7cf2d3b152bd7875820a335bdabd041004c8c8734f46f7d6f66c5892a
+  groups:
+  - slug: twisted-binary
+    locator: Author manuscript, Sections 6 and 7
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The defining interval [1,4] and kappa three give a pure length-21 code. Theorem 8 lengthens it by one coordinate.
+    rows: [[21, 6, 5, p. 11], [22, 5, 6, p. 12]]
+  - slug: twisted-ternary
+    locator: Theorems 5–8 and corrected author supplement QTBCHTab3.html (2020), kappa three, lengths 26 and 27
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The corrected author table gives BCH lower bounds for GF(3)-linear twisted codes. Intervals [1,j] use length 26. The e marker applies Theorem 8 to give pure length-27 codes.
+    rows:
+    - [26, 20, 3, '[1,2]']
+    - [26, 17, 4, '[1,3]']
+    - [26, 14, 5, '[1,4]']
+    - [26, 11, 6, '[1,5]']
+    - [26, 8, 7, '[1,6]']
+    - [27, 22, 3, '[1,1] e']
+    - [27, 19, 4, '[1,2] e']
+    - [27, 16, 5, '[1,3] e']
+    - [27, 13, 6, '[1,4] e']
+    - [27, 10, 7, '[1,5] e']
+    - [27, 7, 8, '[1,6] e']
+- source:
+    arxiv: '2412.13613'
+    version: v3
+    title: New Nonbinary Quantum Codes from Quasi-Twisted Codes with Scalar and Matrix Twists
+    authors: [Tushar Bag, Hai Q. Dinh, Daniel Panario]
+    year: 2024
+  pdf_sha256: b886831fcfdf6ae4d94e3dca2322a9df245c6077a0f57a5a60d7a056496d37a5
+  groups:
+  - slug: one-generator-ternary
+    locator: Section 4.1, Table 1 p. 11 and Table 11 p. 24, rows O2–O5
+    q: 3
+    direction: lower
+    mode: degenerate
+    evidence: Theorem 2.1 applied to the authors’ symplectic self-orthogonal one-generator quasi-cyclic codes over GF(3) gives the four ternary stabilizers. The twist is one. Table 11 lists generator coefficients.
+    rows: [[13, 6, 4, O2], [23, 12, 5, O3], [16, 6, 5, O4], [30, 3, 10, O5]]
+- source:
+    arxiv: '2610.24025'
+    version: v1
+    title: New lower bounds for binary constant-weight codes from prescribed-automorphism search, and two quantum codes meeting their upper bounds
+    authors: [Chris Dzoba]
+    year: 2026
+  pdf_sha256: 664915a11626c3f63a2f78011349c6f9d8cc72045df8037b7a076f8440e429a5
+  groups:
+  - slug: two-ten-cycles
+    locator: Section 4, first code and Appendix A.3, nine generators
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The first binary stabilizer has two cycles of length ten, rank nine and minimum stabilizer weight twelve. The authors report distance four for this code. The comparison upper bound is excluded.
+    rows: [[20, 11, 4]]

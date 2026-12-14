@@ -8,11 +8,13 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+from urllib.parse import unquote
 
 import pytest
 
 from certbounds.site.data import (
-    build_cells_csv, build_gaps_feed, build_grid_feed, build_left_to_certify_csv, build_records_feed, load_site_dataset,
+    build_cells_csv, build_gaps_feed, build_grid_feed, build_left_to_certify_csv, build_records_feed,
+    citation_ids, load_site_dataset,
 )
 from certbounds.site.left_to_certify import (
     PROBLEM_STATUS_LABELS, PinnedAuthorArtifact, compute_left_to_certify, status_counts,
@@ -102,6 +104,57 @@ def test_certify_queue_preserves_legacy_gaps_and_orders_nulls_last():
     csv_rows = list(csv.DictReader(io.StringIO(build_left_to_certify_csv(dataset))))
     assert [r["cell_id"] for r in csv_rows] == [r["cell_id"] for r in rows]
     assert [r["gap_size"] for r in csv_rows] == [str(r["gap_size"]) if r["gap_size"] is not None else "" for r in rows]
+
+
+def test_citation_lists_round_trip_against_both_json_feeds(site_dataset):
+    def decode(field):
+        return [unquote(item) for item in field.split(";") if item]
+
+    assert decode(citation_ids([{"doi": "a%3B;b"}, {"arxiv": "c"}])) == ["doi:a%3B;b", "arxiv:c"]
+    grid = [cell for q in (2, 3, 4) for cell in build_grid_feed(site_dataset, q)["cells"]]
+    queue = build_gaps_feed(site_dataset)["left_to_certify"]
+    for feed, export in [(grid, build_cells_csv), (queue, build_left_to_certify_csv)]:
+        rows = {r["cell_id"]: r["literature_citations"]
+                for r in csv.DictReader(io.StringIO(export(site_dataset)))}
+        assert set(rows) == {r["cell_id"] for r in feed}
+        for cell in feed:
+            expected = [f"{key}:{ref[key]}" for ref in cell["literature_citations"]
+                        for key in ("doi", "arxiv") if ref.get(key)]
+            assert decode(rows[cell["cell_id"]]) == expected
+        for cid in ("q2-n22-k5", "q3-n27-k13"):
+            assert any(item.endswith("3.0.CO;2-T") for item in decode(rows[cid]))
+
+
+def test_tied_table_rows_count_as_prior_publications(site_dataset):
+    slots = site_dataset.left_to_certify
+    # The linked floor of five beats the propagated four and ties the certificate.
+    ternary = slots["q3-n16-k6"]
+    assert (ternary.d_lower.value, ternary.d_lower.kind) == (5, "certified")
+    assert not ternary.record_improvement
+    ququart = slots["q4-n23-k7"]
+    assert ququart.source_status == "original source identified"
+    assert ququart.d_lower.kind == "certified" and ququart.record_side != "d_lower"
+
+
+def test_table_publication_requires_link_matching_parameters_and_applicable_scope():
+    cid = "q2-n5-k1"
+    scope = {"code_family": "additive_stabilizer", "distance_mode": "degenerate", "assumptions": []}
+    row = dict(cell_id=cid, q=2, n=5, k=1, direction="upper", value=2,
+               code_family="additive_stabilizer", distance_mode="degenerate")
+
+    def slot(bound, links=(cid,), declared=scope):
+        claim = {"claim_id": "test", "source": ORIGINAL,
+                 "statement": {"kind": "bound_table", "linked_cells": links,
+                               "cell_bounds": [bound], "declared_scope": declared}}
+        return compute_left_to_certify({}, [claim], q_values=(2,), n_max=5)[cid]
+
+    assert slot(row).d_upper.kind == "literature"
+    for excluded in (slot(row, links=()), slot(dict(row, cell_id="q2-n5-k0")),
+                     slot(row, declared=dict(scope, assumptions=["conditional"])),
+                     slot(dict(row, distance_mode="pure")),
+                     slot(dict(row, code_family="fq_linear_stabilizer"))):
+        assert excluded.d_upper.kind == "computed"
+        assert excluded.source_status == "no literature bound recorded"
 
 
 def test_empty_slots_use_trivial_lower_and_singleton_upper_including_pure_k0():
@@ -562,19 +615,22 @@ def test_registry_status_counts_and_lower_kinds():
     counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4)}
     # After cut-rank replay, propagation and the additional literature ceilings,
     # all 1,485 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
-    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 343, 3: 255, 4: 278}
+    assert {q: c["exact_certified"] for q, c in counts.items()} == {2: 343, 3: 255, 4: 285}
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {
             "exact_certified": 343,
-            "certified": 152,
+            "certified": 132,
+            "closed_literature_needs_result": 20,
         },
         3: {
             "exact_certified": 255,
-            "certified": 240,
+            "certified": 233,
+            "closed_literature_needs_result": 7,
         },
         4: {
-            "exact_certified": 278,
-            "certified": 217,
+            "exact_certified": 285,
+            "certified": 208,
+            "closed_literature_needs_result": 2,
         },
     }
     assert slots["q3-n10-k2"].problem_status == "exact_certified"

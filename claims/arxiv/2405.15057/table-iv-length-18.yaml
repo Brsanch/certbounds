@@ -1,0 +1,44 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2405.15057#table-iv-length-18
+source:
+  arxiv: '2405.15057'
+  version: v2
+  title: Characterization of Nearly Self-Orthogonal Quasi-Twisted Codes and Related Quantum Codes
+  authors:
+  - Martianus Frederic Ezerman
+  - Markus Grassl
+  - San Ling
+  - Ferruh Özbudak
+  - Buket Özkaya
+  year: 2024
+  accessed: '2026-12-13'
+  locator: Table IV, p. 16, length 18 and dimension eight, with the linked construction of Section VI.A
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n18-k8
+  cell_bounds:
+  - cell_id: q3-n18-k8
+    q: 3
+    n: 18
+    k: 8
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Table IV, p. 16, length 18 and dimension eight, with the linked construction of Section VI.A
+      (n=18, k=8)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Table IV reports this ternary stabilizer. The co-index seven printed there is inconsistent.
+      The accompanying degree-two construction uses a length-16 input and two added coordinates. The purity
+      statement on p. 14 applies.
+  summary: Table IV, p. 16, length 18 and dimension eight, with the linked construction of Section VI.A.
+    Reported lower bounds for unassisted stabilizers over q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

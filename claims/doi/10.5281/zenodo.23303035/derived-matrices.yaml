@@ -1,0 +1,48 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.23303035#derived-matrices
+source:
+  doi: 10.5281/zenodo.23303035
+  title: Qubit stabilizer codes improving lower bounds … (v1)
+  authors:
+  - Michel de Messieres
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1 README.md parameter table, derived entries and codes/code_n_k_d.txt
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n24-k7
+  - q2-n25-k8
+  cell_bounds:
+  - cell_id: q2-n24-k7
+    q: 2
+    n: 24
+    k: 7
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, derived entries and codes/code_n_k_d.txt, subcode (n=24, k=7)
+  - cell_id: q2-n25-k8
+    q: 2
+    n: 25
+    k: 8
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, derived entries and codes/code_n_k_d.txt, lengthening (n=25,
+      k=8)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The author reports a subcode and a lengthening of the length-24 dimension-eight stabilizer.
+      The lengthening adds an ancilla.
+  summary: v1 README.md parameter table, derived entries and codes/code_n_k_d.txt. Reported lower bounds
+    for unassisted stabilizers over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

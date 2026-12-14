@@ -1,0 +1,100 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2609.26633#table-1-ternary
+source:
+  arxiv: '2609.26633'
+  version: v1
+  title: Annihilator and twisted Euclidean duality for quasi-polycyclic codes
+  authors:
+  - Tushar Bag
+  - Edgar Martínez-Moro
+  - Daniel Panario
+  year: 2026
+  accessed: '2026-12-13'
+  locator: Section 8, Table 1, p. 23, ternary rows and Table 3
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n12-k5
+  - q3-n12-k6
+  - q3-n14-k8
+  - q3-n15-k8
+  - q3-n16-k10
+  - q3-n18-k12
+  - q3-n20-k14
+  cell_bounds:
+  - cell_id: q3-n12-k5
+    q: 3
+    n: 12
+    k: 5
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, ternary rows and Table 3 (n=12, k=5)
+  - cell_id: q3-n12-k6
+    q: 3
+    n: 12
+    k: 6
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, ternary rows and Table 3 (n=12, k=6)
+  - cell_id: q3-n14-k8
+    q: 3
+    n: 14
+    k: 8
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, ternary rows and Table 3 (n=14, k=8)
+  - cell_id: q3-n15-k8
+    q: 3
+    n: 15
+    k: 8
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, ternary rows and Table 3 (n=15, k=8)
+  - cell_id: q3-n16-k10
+    q: 3
+    n: 16
+    k: 10
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, ternary rows and Table 3 (n=16, k=10)
+  - cell_id: q3-n18-k12
+    q: 3
+    n: 18
+    k: 12
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, ternary rows and Table 3 (n=18, k=12)
+  - cell_id: q3-n20-k14
+    q: 3
+    n: 20
+    k: 14
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section 8, Table 1, p. 23, ternary rows and Table 3 (n=20, k=14)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Steane enlargement gives the ternary stabilizer parameters in the code column. Comparison
+      intervals are excluded.
+  summary: Section 8, Table 1, p. 23, ternary rows and Table 3. Reported lower bounds for unassisted stabilizers
+    over q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

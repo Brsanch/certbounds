@@ -1,0 +1,71 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1906.04964#example-6
+source:
+  arxiv: '1906.04964'
+  version: v1
+  title: Good Stabilizer Codes from Quasi-Cyclic Codes over F4 and F9
+  authors:
+  - Martianus Frederic Ezerman
+  - San Ling
+  - Buket Özkaya
+  - Patrick Solé
+  year: 2019
+  accessed: '2026-12-13'
+  locator: Example 6, p. 4 and Proposition 1
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n17-k7
+  - q3-n17-k6
+  - q3-n18-k7
+  - q3-n16-k7
+  cell_bounds:
+  - cell_id: q3-n17-k7
+    q: 3
+    n: 17
+    k: 7
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Example 6, p. 4 and Proposition 1 (n=17, k=7)
+  - cell_id: q3-n17-k6
+    q: 3
+    n: 17
+    k: 6
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Example 6, p. 4 and Proposition 1 (n=17, k=6)
+  - cell_id: q3-n18-k7
+    q: 3
+    n: 18
+    k: 7
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Example 6, p. 4 and Proposition 1 (n=18, k=7)
+  - cell_id: q3-n16-k7
+    q: 3
+    n: 16
+    k: 7
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Example 6, p. 4 and Proposition 1 (n=16, k=7)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The opening statement and the GF(9) calculation identify a qutrit code despite a conflicting
+      binary subscript later in the example. The authors give three consequences.
+  summary: Example 6, p. 4 and Proposition 1. Reported lower bounds for unassisted stabilizers over q
+    = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

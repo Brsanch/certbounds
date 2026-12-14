@@ -1,0 +1,108 @@
+# Reading the additive supplement
+
+[additive.yaml](additive.yaml) lists the unassisted stabilizer claims selected
+from seventeen additional source identifiers. The unit is a paper, cell and
+direction. Several sources can support the same cell. The two releases
+[10.5281/zenodo.23303035](https://doi.org/10.5281/zenodo.23303035) and
+[10.5281/zenodo.23481970](https://doi.org/10.5281/zenodo.23481970) contain
+disjoint lists of codes. Their titles are abbreviated in the registry.
+
+Each group specifies the alphabet, distance convention, direction and
+passage. Read each row as length, logical dimension exponent, distance and
+optional row detail. The year for an arXiv identifier is the first posting
+year. The separate version field selects the text that was read. File hashes
+refer to the original PDFs and ZIP archives. The online table at
+[10.3934/amc.2023036](https://doi.org/10.3934/amc.2023036) has a row locator
+instead of a file hash.
+
+From the repository root, regenerate or check the records offline with
+
+```sh
+.venv/bin/python scripts/index_additive.py --write
+.venv/bin/python scripts/index_additive.py --check
+.venv/bin/pytest -q tests/test_additive_index.py
+```
+
+A legacy DOI can contain characters such as angle brackets and colons.
+The registry and scorecard paths encode punctuation using a tilde and
+two hexadecimal digits. The original DOI stays in the record and the
+claim ID. External DOI links use standard URL percent encoding.
+
+The check compares the transcriptions with the generated YAML. It does
+not replay a paper's proof or check a matrix's distance. The paper records
+stay at L0. Separate cell certificates may establish some of the same
+inequalities. Only strict improvements enter the grid's claimed layer.
+For equal best values we keep all attaining sources from this supplement
+and prefer a pure existence claim for propagation. The site derives
+additional bounds without treating them as direct quotations.
+
+## Selection limits
+
+- A construction supplies a lower bound. An exclusion supplies an upper
+  bound only within the family it covers. The argument in
+  [arXiv:2401.06618v2](https://arxiv.org/abs/2401.06618v2), Section 5.2,
+  covers additive stabilizers via binary symplectic geometry. At length
+  seven Singleton equality forces purity. At length eight the projection
+  in Lemma 49 excludes the putative pure state.
+- In [arXiv:2202.08084v1](https://arxiv.org/abs/2202.08084v1), Section 3
+  identifies the zero-ebit inner codes. Tables 1 and 2 use net transmission
+  for the outer codes. For instance, the apparent ququart length-17
+  dimension-one entry comes from a dimension-five code consuming four
+  ebits. Only the explicit unassisted inputs enter the supplement.
+- In [arXiv:1906.04964v1](https://arxiv.org/abs/1906.04964v1), the opening of
+  Example 6, the field of order nine and the two ternary consequences agree.
+  The later binary subscript is inconsistent with those data. We omit
+  the two state rows of Table I to avoid inferring a pure distance from
+  unspecified state conventions.
+- In [arXiv:2405.15057v2](https://arxiv.org/abs/2405.15057v2), Section VI,
+  the extension parameter counts coordinates. In Table IV, the row for
+  length 18 and dimension eight gives index two, co-index seven and two
+  extra coordinates, totaling 16. The authors’ accompanying generator
+  record instead starts at length 16 and adds two positions. We retain
+  the printed quantum bound in a separate claim with this discrepancy
+  disclosed. We exclude the comparison list in Table I.
+- In [arXiv:1602.00413v4](https://arxiv.org/abs/1602.00413v4), Examples 1
+  and 2 give exclusions. Example 3 retains a possible weight distribution,
+  so it supplies no exclusion for length 23 and dimension one.
+
+## Recovering the ternary constructions
+
+[arXiv:2412.13613v3](https://arxiv.org/pdf/2412.13613v3#page=11) gives
+four in-grid ternary codes in Table 1. Rows O3 and O5 give length 23 with
+dimension 12 and distance at least five, and length 30 with dimension
+three and distance at least ten. Both have explicit generator coefficients
+in Table 11. We credit this construction without assigning priority.
+
+For [10.1002/(SICI)1520-6610(2000)8:3&lt;174::AID-JCD3&gt;3.0.CO;2-T](https://doi.org/10.1002/%28SICI%291520-6610%282000%298%3A3%3C174%3A%3AAID-JCD3%3E3.0.CO%3B2-T)
+we separate the two binary examples in the author manuscript from the
+corrected 2020 author supplement. Use the supplement’s GF(3) table
+(QTBCHTab3.html), lengths 26 and 27, with kappa three. Its index
+identifies corrected entries and links the earlier errors. None of these
+eleven rows appears in the errata. Theorem 7 gives pure BCH bounds for
+the specified intervals. For a row marked `e`, Theorem 8 increases length
+and distance by one and reduces the dimension by one. The PDF, index,
+table and errata hashes are recorded separately in the YAML.
+
+### Matrix cross-check
+
+The optional command below reads three public construction pages.
+It makes no changes to the registry.
+
+```sh
+.venv/bin/python scripts/check_ternary_sources.py --fetch
+```
+
+To replay offline, pass the saved HTML files as positional arguments.
+The script pins the X and Z entries by SHA-256 and checks the rank and
+symplectic products over GF(3). The eight columns on each four-position
+support must have full rank. This excludes every nonzero commuting error
+of weight at most four, including any stabilizer of that weight.
+
+| Ternary parameters | Use of the cross-check |
+| --- | --- |
+| `[[18,8,5]]` | Resolves the length question for the explicit bound in Table IV. The printed co-index remains inconsistent. |
+| `[[22,11,5]]` | Matrix only. The original table attributed to 10.1109/LCOMM.2020.2974731 is [UNVERIFIED]. No paper claim was added. |
+| `[[23,12,5]]` | Separate corroboration of the parameters. We use O3 for the paper claim and make no assertion that the two matrices are equivalent. |
+
+The cross-check establishes no upper bound or historical attribution.
+The index continues to use L0 for each of these paper claims.

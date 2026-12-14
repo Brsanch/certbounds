@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import rfc8785
 
 from certbounds import (
-    ququart_linear,
+    ququart_arc, ququart_linear,
     binary_lp, lean_l3, lp_bounds, projection_lp, refined_lp, residue, sections, shadow_pairs,
     ternary_planes, ternary_shortening, ternary_spread,
 )
@@ -21,11 +21,20 @@ from certbounds.schemas import SchemaBundle, validate_structured_file
 
 _STABILIZER_CASES = {
     builder.PROFILE: builder for builder in (
-        ququart_linear,
+        ququart_arc, ququart_linear,
         binary_lp, refined_lp, projection_lp, residue, sections, shadow_pairs,
         ternary_planes, ternary_shortening, ternary_spread,
     )
 }
+
+
+def stabilizer_case_q(profile: str) -> int:
+    """Local dimension of a registered stabilizer exclusion profile."""
+    builder = _STABILIZER_CASES[profile]
+    if builder in (ququart_arc, ququart_linear):
+        return 4
+    return 3 if builder in (projection_lp, ternary_planes, ternary_shortening, ternary_spread) else 2
+
 
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _SHA256_PREFIX = "sha256:"
@@ -408,11 +417,7 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
     elif isinstance(profile, str) and profile in _STABILIZER_CASES:
         from certbounds.stabilizer import FiniteField
 
-        q = 3 if profile in (
-            projection_lp.PROFILE, ternary_planes.PROFILE, ternary_shortening.PROFILE, ternary_spread.PROFILE,
-        ) else 2
-        if profile == ququart_linear.PROFILE:
-            q = 4
+        q = stabilizer_case_q(profile)
         if (not _is_int(params.get("q")) or params["q"] != q
                 or params.get("distance_mode") != ("pure" if k == 0 else "degenerate")):
             return [Diagnostic(display_path, "/parameters", "lp_parameters_invalid",

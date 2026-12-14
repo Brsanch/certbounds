@@ -1,0 +1,39 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2009.02543#table-2
+source:
+  arxiv: '2009.02543'
+  version: v1
+  title: Extended quasi-cyclic constructions of quantum codes and entanglement-assisted quantum codes
+  authors:
+  - Jingjie Lv
+  - Ruihu Li
+  - Yu Yao
+  year: 2020
+  accessed: '2026-12-13'
+  locator: Tables 1 and 2, p. 9 and Theorem 4
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n15-k7
+  cell_bounds:
+  - cell_id: q2-n15-k7
+    q: 2
+    n: 15
+    k: 7
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Tables 1 and 2, p. 9 and Theorem 4 (n=15, k=7)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The Hermitian dual of the length-15 extended code over GF(4) has distance three.
+  summary: Tables 1 and 2, p. 9 and Theorem 4. Reported lower bounds for unassisted stabilizers over q
+    = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

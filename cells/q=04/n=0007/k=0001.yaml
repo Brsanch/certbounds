@@ -6,6 +6,30 @@ parameters:
   n: 7
   k: 1
 default_family: additive_stabilizer
+claimed:
+  d_upper:
+    value: 3
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:2401.06618#section-5-2
+    sources:
+    - arxiv: '2401.06618'
+      version: v2
+      title: Stabiliser codes over fields of even order
+      authors:
+      - Simeon Ball
+      - Edgar Moreno
+      - Robin Simoens
+      year: 2024
+      accessed: '2026-12-13'
+      credit_note: Section 5.2, p. 23 and p. 24, Theorems 9 and 48 and Lemma 49, exclusion on p. 24 (n=7,
+        k=1)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Singleton equality forces purity at length seven. The authors exclude the binary symplectic
+        configuration for additive stabilizers and use projection to exclude the length-eight state.
 certified:
   d_lower:
     value: 3

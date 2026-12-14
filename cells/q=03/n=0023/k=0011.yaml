@@ -36,6 +36,39 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 6 for [[23, 11]]_3 as stated in arXiv:quant-ph/0508070,
         arXiv:1907.07733; not certified (L0, not rechecked).
+  d_lower:
+    value: 5
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:2009.02543#extended-ternary
+    sources:
+    - arxiv: '2009.02543'
+      version: v1
+      title: Extended quasi-cyclic constructions of quantum codes and entanglement-assisted quantum codes
+      authors:
+      - Jingjie Lv
+      - Ruihu Li
+      - Yu Yao
+      year: 2020
+      accessed: '2026-12-13'
+      credit_note: Example 2, p. 7 and p. 8 and Tables 3–4, p. 10, Table 4 first row (n=23, k=11)
+    - arxiv: '1906.04964'
+      version: v1
+      title: Good Stabilizer Codes from Quasi-Cyclic Codes over F4 and F9
+      authors:
+      - Martianus Frederic Ezerman
+      - San Ling
+      - Buket Özkaya
+      - Patrick Solé
+      year: 2019
+      accessed: '2026-12-13'
+      credit_note: Table I, p. 4 and Theorem 2, 29 (n=23, k=11)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Theorem 4 applies to the extended Hermitian self-orthogonal codes over GF(9) with dual distance
+        five. Section 4 treats assisted codes separately.
 certified:
   d_lower:
     value: 4

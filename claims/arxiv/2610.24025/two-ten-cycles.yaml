@@ -1,0 +1,39 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2610.24025#two-ten-cycles
+source:
+  arxiv: '2610.24025'
+  version: v1
+  title: New lower bounds for binary constant-weight codes from prescribed-automorphism search, and two
+    quantum codes meeting their upper bounds
+  authors:
+  - Chris Dzoba
+  year: 2026
+  accessed: '2026-12-13'
+  locator: Section 4, first code and Appendix A.3, nine generators
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n20-k11
+  cell_bounds:
+  - cell_id: q2-n20-k11
+    q: 2
+    n: 20
+    k: 11
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 4, first code and Appendix A.3, nine generators (n=20, k=11)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The first binary stabilizer has two cycles of length ten, rank nine and minimum stabilizer
+      weight twelve. The authors report distance four for this code. The comparison upper bound is excluded.
+  summary: Section 4, first code and Appendix A.3, nine generators. Reported lower bounds for unassisted
+    stabilizers over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

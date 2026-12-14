@@ -36,6 +36,27 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 7 for [[27, 13]]_3 as stated in arXiv:quant-ph/0508070,
         arXiv:1907.07733; not certified (L0, not rechecked).
+  d_lower:
+    value: 6
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T#twisted-ternary
+    sources:
+    - doi: 10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T
+      title: Quantum twisted codes
+      authors:
+      - Jürgen Bierbrauer
+      - Yves Edel
+      year: 2000
+      accessed: '2026-12-13'
+      credit_note: Theorems 5–8 and corrected author supplement QTBCHTab3.html (2020), kappa three, lengths
+        26 and 27, [1,4] e (n=27, k=13)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: The corrected author table gives BCH lower bounds for GF(3)-linear twisted codes. Intervals
+        [1,j] use length 26. The e marker applies Theorem 8 to give pure length-27 codes.
 certified:
   d_lower:
     value: 4

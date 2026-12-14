@@ -1,0 +1,112 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2210.08716#table-6
+source:
+  arxiv: '2210.08716'
+  version: v1
+  title: On construction of quantum codes with dual-containing quasi-cyclic codes
+  authors:
+  - Chaofeng Guan
+  - Ruihu Li
+  - Liangdong Lu
+  - Yang Liu
+  - Hao Song
+  year: 2022
+  accessed: '2026-12-13'
+  locator: Lemma 1, Tables 3 and 6, QECCs column on p. 12
+statement:
+  kind: bound_table
+  linked_cells:
+  - q4-n10-k4
+  - q4-n14-k2
+  - q4-n18-k4
+  - q4-n22-k10
+  - q4-n26-k6
+  - q4-n26-k8
+  - q4-n30-k16
+  - q4-n30-k18
+  cell_bounds:
+  - cell_id: q4-n10-k4
+    q: 4
+    n: 10
+    k: 4
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 3 and 6, QECCs column on p. 12 (n=10, k=4)
+  - cell_id: q4-n14-k2
+    q: 4
+    n: 14
+    k: 2
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 3 and 6, QECCs column on p. 12 (n=14, k=2)
+  - cell_id: q4-n18-k4
+    q: 4
+    n: 18
+    k: 4
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 3 and 6, QECCs column on p. 12 (n=18, k=4)
+  - cell_id: q4-n22-k10
+    q: 4
+    n: 22
+    k: 10
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 3 and 6, QECCs column on p. 12 (n=22, k=10)
+  - cell_id: q4-n26-k6
+    q: 4
+    n: 26
+    k: 6
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 3 and 6, QECCs column on p. 12 (n=26, k=6)
+  - cell_id: q4-n26-k8
+    q: 4
+    n: 26
+    k: 8
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 3 and 6, QECCs column on p. 12 (n=26, k=8)
+  - cell_id: q4-n30-k16
+    q: 4
+    n: 30
+    k: 16
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 3 and 6, QECCs column on p. 12 (n=30, k=16)
+  - cell_id: q4-n30-k18
+    q: 4
+    n: 30
+    k: 18
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Lemma 1, Tables 3 and 6, QECCs column on p. 12 (n=30, k=18)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The Hermitian dual-containing GF(16) inputs have the listed classical distances. Only the
+      authors’ quantum column is included.
+  summary: Lemma 1, Tables 3 and 6, QECCs column on p. 12. Reported lower bounds for unassisted stabilizers
+    over q = 4 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

@@ -1,0 +1,12 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '1602.00413'
+  version: v4
+  title: Linear Programming Bounds for Entanglement-Assisted Quantum Error-Correcting Codes by Split Weight
+    Enumerators
+  authors:
+  - Ching-Yi Lai
+  - Alexei Ashikhmin
+  year: 2016
+  accessed: '2026-12-13'

@@ -1,0 +1,138 @@
+"""The source supplement and the certification registry have separate trust levels."""
+
+from collections import Counter
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+import yaml
+
+from certbounds.paper_paths import paper_storage_key
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_additive_evidence_replays_offline():
+    subprocess.run([sys.executable, "scripts/index_additive.py", "--check"], cwd=ROOT, check=True)
+    doc = yaml.safe_load((ROOT / "evidence/literature/additive.yaml").read_text())
+    assert len(doc["papers"]) == 17
+    rows = []
+    for paper in doc["papers"]:
+        source = paper["source"]
+        kind = "arxiv" if "arxiv" in source else "doi"
+        folder = ROOT / "claims" / paper_storage_key(kind, source[kind])
+        if kind == "arxiv":
+            assert source["version"].startswith("v")
+            assert len(bytes.fromhex(paper["pdf_sha256"])) == 32
+        assert {p.stem for p in folder.glob("*.yaml")} == {"paper", *(g["slug"] for g in paper["groups"])}
+        for group in paper["groups"]:
+            claim = yaml.safe_load((folder / (group["slug"] + ".yaml")).read_text())
+            assert (claim["status"], claim["highest_trust_level"]) == ("literature-cited", "L0")
+            assert claim["verifications"] == []
+            for bound in claim["statement"]["cell_bounds"]:
+                assert bound["code_family"] == "additive_stabilizer"
+                assert bound["locator"]
+                rows.append((bound["cell_id"], bound["direction"]))
+    assert (len(rows), len(set(rows))) == (164, 144)
+    assert Counter(side for _, side in rows) == {"lower": 160, "upper": 4}
+
+
+def test_only_explicit_zero_ebit_inputs():
+    path = ROOT / "claims/arxiv/2202.08084/unassisted-inner.yaml"
+    bounds = yaml.safe_load(path.read_text())["statement"]["cell_bounds"]
+    assert all(b["q"] == 2 and b["direction"] == "lower" for b in bounds)
+    assert {(b["n"], b["k"], b["value"]) for b in bounds} == {
+        (4, 2, 2), (5, 2, 2), (5, 1, 3), (8, 3, 3), (10, 2, 4), (11, 2, 4),
+        (16, 2, 6), (17, 2, 6), (28, 2, 10), (29, 2, 10),
+    }
+
+
+@pytest.mark.parametrize("cid,side,value,certified,mode", [
+    ("q4-n7-k1", "d_upper", 3, 4, "degenerate"),
+    ("q4-n8-k0", "d_upper", 4, 5, "pure"),
+    ("q2-n28-k12", "d_lower", 6, 5, "pure"),
+    ("q3-n28-k6", "d_lower", 9, 5, "pure"),
+    ("q3-n23-k11", "d_lower", 5, 4, "pure"),
+])
+def test_direct_literature_is_not_a_certificate(site_dataset, cid, side, value, certified, mode):
+    rec = site_dataset.cells_by_id[cid].record
+    lit = rec["claimed"][side]
+    assert (lit["value"], lit["trust_level"], lit["scope"]["distance_mode"]) == (value, "L0", mode)
+    assert rec["certified"][side]["value"] == certified
+    if cid == "q3-n23-k11":
+        assert {s["arxiv"] for s in lit["sources"]} == {"1906.04964", "2009.02543"}
+    assert getattr(site_dataset.left_to_certify[cid], side).kind == "literature"
+
+
+def test_literature_propagation_counts_and_intervals(site_dataset):
+    propagated = site_dataset.left_to_certify["q2-n27-k8"].d_lower
+    assert (propagated.kind, propagated.value, propagated.basis) == (
+        "literature", 6, "propagation lengthening from q2-n26-k8",
+    )
+    slots = site_dataset.left_to_certify.values()
+    assert all(s.d_lower.value <= s.d_upper.value for s in slots)
+    assert Counter(s.q for s in slots if s.d_lower.kind == "literature") == {2: 73, 3: 145}
+    assert {s.cell_id for s in slots if s.q == 4 and s.d_upper.kind == "literature"} == {
+        "q4-n7-k1", "q4-n8-k0",
+    }
+
+
+def test_corrected_twisted_codes_and_new_ternary_bounds(site_dataset):
+    # The corrected supplement has both ordinary BCH intervals and their
+    # standard lengthenings. The e marker changes n, k and d together.
+    doi = "10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T"
+    claim = yaml.safe_load((ROOT / "claims" / paper_storage_key("doi", doi) / "twisted-ternary.yaml").read_text())
+    assert claim["source"]["doi"] == doi
+    rows = claim["statement"]["cell_bounds"]
+    base = {(26, 26 - 3 * j, j + 1) for j in range(2, 7)}
+    extended = {(27, 25 - 3 * j, j + 2) for j in range(1, 7)}
+    assert {(r["n"], r["k"], r["value"]) for r in rows} == base | extended
+    assert all(r["distance_mode"] == "pure" for r in rows)
+    for n, k, value in [
+        (18, 8, 5), (23, 12, 5), (26, 14, 5), (27, 10, 7),
+        (27, 13, 6), (27, 16, 5), (30, 3, 10),
+    ]:
+        cid = f"q3-n{n}-k{k}"
+        record = site_dataset.cells_by_id[cid].record
+        lower = record["claimed"]["d_lower"]
+        assert (lower["value"], lower["trust_level"]) == (value, "L0")
+        assert record["certified"]["d_lower"]["value"] < value
+        assert site_dataset.left_to_certify[cid].d_lower.basis == "original paper"
+    # The matrix exists, but the original paper's table is still unavailable.
+    missing = site_dataset.cells_by_id["q3-n22-k11"].record
+    assert "d_lower" not in missing.get("claimed", {})
+    assert site_dataset.left_to_certify["q3-n22-k11"].d_lower.value == 4
+
+
+def test_independent_binary_source_preserves_the_deposit(site_dataset):
+    bound = site_dataset.cells_by_id["q2-n20-k11"].record["claimed"]["d_lower"]
+    assert bound["source_claim_id"] == "arxiv:2610.24025#two-ten-cycles"
+    assert bound["scope"]["distance_mode"] == "pure"
+    assert {s.get("doi") or s.get("arxiv") for s in bound["sources"]} == {
+        "2610.24025", "10.5281/zenodo.23303035",
+    }
+
+
+def test_ternary_matrix_crosscheck_rejects_altered_inputs():
+    from runpy import run_path
+
+    replay = run_path(str(ROOT / "scripts/check_ternary_sources.py"))
+    # A plausible header and dimensions alone cannot substitute for pinned data.
+    row = "[" + " ".join("0" * 18) + "|" + " ".join("0" * 18) + "]"
+    page = "Construction of a [[18,8,5]] quantum code: GF(3^2) stabilizer matrix:\n"
+    with pytest.raises(ValueError, match="Unrecognized matrix"):
+        replay["parse"](page + (row + "\n") * 10 + "</PRE>")
+
+    # These eight independent rows have no Z components, so commute but fail
+    # the distance screen. Replacing the last row by Z on site one breaks
+    # commutation, while duplicating the first row breaks the rank.
+    rows = [[int(i == j) for i in range(18)] for j in range(8)]
+    with pytest.raises(ValueError, match="Dependent columns"):
+        replay["check"](9, 1, rows)
+    rows[-1] = [int(i == 9) for i in range(18)]
+    with pytest.raises(ValueError, match="Noncommuting"):
+        replay["check"](9, 1, rows)
+    rows[-1] = rows[0]
+    with pytest.raises(ValueError, match="rank"):
+        replay["check"](9, 1, rows)

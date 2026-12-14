@@ -1,0 +1,38 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.3934/amc.2023036#table-1
+source:
+  doi: 10.3934/amc.2023036
+  title: Polynomial representation of additive cyclic codes and new quantum codes
+  authors:
+  - Reza Dastbasteh
+  - Khalil Shivji
+  year: 2023
+  accessed: '2026-12-13'
+  locator: Online text of 10 October 2023, Tables 1 and 2, row 1
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n22-k2
+  cell_bounds:
+  - cell_id: q2-n22-k2
+    q: 2
+    n: 22
+    k: 2
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Online text of 10 October 2023, Tables 1 and 2, row 1 (n=22, k=2)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The additive cyclic input over GF(4) has length 21. The binary quantum parameters column gives
+      length 22 after extension.
+  summary: Online text of 10 October 2023, Tables 1 and 2, row 1. Reported lower bounds for unassisted
+    stabilizers over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

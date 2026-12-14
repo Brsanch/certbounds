@@ -1,0 +1,167 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.23303035#direct-matrices
+source:
+  doi: 10.5281/zenodo.23303035
+  title: Qubit stabilizer codes improving lower bounds … (v1)
+  authors:
+  - Michel de Messieres
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n17-k5
+  - q2-n19-k3
+  - q2-n19-k10
+  - q2-n20-k11
+  - q2-n21-k8
+  - q2-n21-k12
+  - q2-n22-k13
+  - q2-n23-k3
+  - q2-n23-k9
+  - q2-n23-k10
+  - q2-n24-k4
+  - q2-n24-k8
+  - q2-n25-k7
+  - q2-n28-k19
+  cell_bounds:
+  - cell_id: q2-n17-k5
+    q: 2
+    n: 17
+    k: 5
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=17, k=5)
+  - cell_id: q2-n19-k3
+    q: 2
+    n: 19
+    k: 3
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=19, k=3)
+  - cell_id: q2-n19-k10
+    q: 2
+    n: 19
+    k: 10
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=19, k=10)
+  - cell_id: q2-n20-k11
+    q: 2
+    n: 20
+    k: 11
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=20, k=11)
+  - cell_id: q2-n21-k8
+    q: 2
+    n: 21
+    k: 8
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=21, k=8)
+  - cell_id: q2-n21-k12
+    q: 2
+    n: 21
+    k: 12
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=21, k=12)
+  - cell_id: q2-n22-k13
+    q: 2
+    n: 22
+    k: 13
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=22, k=13)
+  - cell_id: q2-n23-k3
+    q: 2
+    n: 23
+    k: 3
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=23, k=3)
+  - cell_id: q2-n23-k9
+    q: 2
+    n: 23
+    k: 9
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=23, k=9)
+  - cell_id: q2-n23-k10
+    q: 2
+    n: 23
+    k: 10
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=23, k=10)
+  - cell_id: q2-n24-k4
+    q: 2
+    n: 24
+    k: 4
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=24, k=4)
+  - cell_id: q2-n24-k8
+    q: 2
+    n: 24
+    k: 8
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=24, k=8)
+  - cell_id: q2-n25-k7
+    q: 2
+    n: 25
+    k: 7
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=25, k=7)
+  - cell_id: q2-n28-k19
+    q: 2
+    n: 28
+    k: 19
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=28, k=19)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The deposited binary stabilizer matrices give the reported distance lower bounds. The archive
+      comparisons supply no upper bounds here.
+  summary: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt. Reported lower bounds
+    for unassisted stabilizers over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

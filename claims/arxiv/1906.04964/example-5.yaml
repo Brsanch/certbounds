@@ -1,0 +1,40 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:1906.04964#example-5
+source:
+  arxiv: '1906.04964'
+  version: v1
+  title: Good Stabilizer Codes from Quasi-Cyclic Codes over F4 and F9
+  authors:
+  - Martianus Frederic Ezerman
+  - San Ling
+  - Buket Özkaya
+  - Patrick Solé
+  year: 2019
+  accessed: '2026-12-13'
+  locator: Example 5, p. 3 and p. 4 and Proposition 1
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n30-k9
+  cell_bounds:
+  - cell_id: q2-n30-k9
+    q: 2
+    n: 30
+    k: 9
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Example 5, p. 3 and p. 4 and Proposition 1 (n=30, k=9)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Puncturing the reported binary length-31 code gives the stated length-30 consequence.
+  summary: Example 5, p. 3 and p. 4 and Proposition 1. Reported lower bounds for unassisted stabilizers
+    over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

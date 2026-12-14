@@ -8,26 +8,24 @@ parameters:
 default_family: additive_stabilizer
 claimed:
   d_lower:
-    value: 5
+    value: 6
     trust_level: L0
     source_type: paper_claim
-    source_claim_id: arxiv:quant-ph/9608006#table-iii-lower-bounds
+    source_claim_id: doi:10.13069/jacodesmath.25090#doubled-codes
     sources:
-    - arxiv: quant-ph/9608006
-      title: Quantum Error Correction via Codes over GF(4)
+    - doi: 10.13069/jacodesmath.25090
+      title: The existence of optimal quaternary [28, 20, 6] and quantum [[28, 12, 6]] codes
       authors:
-      - A. R. Calderbank
-      - E. M. Rains
-      - P. W. Shor
-      - N. J. A. Sloane
-      year: 1996
-      accessed: '2026-12-05'
-      credit_note: Table III, row n=28, column k=12
+      - Vladimir D. Tonchev
+      year: 2014
+      accessed: '2026-12-13'
+      credit_note: Corollary 2.2, Examples 2.3–2.4 and Section 3, Section 3 p. 16 (n=28, k=12)
     scope:
       code_family: additive_stabilizer
-      distance_mode: degenerate
-      proves: Literature-cited lower bound d >= 5 for [[28, 12]]_2 as stated in arXiv:quant-ph/9608006;
-        not certified (L0, not rechecked).
+      distance_mode: pure
+      assumptions: []
+      proves: The Hermitian self-orthogonal codes over GF(4) give binary stabilizers via the stated dual
+        distances.
   d_upper:
     value: 6
     trust_level: L0

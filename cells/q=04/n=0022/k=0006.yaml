@@ -15,8 +15,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n21-k6 yields degenerate
-        additive_stabilizer [[22, 6, >=7]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n21-k6 yields
+        degenerate additive_stabilizer [[22, 6, >=7]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
@@ -29,6 +30,74 @@ certified:
         role: system
     verified_at: '2026-12-13T15:28:00Z'
   d_upper:
+    value: 8
+    trust_level: L2
+    verification_id: sha256:d8551d6459b214c5000b1b9060870ad70f98324b0857ef9789b57f4b69c8dd25
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Binary subspace arc exclusion and an exact larger-distance Farkas dual exclude [[22, 6,
+        d]]_4 with d >= 9.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:d8551d6459b214c5000b1b9060870ad70f98324b0857ef9789b57f4b69c8dd25
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T23:34:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-13T05:32:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:subcode-q4-n22-k7-to-q4-n22-k6
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n22-k7 yields degenerate
+        fq_linear_stabilizer [[22, 6, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q4-n22-k7
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-13T15:28:00Z'
+  bound:
+    value: 6
+    trust_level: L2
+    verification_id: prop:lengthen-q4-n21-k6-to-q4-n22-k6
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n21-k6 yields
+        degenerate additive_stabilizer [[22, 6, >=6]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q4-n21-k6
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-13T05:32:00Z'
+- direction: upper
+  superseded_at: '2026-12-13T23:34:00Z'
+  bound:
     value: 9
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n22_k6_d_upper
@@ -36,7 +105,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[22, 6]]_4 gives d <= 9.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[22, 6]]_4 gives d
+        <= 9.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -46,52 +117,4 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history:
-  - direction: lower
-    superseded_at: '2026-12-13T05:32:00Z'
-    bound:
-      value: 5
-      trust_level: L2
-      verification_id: prop:subcode-q4-n22-k7-to-q4-n22-k6
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n22-k7 yields degenerate
-          fq_linear_stabilizer [[22, 6, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: subcode
-          direction: lower
-          parent_cell_id: q4-n22-k7
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-03T00:00:00Z'
-  - direction: lower
-    superseded_at: '2026-12-13T15:28:00Z'
-    bound:
-      value: 6
-      trust_level: L2
-      verification_id: prop:lengthen-q4-n21-k6-to-q4-n22-k6
-      scope:
-        code_family: additive_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n21-k6 yields
-          degenerate additive_stabilizer [[22, 6, >=6]]_4; checked by the CertBounds propagation validator
-          (spec 4.1.2).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: lengthening
-          direction: lower
-          parent_cell_id: q4-n21-k6
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-13T05:32:00Z'
 disputes: []
