@@ -11,8 +11,17 @@ claimed:
     value: 4
     trust_level: L0
     source_type: paper_claim
-    source_claim_id: doi:10.5281/zenodo.23303035#direct-matrices
+    source_claim_id: arxiv:2610.24025#two-ten-cycles
     sources:
+    - arxiv: '2610.24025'
+      version: v1
+      title: New lower bounds for binary constant-weight codes from prescribed-automorphism search, and
+        two quantum codes meeting their upper bounds
+      authors:
+      - Chris Dzoba
+      year: 2026
+      accessed: '2026-12-13'
+      credit_note: Section 4, first code and Appendix A.3, nine generators (n=20, k=11)
     - doi: 10.5281/zenodo.23303035
       title: Qubit stabilizer codes improving lower bounds … (v1)
       authors:
@@ -22,10 +31,10 @@ claimed:
       credit_note: v1 README.md parameter table, direct entries and codes/code_n_k_d.txt (n=20, k=11)
     scope:
       code_family: additive_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: The deposited binary stabilizer matrices give the reported distance lower bounds. The archive
-        comparisons supply no upper bounds here.
+      proves: The first binary stabilizer has two cycles of length ten, rank nine and minimum stabilizer
+        weight twelve. The authors report distance four for this code. The comparison upper bound is excluded.
   d_upper:
     value: 4
     trust_level: L0

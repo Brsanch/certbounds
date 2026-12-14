@@ -113,7 +113,8 @@ statement:
     distance_mode: pure
     assumptions: []
     proves: Hermitian construction over GF(9) with purity as stated on p. 14. The extension parameter
-      e counts added positions. The inconsistent length-18 dimension-eight row is omitted.
+      e counts added positions. The disputed co-index of the length-18 dimension-eight row is treated
+      separately.
   summary: Sections VI.B–C, Table IV, p. 16. Reported lower bounds for unassisted stabilizers over q =
     3 (d >= the listed value).
 status: literature-cited

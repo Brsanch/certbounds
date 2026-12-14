@@ -1,0 +1,10 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  doi: 10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T
+  title: Quantum twisted codes
+  authors:
+  - Jürgen Bierbrauer
+  - Yves Edel
+  year: 2000
+  accessed: '2026-12-13'

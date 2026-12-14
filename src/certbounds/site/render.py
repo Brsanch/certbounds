@@ -105,6 +105,10 @@ def _cert_kind_short(cert: dict[str, Any] | None) -> str:
     return kind or "certificate"
 
 
+def _doi_url(doi: str) -> str:
+    return "https://doi.org/" + quote(doi, safe="/")
+
+
 def _render_contributor(contrib: dict[str, Any]) -> str:
     parts = [_e(contrib.get("name", ""))]
     orcid = contrib.get("orcid")
@@ -117,7 +121,7 @@ def _render_contributor(contrib: dict[str, Any]) -> str:
         parts.append(f'<a href="{_e(gh_href)}" target="_blank" rel="noopener">@{_e(github)}</a>')
     doi = contrib.get("doi")
     if isinstance(doi, str) and doi:
-        doi_href = f"https://doi.org/{quote(doi, safe='/.-_;()<>:')}"
+        doi_href = _doi_url(doi)
         parts.append(f'<a href="{_e(doi_href)}" target="_blank" rel="noopener">doi:{_e(doi)}</a>')
     role = contrib.get("role")
     if isinstance(role, str) and role and role != "human":
@@ -133,7 +137,7 @@ def _render_sources_html(sources: list[dict[str, Any]]) -> str:
         bits: list[str] = []
         doi = src.get("doi")
         if isinstance(doi, str) and doi:
-            doi_href = f"https://doi.org/{quote(doi, safe='/.-_;()<>:')}"
+            doi_href = _doi_url(doi)
             bits.append(f'<a href="{_e(doi_href)}" target="_blank" rel="noopener">doi:{_e(doi)}</a>')
         arxiv = src.get("arxiv")
         if isinstance(arxiv, str) and arxiv:
@@ -298,7 +302,7 @@ def _collect_source_identifiers(sources: Sequence[dict[str, Any]]) -> list[str]:
             continue
         doi = src.get("doi")
         if isinstance(doi, str) and doi:
-            _add(f"https://doi.org/{doi}")
+            _add(_doi_url(doi))
         arxiv = src.get("arxiv")
         if isinstance(arxiv, str) and arxiv:
             ver = str(src.get("version", ""))
@@ -1993,7 +1997,7 @@ def render_paper_scorecard_page(
     id_links: list[str] = []
     if isinstance(src.get("doi"), str):
         doi = src["doi"]
-        doi_href = f"https://doi.org/{quote(doi, safe='/.-_;()<>:')}"
+        doi_href = _doi_url(doi)
         id_links.append(f'<a href="{_e(doi_href)}" target="_blank" rel="noopener">doi:{_e(doi)}</a>')
     if isinstance(src.get("arxiv"), str):
         ver = str(src.get("version", ""))

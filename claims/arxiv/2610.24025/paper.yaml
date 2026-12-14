@@ -1,0 +1,11 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '2610.24025'
+  version: v1
+  title: New lower bounds for binary constant-weight codes from prescribed-automorphism search, and two
+    quantum codes meeting their upper bounds
+  authors:
+  - Chris Dzoba
+  year: 2026
+  accessed: '2026-12-13'

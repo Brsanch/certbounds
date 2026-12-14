@@ -305,6 +305,8 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
         "q3-n22-k8", "q3-n23-k11", "q3-n24-k8", "q3-n26-k6", "q3-n26-k8",
         "q3-n26-k12", "q3-n28-k2", "q3-n28-k6", "q3-n28-k8", "q3-n28-k12",
         "q3-n28-k16", "q3-n30-k8", "q3-n30-k10",
+        "q2-n22-k5", "q3-n18-k8", "q3-n23-k12", "q3-n26-k11", "q3-n26-k14",
+        "q3-n27-k7", "q3-n27-k10", "q3-n27-k13", "q3-n27-k16", "q3-n30-k3",
     }
     assert "q3-n14-k0" not in yaml_gap_cells
     sort_keys = []
@@ -1228,6 +1230,23 @@ def test_grid_singleton_l3_badges_tier_key_and_table_before_details(
         assert f'data-trust-level="{expected_badge}"' in snippet, cid
 
 
+def test_legacy_doi_uses_one_portable_scorecard(built_repo_site: Path) -> None:
+    doi = "10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T"
+    key = "doi/10.1002/~28SICI~291520-6610~282000~298~3A3~3C174~3A~3AAID-JCD3~3E3.0.CO~3B2-T"
+    index = json.loads((built_repo_site / "api/index.json").read_text())
+    paper, = [p for p in index["papers"] if p["identifier"] == doi]
+    assert paper["paper_key"] == key
+    assert paper["api_url"] == f"/api/papers/{key}.json"
+    assert paper["html_url"] == f"/papers/{key}/index.html"
+    feed = json.loads((built_repo_site / paper["api_url"].lstrip("/")).read_text())
+    assert feed["identifier"] == feed["paper"]["source"]["doi"] == doi
+    page = (built_repo_site / paper["html_url"].lstrip("/")).read_text()
+    assert html.escape(doi) in page
+    assert "https://doi.org/" + key[4:].replace("~", "%") in page
+    locs = ET.parse(built_repo_site / "sitemap.xml").findall(".//{*}loc")
+    assert sum(loc.text.endswith(f"/papers/{key}/") for loc in locs) == 1
+
+
 def test_papers_page_lists_every_citation_in_the_data(
     built_repo_site: Path, site_dataset: Any
 ) -> None:
@@ -1257,7 +1276,7 @@ def test_papers_page_lists_every_citation_in_the_data(
     for citation in citations.values():
         # Citation keys deliberately omit arXiv versions. The display ID retains them.
         display = citation.display_id + versions.get(citation.paper_key, "")
-        assert display in papers_html, f"Papers page missing {display}"
+        assert html.escape(display) in papers_html, f"Papers page missing {display}"
         assert index_ids[citation.paper_key] == display
         api_path = out_dir / "api" / "papers" / f"{citation.paper_key}.json"
         html_path = out_dir / "papers" / citation.paper_key / "index.html"

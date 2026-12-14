@@ -250,8 +250,15 @@ papers:
     q: 3
     direction: lower
     mode: pure
-    evidence: Hermitian construction over GF(9) with purity as stated on p. 14. The extension parameter e counts added positions. The inconsistent length-18 dimension-eight row is omitted.
+    evidence: Hermitian construction over GF(9) with purity as stated on p. 14. The extension parameter e counts added positions. The disputed co-index of the length-18 dimension-eight row is treated separately.
     rows: [[14, 2, 6], [16, 4, 6], [17, 7, 5], [18, 2, 7], [20, 2, 8], [20, 4, 7], [22, 8, 6], [26, 6, 8], [28, 6, 9]]
+  - slug: table-iv-length-18
+    locator: Table IV, p. 16, length 18 and dimension eight, with the linked construction of Section VI.A
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: Table IV reports this ternary stabilizer. The co-index seven printed there is inconsistent. The accompanying degree-two construction uses a length-16 input and two added coordinates. The purity statement on p. 14 applies.
+    rows: [[18, 8, 5]]
   - slug: table-v
     locator: Sections VI.B–C, Table V, p. 16
     q: 4
@@ -344,3 +351,70 @@ papers:
     mode: degenerate
     evidence: This supplement reports three additional binary stabilizer matrices within the grid. Its earlier release is indexed separately.
     rows: [[18, 3, 6], [20, 7, 5], [24, 15, 4]]
+- source:
+    doi: '10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T'
+    title: Quantum twisted codes
+    authors: [Jürgen Bierbrauer, Yves Edel]
+    year: 2000
+  pdf_sha256: c3d2884f794f61f9fde22b97dec3316dad765109f669d27ec9fe65ae35ae0333
+  # Author supplement QTBCH, regenerated 10/9/2020 as printed in its index.
+  supplement_sha256:
+    QTBCHIndex.html: 2ccaa224f739bc10bbab282b44cd5db82354103e58759dab2e14b639bb8b97ec
+    QTBCHTab3.html: f9e9a689764f9e75b95b179f80b100ce28d94cd2ac7938021d66c812092f6ee8
+    errata.html: 5ab7aec7cf2d3b152bd7875820a335bdabd041004c8c8734f46f7d6f66c5892a
+  groups:
+  - slug: twisted-binary
+    locator: Author manuscript, Sections 6 and 7
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The defining interval [1,4] and kappa three give a pure length-21 code. Theorem 8 lengthens it by one coordinate.
+    rows: [[21, 6, 5, p. 11], [22, 5, 6, p. 12]]
+  - slug: twisted-ternary
+    locator: Theorems 5–8 and corrected author supplement QTBCHTab3.html (2020), kappa three, lengths 26 and 27
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The corrected author table gives BCH lower bounds for GF(3)-linear twisted codes. Intervals [1,j] use length 26. The e marker applies Theorem 8 to give pure length-27 codes.
+    rows:
+    - [26, 20, 3, '[1,2]']
+    - [26, 17, 4, '[1,3]']
+    - [26, 14, 5, '[1,4]']
+    - [26, 11, 6, '[1,5]']
+    - [26, 8, 7, '[1,6]']
+    - [27, 22, 3, '[1,1] e']
+    - [27, 19, 4, '[1,2] e']
+    - [27, 16, 5, '[1,3] e']
+    - [27, 13, 6, '[1,4] e']
+    - [27, 10, 7, '[1,5] e']
+    - [27, 7, 8, '[1,6] e']
+- source:
+    arxiv: '2412.13613'
+    version: v3
+    title: New Nonbinary Quantum Codes from Quasi-Twisted Codes with Scalar and Matrix Twists
+    authors: [Tushar Bag, Hai Q. Dinh, Daniel Panario]
+    year: 2024
+  pdf_sha256: b886831fcfdf6ae4d94e3dca2322a9df245c6077a0f57a5a60d7a056496d37a5
+  groups:
+  - slug: one-generator-ternary
+    locator: Section 4.1, Table 1 p. 11 and Table 11 p. 24, rows O2–O5
+    q: 3
+    direction: lower
+    mode: degenerate
+    evidence: Theorem 2.1 applied to the authors’ symplectic self-orthogonal one-generator quasi-cyclic codes over GF(3) gives the four ternary stabilizers. The twist is one. Table 11 lists generator coefficients.
+    rows: [[13, 6, 4, O2], [23, 12, 5, O3], [16, 6, 5, O4], [30, 3, 10, O5]]
+- source:
+    arxiv: '2610.24025'
+    version: v1
+    title: New lower bounds for binary constant-weight codes from prescribed-automorphism search, and two quantum codes meeting their upper bounds
+    authors: [Chris Dzoba]
+    year: 2026
+  pdf_sha256: 664915a11626c3f63a2f78011349c6f9d8cc72045df8037b7a076f8440e429a5
+  groups:
+  - slug: two-ten-cycles
+    locator: Section 4, first code and Appendix A.3, nine generators
+    q: 2
+    direction: lower
+    mode: pure
+    evidence: The first binary stabilizer has two cycles of length ten, rank nine and minimum stabilizer weight twelve. The authors report distance four for this code. The comparison upper bound is excluded.
+    rows: [[20, 11, 4]]

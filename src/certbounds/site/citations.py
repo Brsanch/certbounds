@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
 
+from certbounds.paper_paths import paper_storage_key
+
 _CATALOG_MARKERS = ("codetables",)
 _ID_KEYS = ("doi", "arxiv", "isbn", "isbn13", "isbn10")
 
@@ -30,7 +32,7 @@ class CollectedCitation:
 
     @property
     def paper_key(self) -> str:
-        return f"{self.kind}/{self.identifier}"
+        return paper_storage_key(self.kind, self.identifier)
 
     @property
     def display_id(self) -> str:

@@ -13,6 +13,7 @@ from typing import Any, Mapping, Sequence
 
 from certbounds.schemas import load_structured_file
 from certbounds.semantics import find_discharging_cell_bound, is_subfamily_of
+from certbounds.paper_paths import paper_storage_key
 from certbounds.site.citations import bibliography_source, collect_citations, normalize_identifier
 from certbounds.site.left_to_certify import BestBound, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, SlotProblem, compute_left_to_certify, status_counts
 
@@ -661,6 +662,11 @@ def load_site_dataset(repo_root: Path) -> SiteDataset:
                 raise ValueError(f"Invalid paper metadata {paper_path}: {msg}")
             if paper_data.get("record_type") != "paper_metadata":
                 raise ValueError(f"Expected record_type='paper_metadata' in {paper_path}")
+
+            if kind == "doi":
+                identifier = paper_data["source"]["doi"]
+                if paper_key != paper_storage_key(kind, identifier):
+                    raise ValueError(f"DOI does not match paper directory {paper_dir}")
 
             claim_records: list[dict[str, Any]] = []
             for claim_path in sorted(paper_dir.iterdir()):

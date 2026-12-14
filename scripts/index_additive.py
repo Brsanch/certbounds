@@ -12,10 +12,14 @@ import argparse
 from collections import defaultdict
 from pathlib import Path
 import re
+import sys
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from certbounds.paper_paths import paper_storage_key  # noqa: E402
+
 INPUT = Path("evidence/literature/additive.yaml")
 FAMILY = "additive_stabilizer"
 
@@ -36,7 +40,7 @@ def claims(doc: dict):
         papers.add(identifier.casefold())
         if kind == "arxiv" and not re.fullmatch(r"v[1-9]\d*", source.get("version", "")):
             raise ValueError(f"Missing version for {identifier}")
-        folder = Path("claims") / kind / identifier
+        folder = Path("claims") / paper_storage_key(kind, identifier)
         yield folder / "paper.yaml", {
             "schema_version": "1.2", "record_type": "paper_metadata", "source": source,
         }

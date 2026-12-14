@@ -1,0 +1,48 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T#twisted-binary
+source:
+  doi: 10.1002/(SICI)1520-6610(2000)8:3<174::AID-JCD3>3.0.CO;2-T
+  title: Quantum twisted codes
+  authors:
+  - Jürgen Bierbrauer
+  - Yves Edel
+  year: 2000
+  accessed: '2026-12-13'
+  locator: Author manuscript, Sections 6 and 7
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n21-k6
+  - q2-n22-k5
+  cell_bounds:
+  - cell_id: q2-n21-k6
+    q: 2
+    n: 21
+    k: 6
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Author manuscript, Sections 6 and 7, p. 11 (n=21, k=6)
+  - cell_id: q2-n22-k5
+    q: 2
+    n: 22
+    k: 5
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Author manuscript, Sections 6 and 7, p. 12 (n=22, k=5)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The defining interval [1,4] and kappa three give a pure length-21 code. Theorem 8 lengthens
+      it by one coordinate.
+  summary: Author manuscript, Sections 6 and 7. Reported lower bounds for unassisted stabilizers over
+    q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

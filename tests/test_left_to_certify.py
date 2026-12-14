@@ -573,8 +573,8 @@ def test_registry_status_counts_and_lower_kinds():
         },
         3: {
             "exact_certified": 254,
-            "certified": 235,
-            "closed_literature_needs_result": 6,
+            "certified": 233,
+            "closed_literature_needs_result": 8,
         },
         4: {
             "exact_certified": 278,

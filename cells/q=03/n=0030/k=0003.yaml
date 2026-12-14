@@ -6,6 +6,30 @@ parameters:
   n: 30
   k: 3
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 10
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: arxiv:2412.13613#one-generator-ternary
+    sources:
+    - arxiv: '2412.13613'
+      version: v3
+      title: New Nonbinary Quantum Codes from Quasi-Twisted Codes with Scalar and Matrix Twists
+      authors:
+      - Tushar Bag
+      - Hai Q. Dinh
+      - Daniel Panario
+      year: 2024
+      accessed: '2026-12-13'
+      credit_note: Section 4.1, Table 1 p. 11 and Table 11 p. 24, rows O2–O5, O5 (n=30, k=3)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Theorem 2.1 applied to the authors’ symplectic self-orthogonal one-generator quasi-cyclic
+        codes over GF(3) gives the four ternary stabilizers. The twist is one. Table 11 lists generator
+        coefficients.
 certified:
   d_lower:
     value: 6
