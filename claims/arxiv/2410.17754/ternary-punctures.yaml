@@ -1,0 +1,52 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2410.17754#ternary-punctures
+source:
+  arxiv: '2410.17754'
+  version: v3
+  title: Puncturing Quantum Stabilizer Codes
+  authors:
+  - Jaron Skovsted Gundersen
+  - René Bødker Christensen
+  - Markus Grassl
+  - Petar Popovski
+  - Rafał Wisniewski
+  year: 2024
+  accessed: '2026-12-13'
+  locator: Section V, Example 2, Figures 1 and 3
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n15-k3
+  - q3-n12-k3
+  cell_bounds:
+  - cell_id: q3-n15-k3
+    q: 3
+    n: 15
+    k: 3
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section V, Example 2, Figures 1 and 3, Figure 3 (14), parent (n=15, k=3)
+  - cell_id: q3-n12-k3
+    q: 3
+    n: 12
+    k: 3
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section V, Example 2, Figures 1 and 3, Example 2, t=3, delta=2 (n=12, k=3)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The authors reproduce the ternary stabilizer from [1] and report a length-twelve code after
+      three punctures.
+  summary: Section V, Example 2, Figures 1 and 3. Reported lower bounds for unassisted stabilizers over
+    q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

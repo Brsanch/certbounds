@@ -1,0 +1,99 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2410.17754#binary-punctures
+source:
+  arxiv: '2410.17754'
+  version: v3
+  title: Puncturing Quantum Stabilizer Codes
+  authors:
+  - Jaron Skovsted Gundersen
+  - René Bødker Christensen
+  - Markus Grassl
+  - Petar Popovski
+  - Rafał Wisniewski
+  year: 2024
+  accessed: '2026-12-13'
+  locator: Section V, Example 3, Figures 2 and 3, equations (13) and (15)
+statement:
+  kind: bound_table
+  linked_cells:
+  - q2-n21-k5
+  - q2-n20-k5
+  - q2-n19-k5
+  - q2-n18-k5
+  - q2-n17-k5
+  - q2-n16-k5
+  cell_bounds:
+  - cell_id: q2-n21-k5
+    q: 2
+    n: 21
+    k: 5
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section V, Example 3, Figures 2 and 3, equations (13) and (15), Figure 3 (15), parent (n=21,
+      k=5)
+  - cell_id: q2-n20-k5
+    q: 2
+    n: 20
+    k: 5
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section V, Example 3, Figures 2 and 3, equations (13) and (15), Figure 2, t=1, delta=0 (n=20,
+      k=5)
+  - cell_id: q2-n19-k5
+    q: 2
+    n: 19
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section V, Example 3, Figures 2 and 3, equations (13) and (15), Figure 2, t=2, delta=0 (n=19,
+      k=5)
+  - cell_id: q2-n18-k5
+    q: 2
+    n: 18
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section V, Example 3, Figures 2 and 3, equations (13) and (15), Figure 2, t=3, delta=1 (n=18,
+      k=5)
+  - cell_id: q2-n17-k5
+    q: 2
+    n: 17
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section V, Example 3, Figures 2 and 3, equations (13) and (15), Figure 2, t=4, delta=2 (n=17,
+      k=5)
+  - cell_id: q2-n16-k5
+    q: 2
+    n: 16
+    k: 5
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: Section V, Example 3, Figures 2 and 3, equations (13) and (15), Figure 2, t=5, delta=3 (n=16,
+      k=5)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The authors give the cyclic binary stabilizer from [1] and distances attained after t punctures.
+      The input to each puncture has distance at least two, preserving k by Lemma 2. The largest populated
+      delta gives d' = 6 - t + delta.
+  summary: Section V, Example 3, Figures 2 and 3, equations (13) and (15). Reported lower bounds for unassisted
+    stabilizers over q = 2 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

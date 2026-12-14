@@ -1,0 +1,143 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: arxiv:2312.12288#mdc-states
+source:
+  arxiv: '2312.12288'
+  version: v2
+  title: New Qutrit Codes from Pure and Bordered Multidimensional Circulant Construction
+  authors:
+  - Padmapani Seneviratne
+  - Hannah Cuff
+  - Alexandra Koletsos
+  - Kerry Seekamp
+  - Adrian Thananopavarn
+  year: 2023
+  accessed: '2026-12-13'
+  locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n21-k0
+  - q3-n22-k0
+  - q3-n23-k0
+  - q3-n24-k0
+  - q3-n25-k0
+  - q3-n26-k0
+  - q3-n27-k0
+  - q3-n28-k0
+  - q3-n29-k0
+  - q3-n30-k0
+  cell_bounds:
+  - cell_id: q3-n21-k0
+    q: 3
+    n: 21
+    k: 0
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances, N=(3,7) (n=21,
+      k=0)
+  - cell_id: q3-n22-k0
+    q: 3
+    n: 22
+    k: 0
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances, N=(2,11) (n=22,
+      k=0)
+  - cell_id: q3-n23-k0
+    q: 3
+    n: 23
+    k: 0
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances, N=(23) (n=23,
+      k=0)
+  - cell_id: q3-n24-k0
+    q: 3
+    n: 24
+    k: 0
+    direction: lower
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances, N=(3,8) (n=24,
+      k=0)
+  - cell_id: q3-n25-k0
+    q: 3
+    n: 25
+    k: 0
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances, N=(25) (n=25,
+      k=0)
+  - cell_id: q3-n26-k0
+    q: 3
+    n: 26
+    k: 0
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances, N=(2,13) (n=26,
+      k=0)
+  - cell_id: q3-n27-k0
+    q: 3
+    n: 27
+    k: 0
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances, N=(27) (n=27,
+      k=0)
+  - cell_id: q3-n28-k0
+    q: 3
+    n: 28
+    k: 0
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances, N=(4,7) (n=28,
+      k=0)
+  - cell_id: q3-n29-k0
+    q: 3
+    n: 29
+    k: 0
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances, N=(29) (n=29,
+      k=0)
+  - cell_id: q3-n30-k0
+    q: 3
+    n: 30
+    k: 0
+    direction: lower
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances, N=(3,10) (n=30,
+      k=0)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The graph generators give trace-Hermitian self-dual additive codes over GF(9). We take the
+      largest attained distance for each length from 21 to 30 in the MDC column. The comparison intervals
+      give no bounds here.
+  summary: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances. Reported lower bounds
+    for unassisted stabilizers over q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

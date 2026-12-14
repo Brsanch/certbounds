@@ -418,3 +418,120 @@ papers:
     mode: pure
     evidence: The first binary stabilizer has two cycles of length ten, rank nine and minimum stabilizer weight twelve. The authors report distance four for this code. The comparison upper bound is excluded.
     rows: [[20, 11, 4]]
+- source:
+    arxiv: '2312.12288'
+    version: v2
+    title: New Qutrit Codes from Pure and Bordered Multidimensional Circulant Construction
+    authors: [Padmapani Seneviratne, Hannah Cuff, Alexandra Koletsos, Kerry Seekamp, Adrian Thananopavarn]
+    year: 2023
+  pdf_sha256: 00fbc8cd0f4be2e60aeb7b9ef78d651a08c60a1fa1ded979c1e4dc602497a03c
+  groups:
+  - slug: mdc-states
+    locator: Section 2, Theorem 2 and Table 1 p. 3, right half, attained MDC distances
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The graph generators give trace-Hermitian self-dual additive codes over GF(9). We take the largest attained distance for each length from 21 to 30 in the MDC column. The comparison intervals give no bounds here.
+    rows:
+    - [21, 0, 8, 'N=(3,7)']
+    - [22, 0, 9, 'N=(2,11)']
+    - [23, 0, 9, 'N=(23)']
+    - [24, 0, 9, 'N=(3,8)']
+    - [25, 0, 10, 'N=(25)']
+    - [26, 0, 10, 'N=(2,13)']
+    - [27, 0, 10, 'N=(27)']
+    - [28, 0, 10, 'N=(4,7)']
+    - [29, 0, 10, 'N=(29)']
+    - [30, 0, 10, 'N=(3,10)']
+- source:
+    arxiv: '2106.08251'
+    version: v2
+    title: Trellis Decoding For Qudit Stabilizer Codes And Its Application To Qubit Topological Codes
+    authors: [Eric Sabo, Arun B. Aloshious, Kenneth R. Brown]
+    year: 2021
+  pdf_sha256: 249198cd49887b75df3380ea35428d98389ec73d97252e82d7557b86940c4e98
+  groups:
+  - slug: appendix-c
+    locator: p. 19 and Appendix C p. 32, four Pauli generator arrays for Figure 5
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: The authors credit [49] for the four binary stabilizer inputs and reproduce their generators. We use only their stated distance parameters.
+    rows:
+    - [20, 3, 6, upper left]
+    - [20, 4, 6, upper right]
+    - [20, 10, 4, lower left]
+    - [20, 13, 3, lower right]
+- source:
+    arxiv: '2410.17754'
+    version: v3
+    title: Puncturing Quantum Stabilizer Codes
+    authors: [Jaron Skovsted Gundersen, René Bødker Christensen, Markus Grassl, Petar Popovski, Rafał Wisniewski]
+    year: 2024
+  pdf_sha256: 428466c956c77e5cb08e1b7b3574574afc43fdc7eec1d3b0769cf99adf85ffc5
+  groups:
+  - slug: binary-punctures
+    locator: Section V, Example 3, Figures 2 and 3, equations (13) and (15)
+    q: 2
+    direction: lower
+    mode: degenerate
+    evidence: The authors give the cyclic binary stabilizer from [1] and distances attained after t punctures. The input to each puncture has distance at least two, preserving k by Lemma 2. The largest populated delta gives d' = 6 - t + delta.
+    rows:
+    - [21, 5, 6, 'Figure 3 (15), parent']
+    - [20, 5, 5, 'Figure 2, t=1, delta=0']
+    - [19, 5, 4, 'Figure 2, t=2, delta=0']
+    - [18, 5, 4, 'Figure 2, t=3, delta=1']
+    - [17, 5, 4, 'Figure 2, t=4, delta=2']
+    - [16, 5, 4, 'Figure 2, t=5, delta=3']
+  - slug: ternary-punctures
+    locator: Section V, Example 2, Figures 1 and 3
+    q: 3
+    direction: lower
+    mode: degenerate
+    evidence: The authors reproduce the ternary stabilizer from [1] and report a length-twelve code after three punctures.
+    rows:
+    - [15, 3, 5, 'Figure 3 (14), parent']
+    - [12, 3, 4, 'Example 2, t=3, delta=2']
+- source:
+    doi: 10.5281/zenodo.25160261
+    title: Three New GF(9)-Linear Hermitian Self-Orthogonal Codes Improving Open Ternary Quantum Stabilizer Bounds
+    authors: [VerifyHash]
+    year: 2026
+  archive_sha256: b43dac78e9d14b5b8adb0fcd34e9c6f7fa52d444345bf4f6d42e6e65bacbc9c3
+  groups:
+  - slug: gf9-length-25
+    locator: v1.5.0 README.md, Explicit Code Specifications and codes/hso_gf9_25_10_dperp8.txt
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The archive gives a negacyclic quasi-twisted Hermitian self-orthogonal code of dimension ten over GF(9) and reports Hermitian dual distance eight. Only the pure stabilizer lower bound is used.
+    rows: [[25, 5, 8]]
+- source:
+    doi: 10.5281/zenodo.25167765
+    title: New Record Ternary Quantum Stabilizer Codes [[n, k, d]]_3 from Explicit GF(9)-Linear Hermitian Self-Orthogonal Codes (Wave 2)
+    authors: [VerifyHash Research]
+    year: 2026
+  archive_sha256: 2363e58bfab1a1210064e7fdc34b3078368d7d61dff3b396e8767513b72c6833
+  groups:
+  - slug: gf9-matrices
+    locator: v1.5.0 README.md Section 1 and codes/index.json, direct codes
+    q: 3
+    direction: lower
+    mode: pure
+    evidence: The generator matrices have r Hermitian self-orthogonal rows over GF(9). The archive reports Hermitian dual distance d and pure ternary stabilizers of dimension exponent n - 2r. We take only n at most 30.
+    rows:
+    - [13, 1, 6, codes/q3_13_1_d6.json]
+    - [20, 10, 5, codes/q3_20_10_d5.json]
+    - [21, 5, 7, codes/q3_21_5_d7.json]
+    - [22, 6, 7, codes/q3_22_6_d7.json]
+    - [28, 8, 8, codes/q3_28_8_d8.json]
+  - slug: gf9-lengthenings
+    locator: v1.5.0 README.md Section 2 and codes/index.json, corollaries
+    q: 3
+    direction: lower
+    mode: degenerate
+    evidence: The archive reports one-coordinate lengthenings of three pure positive-dimension parents. We retain the stated lower bounds without assuming purity for the children.
+    rows:
+    - [22, 5, 7, parent q3_21_5_d7]
+    - [23, 6, 7, parent q3_22_6_d7]
+    - [29, 8, 8, parent q3_28_8_d8]

@@ -1,0 +1,14 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '2312.12288'
+  version: v2
+  title: New Qutrit Codes from Pure and Bordered Multidimensional Circulant Construction
+  authors:
+  - Padmapani Seneviratne
+  - Hannah Cuff
+  - Alexandra Koletsos
+  - Kerry Seekamp
+  - Adrian Thananopavarn
+  year: 2023
+  accessed: '2026-12-13'

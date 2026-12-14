@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_additive_evidence_replays_offline():
     subprocess.run([sys.executable, "scripts/index_additive.py", "--check"], cwd=ROOT, check=True)
     doc = yaml.safe_load((ROOT / "evidence/literature/additive.yaml").read_text())
-    assert len(doc["papers"]) == 17
+    assert len(doc["papers"]) == 22
     rows = []
     for paper in doc["papers"]:
         source = paper["source"]
@@ -34,8 +34,8 @@ def test_additive_evidence_replays_offline():
                 assert bound["code_family"] == "additive_stabilizer"
                 assert bound["locator"]
                 rows.append((bound["cell_id"], bound["direction"]))
-    assert (len(rows), len(set(rows))) == (164, 144)
-    assert Counter(side for _, side in rows) == {"lower": 160, "upper": 4}
+    assert (len(rows), len(set(rows))) == (195, 171)
+    assert Counter(side for _, side in rows) == {"lower": 191, "upper": 4}
 
 
 def test_only_explicit_zero_ebit_inputs():
@@ -54,6 +54,12 @@ def test_only_explicit_zero_ebit_inputs():
     ("q2-n28-k12", "d_lower", 6, 5, "pure"),
     ("q3-n28-k6", "d_lower", 9, 5, "pure"),
     ("q3-n23-k11", "d_lower", 5, 4, "pure"),
+    ("q2-n20-k4", "d_lower", 6, 5, "degenerate"),
+    ("q2-n21-k5", "d_lower", 6, 5, "degenerate"),
+    ("q3-n25-k0", "d_lower", 10, 6, "pure"),
+    ("q3-n25-k5", "d_lower", 8, 5, "pure"),
+    ("q3-n28-k8", "d_lower", 8, 5, "pure"),
+    ("q3-n29-k8", "d_lower", 8, 5, "degenerate"),
 ])
 def test_direct_literature_is_not_a_certificate(site_dataset, cid, side, value, certified, mode):
     rec = site_dataset.cells_by_id[cid].record
@@ -72,7 +78,7 @@ def test_literature_propagation_counts_and_intervals(site_dataset):
     )
     slots = site_dataset.left_to_certify.values()
     assert all(s.d_lower.value <= s.d_upper.value for s in slots)
-    assert Counter(s.q for s in slots if s.d_lower.kind == "literature") == {2: 73, 3: 145}
+    assert Counter(s.q for s in slots if s.d_lower.kind == "literature") == {2: 76, 3: 149}
     assert {s.cell_id for s in slots if s.q == 4 and s.d_upper.kind == "literature"} == {
         "q4-n7-k1", "q4-n8-k0",
     }
@@ -112,6 +118,48 @@ def test_independent_binary_source_preserves_the_deposit(site_dataset):
     assert {s.get("doi") or s.get("arxiv") for s in bound["sources"]} == {
         "2610.24025", "10.5281/zenodo.23303035",
     }
+
+
+def test_graph_states_use_attained_distances_only(site_dataset):
+    path = ROOT / "claims/arxiv/2312.12288/mdc-states.yaml"
+    bounds = yaml.safe_load(path.read_text())["statement"]["cell_bounds"]
+    assert [(r["n"], r["value"]) for r in bounds] == list(
+        zip(range(21, 31), [8, 9, 9, 9, 10, 10, 10, 10, 10, 10])
+    )
+    assert all((r["q"], r["k"], r["distance_mode"], r["direction"]) ==
+               (3, 0, "pure", "lower") for r in bounds)
+    slots = site_dataset.left_to_certify
+    assert slots["q3-n30-k0"].d_lower.value == 10
+    assert slots["q3-n24-k1"].d_lower.value == 9
+    assert slots["q3-n24-k1"].d_lower.basis == "propagation shortening from q3-n25-k0"
+    for cid in ("q2-n20-k4", "q2-n21-k5"):
+        assert slots[cid].problem_status == "closed_literature_needs_result"
+
+
+def test_o3_has_no_weight_22_puncture_word():
+    from runpy import run_path
+
+    replay = run_path(str(ROOT / "scripts/check_ternary_sources.py"))
+    assert replay["check_o3"]() == 22
+
+
+def test_gf9_archive_crosscheck(tmp_path):
+    from runpy import run_path
+
+    replay = run_path(str(ROOT / "scripts/check_gf9_archives.py"))
+    # Norm(1+i) = 2. Both singleton columns in the self-dual example are nonzero.
+    assert replay["check"]([[1, 4]], 2, 0, 2) == 2
+    assert replay["check"]([[1, 0, 1, 1], [0, 1, 1, 2]], 4, 0, 3) == 6
+    with pytest.raises(ValueError, match="Hermitian"):
+        replay["check"]([[1, 1]], 2, 0, 2)
+    with pytest.raises(ValueError, match="Dependent support"):
+        replay["check"]([[1, 4, 0]], 3, 1, 2)
+    with pytest.raises(ValueError, match="Dependent support"):
+        replay["check"]([[1, 4, 1, 4], [3, 5, 3, 5]], 4, 0, 2)
+    fake = tmp_path / "coding-theory-records-v1.5.0.zip"
+    fake.write_bytes(b"unpinned")
+    with pytest.raises(ValueError, match="Unrecognized archive"):
+        replay["replay"](fake)
 
 
 def test_ternary_matrix_crosscheck_rejects_altered_inputs():

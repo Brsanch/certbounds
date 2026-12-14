@@ -1,7 +1,7 @@
 # Reading the additive supplement
 
 [additive.yaml](additive.yaml) lists the unassisted stabilizer claims selected
-from seventeen additional source identifiers. The unit is a paper, cell and
+from 22 additional source identifiers. The unit is a source, cell and
 direction. Several sources can support the same cell. The two releases
 [10.5281/zenodo.23303035](https://doi.org/10.5281/zenodo.23303035) and
 [10.5281/zenodo.23481970](https://doi.org/10.5281/zenodo.23481970) contain
@@ -106,3 +106,51 @@ of weight at most four, including any stabilizer of that weight.
 
 The cross-check establishes no upper bound or historical attribution.
 The index continues to use L0 for each of these paper claims.
+
+### Testing the length-23 parent
+
+[arXiv:2410.17754v3](https://arxiv.org/pdf/2410.17754v3#page=3) explains
+why reducing both length and dimension by one does not automatically
+preserve distance. To check one possible construction, run
+
+```sh
+.venv/bin/python scripts/check_ternary_sources.py --o3
+```
+
+The script reconstructs O3 from [arXiv:2412.13613v3](https://arxiv.org/pdf/2412.13613v3#page=24),
+Table 11. For each pair of generator rows it forms the 23 local symplectic
+products. A puncture word assigns weights to these products so that every
+weighted sum is zero. Deleting one coordinate and applying invertible local
+maps elsewhere would give a word of weight 22, with each retained weight
+equal to the local determinant. The matrix of products has rank 22 over
+GF(3). Commutation puts the all-ones word in its kernel, so only weights
+0 and 23 occur. This calculation rules out that route for O3 alone.
+
+## New source checks
+
+- [arXiv:2312.12288v2](https://arxiv.org/pdf/2312.12288v2#page=3), Table 1,
+  gives attained distances for multidimensional circulant graphs alongside
+  comparison intervals. For example, at length 30 the graph gives distance
+  ten. Neither endpoint of the comparison interval 12–14 enters the claim.
+- [arXiv:2106.08251v2](https://arxiv.org/pdf/2106.08251v2#page=32),
+  Appendix C, and [arXiv:2410.17754v3](https://arxiv.org/pdf/2410.17754v3#page=23),
+  Figure 3, print generators for the inputs credited to earlier tables.
+  We record the lower bounds without assigning priority. For the binary
+  punctures, the largest populated delta in each row of Figure 2 gives
+  the recorded distance by equation (13).
+
+The two deposits [10.5281/zenodo.25160261](https://doi.org/10.5281/zenodo.25160261)
+and [10.5281/zenodo.25167765](https://doi.org/10.5281/zenodo.25167765)
+each bear version 1.5.0. They provide different generators. To check the
+six in-grid matrices, pass the original ZIP files in either order.
+
+```sh
+.venv/bin/python scripts/check_gf9_archives.py boolean-circuits-v1.5.0.zip coding-theory-records-v1.5.0.zip
+```
+
+The script checks the archive hashes, generator ranks and Hermitian
+self-orthogonality over GF(9). Every set of d−1 columns must be independent
+to exclude nonzero Hermitian dual words of weight below d. This suffices
+for the pure lower bounds. The three lengthening corollaries in the second
+deposit are separate L0 claims with no purity assumption. We use none of
+the comparisons with earlier tables to claim novelty or optimality.

@@ -1,0 +1,10 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  doi: 10.5281/zenodo.25160261
+  title: Three New GF(9)-Linear Hermitian Self-Orthogonal Codes Improving Open Ternary Quantum Stabilizer
+    Bounds
+  authors:
+  - VerifyHash
+  year: 2026
+  accessed: '2026-12-13'

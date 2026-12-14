@@ -1,0 +1,14 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '2410.17754'
+  version: v3
+  title: Puncturing Quantum Stabilizer Codes
+  authors:
+  - Jaron Skovsted Gundersen
+  - René Bødker Christensen
+  - Markus Grassl
+  - Petar Popovski
+  - Rafał Wisniewski
+  year: 2024
+  accessed: '2026-12-13'

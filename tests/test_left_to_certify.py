@@ -619,8 +619,8 @@ def test_registry_status_counts_and_lower_kinds():
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {
             "exact_certified": 343,
-            "certified": 132,
-            "closed_literature_needs_result": 20,
+            "certified": 130,
+            "closed_literature_needs_result": 22,
         },
         3: {
             "exact_certified": 255,

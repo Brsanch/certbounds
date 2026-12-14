@@ -37,28 +37,27 @@ claimed:
       proves: Literature-cited upper bound d <= 8 for [[21, 5]]_3 as stated in arXiv:quant-ph/0508070,
         arXiv:1907.07733; not certified (L0, not rechecked).
   d_lower:
-    value: 6
+    value: 7
     trust_level: L0
     source_type: paper_claim
-    source_claim_id: arxiv:1906.04964#table-i
+    source_claim_id: doi:10.5281/zenodo.25167765#gf9-matrices
     sources:
-    - arxiv: '1906.04964'
-      version: v1
-      title: Good Stabilizer Codes from Quasi-Cyclic Codes over F4 and F9
+    - doi: 10.5281/zenodo.25167765
+      title: New Record Ternary Quantum Stabilizer Codes [[n, k, d]]_3 from Explicit GF(9)-Linear Hermitian
+        Self-Orthogonal Codes (Wave 2)
       authors:
-      - Martianus Frederic Ezerman
-      - San Ling
-      - Buket Özkaya
-      - Patrick Solé
-      year: 2019
+      - VerifyHash Research
+      year: 2026
       accessed: '2026-12-13'
-      credit_note: Table I, p. 4 and Theorem 2, 26 (n=21, k=5)
+      credit_note: v1.5.0 README.md Section 1 and codes/index.json, direct codes, codes/q3_21_5_d7.json
+        (n=21, k=5)
     scope:
       code_family: additive_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Positive-dimension qutrit stabilizers from quasi-cyclic codes over GF(9). The hull deficit
-        e counts added coordinates. Rows 13 and 44 have the same parameters.
+      proves: The generator matrices have r Hermitian self-orthogonal rows over GF(9). The archive reports
+        Hermitian dual distance d and pure ternary stabilizers of dimension exponent n - 2r. We take only
+        n at most 30.
 certified:
   d_lower:
     value: 5

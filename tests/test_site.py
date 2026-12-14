@@ -309,6 +309,9 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
         "q3-n28-k16", "q3-n30-k8", "q3-n30-k10",
         "q2-n22-k5", "q3-n18-k8", "q3-n23-k12", "q3-n26-k11", "q3-n26-k14",
         "q3-n27-k7", "q3-n27-k10", "q3-n27-k13", "q3-n27-k16", "q3-n30-k3",
+        "q2-n20-k3", "q2-n20-k4", "q2-n21-k5",
+        "q3-n22-k5", "q3-n22-k6", "q3-n23-k6", "q3-n25-k0", "q3-n25-k5",
+        "q3-n26-k0", "q3-n27-k0", "q3-n28-k0", "q3-n29-k0", "q3-n29-k8", "q3-n30-k0",
     }
     assert "q3-n14-k0" not in yaml_gap_cells
     sort_keys = []

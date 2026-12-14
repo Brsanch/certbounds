@@ -1,0 +1,10 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  doi: 10.5281/zenodo.25167765
+  title: New Record Ternary Quantum Stabilizer Codes [[n, k, d]]_3 from Explicit GF(9)-Linear Hermitian
+    Self-Orthogonal Codes (Wave 2)
+  authors:
+  - VerifyHash Research
+  year: 2026
+  accessed: '2026-12-13'

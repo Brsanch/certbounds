@@ -1,0 +1,84 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.25167765#gf9-matrices
+source:
+  doi: 10.5281/zenodo.25167765
+  title: New Record Ternary Quantum Stabilizer Codes [[n, k, d]]_3 from Explicit GF(9)-Linear Hermitian
+    Self-Orthogonal Codes (Wave 2)
+  authors:
+  - VerifyHash Research
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1.5.0 README.md Section 1 and codes/index.json, direct codes
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n13-k1
+  - q3-n20-k10
+  - q3-n21-k5
+  - q3-n22-k6
+  - q3-n28-k8
+  cell_bounds:
+  - cell_id: q3-n13-k1
+    q: 3
+    n: 13
+    k: 1
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.5.0 README.md Section 1 and codes/index.json, direct codes, codes/q3_13_1_d6.json (n=13,
+      k=1)
+  - cell_id: q3-n20-k10
+    q: 3
+    n: 20
+    k: 10
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.5.0 README.md Section 1 and codes/index.json, direct codes, codes/q3_20_10_d5.json (n=20,
+      k=10)
+  - cell_id: q3-n21-k5
+    q: 3
+    n: 21
+    k: 5
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.5.0 README.md Section 1 and codes/index.json, direct codes, codes/q3_21_5_d7.json (n=21,
+      k=5)
+  - cell_id: q3-n22-k6
+    q: 3
+    n: 22
+    k: 6
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.5.0 README.md Section 1 and codes/index.json, direct codes, codes/q3_22_6_d7.json (n=22,
+      k=6)
+  - cell_id: q3-n28-k8
+    q: 3
+    n: 28
+    k: 8
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.5.0 README.md Section 1 and codes/index.json, direct codes, codes/q3_28_8_d8.json (n=28,
+      k=8)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The generator matrices have r Hermitian self-orthogonal rows over GF(9). The archive reports
+      Hermitian dual distance d and pure ternary stabilizers of dimension exponent n - 2r. We take only
+      n at most 30.
+  summary: v1.5.0 README.md Section 1 and codes/index.json, direct codes. Reported lower bounds for unassisted
+    stabilizers over q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

@@ -1,0 +1,12 @@
+schema_version: '1.2'
+record_type: paper_metadata
+source:
+  arxiv: '2106.08251'
+  version: v2
+  title: Trellis Decoding For Qudit Stabilizer Codes And Its Application To Qubit Topological Codes
+  authors:
+  - Eric Sabo
+  - Arun B. Aloshious
+  - Kenneth R. Brown
+  year: 2021
+  accessed: '2026-12-13'

@@ -6,6 +6,28 @@ parameters:
   n: 22
   k: 5
 default_family: additive_stabilizer
+claimed:
+  d_lower:
+    value: 7
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.5281/zenodo.25167765#gf9-lengthenings
+    sources:
+    - doi: 10.5281/zenodo.25167765
+      title: New Record Ternary Quantum Stabilizer Codes [[n, k, d]]_3 from Explicit GF(9)-Linear Hermitian
+        Self-Orthogonal Codes (Wave 2)
+      authors:
+      - VerifyHash Research
+      year: 2026
+      accessed: '2026-12-13'
+      credit_note: v1.5.0 README.md Section 2 and codes/index.json, corollaries, parent q3_21_5_d7 (n=22,
+        k=5)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: The archive reports one-coordinate lengthenings of three pure positive-dimension parents.
+        We retain the stated lower bounds without assuming purity for the children.
 certified:
   d_lower:
     value: 5

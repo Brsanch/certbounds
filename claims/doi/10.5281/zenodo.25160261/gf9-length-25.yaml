@@ -1,0 +1,39 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.25160261#gf9-length-25
+source:
+  doi: 10.5281/zenodo.25160261
+  title: Three New GF(9)-Linear Hermitian Self-Orthogonal Codes Improving Open Ternary Quantum Stabilizer
+    Bounds
+  authors:
+  - VerifyHash
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1.5.0 README.md, Explicit Code Specifications and codes/hso_gf9_25_10_dperp8.txt
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n25-k5
+  cell_bounds:
+  - cell_id: q3-n25-k5
+    q: 3
+    n: 25
+    k: 5
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+    locator: v1.5.0 README.md, Explicit Code Specifications and codes/hso_gf9_25_10_dperp8.txt (n=25,
+      k=5)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: The archive gives a negacyclic quasi-twisted Hermitian self-orthogonal code of dimension ten
+      over GF(9) and reports Hermitian dual distance eight. Only the pure stabilizer lower bound is used.
+  summary: v1.5.0 README.md, Explicit Code Specifications and codes/hso_gf9_25_10_dperp8.txt. Reported
+    lower bounds for unassisted stabilizers over q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

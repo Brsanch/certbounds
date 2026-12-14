@@ -1,0 +1,58 @@
+schema_version: '1.2'
+record_type: paper_claim
+claim_id: doi:10.5281/zenodo.25167765#gf9-lengthenings
+source:
+  doi: 10.5281/zenodo.25167765
+  title: New Record Ternary Quantum Stabilizer Codes [[n, k, d]]_3 from Explicit GF(9)-Linear Hermitian
+    Self-Orthogonal Codes (Wave 2)
+  authors:
+  - VerifyHash Research
+  year: 2026
+  accessed: '2026-12-13'
+  locator: v1.5.0 README.md Section 2 and codes/index.json, corollaries
+statement:
+  kind: bound_table
+  linked_cells:
+  - q3-n22-k5
+  - q3-n23-k6
+  - q3-n29-k8
+  cell_bounds:
+  - cell_id: q3-n22-k5
+    q: 3
+    n: 22
+    k: 5
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1.5.0 README.md Section 2 and codes/index.json, corollaries, parent q3_21_5_d7 (n=22, k=5)
+  - cell_id: q3-n23-k6
+    q: 3
+    n: 23
+    k: 6
+    direction: lower
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1.5.0 README.md Section 2 and codes/index.json, corollaries, parent q3_22_6_d7 (n=23, k=6)
+  - cell_id: q3-n29-k8
+    q: 3
+    n: 29
+    k: 8
+    direction: lower
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    locator: v1.5.0 README.md Section 2 and codes/index.json, corollaries, parent q3_28_8_d8 (n=29, k=8)
+  declared_scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: The archive reports one-coordinate lengthenings of three pure positive-dimension parents.
+      We retain the stated lower bounds without assuming purity for the children.
+  summary: v1.5.0 README.md Section 2 and codes/index.json, corollaries. Reported lower bounds for unassisted
+    stabilizers over q = 3 (d >= the listed value).
+status: literature-cited
+highest_trust_level: L0
+verifications: []
+disputes: []

@@ -36,6 +36,28 @@ claimed:
       distance_mode: degenerate
       proves: Literature-cited upper bound d <= 10 for [[25, 5]]_3 as stated in arXiv:quant-ph/0508070,
         arXiv:1907.07733; not certified (L0, not rechecked).
+  d_lower:
+    value: 8
+    trust_level: L0
+    source_type: paper_claim
+    source_claim_id: doi:10.5281/zenodo.25160261#gf9-length-25
+    sources:
+    - doi: 10.5281/zenodo.25160261
+      title: Three New GF(9)-Linear Hermitian Self-Orthogonal Codes Improving Open Ternary Quantum Stabilizer
+        Bounds
+      authors:
+      - VerifyHash
+      year: 2026
+      accessed: '2026-12-13'
+      credit_note: v1.5.0 README.md, Explicit Code Specifications and codes/hso_gf9_25_10_dperp8.txt (n=25,
+        k=5)
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: The archive gives a negacyclic quasi-twisted Hermitian self-orthogonal code of dimension
+        ten over GF(9) and reports Hermitian dual distance eight. Only the pure stabilizer lower bound
+        is used.
 certified:
   d_lower:
     value: 5

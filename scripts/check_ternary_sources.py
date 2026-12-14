@@ -5,6 +5,7 @@
 Pass one or more original HTML files. With --fetch, read all three public
 pages. The digest pins the row-major entries (one byte per trit, X then Z)
 so a change to page formatting alone does not invalidate the comparison.
+With --o3, independently reconstruct the published length-23 parent offline.
 """
 
 import argparse
@@ -67,13 +68,43 @@ def check(n: int, k: int, rows: list[list[int]]) -> int:
     return count
 
 
+def check_o3() -> int:
+    """Test the weight-22 puncture route on arXiv:2412.13613v3, O3 only."""
+    n = 23
+    # Appendix A, Table 11 gives coefficients in descending order.
+    def product(r: str) -> list[int]:
+        v = [0] * n
+        for i, a in enumerate(reversed("1202121101001")):
+            for j, b in enumerate(reversed(r)):
+                t = (i + j) % n
+                v[t] = (v[t] + int(a) * int(b)) % 3
+        return v
+
+    x, z = product("222222222222"), product("22222221201")
+    shifts = [x[-i:] + x[:-i] + z[-i:] + z[:-i] for i in range(n)]
+    rows, _ = rref_fp(shifts, 3)
+    check(n, 12, rows)
+    # Scaling local symplectic products by w must preserve commutation.
+    # Thus w is in the kernel. The all-ones vector is there by check().
+    products = [[(u[j] * v[j+n] - u[j+n] * v[j]) % 3 for j in range(n)]
+                for u, v in combinations(rows, 2)]
+    rank = len(rref_fp(products, 3)[1])
+    if rank != n - 1:
+        raise ValueError("Expected only constant puncture words")
+    return rank
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--fetch", action="store_true")
+    parser.add_argument("--o3", action="store_true")
     args = parser.parse_args()
-    if args.fetch == bool(args.files):
-        parser.error("supply local files or --fetch")
+    if sum((args.fetch, args.o3, bool(args.files))) != 1:
+        parser.error("supply local files, --fetch or --o3")
+    if args.o3:
+        print(f"O3 puncture check rank {check_o3()}, only weights 0 and 23")
+        return
     for source in PINNED if args.fetch else args.files:
         if args.fetch:
             with urlopen(URL.format(*source), timeout=30) as response:
