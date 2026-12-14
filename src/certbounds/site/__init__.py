@@ -40,6 +40,7 @@ from certbounds.site.data import (
     load_site_dataset,
     summarize_cell,
 )
+from certbounds.site.highlights import build_highlights_feed, collect_highlights
 from certbounds.site.server import create_preview_server, serve_site
 
 __all__ = [
@@ -67,6 +68,7 @@ __all__ = [
     "build_gaps_csv",
     "build_gaps_feed",
     "build_grid_feed",
+    "build_highlights_feed",
     "build_index_feed",
     "build_literature_cited_feed",
     "build_left_to_certify_csv",
@@ -77,6 +79,7 @@ __all__ = [
     "cell_pretty_relpath",
     "cell_pretty_url_path",
     "codetables_cell_url",
+    "collect_highlights",
     "create_preview_server",
     "load_site_dataset",
     "make_site_config",

@@ -4,11 +4,21 @@ Machine-checked minimum distance bounds for `[[n, k, d]]_q` quantum codes — co
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24740076.svg)](https://doi.org/10.5281/zenodo.24740076)
 
-**Live site:** <https://brsanch.github.io/certbounds/> (static, free GitHub Pages; JSON/CSV feeds under `/api/`, agent summary at `/llms.txt`).
+**Live site:** <https://brsanch.github.io/certbounds/> (static, free GitHub Pages; verified highlights at `/highlights/`, JSON/CSV feeds under `/api/`, agent summary at `/llms.txt`).
 
 **DOI:** concept [10.5281/zenodo.24740076](https://doi.org/10.5281/zenodo.24740076) (all versions); this version (`v1.0.0`) [10.5281/zenodo.24740085](https://doi.org/10.5281/zenodo.24740085).
 
 **Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), exact rational LP Farkas dual checker, propagation checker, Lean 4 `QeccFarkas` axiom gate, Lean 4 quantum Singleton and constructive/replayed witness theorems with an L3 declaration comparator, full `q=2`, `q=3`, and `q=4` (`n ≤ 30`) cell coverage and per-paper claims, and deterministic static site generator.
+
+## Verified Highlights (`q ∈ {2, 3, 4}`, `n ≤ 30`)
+
+See the live parameter index at <https://brsanch.github.io/certbounds/highlights/> (machine-readable feed at `/api/highlights.json`). All counts below are checked offline in CI; no claim of priority is made.
+
+- **Grid & literature coverage:** `1,485 / 1,485` cells carry certified `L2`/`L3` lower and upper bounds (`915` exact certified: `366` qubit `q=2`, `262` qutrit `q=3`, `287` ququart `q=4`; `0` open literature certification gaps), across `59` identifier-indexed papers (`123 / 125` whole claims and `2,180 / 2,180` numerical literature bound occurrences certified; only two aggregate family classifications remain `literature-cited`).
+- **Additive ququart ceilings (`q=4`, [ququart_arc.md](docs/design/ququart_arc.md), [ququart_short.md](docs/design/ququart_short.md)):** excluding 18 four-dimensional binary subspaces in dimension 16 with every four summing directly certifies `d ≤ t` (including degeneracy) for 13 additive ququart parameters, including seven exact distances — `[[18, 10, 4]]_4`, `[[19, 9, 5]]_4`, `[[19, 11, 4]]_4`, `[[20, 8, 6]]_4`, `[[20, 10, 5]]_4`, `[[21, 7, 7]]_4`, `[[21, 9, 6]]_4` — and six narrowed intervals — `[[22, 6, 7-8]]_4`, `[[22, 8, 6-7]]_4`, `[[23, 7, 7-8]]_4`, `[[24, 6, 8-9]]_4`, `[[25, 5, 9-10]]_4`, `[[26, 4, 9-11]]_4`. Binary matrix projections certify `[[7, 1, 3]]_4` and `[[8, 0, 4]]_4`. Scoped F4-linear Singleton exclusions (`19` ceilings, [ququart_linear.md](docs/design/ququart_linear.md)) are recorded separately in `subfamily_bounds`.
+- **Qutrit stabilizer ceilings (`q=3`):** three-site shortening certifies `[[11, 2, 4]]_3` ([ternary_shortening.md](docs/design/ternary_shortening.md)); coupled planes certify pure states `[[11, 0, 5]]_3` and `[[15, 0, 7]]_3` ([ternary_planes.md](docs/design/ternary_planes.md)); projection and partial-spread duals certify `[[11, 3, 4]]_3`, `[[11, 5, 3]]_3`, `[[29, 24, 2]]_3`, and `[[30, 23, 3]]_3` ([ternary_projection.md](docs/design/ternary_projection.md), [ternary_spread.md](docs/design/ternary_spread.md)).
+- **Qubit stabilizer ceilings (`q=2`):** case-split, refined-shadow, section, residue, and shadow-pair exact integer duals certify `[[13, 0, 5]]_2`, `[[13, 5, 3]]_2`, `[[14, 3, 4]]_2`, `[[15, 4, 4]]_2`, `[[15, 7, 3]]_2`, `[[16, 8, 3]]_2`, `[[17, 6, 4]]_2`, `[[18, 12, 2]]_2`, `[[19, 0, 7]]_2`, `[[19, 8, 4]]_2`, `[[19, 13, 2]]_2`, `[[22, 14, 3]]_2`, `[[25, 0, 8-9]]_2`, `[[27, 15, 4]]_2`, and `[[28, 14, 5]]_2` ([binary_stabilizer_cases.md](docs/design/binary_stabilizer_cases.md), [refined_shadow.md](docs/design/refined_shadow.md), [binary_sections.md](docs/design/binary_sections.md), [residue.md](docs/design/residue.md)).
+- **Direct additive & algebraic constructions:** verified witnesses include `[[30, 16, 5]]_2`, `[[14, 7, 4]]_3`, `[[11, 3, 5]]_4`, `[[17, 5, 7]]_4`, `[[24, 8, 8]]_4`, `[[28, 16, 6]]_4`, `[[30, 18, 6]]_4`, and `[[30, 5, 11-13]]_4` ([frobenius.md](docs/design/frobenius.md), [elliptic.md](docs/design/elliptic.md), [arcs.md](docs/design/arcs.md), [trace32.md](docs/design/trace32.md), [binary_quotients.md](docs/design/binary_quotients.md), [signed_orbits.md](docs/design/signed_orbits.md)).
 
 ## What it is
 

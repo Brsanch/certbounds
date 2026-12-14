@@ -10,6 +10,12 @@ from urllib.parse import quote
 from xml.sax.saxutils import escape as xml_escape
 
 from certbounds.site.config import SiteConfig, make_site_config
+from certbounds.site.highlights import (
+    HighlightEntry,
+    ProfileGroup,
+    SiteHighlights,
+    collect_highlights,
+)
 from certbounds.site.left_to_certify import (
     BestBound, SlotProblem, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, status_counts,
 )
@@ -167,7 +173,7 @@ def _render_sources_html(sources: list[dict[str, Any]]) -> str:
 def _render_nav_chrome(
     *,
     base: str,
-    active_nav: str,  # "grid" | "papers"
+    active_nav: str,  # "grid" | "highlights" | "papers"
     active_q: int | None,
 ) -> str:
     q_pills: list[str] = []
@@ -182,8 +188,10 @@ def _render_nav_chrome(
         )
 
     grid_cls = "seg-item seg-active" if active_nav == "grid" else "seg-item"
+    highlights_cls = "seg-item seg-active" if active_nav == "highlights" else "seg-item"
     papers_cls = "seg-item seg-active" if active_nav == "papers" else "seg-item"
     grid_href = f"{base}q{active_q}/index.html" if active_q in V1_Q_VALUES else f"{base}index.html"
+    highlights_href = f"{base}highlights/index.html"
     papers_href = f"{base}papers/index.html"
 
     return f"""  <header class="site-header">
@@ -199,6 +207,7 @@ def _render_nav_chrome(
     <div class="scope-pill">Scope: <code>additive_stabilizer</code></div>
     <div class="seg-bar nav-bar" role="group" aria-label="View switcher">
       <a class="{grid_cls}" href="{_e(grid_href)}">Grid</a>
+      <a class="{highlights_cls}" href="{_e(highlights_href)}">Highlights</a>
       <a class="{papers_cls}" href="{_e(papers_href)}">Papers</a>
     </div>
   </nav>"""
@@ -224,8 +233,10 @@ def _render_footer(*, base: str, active_q: int | None) -> str:
       (cite CertBounds and the original papers)
     </div>
     <div class="footer-links">
+      <a href="{_e(base)}highlights/index.html">highlights</a>
       <a href="{_e(base)}llms.txt">llms.txt</a>
       <a href="{_e(base)}api/index.json">api/index.json</a>
+      <a href="{_e(base)}api/highlights.json">api/highlights.json</a>
       <a href="{_e(base)}api/gaps.json">api/gaps.json</a>
       <a href="{_e(base)}api/literature-cited-claims.json">api/literature-cited-claims.json</a>
       <a href="{_e(base)}api/cells.csv">api/cells.csv</a>
@@ -355,11 +366,30 @@ def _nested_dataset_ref(
     }
 
 
-def _root_dataset_description() -> str:
+def _root_dataset_description(dataset: SiteDataset) -> str:
+    v1_cells = [
+        cs
+        for cs in dataset.cells_by_id.values()
+        if cs.q in V1_Q_VALUES and V1_N_MIN <= cs.n <= V1_N_MAX and 0 <= cs.k <= cs.n
+    ]
+    n_cells = len(v1_cells)
+    n_exact = sum(1 for cs in v1_cells if cs.is_exact_certified and not cs.has_gap)
+    n_papers = len(dataset.papers)
     return (
         f"CertBounds is a CI-verified registry of machine-checked [[n, k, d]]_q quantum "
-        f"error-correcting code bounds (q in {{2, 3, 4}}, n <= {V1_N_MAX}) and identifier-indexed "
-        f"per-paper claims."
+        f"error-correcting code bounds (q in {{2, 3, 4}}, n <= {V1_N_MAX}; "
+        f"{n_exact}/{n_cells} exact L2/L3 cells, {n_papers} indexed papers) and "
+        f"identifier-indexed per-paper claims."
+    )
+
+
+def _highlights_dataset_description(highlights: SiteHighlights) -> str:
+    return (
+        f"Verified highlights and exact [[n, k, d]]_q parameter index on CertBounds: "
+        f"{highlights.exact_certified_total}/{highlights.cells_total} exact L2/L3 cells "
+        f"across q in {{2, 3, 4}} (n <= {V1_N_MAX}), "
+        f"{highlights.specialized_obstruction_count} specialized obstruction ceilings, and "
+        f"{highlights.direct_exact_total} direct nontrivial code witnesses."
     )
 
 
@@ -604,16 +634,22 @@ def _render_supported_cells_html(
 
 def _build_grid_json_ld(
     *,
+    dataset: SiteDataset,
     q: int,
     canonical_url: str,
     description: str,
     config: SiteConfig,
     is_home: bool,
+    highlights: SiteHighlights | None = None,
 ) -> dict[str, Any]:
     creator = _creator_json_ld(config)
     if is_home:
+        hl = highlights if highlights is not None else collect_highlights(dataset)
         distributions = [
             _data_download_ld("Site Index JSON", "application/json", config.abs_url("api/index.json")),
+            _data_download_ld(
+                "Verified Highlights JSON", "application/json", config.abs_url("api/highlights.json")
+            ),
             _data_download_ld("Open Certification Gaps JSON", "application/json", config.abs_url("api/gaps.json")),
             _data_download_ld(
                 "Literature-Cited Claims JSON",
@@ -645,6 +681,14 @@ def _build_grid_json_ld(
             "author": creator,
             "sameAs": config.repo_url,
             "keywords": list(config.keywords),
+            "hasPart": [
+                _nested_dataset_ref(
+                    dataset_id=config.abs_url("highlights/"),
+                    name="CertBounds Verified Highlights & Exact Parameters",
+                    description=_highlights_dataset_description(hl),
+                    config=config,
+                ),
+            ],
             "distribution": distributions,
         }
 
@@ -670,7 +714,7 @@ def _build_grid_json_ld(
         "isPartOf": _nested_dataset_ref(
             dataset_id=config.abs_url(""),
             name=config.site_name,
-            description=_root_dataset_description(),
+            description=_root_dataset_description(dataset),
             config=config,
         ),
         "keywords": list(config.keywords) + [f"q={q}", dim_label],
@@ -752,7 +796,7 @@ def _build_cell_json_ld(
             description=(
                 _q_grid_dataset_description(dataset, summary.q)
                 if summary.q in V1_Q_VALUES
-                else _root_dataset_description()
+                else _root_dataset_description(dataset)
             ),
             config=config,
         ),
@@ -890,7 +934,7 @@ def _build_papers_index_json_ld(
         "isPartOf": _nested_dataset_ref(
             dataset_id=config.abs_url(""),
             name=config.site_name,
-            description=_root_dataset_description(),
+            description=_root_dataset_description(dataset),
             config=config,
         ),
         "keywords": list(config.keywords),
@@ -1457,6 +1501,13 @@ def render_grid_page(
             f"</div>"
         )
 
+    home_highlights = collect_highlights(dataset) if is_home else None
+    home_highlights_html = (
+        "\n" + _render_home_highlights_section(home_highlights, dataset=dataset, base=base, config=site_cfg)
+        if home_highlights is not None
+        else ""
+    )
+
     body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=q)}
 
   <div class="legend-row" aria-label="Grid legend">
@@ -1506,7 +1557,7 @@ def render_grid_page(
         Click any slot to see its left-to-certify status, best bounds, original-paper citations,
         official L2/L3 records, scope, and linked claims.
       </div>
-    </section>
+    </section>{home_highlights_html}
   </main>
 
 {_render_footer(base=base, active_q=q)}"""
@@ -1514,7 +1565,7 @@ def render_grid_page(
     dim_label = _Q_DIM_LABELS.get(q, f"q={q}")
     if is_home:
         page_title = "CertBounds — Machine-Checked [[n, k, d]]_q Quantum Error-Correcting Code Bounds"
-        page_desc = _root_dataset_description()
+        page_desc = _root_dataset_description(dataset)
         canonical_url = site_cfg.abs_url("")
     else:
         page_title = f"q={q} ({dim_label}) [[n, k, d]]_{q} Quantum Code Bounds Grid (n <= {V1_N_MAX}) — CertBounds"
@@ -1522,11 +1573,13 @@ def render_grid_page(
         canonical_url = site_cfg.abs_url(f"q{q}/")
 
     grid_ld = _build_grid_json_ld(
+        dataset=dataset,
         q=q,
         canonical_url=canonical_url,
         description=page_desc,
         config=site_cfg,
         is_home=is_home,
+        highlights=home_highlights,
     )
     return _wrap_page(
         title=page_title,
@@ -2247,4 +2300,300 @@ def render_papers_index_page(
         config=site_cfg,
         og_type="website",
         json_ld=(index_ld,),
+    )
+
+
+def _render_param_chip(entry: HighlightEntry, *, dataset: SiteDataset, base: str) -> str:
+    swatch, _, tip = _cell_chip_fill(dataset, entry.cell_id)
+    cls = f"param-chip {swatch}".rstrip() if not entry.subfamily_direction else "param-chip cell-open"
+    href = f"{base}{entry.url_path.lstrip('/')}"
+    title_text = (
+        f"{entry.param_text} ({entry.cell_id}) · {entry.code_family} {entry.distance_mode} · {entry.trust_level}"
+        if entry.subfamily_direction
+        else f"{entry.param_text} · {tip}"
+    )
+    return (
+        f'<a class="{_e(cls)}" href="{_e(href)}" '
+        f'data-cell-id="{_e(entry.cell_id)}" title="{_e(title_text)}">'
+        f"{_e(entry.param_text)}</a>"
+    )
+
+
+def _render_profile_card(
+    group: ProfileGroup,
+    *,
+    dataset: SiteDataset,
+    base: str,
+    config: SiteConfig,
+) -> str:
+    spec = group.spec
+    chips = "".join(_render_param_chip(item, dataset=dataset, base=base) for item in group.entries)
+    doc_html = ""
+    if spec.doc_relpath:
+        doc_href = _safe_external_href(f"{config.repo_url.rstrip('/')}/blob/main/{spec.doc_relpath}")
+        if doc_href is not None:
+            doc_html = (
+                f' &middot; <a href="{_e(doc_href)}" target="_blank" rel="noopener">'
+                f"Proof notes (<code>{_e(spec.doc_relpath)}</code>)</a>"
+            )
+    exact_note = (
+        f" &middot; <strong>{group.exact_count}</strong> exact"
+        if (not group.is_subfamily and group.exact_count > 0)
+        else ""
+    )
+    if group.is_subfamily:
+        scope_badge = '<span class="pill pill-muted">subfamily scope</span>'
+    else:
+        trust_tiers = sorted({item.trust_level for item in group.entries if item.trust_level})
+        tier_label = f"{'/'.join(trust_tiers)} verified" if trust_tiers else "verified"
+        scope_badge = f'<span class="pill pill-pos">{_e(tier_label)}</span>'
+    return f"""      <article class="highlight-card" data-profile="{_e(spec.profile_id)}">
+        <div class="highlight-card-head">
+          <h3>{_e(spec.title)}</h3>
+          {scope_badge}
+        </div>
+        <p class="meta-line">{_e(spec.summary)}</p>
+        <div class="meta-line">
+          <code>{_e(spec.profile_id)}</code> &middot; <strong>{len(group.entries)}</strong> cell{"s" if len(group.entries) != 1 else ""}{exact_note}{doc_html}
+        </div>
+        <div class="param-chip-list">{chips}</div>
+      </article>"""
+
+
+def _render_home_highlights_section(
+    highlights: SiteHighlights,
+    *,
+    dataset: SiteDataset,
+    base: str,
+    config: SiteConfig,
+) -> str:
+    """Render a compact, crawlable summary of verified counts and specialized bounds on index.html."""
+    per_q_bits = " &middot; ".join(
+        f'<a href="{_e(base)}q{_e(item.q)}/index.html">'
+        f"q={_e(item.q)} ({_e(item.dim_label)}): <strong>{_e(item.exact_certified)}/{_e(item.cells_total)}</strong> exact</a>"
+        for item in highlights.by_q
+    )
+    cards_html = "\n".join(
+        _render_profile_card(group, dataset=dataset, base=base, config=config)
+        for group in highlights.obstruction_groups
+    )
+    obstructions_block = (
+        f'    <div class="highlights-grid">\n{cards_html}\n    </div>'
+        if cards_html
+        else '    <p class="meta-line">Specialized obstruction certificates appear here once present in <code>certificates/</code>.</p>'
+    )
+    return f"""
+    <section id="registry-highlights" class="highlights-section" aria-labelledby="registry-highlights-heading">
+      <div class="highlights-head">
+        <div>
+          <h2 id="registry-highlights-heading">Machine-Checked Registry Highlights</h2>
+          <p class="meta-line">
+            <strong>{_e(highlights.exact_certified_total)} / {_e(highlights.cells_total)}</strong> exact L2/L3 cells across
+            q &isin; {{2, 3, 4}}, n &le; {_e(V1_N_MAX)}
+            ({per_q_bits}) &middot;
+            <strong>{_e(highlights.l3_lower_total)}</strong> Lean 4 L3 lower bounds &middot;
+            <strong>{_e(highlights.l3_upper_total)}</strong> Lean 4 L3 upper bounds &middot;
+            <a href="{_e(base)}papers/index.html"><strong>{_e(highlights.papers_total)}</strong> indexed papers</a>
+          </p>
+        </div>
+        <div class="highlights-actions">
+          <a class="pill pill-pri" href="{_e(base)}highlights/index.html">Full highlights &amp; parameter index &rarr;</a>
+          <a class="pill pill-outline mono" href="{_e(base)}api/highlights.json">api/highlights.json</a>
+        </div>
+      </div>
+{obstructions_block}
+    </section>"""
+
+
+def _build_highlights_json_ld(
+    *,
+    dataset: SiteDataset,
+    highlights: SiteHighlights,
+    canonical_url: str,
+    description: str,
+    config: SiteConfig,
+) -> dict[str, Any]:
+    creator = _creator_json_ld(config)
+    extra_keywords = [
+        "binary subspace arcs",
+        "exact quantum code distances",
+        "ququart stabilizer codes",
+        "qutrit stabilizer codes",
+        "qubit stabilizer codes",
+    ]
+    keywords: list[str] = []
+    for kw in list(config.keywords) + extra_keywords:
+        if kw not in keywords:
+            keywords.append(kw)
+    return {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "@id": canonical_url,
+        "name": "CertBounds Verified Highlights & Exact Parameters",
+        "description": description,
+        "url": canonical_url,
+        "version": SCHEMA_VERSION,
+        "license": config.data_license_url,
+        "isAccessibleForFree": True,
+        "creator": creator,
+        "author": creator,
+        "isPartOf": _nested_dataset_ref(
+            dataset_id=config.abs_url(""),
+            name=config.site_name,
+            description=_root_dataset_description(dataset),
+            config=config,
+        ),
+        "keywords": keywords,
+        "distribution": [
+            _data_download_ld(
+                "Verified Highlights JSON",
+                "application/json",
+                config.abs_url("api/highlights.json"),
+            ),
+            _data_download_ld("Cells Table CSV", "text/csv", config.abs_url("api/cells.csv")),
+            _data_download_ld("Site Index JSON", "application/json", config.abs_url("api/index.json")),
+        ],
+    }
+
+
+def render_highlights_page(
+    dataset: SiteDataset,
+    *,
+    base: str,
+    config: SiteConfig | None = None,
+) -> str:
+    """Render /highlights/index.html summarizing verified counts, obstructions, and exact parameters."""
+    site_cfg = config if config is not None else make_site_config()
+    highlights = collect_highlights(dataset)
+
+    coverage_cards: list[str] = []
+    for item in highlights.by_q:
+        coverage_cards.append(
+            f"""      <article class="coverage-card">
+        <div class="card-label">q = {_e(item.q)} ({_e(item.dim_label)})</div>
+        <div class="bound-big">{_e(item.exact_certified)} / {_e(item.cells_total)} exact</div>
+        <div class="meta-line">Lean 4 L3 lower: <strong>{_e(item.l3_lower)}</strong> &middot; Lean 4 L3 upper: <strong>{_e(item.l3_upper)}</strong></div>
+        <div class="meta-line">Direct exact witnesses (d &ge; 3): <strong>{_e(len(item.direct_exact_entries))}</strong></div>
+        <div class="meta-line"><a href="{_e(base)}q{_e(item.q)}/index.html">Open q={_e(item.q)} grid &rarr;</a></div>
+      </article>"""
+        )
+
+    obstruction_cards = "\n".join(
+        _render_profile_card(group, dataset=dataset, base=base, config=site_cfg)
+        for group in highlights.obstruction_groups
+    )
+    obstructions_html = (
+        f'    <div class="highlights-grid">\n{obstruction_cards}\n    </div>'
+        if obstruction_cards
+        else '    <p class="meta-line">No specialized obstruction profiles are present in this build.</p>'
+    )
+
+    subfamily_section = ""
+    if highlights.subfamily_groups:
+        sub_cards = "\n".join(
+            _render_profile_card(group, dataset=dataset, base=base, config=site_cfg)
+            for group in highlights.subfamily_groups
+        )
+        subfamily_section = f"""
+    <section class="highlights-section" aria-labelledby="subfamily-ceilings-heading">
+      <h2 id="subfamily-ceilings-heading">Scoped Subfamily Ceilings</h2>
+      <p class="meta-line">
+        These upper bounds apply only to the stated stabilizer subfamily (for example
+        <code>fq_linear_stabilizer</code>) and never cap the unrestricted additive grid.
+      </p>
+      <div class="highlights-grid">
+{sub_cards}
+      </div>
+    </section>"""
+
+    direct_blocks: list[str] = []
+    for item in reversed(highlights.by_q):
+        if not item.direct_exact_entries:
+            continue
+        chips = "".join(_render_param_chip(entry, dataset=dataset, base=base) for entry in item.direct_exact_entries)
+        direct_blocks.append(
+            f"""      <article class="highlight-card">
+        <div class="highlight-card-head">
+          <h3>q = {_e(item.q)} ({_e(item.dim_label)}) exact direct witnesses (d &ge; 3)</h3>
+          <span class="pill pill-pos">{len(item.direct_exact_entries)} exact</span>
+        </div>
+        <p class="meta-line">
+          Exact certified distances backed by explicit stabilizer witnesses
+          (<code>stabilizer_and_lrat</code>, <code>stabilizer_cut_rank</code>, or Lean 4 witness theorems).
+        </p>
+        <div class="param-chip-list">{chips}</div>
+      </article>"""
+        )
+    direct_html = (
+        f'    <div class="highlights-stack">\n' + "\n".join(direct_blocks) + "\n    </div>"
+        if direct_blocks
+        else '    <p class="meta-line">No nontrivial direct exact witnesses are present in this build.</p>'
+    )
+
+    body = f"""{_render_nav_chrome(base=base, active_nav="highlights", active_q=None)}
+
+  <div class="stats-strip">
+    <div class="stats-counts">
+      <span>Cells: <strong>{_e(highlights.cells_total)}</strong></span>
+      <span>Exact L2/L3: <strong>{_e(highlights.exact_certified_total)}</strong></span>
+      <span>Certified lower: <strong>{_e(highlights.certified_lower_total)}</strong></span>
+      <span>Certified upper: <strong>{_e(highlights.certified_upper_total)}</strong></span>
+      <span>Specialized obstruction cells: <strong>{_e(highlights.specialized_obstruction_count)}</strong></span>
+      <span>Indexed papers: <strong>{_e(highlights.papers_total)}</strong></span>
+    </div>
+    <div class="highlights-actions">
+      <a class="pill pill-outline mono" href="{_e(base)}api/highlights.json">api/highlights.json</a>
+      <a class="pill pill-outline mono" href="{_e(base)}api/cells.csv">api/cells.csv</a>
+    </div>
+  </div>
+
+  <main>
+    <section class="highlights-section" aria-labelledby="coverage-summary-heading">
+      <h2 id="coverage-summary-heading">Machine-Checked Coverage Across q &isin; {{2, 3, 4}}, n &le; {_e(V1_N_MAX)}</h2>
+      <p class="meta-line">
+        Every bound listed below is derived deterministically from committed YAML cells and verified
+        certificates (SAT/LRAT via <code>cake_lpr</code>, exact rational Farkas duals, pure cut ranks,
+        finite-geometry exclusions, propagation, and Lean 4 kernel theorems). No priority claims are made.
+      </p>
+      <div class="coverage-grid">
+{"".join(coverage_cards)}
+      </div>
+    </section>
+
+    <section class="highlights-section" aria-labelledby="specialized-obstructions-heading">
+      <h2 id="specialized-obstructions-heading">Specialized Machine-Checked Obstructions &amp; Tightened Ceilings</h2>
+      <p class="meta-line">
+        Upper bounds beyond the general MacWilliams/Rains shadow LP baseline, grouped by certificate profile.
+        Click any <code>[[n, k, d]]_q</code> parameter to inspect its full cell drawer, certificate digest, and scope.
+      </p>
+{obstructions_html}
+    </section>{subfamily_section}
+
+    <section class="highlights-section" aria-labelledby="direct-exact-heading">
+      <h2 id="direct-exact-heading">Direct Machine-Checked Exact Distances (d &ge; 3)</h2>
+{direct_html}
+    </section>
+  </main>
+
+{_render_footer(base=base, active_q=None)}"""
+
+    canonical_url = site_cfg.abs_url("highlights/")
+    page_title = "Verified Highlights & Exact Parameters — CertBounds"
+    page_desc = _highlights_dataset_description(highlights)
+    highlights_ld = _build_highlights_json_ld(
+        dataset=dataset,
+        highlights=highlights,
+        canonical_url=canonical_url,
+        description=page_desc,
+        config=site_cfg,
+    )
+    return _wrap_page(
+        title=page_title,
+        description=page_desc,
+        canonical_url=canonical_url,
+        base=base,
+        body_html=body,
+        config=site_cfg,
+        og_type="website",
+        json_ld=(highlights_ld,),
     )

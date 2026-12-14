@@ -1233,72 +1233,82 @@ a.paper-cell-chip:hover {
   text-decoration: none;
 }
 
-/* Shared grid-swatch fills for paper cell chips and claim cell badges */
+/* Shared grid-swatch fills for paper cell chips, claim cell badges, and highlight parameter chips */
 .paper-cell-chip.cell-closed,
-.cell-badge.cell-closed {
+.cell-badge.cell-closed,
+.param-chip.cell-closed {
   background: var(--green-chk-bg);
   color: var(--green-chk-fg);
   border-color: transparent;
 }
 
 .paper-cell-chip.cell-closed-literature,
-.cell-badge.cell-closed-literature {
+.cell-badge.cell-closed-literature,
+.param-chip.cell-closed-literature {
   background: var(--green-pale-bg);
   color: var(--green-pale-fg);
   border-color: var(--green-pale-outline);
 }
 
 .paper-cell-chip.cell-closed-computed,
-.cell-badge.cell-closed-computed {
+.cell-badge.cell-closed-computed,
+.param-chip.cell-closed-computed {
   background: var(--green-pale-bg);
   color: var(--green-pale-fg);
   border: 1px dotted var(--green-pale-outline);
 }
 
 .paper-cell-chip.cell-gap-1,
-.cell-badge.cell-gap-1 {
+.cell-badge.cell-gap-1,
+.param-chip.cell-gap-1 {
   background: var(--gap-1-bg);
   color: var(--gap-1-fg);
   border-color: transparent;
 }
 
 .paper-cell-chip.cell-gap-2,
-.cell-badge.cell-gap-2 {
+.cell-badge.cell-gap-2,
+.param-chip.cell-gap-2 {
   background: var(--gap-2-bg);
   color: var(--gap-2-fg);
   border-color: transparent;
 }
 
 .paper-cell-chip.cell-gap-3-4,
-.cell-badge.cell-gap-3-4 {
+.cell-badge.cell-gap-3-4,
+.param-chip.cell-gap-3-4 {
   background: var(--gap-3-bg);
   color: var(--gap-3-fg);
   border-color: transparent;
 }
 
 .paper-cell-chip.cell-gap-5plus,
-.cell-badge.cell-gap-5plus {
+.cell-badge.cell-gap-5plus,
+.param-chip.cell-gap-5plus {
   background: var(--gap-5-bg);
   color: var(--gap-5-fg);
   border-color: transparent;
 }
 
 .paper-cell-chip.cell-unknown,
-.cell-badge.cell-unknown {
+.cell-badge.cell-unknown,
+.param-chip.cell-unknown {
   background: var(--lumi-bright);
   color: var(--lumi-ink);
   border: 1px dashed var(--lumi-outline);
 }
 
 .paper-cell-chip.cell-upper-unknown,
-.cell-badge.cell-upper-unknown {
+.cell-badge.cell-upper-unknown,
+.param-chip.cell-upper-unknown {
   background: var(--lumi-warn-bg);
   color: var(--lumi-ink);
   border: 1px dashed var(--lumi-warn);
 }
 
 .paper-cell-chip.cell-runnable,
-.cell-badge.cell-runnable {
+.cell-badge.cell-runnable,
+.param-chip.cell-runnable {
   background: var(--lumi-accent-bg);
   color: var(--lumi-ink);
   border: 1px dashed var(--lumi-primary);
@@ -1320,4 +1330,115 @@ a.cell-badge[data-cell-swatch]:hover {
 
 .paper-summary-card.paper-cited {
   border-style: dashed;
+}
+
+/* Registry highlights section (homepage & /highlights/) */
+.highlights-section {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--lumi-hairline);
+  background: var(--lumi-bright);
+}
+
+.highlights-section h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.highlights-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.highlights-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.coverage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.coverage-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--lumi-hairline);
+  background: var(--lumi-dim);
+}
+
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.highlights-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.highlight-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--lumi-hairline);
+  background: var(--lumi-dim);
+}
+
+.highlight-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.highlight-card-head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.param-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.param-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--lumi-hairline);
+  background: var(--lumi-bright);
+  color: var(--lumi-ink);
+  font-family: var(--lumi-mono);
+  font-size: 11.5px;
+  text-decoration: none;
+}
+
+.param-chip.cell-open {
+  background: var(--lumi-bright);
+  color: var(--lumi-ink);
+  border-color: var(--lumi-outline);
+}
+
+a.param-chip:hover {
+  border-color: var(--lumi-ink);
+  border-style: solid;
+  text-decoration: none;
 }

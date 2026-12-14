@@ -5,7 +5,7 @@
 ## Machine-Readable Feeds (Do Not Scrape HTML)
 All paths are relative to https://brsanch.github.io/certbounds/
 
-- Coverage and index at /api/index.json
+- Coverage, index, and highlights at /api/index.json and /api/highlights.json
 - Certification gaps by increasing q^n in /api/gaps.json and /api/gaps.csv
 - Full queue by increasing gap, unknowns last, in /api/gaps.json and /api/left-to-certify.csv
 - Literature queue at /api/literature-cited-claims.json
@@ -18,8 +18,8 @@ All paths are relative to https://brsanch.github.io/certbounds/
 ## Canonical URL Patterns & Structured Metadata
 - Dimension grids: /q<q>/ (v1 covers q in {2, 3, 4}, n <= 30; / defaults to q=4)
 - Individual cells (unpadded integers): /q<q>/n<n>/k<k>/ (e.g., /q4/n11/k3/; legacy /cells/q<q>-n<n>-k<k>/ remains served with canonical pointing to the pretty URL)
-- Paper scorecards: /papers/ and /papers/<arxiv|doi>/<id>/
-- Every HTML page embeds schema.org JSON-LD (`Dataset` on grids and cells; `ScholarlyArticle` + `Dataset` on paper scorecards).
+- Highlights & paper scorecards: /highlights/, /papers/, /papers/<arxiv|doi>/<id>/
+- Every HTML page embeds schema.org JSON-LD (`Dataset` on grids, highlights, and cells; `ScholarlyArticle` + `Dataset` on paper scorecards).
 
 ## Core Soundness Rules for Agents
 1. Check open PRs before running heavy search: `gh pr list --state open --search "q<q>-n<n>-k<k>"`
