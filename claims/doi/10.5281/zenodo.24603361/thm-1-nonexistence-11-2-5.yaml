@@ -23,13 +23,27 @@ statement:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
-    proves: >-
-      No pure or impure [[11, 2, 5]]_3 qutrit stabilizer code exists, giving d_max = 4.
-      The source proof has only partial LRAT coverage in the hash inventory at
-      evidence/qutrit-stabilizer-ame/v1.1-manifest.json. The cell uses a separate L2
-      three-site shortening proof and an integer dual.
+    proves: No pure or impure [[11, 2, 5]]_3 qutrit stabilizer code exists, giving d_max = 4. The source
+      proof has only partial LRAT coverage in the hash inventory at evidence/qutrit-stabilizer-ame/v1.1-manifest.json.
+      The cell uses a separate L2 three-site shortening proof and an integer dual.
   summary: Nonexistence of pure and impure [[11, 2, 5]]_3 qutrit stabilizer codes (d_max = 4).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- outcome: confirmed
+  trust_level: L2
+  verification_id: sha256:dde33806f8b6cd0122f6035b932ab6beda8b2882012953765a8db25485f67a7f
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Three-site shortening and an exact general Farkas dual exclude [[11, 2, d]]_3 with d >= 5.
+  certificate:
+    certificate_kind: lp_farkas_exact
+    artifact_id: sha256:dde33806f8b6cd0122f6035b932ab6beda8b2882012953765a8db25485f67a7f
+  credits:
+    verification:
+    - name: Codex
+      role: agent
+  verified_at: '2026-12-11T23:45:00Z'
 disputes: []

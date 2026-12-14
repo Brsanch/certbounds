@@ -24,10 +24,25 @@ statement:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
-    proves: The paper excludes [[13, 5, 4]]_2 stabilizer codes. This literature claim has no independent
-      certificate in the registry.
+    proves: The paper excludes [[13, 5, 4]]_2 stabilizer codes.
   summary: Upper bound d <= 3 for [[13, 5]]_2 stabilizer codes.
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- outcome: confirmed
+  trust_level: L2
+  verification_id: sha256:490c1ff393254240e757fc31462433814bdc5dc4d625d03ce0605e1d16aec167
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Binary hyperplane sections and exact Farkas cases exclude [[13, 5, d]]_2 with d >= 4.
+  certificate:
+    certificate_kind: lp_farkas_exact
+    artifact_id: sha256:490c1ff393254240e757fc31462433814bdc5dc4d625d03ce0605e1d16aec167
+  credits:
+    verification:
+    - name: Codex
+      role: agent
+  verified_at: '2026-12-11T22:05:00Z'
 disputes: []

@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import rfc8785
 
 from certbounds import (
+    ququart_linear,
     binary_lp, lean_l3, lp_bounds, projection_lp, refined_lp, residue, sections, shadow_pairs,
     ternary_planes, ternary_shortening, ternary_spread,
 )
@@ -20,6 +21,7 @@ from certbounds.schemas import SchemaBundle, validate_structured_file
 
 _STABILIZER_CASES = {
     builder.PROFILE: builder for builder in (
+        ququart_linear,
         binary_lp, refined_lp, projection_lp, residue, sections, shadow_pairs,
         ternary_planes, ternary_shortening, ternary_spread,
     )
@@ -161,13 +163,23 @@ def find_discharging_cell_bound(
     the claimed (direction, claimed_value, code_family, distance_mode, subfamily) obligation, or None."""
     if not isinstance(cell, Mapping) or direction not in {"lower", "upper"} or not _is_int(claimed_value):
         return None
+    # Keep a matching default-side binding stable when a narrower proof is added.
     certified = cell.get("certified")
-    if not isinstance(certified, Mapping):
-        return None
-    side = "d_lower" if direction == "lower" else "d_upper"
-    bound = certified.get(side)
-    if not isinstance(bound, Mapping):
-        return None
+    candidates = [certified.get(f"d_{direction}")] if isinstance(certified, Mapping) else []
+    candidates.extend(entry.get("bound") for entry in cell.get("subfamily_bounds", []) or []
+                      if isinstance(entry, Mapping) and entry.get("direction") == direction)
+    for bound in candidates:
+        if isinstance(bound, Mapping) and _matches_obligation(
+            bound, direction, claimed_value, code_family, distance_mode, subfamily
+        ):
+            return dict(bound)
+    return None
+
+
+def _matches_obligation(
+    bound: Mapping[str, Any], direction: str, claimed_value: int,
+    code_family: str, distance_mode: str, subfamily: str | None,
+) -> bool:
     tl = bound.get("trust_level")
     c_val = bound.get("value")
     vid = bound.get("verification_id")
@@ -178,33 +190,33 @@ def find_discharging_cell_bound(
         or not isinstance(vid, str)
         or not isinstance(c_scope, Mapping)
     ):
-        return None
+        return False
     if c_scope.get("assumptions"):
-        return None
+        return False
     c_fam = c_scope.get("code_family")
     c_mode = c_scope.get("distance_mode")
     c_sub = c_scope.get("subfamily")
     if not isinstance(c_fam, str) or not isinstance(c_mode, str):
-        return None
+        return False
     if direction == "lower":
         if c_val < claimed_value:
-            return None
+            return False
         if not is_subfamily_of(c_fam, code_family):
-            return None
+            return False
         if subfamily is not None and c_sub != subfamily:
-            return None
+            return False
         if distance_mode == "pure" and c_mode != "pure":
-            return None
+            return False
     else:
         if c_val > claimed_value:
-            return None
+            return False
         if not is_subfamily_of(code_family, c_fam):
-            return None
+            return False
         if c_sub is not None and c_sub != subfamily:
-            return None
+            return False
         if distance_mode == "degenerate" and c_mode != "degenerate":
-            return None
-    return dict(bound)
+            return False
+    return True
 
 
 def raw_file_sha256(path: Path) -> str:
@@ -399,6 +411,8 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
         q = 3 if profile in (
             projection_lp.PROFILE, ternary_planes.PROFILE, ternary_shortening.PROFILE, ternary_spread.PROFILE,
         ) else 2
+        if profile == ququart_linear.PROFILE:
+            q = 4
         if (not _is_int(params.get("q")) or params["q"] != q
                 or params.get("distance_mode") != ("pure" if k == 0 else "degenerate")):
             return [Diagnostic(display_path, "/parameters", "lp_parameters_invalid",
@@ -1188,10 +1202,11 @@ def _check_scope_vs_cert(
     if cert_kind == "lp_farkas_exact":
         lp_profile = (cert.get("lp_farkas") or {}).get("encoding_profile")
         if isinstance(lp_profile, str) and lp_profile in _STABILIZER_CASES:
-            if code_family != "additive_stabilizer" or entry_scope.get("subfamily") is not None:
+            required = "fq_linear_stabilizer" if lp_profile == ququart_linear.PROFILE else "additive_stabilizer"
+            if code_family != required or entry_scope.get("subfamily") is not None:
                 diagnostics.append(Diagnostic(
                     display_path, entry_ptr + "/scope/code_family", "nonexistence_family_mismatch",
-                    "These cases certify only the additive stabilizer family",
+                    f"These cases certify only {required}",
                 ))
         elif lp_profile == lp_bounds.GENERAL_PROFILE:
             if code_family not in FAMILY_ANCESTORS:
@@ -2494,7 +2509,7 @@ def validate_claim_semantics(
                     )
                 )
 
-    if kind == "bound_table":
+    if kind == "bound_table" or (kind == "family_classification" and "cell_bounds" in statement):
         diagnostics.extend(_validate_bound_table_statement(statement, declared_scope, display_path))
 
     has_cell_lookup_ver = any(

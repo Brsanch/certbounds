@@ -87,7 +87,7 @@ def test_paper_counts_reconcile_index_card_and_scorecard(
         f"published bounds across {len(paper.supported_cells)} cells "
         "(lower and upper counted separately; a table claim is certified only when every entry is)"
     )
-    pill = f'{paper.bound_counts["certified"]}/{paper.bound_counts["total"]} cell bounds certified'
+    pill = f'{paper.bound_counts["certified"]}/{paper.bound_counts["total"]} paper-bound occurrences certified'
     claims_block_start = '<div class="paper-claims"><span class="counts-row-label">Claims:</span>'
     bounds_label = "Individual [[n, k]] bounds:"
 

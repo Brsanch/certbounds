@@ -91,7 +91,9 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(
     assert cited >= 0
     assert result.papers_total == scored + cited == len(dataset.papers)
     assert result.claims_total == expected_claims >= 16
-    assert result.literature_cited_total >= 7
+    assert result.literature_cited_total == sum(
+        c["status"] == "literature-cited" for _, c in dataset.claims_by_id.values()
+    )
 
     required_paths = [
         "index.html",
@@ -307,7 +309,10 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     lit = _load_json(out_dir / "api" / "literature-cited-claims.json")
     assert lit["schema_version"] == "1.2"
     assert lit["status_filter"] == "literature-cited"
-    assert lit["count"] == len(lit["claims"]) == idx["totals"]["claims_by_status"]["literature-cited"] >= 7
+    assert lit["count"] == len(lit["claims"]) == idx["totals"]["claims_by_status"]["literature-cited"]
+    assert {item["record"]["claim_id"] for item in lit["claims"]} == {
+        cid for cid, (_, c) in site_dataset.claims_by_id.items() if c["status"] == "literature-cited"
+    }
     full_sort_keys = []
     for item in lit["claims"]:
         rec = item["record"]

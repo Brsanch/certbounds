@@ -103,7 +103,14 @@
             }
           },
           "else": {
-            "not": { "required": ["cell_bounds"] }
+            "if": { "required": ["cell_bounds"] },
+            "then": {
+              "not": { "required": ["parameters"] },
+              "properties": {
+                "kind": { "const": "family_classification" },
+                "declared_scope": { "not": { "required": ["subfamily"] } }
+              }
+            }
           }
         }
       ],

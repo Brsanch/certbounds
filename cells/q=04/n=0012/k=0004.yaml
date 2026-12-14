@@ -22,7 +22,7 @@ claimed:
     scope:
       code_family: general_quantum
       distance_mode: degenerate
-      proves: Quantum Singleton upper bound d <= 5 for [[12, 4]]_4; F_16- and F_4-linear codes satisfy d <= 4 in linked claim doi:10.5281/zenodo.24613225#thm-3-nonexistence-12-4-5 while F_2-additive d = 5 remains open.
+      proves: Quantum Singleton upper bound d <= 5 for [[12, 4]]_4; F_16- and F_4-linear codes satisfy d <= 4 in linked claim doi:10.5281/zenodo.24613225#thm-3-nonexistence-12-4-5 and the separate F_2-additive construction attains d = 5.
 certified:
   d_lower:
     value: 5
@@ -86,3 +86,23 @@ history:
           role: system
       verified_at: '2026-12-03T00:00:00Z'
 disputes: []
+subfamily_bounds:
+- direction: upper
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:ffd1dfc220c1d35e1282685d40e550c66a7358b5ad768938bf153fe7f55970f4
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Projection ranks and exhaustive line arcs exclude F_4-linear [[12, 4, d]]_4 stabilizers
+        with d >= 5.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:ffd1dfc220c1d35e1282685d40e550c66a7358b5ad768938bf153fe7f55970f4
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T23:18:00Z'

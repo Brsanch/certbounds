@@ -369,14 +369,14 @@ def test_papers_index_and_scorecards_reflect_live_certified_counts(built_repo_si
     papers_html = (out_dir / "papers" / "index.html").read_text(encoding="utf-8")
     top, _ = papers_html.split('<main class="paper-list">', 1)
     assert f"{idx['totals']['claims_by_status']['certified']} certified" in papers_html
-    assert "Cell bounds certified:" in papers_html
+    assert "Paper-bound occurrences certified:" in papers_html
     assert "Claims (theorems/tables):" in top
     assert "Individual [[n, k]] bounds:" in papers_html
     assert "Cell chip colors (grid key):" in papers_html
-    assert "Claims vs. cell bounds:" in papers_html
-    assert "168/168 cell bounds certified" in papers_html  # arXiv:quant-ph/0508070
-    assert "937/937 cell bounds certified" in papers_html  # arXiv:quant-ph/9608006
-    assert "1/1 cell bounds certified" in papers_html  # scored classic 1996 single-code papers
+    assert "Claims and paper-bound occurrences" in papers_html
+    assert "168/168 paper-bound occurrences certified" in papers_html  # arXiv:quant-ph/0508070
+    assert "937/937 paper-bound occurrences certified" in papers_html  # arXiv:quant-ph/9608006
+    assert "1/1 paper-bound occurrences certified" in papers_html  # scored classic 1996 single-code papers
     assert 'class="paper-cell-chip cell-closed" data-cell-swatch="cell-closed"' in papers_html
     assert 'class="paper-cell-chip cell-gap-1" data-cell-swatch="cell-gap-1"' in papers_html
 

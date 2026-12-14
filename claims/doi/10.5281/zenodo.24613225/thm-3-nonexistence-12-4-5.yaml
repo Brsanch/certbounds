@@ -23,10 +23,27 @@ statement:
     code_family: fq_linear_stabilizer
     distance_mode: degenerate
     assumptions: []
-    proves: No F_16-linear or F_4-linear [[12, 4, 5]]_4 QMDS code exists (6/6 two-level direct algebraic CnC SAT LRAT refutation
-      + PG(5, 4) classification; not CI-rechecked in this repo).
+    proves: No F_4-linear or F_16-linear [[12, 4, 5]]_4 QMDS code exists. The independent certificate
+      covers the linear ceiling only.
   summary: Nonexistence of F_16-linear and F_4-linear [[12, 4, 5]]_4 ququart QMDS codes (d <= 4).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- outcome: confirmed
+  trust_level: L2
+  verification_id: sha256:ffd1dfc220c1d35e1282685d40e550c66a7358b5ad768938bf153fe7f55970f4
+  scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Projection ranks and exhaustive line arcs exclude F_4-linear [[12, 4, d]]_4 stabilizers with
+      d >= 5.
+  certificate:
+    certificate_kind: lp_farkas_exact
+    artifact_id: sha256:ffd1dfc220c1d35e1282685d40e550c66a7358b5ad768938bf153fe7f55970f4
+  credits:
+    verification:
+    - name: Codex
+      role: agent
+  verified_at: '2026-12-13T23:18:00Z'
 disputes: []

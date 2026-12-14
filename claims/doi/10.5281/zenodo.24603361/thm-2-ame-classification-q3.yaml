@@ -27,14 +27,198 @@ statement:
   - q3-n13-k0
   - q3-n14-k0
   - q3-n15-k0
+  - q3-n16-k0
+  - q3-n17-k0
+  - q3-n18-k0
+  - q3-n19-k0
+  - q3-n20-k0
+  - q3-n21-k0
+  - q3-n22-k0
+  - q3-n23-k0
   declared_scope:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
-    proves: For n >= 2, a stabilizer AME(n, 3) state exists iff n in {2, 3, 4, 5, 6, 7, 9, 10}. All eight existence cells
-      have L3-certified lower bounds. The individual exclusions at n = 8, 11, 12, 13, 14 and 15 have L2 upper certificates.
-      These finite checks alone do not certify the classification for all lengths.
+    proves: A stabilizer AME(n, 3) state exists for n >= 2 iff n is in {2, 3, 4, 5, 6, 7, 9, 10}. The
+      rows cover lengths 2 through 23. The all-length classification remains L0.
   summary: Complete classification of qutrit stabilizer AME(n, 3) states for all n >= 2.
+  cell_bounds:
+  - cell_id: q3-n2-k0
+    q: 3
+    n: 2
+    k: 0
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n3-k0
+    q: 3
+    n: 3
+    k: 0
+    direction: lower
+    value: 2
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n4-k0
+    q: 3
+    n: 4
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n5-k0
+    q: 3
+    n: 5
+    k: 0
+    direction: lower
+    value: 3
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n6-k0
+    q: 3
+    n: 6
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n7-k0
+    q: 3
+    n: 7
+    k: 0
+    direction: lower
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n8-k0
+    q: 3
+    n: 8
+    k: 0
+    direction: upper
+    value: 4
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n9-k0
+    q: 3
+    n: 9
+    k: 0
+    direction: lower
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n10-k0
+    q: 3
+    n: 10
+    k: 0
+    direction: lower
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n11-k0
+    q: 3
+    n: 11
+    k: 0
+    direction: upper
+    value: 5
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n12-k0
+    q: 3
+    n: 12
+    k: 0
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n13-k0
+    q: 3
+    n: 13
+    k: 0
+    direction: upper
+    value: 6
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n14-k0
+    q: 3
+    n: 14
+    k: 0
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n15-k0
+    q: 3
+    n: 15
+    k: 0
+    direction: upper
+    value: 7
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n16-k0
+    q: 3
+    n: 16
+    k: 0
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n17-k0
+    q: 3
+    n: 17
+    k: 0
+    direction: upper
+    value: 8
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n18-k0
+    q: 3
+    n: 18
+    k: 0
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n19-k0
+    q: 3
+    n: 19
+    k: 0
+    direction: upper
+    value: 9
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n20-k0
+    q: 3
+    n: 20
+    k: 0
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n21-k0
+    q: 3
+    n: 21
+    k: 0
+    direction: upper
+    value: 10
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n22-k0
+    q: 3
+    n: 22
+    k: 0
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: pure
+  - cell_id: q3-n23-k0
+    q: 3
+    n: 23
+    k: 0
+    direction: upper
+    value: 11
+    code_family: additive_stabilizer
+    distance_mode: pure
 status: literature-cited
 highest_trust_level: L0
 verifications: []

@@ -49,3 +49,23 @@ certified:
     verified_at: '2026-12-03T00:00:00Z'
 history: []
 disputes: []
+subfamily_bounds:
+- direction: upper
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:4b7bae626390b64d0c303069dbdc08dc5d1d5d90f8c08719d51c8ceb6e625723
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Projection ranks and exhaustive line arcs exclude F_4-linear [[14, 6, d]]_4 stabilizers
+        with d >= 5.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:4b7bae626390b64d0c303069dbdc08dc5d1d5d90f8c08719d51c8ceb6e625723
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-13T23:18:00Z'

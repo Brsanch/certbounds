@@ -392,7 +392,8 @@ def _papers_index_dataset_description(dataset: SiteDataset) -> str:
     n_scored = sum(1 for pb in dataset.papers if pb.entry_kind == "scored")
     n_cited = sum(1 for pb in dataset.papers if pb.entry_kind == "cited")
     bounds_bit = (
-        f"; {bounds_certified}/{bounds_total} cell bounds certified"
+        f"; {bounds_certified}/{bounds_total} paper-bound occurrences certified"
+        f" (including {sum(p.witness_caps for p in dataset.papers)} witness-specific upper caps)"
         if bounds_total > 0
         else ""
     )
@@ -430,7 +431,9 @@ def _paper_scorecard_dataset_description(paper: PaperBundle) -> str:
             f"{f' ({who})' if who else ''} — {title_bit}"
             f"not yet scored, supporting {n_cells} cell{'s' if n_cells != 1 else ''}{bounds_bit}."
         )
-    bounds_bit = f"; {b_cert}/{b_tot} cell bounds certified" if b_tot > 0 else ""
+    bounds_bit = f"; {b_cert}/{b_tot} paper-bound occurrences certified" if b_tot > 0 else ""
+    if paper.witness_caps:
+        bounds_bit += f" (including {paper.witness_caps} witness-specific upper caps)"
     return (
         f"CertBounds venue-neutral claims scorecard for {paper.display_id}"
         f"{f' ({who})' if who else ''} — {title_bit}{paper.counts['total']} claims "
@@ -528,6 +531,7 @@ def _render_papers_legend_html(
     *,
     papers: Sequence[PaperBundle] | None = None,
 ) -> str:
+    caps = sum(pb.witness_caps for pb in (papers if papers is not None else dataset.papers))
     fill_legend: list[tuple[str, str]] = list(grid_legend_key())
     seen_fill: set[tuple[str, str]] = set(fill_legend)
     for pb in (papers if papers is not None else dataset.papers):
@@ -554,11 +558,13 @@ def _render_papers_legend_html(
         f"    {swatches_html}\n"
         "  </div>\n"
         '  <p class="legend-note">'
-        "<strong>Claims vs. cell bounds:</strong> "
+        "<strong>Claims and paper-bound occurrences</strong> "
         "A <strong>claim</strong> is a theorem, construction, or multi-cell table extracted from a paper &mdash; "
         "a multi-cell table is marked <code>certified</code> only once <strong>every</strong> entry in that table is certified. "
-        "<strong>Cell bounds certified (X/Y)</strong> counts the individual <code>[[n, k]]</code> bounds across claims and cited entries "
-        "already matched or strengthened by L2/L3 certificates on the grid."
+        "<strong>Paper-bound occurrences</strong> count each direction in each claim and cited entry. "
+        "An exact distance contributes a lower and an upper. Repeated bounds count each time. "
+        f"The total includes <strong>{caps} witness-specific upper {'cap' if caps == 1 else 'caps'}</strong>. "
+        "Each such cap applies only to the named code. It gives no upper bound on the best code in that cell."
         "</p>"
     )
 
@@ -1839,7 +1845,7 @@ def _render_claim_card(claim: dict[str, Any], *, dataset: SiteDataset, base: str
     </article>"""
 
 
-def _render_bound_progress_pill(bound_counts: dict[str, int], *, noun: str = "cell bounds") -> str:
+def _render_bound_progress_pill(bound_counts: dict[str, int], *, noun: str = "paper-bound occurrences") -> str:
     tot = int(bound_counts.get("total", 0))
     if tot <= 0:
         return ""
@@ -1891,6 +1897,9 @@ def _paper_claim_label(claim: dict[str, Any]) -> str:
 def _paper_claim_coverage(claim: dict[str, Any], progress: dict[str, int]) -> str:
     statement = claim.get("statement") or {}
     total = progress["total"]
+    if statement.get("kind") == "family_classification" and statement.get("cell_bounds"):
+        return (f"{progress['certified']} of {total} finite bounds certified. "
+                f"Classification {_PAPER_CLAIM_STATUS_COPY[str(claim['status'])]}")
     if statement.get("kind") != "bound_table" or not isinstance(statement.get("cell_bounds"), list) or total == 0:
         return _PAPER_CLAIM_STATUS_COPY[str(claim["status"])]
 
@@ -2035,7 +2044,7 @@ def render_paper_scorecard_page(
     else:
         counts_html = _render_paper_counts_rows(
             claims_block_html=_render_paper_claims_block(paper.claims, cells_by_id=dataset.cells_by_id, link_prefix=""),
-            bounds_pill_html=_render_bound_progress_pill(paper.bound_counts, noun="cell bounds"),
+            bounds_pill_html=_render_bound_progress_pill(paper.bound_counts, noun="paper-bound occurrences"),
             cells_tally_html=cells_tally_html,
             bounds_note=_published_bounds_note(n_cells, scored=True),
         )
@@ -2157,7 +2166,7 @@ def render_papers_index_page(
         else:
             counts_html = _render_paper_counts_rows(
                 claims_block_html=_render_paper_claims_block(pb.claims, cells_by_id=dataset.cells_by_id, link_prefix=href),
-                bounds_pill_html=_render_bound_progress_pill(pb.bound_counts, noun="cell bounds"),
+                bounds_pill_html=_render_bound_progress_pill(pb.bound_counts, noun="paper-bound occurrences"),
                 cells_tally_html=cells_tally_html,
                 bounds_note=_published_bounds_note(n_cells, scored=True),
             )
@@ -2188,7 +2197,7 @@ def render_papers_index_page(
 
     top_counts_html = _render_paper_counts_rows(
         claims_pills_html=_render_paper_count_pills(totals),
-        bounds_pill_html=_render_bound_progress_pill(bounds_totals, noun="cell bounds"),
+        bounds_pill_html=_render_bound_progress_pill(bounds_totals, noun="paper-bound occurrences"),
     )
 
     body = f"""{_render_nav_chrome(base=base, active_nav="papers", active_q=None)}
@@ -2201,7 +2210,8 @@ def render_papers_index_page(
       <span>Scored: <strong>{_e(n_scored)}</strong></span>
       <span>Cited, not yet scored: <strong>{_e(n_cited)}</strong></span>
       <span>Total claims: <strong>{_e(total_claims)}</strong></span>
-      <span>Cell bounds certified: <strong>{_e(bounds_totals['certified'])} / {_e(bounds_totals['total'])}</strong></span>
+      <span>Paper-bound occurrences certified: <strong>{_e(bounds_totals['certified'])} / {_e(bounds_totals['total'])}</strong></span>
+      <span>Witness-specific upper caps included: <strong>{sum(p.witness_caps for p in dataset.papers)}</strong></span>
       <span>Identifier-indexed, venue-neutral</span>
     </div>
     <div class="paper-counts">

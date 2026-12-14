@@ -23,10 +23,28 @@ statement:
     code_family: fq_linear_stabilizer
     distance_mode: degenerate
     assumptions: []
-    proves: No [[10, 2, 5]]_4 code exists over F_16, over F_4, or over GammaL(2, F_4)-block systematic codes (1,972-cube direct
-      algebraic CnC SAT proof + exhaustive F_4 search; not CI-rechecked in this repo).
+    proves: No F_4-linear or F_16-linear [[10, 2, 5]]_4 QMDS code exists. The independent certificate
+      covers the linear ceiling only. The paper also excludes GammaL(2, F_4)-block systematic codes. That
+      broader statement is literature-only.
   summary: Nonexistence of F_16-linear and F_4-linear [[10, 2, 5]]_4 ququart QMDS codes (d <= 4).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- outcome: confirmed
+  trust_level: L2
+  verification_id: sha256:76bea97d9a0c4825bbebdc6aefe132ef2185baee3c79327d8d7e9347ea83c1a5
+  scope:
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Projection ranks and exhaustive line arcs exclude F_4-linear [[10, 2, d]]_4 stabilizers with
+      d >= 5.
+  certificate:
+    certificate_kind: lp_farkas_exact
+    artifact_id: sha256:76bea97d9a0c4825bbebdc6aefe132ef2185baee3c79327d8d7e9347ea83c1a5
+  credits:
+    verification:
+    - name: Codex
+      role: agent
+  verified_at: '2026-12-13T23:18:00Z'
 disputes: []

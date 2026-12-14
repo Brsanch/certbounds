@@ -23,10 +23,30 @@ statement:
     code_family: additive_stabilizer
     distance_mode: pure
     assumptions: []
-    proves: 'No stabilizer AME(15, 3) = [[15, 0, 8]]_3 state exists across all 22 shortened LC classes (155 B_X CNF+LRAT proofs;
-      not CI-rechecked: multi-case orbit-cover LRAT replay is not yet pinned and the 20 MB tarball is excluded from git). Stage 1 (unique enumerator with A_8 = 12870, and infeasibility of minimum stabilizer weight >= 9) is CI-checked as a sub-lemma by checkers/check_qutrit_ame_stage1.py; it does not certify this bound. The cell has a separate L2 proof via coupled planes.'
+    proves: 'No stabilizer AME(15, 3) = [[15, 0, 8]]_3 state exists across all 22 shortened LC classes
+      (155 B_X CNF+LRAT proofs; not CI-rechecked: multi-case orbit-cover LRAT replay is not yet pinned
+      and the 20 MB tarball is excluded from git). Stage 1 (unique enumerator with A_8 = 12870, and infeasibility
+      of minimum stabilizer weight >= 9) is CI-checked as a sub-lemma by checkers/check_qutrit_ame_stage1.py;
+      it does not certify this bound. The cell has a separate L2 proof via coupled planes.'
   summary: Nonexistence of stabilizer AME(15, 3) = [[15, 0, 8]]_3 states (d_max <= 7).
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- outcome: confirmed
+  trust_level: L2
+  verification_id: sha256:54ffbc4f53f71291735993a1c87f16be97eb178531acbbe2643c18627fb6db1a
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: pure
+    assumptions: []
+    proves: Coupled ternary planes and an exact self-dual Farkas dual exclude [[15, 0, d]]_3 with d >=
+      8.
+  certificate:
+    certificate_kind: lp_farkas_exact
+    artifact_id: sha256:54ffbc4f53f71291735993a1c87f16be97eb178531acbbe2643c18627fb6db1a
+  credits:
+    verification:
+    - name: Codex
+      role: agent
+  verified_at: '2026-12-11T22:56:00Z'
 disputes: []

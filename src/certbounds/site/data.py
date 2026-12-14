@@ -544,6 +544,18 @@ class PaperBundle:
     supported_cells: tuple[str, ...] = ()
     bound_counts: dict[str, int] = field(default_factory=_empty_status_counts)
 
+    @property
+    def witness_caps(self) -> int:
+        """Count certified upper occurrences specific to an individual tableau."""
+        return sum(
+            claim["status"] == "certified" and any(
+                v["outcome"] == "upper_bound_verified"
+                and v["certificate"]["certificate_kind"] == "stabilizer_and_logical_cap"
+                for v in claim.get("verifications", [])
+            )
+            for claim in self.claims
+        )
+
 
 @dataclass(frozen=True)
 class LinkedClaimRef:
@@ -870,7 +882,7 @@ def compute_claim_bound_progress(
     d_mode = str(declared.get("distance_mode") or "degenerate")
     d_sub = str(declared["subfamily"]) if isinstance(declared.get("subfamily"), str) else None
 
-    if kind == "bound_table" and isinstance(stmt.get("cell_bounds"), list):
+    if kind in {"bound_table", "family_classification"} and isinstance(stmt.get("cell_bounds"), list):
         cell_bounds = stmt["cell_bounds"]
         for cb in cell_bounds:
             if not isinstance(cb, Mapping):
@@ -912,9 +924,10 @@ def compute_claim_bound_progress(
 
     params = stmt.get("parameters")
     if isinstance(params, Mapping) and all(k in params for k in ("q", "n", "k")):
-        out["total"] = 1
+        # An exact code distance has two obligations, including the witness-specific cap.
+        out["total"] = sum(params.get(side) is not None for side in ("d_lower", "d_upper"))
         if status in CLAIM_STATUSES and status != "literature-cited":
-            out[status] = 1
+            out[status] = out["total"]
             return out
         cid = f"q{params['q']}-n{params['n']}-k{params['k']}"
         cs = cells_by_id.get(cid)
@@ -948,12 +961,9 @@ def compute_claim_bound_progress(
                 subfamily=d_sub,
             ):
                 sides_rep += 1
-        if sides_checked > 0 and sides_cert == sides_checked:
-            out["certified"] = 1
-        elif sides_checked > 0 and (sides_cert + sides_rep) == sides_checked:
-            out["reproduced"] = 1
-        else:
-            out["literature-cited"] = 1
+        out["certified"] = sides_cert
+        out["reproduced"] = sides_rep
+        out["literature-cited"] = sides_checked - sides_cert - sides_rep
         return out
 
     linked = [str(cid) for cid in stmt.get("linked_cells") or []]
@@ -963,6 +973,10 @@ def compute_claim_bound_progress(
         return out
 
     out["total"] = len(linked)
+    if kind == "family_classification":
+        # Bare links say nothing about direction or whether the family matches.
+        out[status if status in CLAIM_STATUSES else "literature-cited"] = len(linked)
+        return out
     if status in {"certified", "reproduced", "could-not-reproduce"}:
         out[status] = len(linked)
         return out
@@ -1199,6 +1213,8 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
     totals["papers_total"] = len(dataset.papers)
     totals["claims_total"] = claims_total
     totals["claims_by_status"] = claims_by_status
+    totals["paper_bound_unit"] = "directional occurrence"
+    totals["paper_witness_caps"] = sum(p.witness_caps for p in dataset.papers)
     totals["paper_bounds_total"] = paper_bounds_total
     totals["paper_bounds_by_status"] = paper_bounds_by_status
 
@@ -1217,6 +1233,7 @@ def build_index_feed(dataset: SiteDataset) -> dict[str, Any]:
         {
             "api_url": pb.api_url,
             "authors": list(pb.paper_record.get("source", {}).get("authors") or []),
+            "witness_caps": pb.witness_caps,
             "bound_counts": dict(pb.bound_counts),
             "claim_counts": dict(pb.counts),
             "display_id": pb.display_id,
@@ -1519,6 +1536,7 @@ def build_paper_feed(paper: PaperBundle) -> dict[str, Any]:
         "html_url": paper.html_url,
         "paper": paper.paper_record,
         "counts": dict(paper.counts),
+        "witness_caps": paper.witness_caps,
         "bound_counts": dict(paper.bound_counts),
         "claims": list(paper.claims),
         "entry_kind": paper.entry_kind,

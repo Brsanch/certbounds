@@ -22,10 +22,25 @@ statement:
     code_family: additive_stabilizer
     distance_mode: degenerate
     assumptions: []
-    proves: The paper excludes [[11, 3, 5]]_3 stabilizer codes. This literature claim has no independent
-      certificate in the registry.
+    proves: The paper excludes [[11, 3, 5]]_3 stabilizer codes.
   summary: Upper bound d <= 4 for [[11, 3]]_3 stabilizer codes.
-status: literature-cited
-highest_trust_level: L0
-verifications: []
+status: certified
+highest_trust_level: L2
+verifications:
+- outcome: confirmed
+  trust_level: L2
+  verification_id: sha256:882a5e82ea8369f5877dfea34dd13fa9a9a3abb5abcc0ef055bfe5318a51098c
+  scope:
+    code_family: additive_stabilizer
+    distance_mode: degenerate
+    assumptions: []
+    proves: Ternary projection constraints and exact Farkas duals exclude [[11, 3, d]]_3 with d >= 5.
+  certificate:
+    certificate_kind: lp_farkas_exact
+    artifact_id: sha256:882a5e82ea8369f5877dfea34dd13fa9a9a3abb5abcc0ef055bfe5318a51098c
+  credits:
+    verification:
+    - name: Codex
+      role: agent
+  verified_at: '2026-12-11T22:01:00Z'
 disputes: []

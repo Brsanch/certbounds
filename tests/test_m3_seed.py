@@ -158,6 +158,8 @@ def test_m3_cross_references_and_no_orphan_certificates() -> None:
                 if not isinstance(entry, dict):
                     continue
                 _collect_bound_refs(cid, entry, f"{section}.{side}")
+        for i, scoped in enumerate(cell.get("subfamily_bounds") or []):
+            _collect_bound_refs(cid, scoped["bound"], f"subfamily_bounds/{i}/bound")
         for i, hist in enumerate(cell.get("history") or []):
             bound = hist.get("bound") if isinstance(hist, dict) else None
             if isinstance(bound, dict):

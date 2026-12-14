@@ -14,22 +14,275 @@ statement:
   kind: family_classification
   linked_cells:
   - q4-n9-k1
-  - q4-n10-k0
   - q4-n10-k2
+  - q4-n10-k0
   - q4-n11-k3
-  - q4-n12-k2
+  - q4-n11-k1
   - q4-n12-k4
+  - q4-n12-k2
+  - q4-n12-k0
+  - q4-n13-k5
+  - q4-n13-k3
   - q4-n13-k1
+  - q4-n14-k6
+  - q4-n14-k4
+  - q4-n14-k2
   - q4-n14-k0
+  - q4-n15-k7
+  - q4-n15-k5
+  - q4-n15-k3
+  - q4-n15-k1
+  - q4-n16-k8
+  - q4-n16-k6
+  - q4-n16-k4
+  - q4-n16-k2
+  - q4-n16-k0
   - q4-n17-k9
+  - q4-n17-k7
+  - q4-n17-k5
+  - q4-n17-k3
+  - q4-n17-k1
   declared_scope:
     code_family: fq_linear_stabilizer
     distance_mode: degenerate
     assumptions: []
-    proves: Among all 29 Singleton-admissible ququart QMDS parameters with 5 <= d <= 9 and 9 <= n <= 17, F_16-linear or F_4-linear
-      codes exist iff (n, k, d) in {(9, 1, 5), (10, 0, 6), (11, 3, 5), (17, 9, 5)} (not CI-rechecked as a full classification
-      in this repo).
+    proves: Among the 29 Singleton parameters for 5 <= d <= 9 and 9 <= n <= 17, F_4-linear or F_16-linear
+      QMDS codes exist iff (n, k, d) is in {(9, 1, 5), (10, 0, 6), (11, 3, 5), (17, 9, 5)}. Individual
+      rows have certificates. The aggregate classification remains L0.
   summary: Complete classification of F_16- and F_4-linear q=4 QMDS codes for d >= 5 and 9 <= n <= 17.
+  cell_bounds:
+  - cell_id: q4-n9-k1
+    q: 4
+    n: 9
+    k: 1
+    direction: lower
+    value: 5
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n10-k2
+    q: 4
+    n: 10
+    k: 2
+    direction: upper
+    value: 4
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n10-k0
+    q: 4
+    n: 10
+    k: 0
+    direction: lower
+    value: 6
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+  - cell_id: q4-n11-k3
+    q: 4
+    n: 11
+    k: 3
+    direction: lower
+    value: 5
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n11-k1
+    q: 4
+    n: 11
+    k: 1
+    direction: upper
+    value: 5
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n12-k4
+    q: 4
+    n: 12
+    k: 4
+    direction: upper
+    value: 4
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n12-k2
+    q: 4
+    n: 12
+    k: 2
+    direction: upper
+    value: 5
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n12-k0
+    q: 4
+    n: 12
+    k: 0
+    direction: upper
+    value: 6
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+  - cell_id: q4-n13-k5
+    q: 4
+    n: 13
+    k: 5
+    direction: upper
+    value: 4
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n13-k3
+    q: 4
+    n: 13
+    k: 3
+    direction: upper
+    value: 5
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n13-k1
+    q: 4
+    n: 13
+    k: 1
+    direction: upper
+    value: 6
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n14-k6
+    q: 4
+    n: 14
+    k: 6
+    direction: upper
+    value: 4
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n14-k4
+    q: 4
+    n: 14
+    k: 4
+    direction: upper
+    value: 5
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n14-k2
+    q: 4
+    n: 14
+    k: 2
+    direction: upper
+    value: 6
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n14-k0
+    q: 4
+    n: 14
+    k: 0
+    direction: upper
+    value: 7
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+  - cell_id: q4-n15-k7
+    q: 4
+    n: 15
+    k: 7
+    direction: upper
+    value: 4
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n15-k5
+    q: 4
+    n: 15
+    k: 5
+    direction: upper
+    value: 5
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n15-k3
+    q: 4
+    n: 15
+    k: 3
+    direction: upper
+    value: 6
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n15-k1
+    q: 4
+    n: 15
+    k: 1
+    direction: upper
+    value: 7
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n16-k8
+    q: 4
+    n: 16
+    k: 8
+    direction: upper
+    value: 4
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n16-k6
+    q: 4
+    n: 16
+    k: 6
+    direction: upper
+    value: 5
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n16-k4
+    q: 4
+    n: 16
+    k: 4
+    direction: upper
+    value: 6
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n16-k2
+    q: 4
+    n: 16
+    k: 2
+    direction: upper
+    value: 7
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n16-k0
+    q: 4
+    n: 16
+    k: 0
+    direction: upper
+    value: 8
+    code_family: fq_linear_stabilizer
+    distance_mode: pure
+  - cell_id: q4-n17-k9
+    q: 4
+    n: 17
+    k: 9
+    direction: lower
+    value: 5
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n17-k7
+    q: 4
+    n: 17
+    k: 7
+    direction: upper
+    value: 5
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n17-k5
+    q: 4
+    n: 17
+    k: 5
+    direction: upper
+    value: 6
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n17-k3
+    q: 4
+    n: 17
+    k: 3
+    direction: upper
+    value: 7
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
+  - cell_id: q4-n17-k1
+    q: 4
+    n: 17
+    k: 1
+    direction: upper
+    value: 8
+    code_family: fq_linear_stabilizer
+    distance_mode: degenerate
 status: literature-cited
 highest_trust_level: L0
 verifications: []
