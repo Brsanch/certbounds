@@ -2398,6 +2398,7 @@ def _render_home_highlights_section(
         </div>
         <div class="highlights-actions">
           <a class="pill pill-pri" href="{_e(base)}highlights/index.html">Full highlights &amp; parameter index &rarr;</a>
+          <a class="pill pill-outline" href="https://brsanch.github.io/publications/">Related preprints by Bryan Sanchez</a>
           <a class="pill pill-outline mono" href="{_e(base)}api/highlights.json">api/highlights.json</a>
         </div>
       </div>

@@ -2337,6 +2337,7 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
     home_html = (out_dir / "index.html").read_text(encoding="utf-8")
     assert home_html.index('<table id="qec-grid"') < home_html.index('id="registry-highlights"')
     assert 'href="highlights/index.html"' in home_html
+    assert 'href="https://brsanch.github.io/publications/">Related preprints by Bryan Sanchez</a>' in home_html
     for param, rel_href in (
         ("[[10, 2, 4]]_4", 'href="q4/n10/k2/"'),
         ("[[18, 10, 4]]_4", 'href="q4/n18/k10/"'),
