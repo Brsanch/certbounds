@@ -76,8 +76,7 @@ def seeds():
         yield (q, n, k, d, {"linearity": "fq_linear", "generators": generators}), label
 
 
-def main():
-    direct = sum(install([seed], STAMP, source_label=label) for seed, label in seeds())
+def propagate_and_sync(stamp):
     # New field-linear premises can make a previously rejected chain valid.
     # Recheck against the serialized proofs and their full history after each pass.
     derived = 0
@@ -85,7 +84,7 @@ def main():
         steps = compute_derived_lower_bounds(ROOT)
         if not steps:
             break
-        apply_derived_lower_bounds(ROOT, steps, verified_at=STAMP)
+        apply_derived_lower_bounds(ROOT, steps, verified_at=stamp)
         if errors := check_graph(ROOT):
             raise ValueError(errors)
         derived += len(steps)
@@ -93,6 +92,12 @@ def main():
         raise RuntimeError("Lower propagation did not stabilize")
     sync_literature_claims(ROOT)
     subprocess.run([sys.executable, str(ROOT / "scripts/index_additive.py"), "--write"], check=True)
+    return derived
+
+
+def main():
+    direct = sum(install([seed], STAMP, source_label=label) for seed, label in seeds())
+    derived = propagate_and_sync(STAMP)
     print(f"Installed {direct} direct and {derived} propagated lower records")
 
 

@@ -147,11 +147,11 @@ no symmetry assumption about the final tableau.
 
 The trusted computation includes the Python tableau validator, support enumeration
 and exact elimination or interpolation in `src/certbounds/cut_rank.py`. For
-large ternary matrices it also includes the C++17 elimination backend and compiler.
+large explicit tableaux it also includes the C++17 elimination backends and compiler.
 Binary elimination
 uses XOR. Other fields use the declared field operations. The verifier limits
 q to 2, 3 or 4, n to 30 and d to 12. The usual limit before symmetry
-reduction is one million supports. Binary circulants use cyclic orbits.
+reduction is one million supports. Large binary additive circulants can use cyclic orbits.
 Ququart distance-eight tableaux can cover up to binom(30,7) = 2,035,800
 supports by sharing binary echelon bases across common prefixes.
 Noncirculant graphs have a separate limit of 100,000 supports.
@@ -168,3 +168,31 @@ cover parameters in arXiv:0801.3773, Table 6. The binary length-28 construction
 uses arXiv:quant-ph/9608006, Table II and Theorem 12. Two shortenings of the
 binary length-30 graph are checked directly so the proof graph remains
 acyclic even with historical bounds retained.
+
+## Additional explicit matrices
+
+For pure field-linear binary and ququart tableaux above one million supports,
+`binary_supports.cpp` traverses all increasing sets of d−1 sites. The validated
+prime-field expansion has at most 60 rows. Each binary column fits in one
+64-bit word. A qubit contributes two consecutive columns and a ququart four.
+Elimination uses the lowest nonzero bit as pivot. An independent column
+occupies an empty pivot without modifying the existing basis. Removing
+the pivots introduced by one site restores the previous basis exactly.
+A dependent prefix has a dependent completion. Success requires exit code
+zero and the full binomial count, up to 54,627,300 sets for n=30 and d=12.
+This path accepts only pure distance. It leaves the criteria for graph
+states, binary-additive interpolation and degenerate codes unchanged.
+
+Run `scripts/certify_binary_projection_split.py` followed by
+`scripts/certify_additional_rows.py` with the project Python environment.
+The latter reads the [29 frozen tableaux](../../evidence/literature-matrices/additional-rows.json).
+Each entry records a table URL or repository commit, the source file digest
+and the rows needed for offline reconstruction. For the 24 table entries the
+digits 0, 1, 2, 3 at q=4 denote 0, 1, a, a² with a²=a+1. The script accepts
+alternate ququart rows as a field basis only after equality of the original
+and expanded binary row spaces. Other prime-field X and Z rows are read
+directly. For the length-16 ququart record, let t⁴=t+1 in GF(16).
+Use a=t²+t and identify 0, 1, a, a² with the binary encodings 0, 1, 6, 7.
+Take each source row and its t-multiple and write each symbol as x+t z.
+The resulting GF(4) rows undergo the same independent rank,
+commutation and support checks as the other tableaux.

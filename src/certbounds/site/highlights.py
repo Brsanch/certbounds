@@ -107,6 +107,16 @@ _KNOWN_PROFILES: dict[str, ProfileSpec] = {
         doc_relpath="docs/design/lp_farkas_selfdual_v1.md",
         order=60,
     ),
+    "binary_projection_split_v1": ProfileSpec(
+        profile_id="binary_projection_split_v1",
+        title="Five-site projection parity for qubits",
+        summary=(
+            "Projection parity forces a short stabilizer at distance six. "
+            "Three exact character sums exclude each possible weight, including degenerate codes."
+        ),
+        doc_relpath="docs/design/binary_projection_split.md",
+        order=65,
+    ),
     "binary_stabilizer_cases_v1": ProfileSpec(
         profile_id="binary_stabilizer_cases_v1",
         title="Binary stabilizer case-split LP duals",

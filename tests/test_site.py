@@ -561,8 +561,9 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 935
+    assert len(yaml_exact) == 938
     assert {
+        "q2-n22-k9": 5, "q2-n23-k9": 5, "q4-n16-k2": 7,
         "q2-n16-k4": 5, "q3-n14-k4": 5, "q3-n26-k15": 5, "q3-n28-k23": 3,
     }.items() <= yaml_exact.items()
 
@@ -2285,10 +2286,15 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
     assert hl_json["totals"]["cells_total"] == sum(q["cells_total"] for q in hl_json["by_q"])
     assert hl_json["totals"]["cells_exact_certified"] == sum(q["exact_certified"] for q in hl_json["by_q"])
     obs_by_id = {g["profile_id"]: g for g in hl_json["obstruction_groups"]}
+    split = obs_by_id["binary_projection_split_v1"]
+    assert (split["count"], split["exact_count"]) == (1, 1)
+    assert split["doc_relpath"] == "docs/design/binary_projection_split.md"
+    assert split["entries"][0]["parameter"] == "[[23, 9, 5]]_2"
+    assert split["entries"][0]["distance_mode"] == "degenerate"
     spectrum = obs_by_id["ququart_additive_spectrum_v1"]
     assert spectrum["doc_relpath"] == "docs/design/ququart_spectrum.md"
     assert spectrum["is_subfamily"] is False
-    assert (spectrum["count"], spectrum["exact_count"]) == (27, 16)
+    assert (spectrum["count"], spectrum["exact_count"]) == (27, 17)
     spectrum_by_id = {e["cell_id"]: e for e in spectrum["entries"]}
     assert len(spectrum_by_id) == 27
     for entry in spectrum_by_id.values():
@@ -2297,7 +2303,7 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
         assert 2 * entry["d_upper"] == entry["n"] - entry["k"]
     assert spectrum_by_id["q4-n10-k2"]["parameter"] == "[[10, 2, 4]]_4"
     assert spectrum_by_id["q4-n14-k0"]["parameter"] == "[[14, 0, 7]]_4"
-    assert spectrum_by_id["q4-n16-k2"]["parameter"] == "[[16, 2, 6-7]]_4"
+    assert spectrum_by_id["q4-n16-k2"]["parameter"] == "[[16, 2, 7]]_4"
     assert "ququart_binary_arc_v1" in obs_by_id
     arc_group = obs_by_id["ququart_binary_arc_v1"]
     assert arc_group["count"] >= 13

@@ -29,26 +29,23 @@ claimed:
         certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 9
+    value: 10
     trust_level: L2
-    verification_id: prop:lengthen-q4-n24-k1-to-q4-n25-k1
+    verification_id: sha256:1d70d3885583a29f7c8950edafd29c9959b960a99cc0b915c1446442a6210471
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n24-k1 yields degenerate
-        fq_linear_stabilizer [[25, 1, >=9]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Tabulated matrix in evidence/literature-matrices/additional-rows.json. Full rank on every
+        support of size 9 excludes all nonzero normalizer words of weight below 10 for [[25, 1]]_4.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: lengthening
-        direction: lower
-        parent_cell_id: q4-n24-k1
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:1d70d3885583a29f7c8950edafd29c9959b960a99cc0b915c1446442a6210471
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-15T06:41:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-15T15:37:00Z'
   d_upper:
     value: 12
     trust_level: L2
@@ -209,4 +206,28 @@ history:
       - name: Codex
         role: agent
     verified_at: '2026-12-13T21:30:00Z'
+- direction: lower
+  superseded_at: '2026-12-15T15:37:00Z'
+  bound:
+    value: 9
+    trust_level: L2
+    verification_id: prop:lengthen-q4-n24-k1-to-q4-n25-k1
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n24-k1 yields
+        degenerate fq_linear_stabilizer [[25, 1, >=9]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q4-n24-k1
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-15T06:41:00Z'
 disputes: []

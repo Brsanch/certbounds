@@ -255,8 +255,13 @@ def test_ququart_same_distance_steps_keep_additive_history(repo_root):
         (25, 1, 9, "q4-n24-k1", "lengthening"),
     ]:
         cell = yaml.safe_load((repo_root / f"cells/q=04/n={n:04d}/k={k:04d}.yaml").read_bytes())
-        lower = cell["certified"]["d_lower"]
-        previous = [h["bound"] for h in cell["history"] if h["direction"] == "lower"][-1]
+        chain = [h["bound"] for h in cell["history"] if h["direction"] == "lower"]
+        chain.append(cell["certified"]["d_lower"])
+        if (n, k) in {(19, 0), (20, 0), (25, 1)}:
+            current = chain.pop()
+            assert current["value"] == d + 1
+            assert current["certificate"]["certificate_kind"] == KIND
+        previous, lower = chain[-2:]
         assert lower["value"] == previous["value"] == d
         assert lower["scope"]["code_family"] == "fq_linear_stabilizer"
         assert lower["scope"]["distance_mode"] == ("degenerate" if k else "pure")

@@ -13,7 +13,7 @@ import rfc8785
 
 from certbounds import (
     ququart_arc, ququart_linear, ququart_short, ququart_spectrum,
-    binary_lp, lean_l3, lp_bounds, projection_lp, refined_lp, residue, sections, shadow_pairs,
+    binary_lp, binary_projection_split, lean_l3, lp_bounds, projection_lp, refined_lp, residue, sections, shadow_pairs,
     ternary_planes, ternary_shortening, ternary_spread,
 )
 from certbounds.diagnostics import Diagnostic, json_pointer
@@ -22,7 +22,7 @@ from certbounds.schemas import SchemaBundle, validate_structured_file
 _STABILIZER_CASES = {
     builder.PROFILE: builder for builder in (
         ququart_arc, ququart_linear, ququart_short, ququart_spectrum,
-        binary_lp, refined_lp, projection_lp, residue, sections, shadow_pairs,
+        binary_lp, binary_projection_split, refined_lp, projection_lp, residue, sections, shadow_pairs,
         ternary_planes, ternary_shortening, ternary_spread,
     )
 }

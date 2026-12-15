@@ -117,7 +117,10 @@ def test_corrected_twisted_codes_and_new_ternary_bounds(site_dataset):
     # The matrix exists, but the original paper's table is still unavailable.
     missing = site_dataset.cells_by_id["q3-n22-k11"].record
     assert "d_lower" not in missing.get("claimed", {})
-    assert site_dataset.left_to_certify["q3-n22-k11"].d_lower.value == 4
+    assert missing["history"][-1]["direction"] == "lower"
+    assert missing["history"][-1]["bound"]["value"] == 4
+    current = site_dataset.left_to_certify["q3-n22-k11"].d_lower
+    assert (current.value, current.kind, current.basis) == (5, "certified", "L2 stabilizer_cut_rank")
 
 
 def test_independent_binary_source_preserves_the_deposit(site_dataset):

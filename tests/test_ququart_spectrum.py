@@ -17,7 +17,7 @@ from certbounds.semantics import jcs_sha256, validate_cell_semantics
 CASES = (
     (10, 2, 4, 4), (12, 2, 5, 5), (13, 1, 6, 6), (13, 3, 5, 5),
     (14, 0, 7, 7), (14, 4, 5, 5), (14, 6, 4, 4), (15, 3, 6, 6),
-    (15, 5, 5, 5), (16, 2, 6, 7), (16, 4, 6, 6), (17, 1, 7, 8),
+    (15, 5, 5, 5), (16, 2, 7, 7), (16, 4, 6, 6), (17, 1, 7, 8),
     (17, 7, 5, 5), (18, 0, 8, 9), (18, 4, 7, 7), (18, 6, 6, 6),
     (18, 8, 5, 5), (19, 3, 7, 8), (19, 5, 7, 7), (19, 7, 6, 6),
     (20, 2, 8, 9), (20, 6, 6, 7), (21, 1, 9, 10), (21, 5, 7, 8),
@@ -34,10 +34,13 @@ def load(repo_root, n, k):
     return path, cell, json.loads(cert.read_bytes())
 
 
-def test_spectrum_scope():
+def test_spectrum_scope(repo_root):
     assert len(spectrum.TARGETS) == len(CASES) == 27
     assert set(spectrum.TARGETS) == {(n, k, hi+1) for n, k, _, hi in CASES}
-    assert sum(lo == hi for _, _, lo, hi in CASES) == 16
+    matched = sum(lo == hi for _, _, lo, hi in CASES)
+    assert matched == 17
+    design = (repo_root / "docs/design/ququart_spectrum.md").read_text(encoding="utf-8")
+    assert f"meet {matched} of the ceilings" in design
 
 
 @pytest.mark.parametrize("n,k,lo,hi", CASES)

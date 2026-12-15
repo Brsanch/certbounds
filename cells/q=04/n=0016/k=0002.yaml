@@ -8,27 +8,24 @@ parameters:
 default_family: additive_stabilizer
 certified:
   d_lower:
-    value: 6
+    value: 7
     trust_level: L2
-    verification_id: prop:shorten-q4-n17-k1-to-q4-n16-k2
+    verification_id: sha256:d43cf2f1d6ec12ff43b7753e811ffe3c7807de82f5dc2eb7cd47827ac0228f20
     scope:
       code_family: fq_linear_stabilizer
-      distance_mode: degenerate
+      distance_mode: pure
       assumptions: []
-      proves: Verified shortening (lower) propagation from CI-certified premise cell q4-n17-k1 yields
-        degenerate fq_linear_stabilizer [[16, 2, >=6]]_4; checked by the CertBounds propagation validator
-        (spec 4.1.2).
+      proves: Matrix from omar7550, commit 38d6e9a304241244423bc8a62b02c0ba02d8cec0,
+        record rec_16_2_7. Full rank on every support of size 6 excludes all nonzero normalizer words of
+        weight below 7 for [[16, 2]]_4.
     certificate:
-      certificate_kind: propagation_step
-      propagation:
-        rule: shortening
-        direction: lower
-        parent_cell_id: q4-n17-k1
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:d43cf2f1d6ec12ff43b7753e811ffe3c7807de82f5dc2eb7cd47827ac0228f20
     credits:
       verification:
-      - name: CertBounds M3 Checker
-        role: system
-    verified_at: '2026-12-11T20:55:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-15T15:37:00Z'
   d_upper:
     value: 7
     trust_level: L2
@@ -94,6 +91,30 @@ history:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
+- direction: lower
+  superseded_at: '2026-12-15T15:37:00Z'
+  bound:
+    value: 6
+    trust_level: L2
+    verification_id: prop:shorten-q4-n17-k1-to-q4-n16-k2
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified shortening (lower) propagation from CI-certified premise cell q4-n17-k1 yields
+        degenerate fq_linear_stabilizer [[16, 2, >=6]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: shortening
+        direction: lower
+        parent_cell_id: q4-n17-k1
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-11T20:55:00Z'
 disputes: []
 subfamily_bounds:
 - direction: upper

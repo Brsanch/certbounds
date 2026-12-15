@@ -41,23 +41,23 @@ claimed:
         not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 10
+    value: 11
     trust_level: L2
-    verification_id: sha256:d17afca863c793add12995199a29414a3212c2a91c8fd53bb7145228c3b3fce5
+    verification_id: sha256:394aad91eae16610494272d4be6bf20900d8ecdddab372685b99e7ea80ddf52a
     scope:
-      code_family: additive_stabilizer
+      code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Binary alternating trace quotients of GF(32) evaluations. Full rank on every support of size
-        9 excludes all nonzero normalizer words of weight below 10 for [[26, 0]]_4.
+      proves: Tabulated matrix in evidence/literature-matrices/additional-rows.json. Full rank on every
+        support of size 10 excludes all nonzero normalizer words of weight below 11 for [[26, 0]]_4.
     certificate:
       certificate_kind: stabilizer_cut_rank
-      artifact_id: sha256:d17afca863c793add12995199a29414a3212c2a91c8fd53bb7145228c3b3fce5
+      artifact_id: sha256:394aad91eae16610494272d4be6bf20900d8ecdddab372685b99e7ea80ddf52a
     credits:
       verification:
       - name: Codex
         role: agent
-    verified_at: '2026-12-13T21:30:00Z'
+    verified_at: '2026-12-15T15:37:00Z'
   d_upper:
     value: 13
     trust_level: L2
@@ -145,4 +145,24 @@ history:
         - name: Codex
           role: agent
       verified_at: '2026-12-13T19:40:00Z'
+  - direction: lower
+    superseded_at: '2026-12-15T15:37:00Z'
+    bound:
+      value: 10
+      trust_level: L2
+      verification_id: sha256:d17afca863c793add12995199a29414a3212c2a91c8fd53bb7145228c3b3fce5
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Binary alternating trace quotients of GF(32) evaluations. Full rank on every support of
+          size 9 excludes all nonzero normalizer words of weight below 10 for [[26, 0]]_4.
+      certificate:
+        certificate_kind: stabilizer_cut_rank
+        artifact_id: sha256:d17afca863c793add12995199a29414a3212c2a91c8fd53bb7145228c3b3fce5
+      credits:
+        verification:
+        - name: Codex
+          role: agent
+      verified_at: '2026-12-13T21:30:00Z'
 disputes: []

@@ -31,21 +31,24 @@ certified:
   d_lower:
     value: 9
     trust_level: L2
-    verification_id: sha256:6c9fbff421738e80b3f97bcace94857e61c8071542db71ef20871e90904cbd9c
+    verification_id: prop:shorten-q4-n25-k1-to-q4-n24-k2
     scope:
-      code_family: additive_stabilizer
-      distance_mode: pure
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
       assumptions: []
-      proves: Binary alternating trace quotients of GF(32) evaluations. Full rank on every support of size
-        8 excludes all nonzero normalizer words of weight below 9 for [[24, 2]]_4.
+      proves: Verified shortening (lower) propagation from CI-certified premise cell q4-n25-k1 yields degenerate
+        fq_linear_stabilizer [[24, 2, >=9]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
     certificate:
-      certificate_kind: stabilizer_cut_rank
-      artifact_id: sha256:6c9fbff421738e80b3f97bcace94857e61c8071542db71ef20871e90904cbd9c
+      certificate_kind: propagation_step
+      propagation:
+        rule: shortening
+        direction: lower
+        parent_cell_id: q4-n25-k1
     credits:
       verification:
-      - name: Codex
-        role: agent
-    verified_at: '2026-12-13T21:30:00Z'
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-15T15:37:00Z'
   d_upper:
     value: 11
     trust_level: L2
@@ -181,4 +184,24 @@ history:
         - name: Codex
           role: agent
       verified_at: '2026-12-13T19:30:00Z'
+  - direction: lower
+    superseded_at: '2026-12-15T15:37:00Z'
+    bound:
+      value: 9
+      trust_level: L2
+      verification_id: sha256:6c9fbff421738e80b3f97bcace94857e61c8071542db71ef20871e90904cbd9c
+      scope:
+        code_family: additive_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Binary alternating trace quotients of GF(32) evaluations. Full rank on every support of
+          size 8 excludes all nonzero normalizer words of weight below 9 for [[24, 2]]_4.
+      certificate:
+        certificate_kind: stabilizer_cut_rank
+        artifact_id: sha256:6c9fbff421738e80b3f97bcace94857e61c8071542db71ef20871e90904cbd9c
+      credits:
+        verification:
+        - name: Codex
+          role: agent
+      verified_at: '2026-12-13T21:30:00Z'
 disputes: []

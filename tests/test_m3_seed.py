@@ -1035,15 +1035,15 @@ def _certified(cell_id: str) -> dict:
 
 def test_q4_k1_row_and_small_k0_values_are_pinned() -> None:
     """The q = 4 k = 1 row reaches 7 by shortening and 8 through 11 via
-    trace quotients and propagation from the length-21 and length-22 tableaux. The small
+    explicit tableaux and propagation. The small
     Lean-seeded rows are pinned by value and trust (the seeds [[13, 1, 6]]_4 and [[14, 0, 7]]_4 are
     L2 stabilizer + LRAT certificates, so their descendants stay L2)."""
     seed = _certified("q4-n13-k1")["d_lower"]
     assert (seed["value"], seed["trust_level"], seed["certificate"]["certificate_kind"]) == (6, "L2", "stabilizer_and_lrat")
-    distances = (6, 7, 7, 7, 7, 7, 8, 9, 9, 9, 9, 9, 10, 10, 10, 11, 11)
+    distances = (6, 7, 7, 7, 7, 8, 8, 9, 9, 9, 9, 10, 10, 10, 11, 11, 11)
     for n, distance in enumerate(distances, start=14):
         low = _certified(f"q4-n{n}-k1")["d_lower"]
-        kind = "stabilizer_cut_rank" if n == 21 or n >= 26 else "propagation_step"
+        kind = "stabilizer_cut_rank" if n in {19, 21, 25, 28} else "propagation_step"
         assert (low["value"], low["trust_level"], low["certificate"]["certificate_kind"]) == (
             distance, "L2", kind), n
     low13 = _certified("q4-n13-k0")["d_lower"]

@@ -239,23 +239,34 @@ def _ququart_interpolation(rows: list[list[int]], n: int, t: int) -> bool:
     return True
 
 
-@lru_cache(maxsize=64)
-def _ternary_support_failure(n: int, t: int, rows: tuple[str, ...]) -> str | None:
-    """Replay a validated prime-field matrix, with consecutive X,Z pairs."""
+def _compiled_support_failure(name: str, n: int, t: int, rows: tuple[str, ...],
+                              header: str) -> str | None:
     with tempfile.TemporaryDirectory() as tmp:
         binary = Path(tmp) / "supports"
-        source = Path(__file__).with_name("ternary_supports.cpp")
-        data = f"{n} {len(rows)} {t}\n" + "\n".join(rows) + "\n"
+        source = Path(__file__).with_name(f"{name}_supports.cpp")
+        data = header + "\n" + "\n".join(rows) + "\n"
         try:
             subprocess.run(["c++", "-std=c++17", "-O3", str(source), "-o", str(binary)], check=True)
             result = subprocess.run([str(binary)], input=data, text=True, stdout=subprocess.PIPE)
         except (OSError, subprocess.CalledProcessError) as exc:
-            return f"ternary support checker unavailable: {exc}"
+            return f"{name} support checker unavailable: {exc}"
     if result.returncode == 1:
-        return f"dependent ternary columns on at most {t} sites"
+        return f"dependent {name} columns on at most {t} sites"
     if result.returncode or result.stdout.strip() != str(comb(n, t)):
-        return "incomplete ternary support replay"
+        return f"incomplete {name} support replay"
     return None
+
+
+@lru_cache(maxsize=64)
+def _ternary_support_failure(n: int, t: int, rows: tuple[str, ...]) -> str | None:
+    """Replay a validated prime-field matrix, with consecutive X,Z pairs."""
+    return _compiled_support_failure("ternary", n, t, rows, f"{n} {len(rows)} {t}")
+
+
+@lru_cache(maxsize=64)
+def _binary_support_failure(n: int, t: int, width: int, rows: tuple[str, ...]) -> str | None:
+    """Replay all supports on a validated binary expansion, two or four columns per site."""
+    return _compiled_support_failure("binary", n, t, rows, f"{n} {len(rows)} {t} {width}")
 
 
 def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]:
@@ -296,6 +307,10 @@ def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]
     elif (q == 4 and stab["linearity"] == "fp_additive"
           and _ququart_interpolation(validated.g_tilde, n, d - 1)):
         return []
+    elif (q in (2, 4) and stab["linearity"] == "fq_linear"
+          and comb(n, d - 1) > 1_000_000):
+        rows = tuple("".join(map(str, row)) for row in validated.g_tilde)
+        error = _binary_support_failure(n, d - 1, width=2 * validated.field.m, rows=rows)
     elif q == 2 and comb(n, d - 1) > 1_000_000:
         error = _binary_cyclic_failure(n, d - 1, tuple(map(tuple, validated.g_tilde)))
     elif q == 3 and comb(n, d - 1) > 10_000:

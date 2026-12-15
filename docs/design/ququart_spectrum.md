@@ -3,7 +3,7 @@
 The L2 checker `ququart_additive_spectrum_v1` lowers 27 upper bounds by one.
 The scope is unassisted binary-additive ququart stabilizers. For positive
 $k$ we allow degenerate codes. At $k=0$ the distance is the minimum nonzero
-stabilizer weight. Independent lower certificates meet 16 of the ceilings.
+stabilizer weight. Independent lower certificates meet 17 of the ceilings.
 The proof uses no assumption of linearity over a larger field.
 
 Put $n=g+t$ and $k=g-t$. In each row the new bound is $d\le t$. The
