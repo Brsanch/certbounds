@@ -18,11 +18,13 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): an ((n, K, d))_alpha quantum code with K > 1 satisfies K <= alpha^(n-2d+2), i.e. d <= floor((n-k)/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): an ((n, K, d))_alpha quantum code with K > 1
+        satisfies K <= alpha^(n-2d+2), i.e. d <= floor((n-k)/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: degenerate
-      proves: Quantum Singleton upper bound d <= 5 for [[10, 2]]_4; F_16- and F_4-linear codes satisfy d <= 4 in linked claim doi:10.5281/zenodo.24613225#thm-2-nonexistence-10-2-5 while F_2-additive d = 5 remains open.
+      proves: Quantum Singleton upper bound d <= 5 for [[10, 2]]_4; F_16- and F_4-linear codes satisfy
+        d <= 4 in linked claim doi:10.5281/zenodo.24613225#thm-2-nonexistence-10-2-5.
 certified:
   d_lower:
     value: 4
@@ -32,12 +34,11 @@ certified:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: >-
-        Lean 4 kernel-checked F_4-linear degenerate lower bound d >= 4 for [[10, 2]]_4
-        (CertBounds.F4Linear.LinearLowerBound 10 2 4: there is an additive stabilizer code whose stabilizer is closed
-        under multiplication by omega in F_4 and every element of N(S) \ S has weight >= 4), by the F_4-linear replay
-        (CertBounds.LinearReplay) of the recorded chain puncturing q4-n11-k2 -> q4-n10-k2, starting from the F_4-linear
-        seed q4-n11-k2. Lengthening, puncturing, and subcode are proved to preserve omega-closure; standard axioms only.
+      proves: 'Lean 4 kernel-checked F_4-linear degenerate lower bound d >= 4 for [[10, 2]]_4 (CertBounds.F4Linear.LinearLowerBound
+        10 2 4: there is an additive stabilizer code whose stabilizer is closed under multiplication by
+        omega in F_4 and every element of N(S) \ S has weight >= 4), by the F_4-linear replay (CertBounds.LinearReplay)
+        of the recorded chain puncturing q4-n11-k2 -> q4-n10-k2, starting from the F_4-linear seed q4-n11-k2.
+        Lengthening, puncturing, and subcode are proved to preserve omega-closure; standard axioms only.'
     certificate:
       certificate_kind: lean_theorem
       lean_decl: CertBounds.LinearReplay.q4_n10_k2_f4_linear
@@ -48,6 +49,50 @@ certified:
         role: system
     verified_at: '2026-12-04T15:30:00Z'
   d_upper:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:1230e67163d660a087c965ab9698f6fb33acf9dbd2ee138a83c48ecbcc252568
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual
+        exclude [[10, 2, d]]_4 with d >= 5.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:1230e67163d660a087c965ab9698f6fb33acf9dbd2ee138a83c48ecbcc252568
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T23:58:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-04T15:30:00Z'
+  bound:
+    value: 4
+    trust_level: L2
+    verification_id: prop:puncture-q4-n11-k2-to-q4-n10-k2
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Single-ququart puncturing from CI-certified F_4-linear [[11, 2, 5]]_4 premise cell q4-n11-k2
+        yields degenerate F_4-linear [[10, 2, >=4]]_4.
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: puncturing
+        direction: lower
+        parent_cell_id: q4-n11-k2
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-14T23:58:00Z'
+  bound:
     value: 5
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n10_k2_d_upper
@@ -55,8 +100,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton,
-        standard axioms only) instantiated at [[10, 2]]_4 gives d <= 5.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[10, 2]]_4 gives d
+        <= 5.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -66,31 +112,6 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-02T04:13:00Z'
-history:
-  - direction: lower
-    superseded_at: '2026-12-04T15:30:00Z'
-    bound:
-      value: 4
-      trust_level: L2
-      verification_id: prop:puncture-q4-n11-k2-to-q4-n10-k2
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: >-
-          Single-ququart puncturing from CI-certified F_4-linear [[11, 2, 5]]_4 premise cell q4-n11-k2 yields degenerate
-          F_4-linear [[10, 2, >=4]]_4.
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: puncturing
-          direction: lower
-          parent_cell_id: q4-n11-k2
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-01T22:00:00Z'
 disputes: []
 subfamily_bounds:
 - direction: upper

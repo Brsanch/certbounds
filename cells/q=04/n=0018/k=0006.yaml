@@ -15,8 +15,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n17-k6 yields degenerate
-        additive_stabilizer [[18, 6, >=6]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n17-k6 yields
+        degenerate additive_stabilizer [[18, 6, >=6]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
@@ -29,6 +30,50 @@ certified:
         role: system
     verified_at: '2026-12-13T05:32:00Z'
   d_upper:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:f8d703bf2fbf358ff0298140f729e6e376c8bd8420a586941a9d28ca1c5c7a17
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual
+        exclude [[18, 6, d]]_4 with d >= 7.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:f8d703bf2fbf358ff0298140f729e6e376c8bd8420a586941a9d28ca1c5c7a17
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T23:58:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-13T05:32:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:subcode-q4-n18-k7-to-q4-n18-k6
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n18-k7 yields degenerate
+        fq_linear_stabilizer [[18, 6, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q4-n18-k7
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-14T23:58:00Z'
+  bound:
     value: 7
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n18_k6_d_upper
@@ -36,7 +81,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[18, 6]]_4 gives d <= 7.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[18, 6]]_4 gives d
+        <= 7.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -46,30 +93,6 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history:
-  - direction: lower
-    superseded_at: '2026-12-13T05:32:00Z'
-    bound:
-      value: 5
-      trust_level: L2
-      verification_id: prop:subcode-q4-n18-k7-to-q4-n18-k6
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n18-k7 yields degenerate
-          fq_linear_stabilizer [[18, 6, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: subcode
-          direction: lower
-          parent_cell_id: q4-n18-k7
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-03T00:00:00Z'
 disputes: []
 subfamily_bounds:
 - direction: lower

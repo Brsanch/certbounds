@@ -29,6 +29,51 @@ certified:
         role: system
     verified_at: '2026-12-03T00:00:00Z'
   d_upper:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:2c8a17fc0c78a6dd2057871a6e7c36f1a803514624e62c2086bdeb2a61767913
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual
+        exclude [[18, 8, d]]_4 with d >= 6.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:2c8a17fc0c78a6dd2057871a6e7c36f1a803514624e62c2086bdeb2a61767913
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T23:58:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-03T00:00:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:lengthen-q4-n17-k8-to-q4-n18-k8
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n17-k8 yields
+        degenerate additive_stabilizer [[18, 8, >=5]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q4-n17-k8
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-14T23:58:00Z'
+  bound:
     value: 6
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n18_k8_d_upper
@@ -36,7 +81,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[18, 8]]_4 gives d <= 6.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[18, 8]]_4 gives d
+        <= 6.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -46,29 +93,4 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history:
-  - direction: lower
-    superseded_at: '2026-12-03T00:00:00Z'
-    bound:
-      value: 5
-      trust_level: L2
-      verification_id: prop:lengthen-q4-n17-k8-to-q4-n18-k8
-      scope:
-        code_family: additive_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n17-k8 yields
-          degenerate additive_stabilizer [[18, 8, >=5]]_4; checked by the CertBounds propagation validator
-          (spec 4.1.2).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: lengthening
-          direction: lower
-          parent_cell_id: q4-n17-k8
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

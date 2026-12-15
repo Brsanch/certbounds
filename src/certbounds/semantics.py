@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import rfc8785
 
 from certbounds import (
-    ququart_arc, ququart_linear, ququart_short,
+    ququart_arc, ququart_linear, ququart_short, ququart_spectrum,
     binary_lp, lean_l3, lp_bounds, projection_lp, refined_lp, residue, sections, shadow_pairs,
     ternary_planes, ternary_shortening, ternary_spread,
 )
@@ -21,7 +21,7 @@ from certbounds.schemas import SchemaBundle, validate_structured_file
 
 _STABILIZER_CASES = {
     builder.PROFILE: builder for builder in (
-        ququart_arc, ququart_linear, ququart_short,
+        ququart_arc, ququart_linear, ququart_short, ququart_spectrum,
         binary_lp, refined_lp, projection_lp, residue, sections, shadow_pairs,
         ternary_planes, ternary_shortening, ternary_spread,
     )
@@ -31,7 +31,7 @@ _STABILIZER_CASES = {
 def stabilizer_case_q(profile: str) -> int:
     """Local dimension of a registered stabilizer exclusion profile."""
     builder = _STABILIZER_CASES[profile]
-    if builder in (ququart_arc, ququart_linear, ququart_short):
+    if builder in (ququart_arc, ququart_linear, ququart_short, ququart_spectrum):
         return 4
     return 3 if builder in (projection_lp, ternary_planes, ternary_shortening, ternary_spread) else 2
 
@@ -167,9 +167,13 @@ def find_discharging_cell_bound(
     code_family: str,
     distance_mode: str,
     subfamily: str | None = None,
+    exact_scope: bool = False,
 ) -> dict[str, Any] | None:
-    """Return the active assumption-free L2/L3 certified bound on `cell` that soundly discharges
-    the claimed (direction, claimed_value, code_family, distance_mode, subfamily) obligation, or None."""
+    """Find an active assumption-free L2/L3 discharge, or return None.
+
+    An atomic proof link can require its original family, distance mode and
+    subfamily even when the default grid bound now covers a wider class.
+    """
     if not isinstance(cell, Mapping) or direction not in {"lower", "upper"} or not _is_int(claimed_value):
         return None
     # Keep a matching default-side binding stable when a narrower proof is added.
@@ -181,6 +185,12 @@ def find_discharging_cell_bound(
         if isinstance(bound, Mapping) and _matches_obligation(
             bound, direction, claimed_value, code_family, distance_mode, subfamily
         ):
+            if exact_scope:
+                scope = bound["scope"]
+                if (scope["code_family"], scope["distance_mode"], scope.get("subfamily")) != (
+                    code_family, distance_mode, subfamily
+                ):
+                    continue
             return dict(bound)
     return None
 

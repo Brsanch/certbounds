@@ -46,25 +46,23 @@ certified:
         role: agent
     verified_at: '2026-12-11T20:55:00Z'
   d_upper:
-    value: 10
-    trust_level: L3
-    verification_id: lean:CertBounds.Cells.q4_n18_k0_d_upper
+    value: 9
+    trust_level: L2
+    verification_id: sha256:0cffb20529e6f72641e8582fbedd5274ad5320e3d8670aa11f469e80dd3c897e
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
-        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[18, 0]]_4
-        gives pure d <= 10.
+      proves: Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual
+        exclude [[18, 0, d]]_4 with d >= 10.
     certificate:
-      certificate_kind: closed_form_bound
-      bound_formula: quantum_singleton
-      lean_decl: CertBounds.Cells.q4_n18_k0_d_upper
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:0cffb20529e6f72641e8582fbedd5274ad5320e3d8670aa11f469e80dd3c897e
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
-        role: system
-    verified_at: '2026-12-04T23:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T23:58:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-04T23:00:00Z'
@@ -111,6 +109,28 @@ history:
       certificate_kind: lean_theorem
       lean_decl: CertBounds.LinearReplay.q4_n18_k0_f4_linear
       lean_commit: 24f0ea354e3de7c53a8aa985289b7b4140b19d9f
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-14T23:58:00Z'
+  bound:
+    value: 10
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n18_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[18, 0]]_4
+        gives pure d <= 10.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n18_k0_d_upper
     credits:
       verification:
       - name: CertBounds L3 Lean comparator

@@ -30,6 +30,27 @@ certified:
         role: system
     verified_at: '2026-12-03T00:00:00Z'
   d_upper:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:7d68c5d58a8e1e94cc4d36a11982a1e16a7d63c633413e0a891f113968fca56d
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual
+        exclude [[14, 6, d]]_4 with d >= 5.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:7d68c5d58a8e1e94cc4d36a11982a1e16a7d63c633413e0a891f113968fca56d
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T23:58:00Z'
+history:
+- direction: upper
+  superseded_at: '2026-12-14T23:58:00Z'
+  bound:
     value: 5
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n14_k6_d_upper
@@ -37,7 +58,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[14, 6]]_4 gives d <= 5.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[14, 6]]_4 gives d
+        <= 5.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -47,7 +70,6 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
 disputes: []
 subfamily_bounds:
 - direction: upper

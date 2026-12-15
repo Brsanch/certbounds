@@ -79,11 +79,11 @@ def install_linear_bound(n, k, d):
     path.write_text(path.read_text().rstrip() + "\n" + dump({"subfamily_bounds": [entry]}))
 
 
-def lookup(row):
+def lookup(row, *, exact_scope=False):
     data = yaml.safe_load(cell(row["q"], row["n"], row["k"]).read_bytes())
     bound = find_discharging_cell_bound(
         data, direction=row["direction"], claimed_value=row["value"],
-        code_family=row["code_family"], distance_mode=row["distance_mode"],
+        code_family=row["code_family"], distance_mode=row["distance_mode"], exact_scope=exact_scope,
     )
     if not bound:
         raise ValueError(f"missing proof for {row}")
@@ -96,7 +96,7 @@ def atomic(path):
     params, scope = stmt["parameters"], stmt["declared_scope"]
     row = dict(params, direction="upper", value=params["d_upper"],
                code_family=scope["code_family"], distance_mode=scope["distance_mode"])
-    bound = lookup(row)
+    bound = lookup(row, exact_scope=True)
     if (bound["certificate"]["certificate_kind"] != "lp_farkas_exact"
             or bound["value"] != row["value"] or bound["trust_level"] != "L2"
             or scope["assumptions"] or scope.get("subfamily")):

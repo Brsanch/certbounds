@@ -18,11 +18,13 @@ claimed:
       - Eric M. Rains
       year: 1997
       accessed: '2026-12-03'
-      credit_note: 'Theorem 2 (Quantum Singleton bound): an ((n, K, d))_alpha quantum code with K > 1 satisfies K <= alpha^(n-2d+2), i.e. d <= floor((n-k)/2)+1'
+      credit_note: 'Theorem 2 (Quantum Singleton bound): an ((n, K, d))_alpha quantum code with K > 1
+        satisfies K <= alpha^(n-2d+2), i.e. d <= floor((n-k)/2)+1'
     scope:
       code_family: general_quantum
       distance_mode: degenerate
-      proves: Quantum Singleton upper bound d <= 6 for [[12, 2]]_4; F_16- and F_4-linear codes satisfy d <= 5 in linked claim doi:10.5281/zenodo.24613225#thm-3-qmds-classification-q4 while F_2-additive d = 6 remains open.
+      proves: Quantum Singleton upper bound d <= 6 for [[12, 2]]_4; F_16- and F_4-linear codes satisfy
+        d <= 5 in linked claim doi:10.5281/zenodo.24613225#thm-3-qmds-classification-q4.
 certified:
   d_lower:
     value: 5
@@ -32,11 +34,11 @@ certified:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Explicit F_4-linear stabilizer with 10 generators over F_4 (k=2), whose generator matrix was
-        obtained from a public table and verified independently; it is the stabilizer shortening at coordinates 13 and 14
-        of our certified [[14, 0, 7]]_4 code (seed q4-n14-k0), equivalently at coordinate 13 of our certified [[13, 1, 6]]_4
-        code. Checked by stabilizer validation and a cake_lpr-verified binary LRAT proof that no nontrivial logical
-        operator has weight <= 4.
+      proves: Explicit F_4-linear stabilizer with 10 generators over F_4 (k=2), whose generator matrix
+        was obtained from a public table and verified independently; it is the stabilizer shortening at
+        coordinates 13 and 14 of our certified [[14, 0, 7]]_4 code (seed q4-n14-k0), equivalently at coordinate
+        13 of our certified [[13, 1, 6]]_4 code. Checked by stabilizer validation and a cake_lpr-verified
+        binary LRAT proof that no nontrivial logical operator has weight <= 4.
     certificate:
       certificate_kind: stabilizer_and_lrat
       artifact_id: sha256:1ef6f6065ab6372060cc16544d44a2e28803b171f3ac07da38f849ff39fa9f40
@@ -47,6 +49,50 @@ certified:
         role: system
     verified_at: '2026-12-03T00:00:00Z'
   d_upper:
+    value: 5
+    trust_level: L2
+    verification_id: sha256:f2a2c1f84696aef609185e6660083d7bac61e591e06d5f52bdfe117e31686b99
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual
+        exclude [[12, 2, d]]_4 with d >= 6.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:f2a2c1f84696aef609185e6660083d7bac61e591e06d5f52bdfe117e31686b99
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T23:58:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-03T00:00:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:lengthen-q4-n11-k2-to-q4-n12-k2
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Single-ququart ancilla Z-lengthening from CI-certified F_4-linear [[11, 2, 5]]_4 premise
+        cell q4-n11-k2 yields degenerate F_4-linear [[12, 2, >=5]]_4.
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q4-n11-k2
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-01T22:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-14T23:58:00Z'
+  bound:
     value: 6
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n12_k2_d_upper
@@ -54,8 +100,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton,
-        standard axioms only) instantiated at [[12, 2]]_4 gives d <= 6.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[12, 2]]_4 gives d
+        <= 6.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -65,30 +112,6 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-02T04:13:00Z'
-history:
-  - direction: lower
-    superseded_at: '2026-12-03T00:00:00Z'
-    bound:
-      value: 5
-      trust_level: L2
-      verification_id: prop:lengthen-q4-n11-k2-to-q4-n12-k2
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: Single-ququart ancilla Z-lengthening from CI-certified F_4-linear [[11, 2, 5]]_4 premise cell q4-n11-k2 yields
-          degenerate F_4-linear [[12, 2, >=5]]_4.
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: lengthening
-          direction: lower
-          parent_cell_id: q4-n11-k2
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-01T22:00:00Z'
 disputes: []
 subfamily_bounds:
 - direction: upper

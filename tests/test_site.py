@@ -504,10 +504,11 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
     assert "Left-to-certify status" in drawer_8_0
     assert "codetables_import" not in drawer_8_0
 
-    # q4-n10-k2: genuine codetables_import provenance on d_lower; d_upper=5 now L3 Singleton (not Exact: d_lower=4)
+    # q4-n10-k2: the L2 additive ceiling meets the L3 linear witness at distance four.
     drawer_10_2 = (out_dir / "cells" / "q4-n10-k2" / "index.html").read_text(encoding="utf-8")
     assert "codetables_import" not in drawer_10_2
-    assert "L3 Singleton" in drawer_10_2
+    assert "EXACT d = 4" in drawer_10_2
+    assert "L2 LP dual" in drawer_10_2
     assert "Claimed d_upper scope (uncertified):" not in drawer_10_2
     # A synthetic cell with no certified upper still renders its claimed d_upper scope
     import copy
@@ -560,7 +561,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 915
+    assert len(yaml_exact) == 931
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
@@ -2281,6 +2282,19 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
     assert hl_json["totals"]["cells_total"] == sum(q["cells_total"] for q in hl_json["by_q"])
     assert hl_json["totals"]["cells_exact_certified"] == sum(q["exact_certified"] for q in hl_json["by_q"])
     obs_by_id = {g["profile_id"]: g for g in hl_json["obstruction_groups"]}
+    spectrum = obs_by_id["ququart_additive_spectrum_v1"]
+    assert spectrum["doc_relpath"] == "docs/design/ququart_spectrum.md"
+    assert spectrum["is_subfamily"] is False
+    assert (spectrum["count"], spectrum["exact_count"]) == (27, 16)
+    spectrum_by_id = {e["cell_id"]: e for e in spectrum["entries"]}
+    assert len(spectrum_by_id) == 27
+    for entry in spectrum_by_id.values():
+        assert (entry["q"], entry["code_family"], entry["trust_level"]) == (4, "additive_stabilizer", "L2")
+        assert entry["distance_mode"] == ("pure" if entry["k"] == 0 else "degenerate")
+        assert 2 * entry["d_upper"] == entry["n"] - entry["k"]
+    assert spectrum_by_id["q4-n10-k2"]["parameter"] == "[[10, 2, 4]]_4"
+    assert spectrum_by_id["q4-n14-k0"]["parameter"] == "[[14, 0, 7]]_4"
+    assert spectrum_by_id["q4-n16-k2"]["parameter"] == "[[16, 2, 6-7]]_4"
     assert "ququart_binary_arc_v1" in obs_by_id
     arc_group = obs_by_id["ququart_binary_arc_v1"]
     assert arc_group["count"] >= 13
@@ -2299,6 +2313,8 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
     assert "exact_count" not in lin_group
     lin_by_id = {e["cell_id"]: e for e in lin_group["entries"]}
     assert "q4-n12-k4" in lin_by_id
+    # Even when the additive cell closes, the linear exclusion is a one-sided bound.
+    assert lin_by_id["q4-n10-k2"]["is_exact_certified"] is False
     # Subfamily upper entries must never inherit a conflicting additive d_lower or exact flag
     assert lin_by_id["q4-n12-k4"]["d_lower"] is None
     assert lin_by_id["q4-n12-k4"]["d_upper"] == 4
@@ -2313,6 +2329,7 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
     assert home_html.index('<table id="qec-grid"') < home_html.index('id="registry-highlights"')
     assert 'href="highlights/index.html"' in home_html
     for param, rel_href in (
+        ("[[10, 2, 4]]_4", 'href="q4/n10/k2/"'),
         ("[[18, 10, 4]]_4", 'href="q4/n18/k10/"'),
         ("[[21, 7, 7]]_4", 'href="q4/n21/k7/"'),
         ("[[11, 2, 4]]_3", 'href="q3/n11/k2/"'),
@@ -2327,6 +2344,10 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
     hl_html = (out_dir / "highlights" / "index.html").read_text(encoding="utf-8")
     assert _extract_canonical(hl_html) == f"{DEFAULT_SITE_BASE_URL}highlights/"
     for token in (
+        "ququart_additive_spectrum_v1",
+        'blob/main/docs/design/ququart_spectrum.md"',
+        "[[10, 2, 4]]_4",
+        'href="../q4/n10/k2/"',
         "ququart_binary_arc_v1",
         "ququart_linear_arcs_v1",
         "[[18, 10, 4]]_4",

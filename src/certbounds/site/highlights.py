@@ -41,6 +41,17 @@ class ProfileSpec:
 
 
 _KNOWN_PROFILES: dict[str, ProfileSpec] = {
+    "ququart_additive_spectrum_v1": ProfileSpec(
+        profile_id="ququart_additive_spectrum_v1",
+        title="Additive ququart Singleton exclusions",
+        summary=(
+            "Binary subspace enumeration, alternating forms and scalar evaluation constraints "
+            "exclude Singleton equality for additive ququart stabilizers. "
+            "Exact LP duals rule out larger distances."
+        ),
+        doc_relpath="docs/design/ququart_spectrum.md",
+        order=5,
+    ),
     "ququart_binary_arc_v1": ProfileSpec(
         profile_id="ququart_binary_arc_v1",
         title="Ququart binary subspace arc exclusions",

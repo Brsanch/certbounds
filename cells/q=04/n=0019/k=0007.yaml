@@ -30,6 +30,50 @@ certified:
         source_ref: certificates/QECC_q4_n19_k7_d6.json
     verified_at: '2026-12-14T03:00:00Z'
   d_upper:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:845bf1bb2028d3f20a2bd613912c72db59cd92c6a1217c4b936a44bce8849b62
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual
+        exclude [[19, 7, d]]_4 with d >= 7.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:845bf1bb2028d3f20a2bd613912c72db59cd92c6a1217c4b936a44bce8849b62
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T23:58:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-14T03:00:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:subcode-q4-n19-k8-to-q4-n19-k7
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n19-k8 yields degenerate
+        fq_linear_stabilizer [[19, 7, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: subcode
+        direction: lower
+        parent_cell_id: q4-n19-k8
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-14T23:58:00Z'
+  bound:
     value: 7
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n19_k7_d_upper
@@ -37,7 +81,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[19, 7]]_4 gives d <= 7.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[19, 7]]_4 gives d
+        <= 7.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -47,28 +93,4 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history:
-  - direction: lower
-    superseded_at: '2026-12-14T03:00:00Z'
-    bound:
-      value: 5
-      trust_level: L2
-      verification_id: prop:subcode-q4-n19-k8-to-q4-n19-k7
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: Verified subcode (lower) propagation from CI-certified premise cell q4-n19-k8 yields degenerate
-          fq_linear_stabilizer [[19, 7, >=5]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: subcode
-          direction: lower
-          parent_cell_id: q4-n19-k8
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-03T00:00:00Z'
 disputes: []

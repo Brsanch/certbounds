@@ -618,10 +618,13 @@ def test_registry_status_counts_and_lower_kinds():
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {"exact_certified": 366, "certified": 129},
         3: {"exact_certified": 262, "certified": 233},
-        4: {"exact_certified": 287, "certified": 208},
+        4: {"exact_certified": 303, "certified": 192},
     }
-    assert slots["q3-n10-k2"].problem_status == "exact_certified"
-    assert slots["q3-n11-k2"].problem_status == "exact_certified"
+    for q in (2, 3, 4):
+        for n in range(1, 12):
+            for k in range(n + 1):
+                cid = f"q{q}-n{n}-k{k}"
+                assert slots[cid].problem_status == "exact_certified", cid
     # Direct trace evaluation now certifies the former computed lengthening
     # without reversing the historical puncturing edge.
     direct = slots["q4-n26-k13"].d_lower

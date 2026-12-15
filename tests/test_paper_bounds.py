@@ -147,9 +147,33 @@ def test_atomic_exclusions_match_their_scope(site_dataset):
         bound = find_discharging_cell_bound(
             rec, direction="upper", claimed_value=stmt["parameters"]["d_upper"],
             code_family=stmt["declared_scope"]["code_family"],
-            distance_mode=stmt["declared_scope"]["distance_mode"],
+            distance_mode=stmt["declared_scope"]["distance_mode"], exact_scope=True,
         )
         assert bound and claim["verifications"][0]["verification_id"] == bound["verification_id"]
+        assert claim["verifications"][0]["scope"] == bound["scope"]
+
+
+@pytest.mark.parametrize("n,k", [(10, 2), (14, 0)])
+def test_atomic_linear_proof_survives_broader_discharge(n, k):
+    from runpy import run_path
+    record = cell(4, n, k)
+    kwargs = dict(direction="upper", code_family=F4, claimed_value=(n-k)//2,
+                  distance_mode="degenerate" if k else "pure")
+    # The default discharge for a numeric table is still the grid proof.
+    broad = record["certified"]["d_upper"]
+    assert broad["scope"]["code_family"] == ADD
+    assert find_discharging_cell_bound(record, **kwargs) == broad
+    scoped = find_discharging_cell_bound(record, exact_scope=True, **kwargs)
+    assert scoped and scoped["scope"]["code_family"] == F4
+    assert scoped["verification_id"] != broad["verification_id"]
+    # Rebuilding an atomic paper link must continue to use its own scope.
+    module = run_path(str(ROOT / "scripts/certify_paper_bounds.py"))
+    row = dict(q=4, n=n, k=k, value=kwargs["claimed_value"], direction="upper",
+               code_family=F4, distance_mode=kwargs["distance_mode"])
+    assert module["lookup"](row, exact_scope=True) == scoped
+    record.pop("subfamily_bounds")
+    assert find_discharging_cell_bound(record, exact_scope=True, **kwargs) is None
+    assert find_discharging_cell_bound(record, **kwargs) == broad
 
 
 def test_witness_cap_reported_separately_without_a_grid_ceiling(site_dataset, built_repo_site):

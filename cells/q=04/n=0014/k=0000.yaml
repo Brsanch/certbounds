@@ -42,8 +42,7 @@ claimed:
       code_family: general_quantum
       distance_mode: pure
       proves: Quantum Singleton upper bound d <= 8 for [[14, 0]]_4; F_16- and F_4-linear AME(14, 4) nonexistence
-        d <= 7 is in linked claim doi:10.5281/zenodo.24613225#thm-3-nonexistence-ame-14-4 while F_2-additive
-        d = 8 remains open.
+        d <= 7 is in linked claim doi:10.5281/zenodo.24613225#thm-3-nonexistence-ame-14-4.
 certified:
   d_lower:
     value: 7
@@ -67,6 +66,27 @@ certified:
         role: system
     verified_at: '2026-12-03T00:00:00Z'
   d_upper:
+    value: 7
+    trust_level: L2
+    verification_id: sha256:c5552876de00ad921942d0477ab7c276430887fdab6c1aa1d9cfc8b1a4933f84
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual
+        exclude [[14, 0, d]]_4 with d >= 8.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:c5552876de00ad921942d0477ab7c276430887fdab6c1aa1d9cfc8b1a4933f84
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T23:58:00Z'
+history:
+- direction: upper
+  superseded_at: '2026-12-14T23:58:00Z'
+  bound:
     value: 8
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n14_k0_d_upper
@@ -86,7 +106,6 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history: []
 disputes: []
 subfamily_bounds:
 - direction: upper

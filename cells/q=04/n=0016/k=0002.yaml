@@ -15,8 +15,9 @@ certified:
       code_family: fq_linear_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Verified shortening (lower) propagation from CI-certified premise cell q4-n17-k1 yields degenerate
-        fq_linear_stabilizer [[16, 2, >=6]]_4; checked by the CertBounds propagation validator (spec 4.1.2).
+      proves: Verified shortening (lower) propagation from CI-certified premise cell q4-n17-k1 yields
+        degenerate fq_linear_stabilizer [[16, 2, >=6]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
     certificate:
       certificate_kind: propagation_step
       propagation:
@@ -29,6 +30,51 @@ certified:
         role: system
     verified_at: '2026-12-11T20:55:00Z'
   d_upper:
+    value: 7
+    trust_level: L2
+    verification_id: sha256:bafa4930dca72463824ab2da2b29ba4692e75a455710e5770ba4ae7515b8fc78
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual
+        exclude [[16, 2, d]]_4 with d >= 8.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:bafa4930dca72463824ab2da2b29ba4692e75a455710e5770ba4ae7515b8fc78
+    credits:
+      verification:
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T23:58:00Z'
+history:
+- direction: lower
+  superseded_at: '2026-12-11T20:55:00Z'
+  bound:
+    value: 5
+    trust_level: L2
+    verification_id: prop:lengthen-q4-n15-k2-to-q4-n16-k2
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n15-k2 yields
+        degenerate fq_linear_stabilizer [[16, 2, >=5]]_4; checked by the CertBounds propagation validator
+        (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q4-n15-k2
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-03T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-14T23:58:00Z'
+  bound:
     value: 8
     trust_level: L3
     verification_id: lean:CertBounds.Cells.q4_n16_k2_d_upper
@@ -36,7 +82,9 @@ certified:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[16, 2]]_4 gives d <= 8.
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[16, 2]]_4 gives d
+        <= 8.
     certificate:
       certificate_kind: closed_form_bound
       bound_formula: quantum_singleton
@@ -46,31 +94,6 @@ certified:
       - name: CertBounds L3 Lean comparator
         role: system
     verified_at: '2026-12-03T00:00:00Z'
-history:
-  - direction: lower
-    superseded_at: '2026-12-11T20:55:00Z'
-    bound:
-      value: 5
-      trust_level: L2
-      verification_id: prop:lengthen-q4-n15-k2-to-q4-n16-k2
-      scope:
-        code_family: fq_linear_stabilizer
-        distance_mode: degenerate
-        assumptions: []
-        proves: Verified lengthening (lower) propagation from CI-certified premise cell q4-n15-k2 yields
-          degenerate fq_linear_stabilizer [[16, 2, >=5]]_4; checked by the CertBounds propagation validator
-          (spec 4.1.2).
-      certificate:
-        certificate_kind: propagation_step
-        propagation:
-          rule: lengthening
-          direction: lower
-          parent_cell_id: q4-n15-k2
-      credits:
-        verification:
-        - name: CertBounds M3 Checker
-          role: system
-      verified_at: '2026-12-03T00:00:00Z'
 disputes: []
 subfamily_bounds:
 - direction: upper

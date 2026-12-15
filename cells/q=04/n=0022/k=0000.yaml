@@ -15,8 +15,8 @@ certified:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Binary alternating trace quotients of GF(32) evaluations. Full rank on every support of size
-        7 excludes all nonzero normalizer words of weight below 8 for [[22, 0]]_4.
+      proves: Binary alternating trace quotients of GF(32) evaluations. Full rank on every support of
+        size 7 excludes all nonzero normalizer words of weight below 8 for [[22, 0]]_4.
     certificate:
       certificate_kind: stabilizer_cut_rank
       artifact_id: sha256:3ae691e2aa33a4635d84b2081b25765274fe4c93d313ba71096ad7c79077ad77
@@ -26,25 +26,23 @@ certified:
         role: agent
     verified_at: '2026-12-13T21:30:00Z'
   d_upper:
-    value: 12
-    trust_level: L3
-    verification_id: lean:CertBounds.Cells.q4_n22_k0_d_upper
+    value: 11
+    trust_level: L2
+    verification_id: sha256:86b30b716aaf9b7dd380a79c9619bd42adac147be1a7d7c5f7d793ace9115aee
     scope:
       code_family: additive_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
-        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[22, 0]]_4
-        gives pure d <= 12.
+      proves: Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual
+        exclude [[22, 0, d]]_4 with d >= 12.
     certificate:
-      certificate_kind: closed_form_bound
-      bound_formula: quantum_singleton
-      lean_decl: CertBounds.Cells.q4_n22_k0_d_upper
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:86b30b716aaf9b7dd380a79c9619bd42adac147be1a7d7c5f7d793ace9115aee
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
-        role: system
-    verified_at: '2026-12-04T23:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-14T23:58:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-04T23:00:00Z'
@@ -121,4 +119,26 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-07T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-14T23:58:00Z'
+  bound:
+    value: 12
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q4_n22_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[22, 0]]_4
+        gives pure d <= 12.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q4_n22_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
 disputes: []

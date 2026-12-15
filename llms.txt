@@ -29,6 +29,7 @@ All paths are relative to https://brsanch.github.io/certbounds/
    - Universal `certified.d_upper` proofs must cover `scope.code_family`. Use `class_nonexistence_lrat`, `lp_farkas_exact`, `lean_theorem`, `closed_form_bound` or upper `propagation_step`. Require degenerate coverage for k>0.
    - Additive LP profiles include binary_stabilizer_cases_v1, binary_refined_shadow_v1, binary_sections_v1, binary_residue_v1, binary_shadow_pairs_v1 (q=2), ternary_mds_projection_v1 and ternary_partial_spread_v1 (q=3).
    - C++17 and integer duals verify ternary_coupled_planes_v1 (states n=11,15), ternary_three_site_shortening_v1 (pure/impure 11,2) and ququart_binary_arc_v1 (additive q=4, n-k=2t, t>=4, k>0, n-t>=14). See docs/design/ququart_arc.md.
+   - ququart_additive_spectrum_v1 checks 27 additive ququart ceilings with binary subspace enumeration, alternating forms and exact integer duals. Sixteen meet verified lower bounds. See docs/design/ququart_spectrum.md.
    - Restrict ququart_linear_arcs_v1 to F4-linear subfamily_bounds. See docs/design/ququart_linear.md.
    - `reproducible_run` records a pinned L1 rerun and cannot certify bounds.
 3. Scope honesty (`scope.code_family` & `scope.distance_mode`):
