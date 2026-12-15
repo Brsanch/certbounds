@@ -212,6 +212,23 @@
     );
   }
 
+  function renderUpperExclusion(entry, upper) {
+    const exclusion = entry.upper_exclusion;
+    if (!exclusion || !isCertifiedSide(upper) || exclusion.min_distance !== upper.value + 1) return "";
+    const links = [];
+    const proof = safeExternalHref(exclusion.proof_url);
+    const certificate = safeExternalHref(exclusion.certificate_url);
+    if (proof) links.push('<a href="' + esc(proof) + '">View proof</a>');
+    if (certificate) links.push('<a href="' + esc(certificate) + '">Certificate (JSON)</a>');
+    if (!links.length) return "";
+    const distance = entry.k === 0 ? "Pure distance d" : "d";
+    const family = entry.k === 0 ? "stabilizer states" : "additive stabilizer codes";
+    return (
+      '<div class="meta-line"><strong>' + distance + " &ge; " + esc(exclusion.min_distance) +
+      " is impossible</strong> for " + family + ". " + links.join(" &middot; ") + "</div>"
+    );
+  }
+
   function renderDrawerHtml(entry, q, base) {
     const rec = entry.record || null;
     const n = entry.n;
@@ -413,6 +430,7 @@
       '<div class="card-label">Certified record (official L2 / L3 only)</div>' +
       renderCertifiedSideRow("d &ge;", certLower, base) +
       renderCertifiedSideRow("d &le;", certUpper, base) +
+      renderUpperExclusion(entry, certUpper) +
       linkedClaimsHtml +
       "</section>" +
       "</div>" +
@@ -470,9 +488,13 @@
         .then(function (payloads) {
           const payload = payloads[0];
           const records = (payloads[1] && payloads[1].records) || {};
+          const exclusions = (payloads[1] && payloads[1].upper_exclusions) || {};
           const map = new Map();
           (payload.cells || []).forEach(function (entry) {
-            if (entry.has_record && records[entry.cell_id]) entry.record = records[entry.cell_id];
+            if (entry.has_record && records[entry.cell_id]) {
+              entry.record = records[entry.cell_id];
+              entry.upper_exclusion = exclusions[entry.cell_id];
+            }
             map.set(entry.cell_id, entry);
           });
           cellMap = map;

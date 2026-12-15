@@ -281,6 +281,12 @@ def build_site(
     gaps_feed = build_gaps_feed(dataset)
     lit_feed = build_literature_cited_feed(dataset)
     highlights_feed = build_highlights_feed(dataset)
+    # Reuse the checked upper's profile, never a narrower subfamily obstruction.
+    proof_docs = {
+        entry["cell_id"]: group["doc_relpath"]
+        for group in highlights_feed["obstruction_groups"] if group["doc_relpath"]
+        for entry in group["entries"]
+    }
 
     _write_bytes("api/index.json", _dump_json_bytes(index_feed))
     _write_bytes("api/gaps.json", _dump_json_bytes(gaps_feed))
@@ -299,7 +305,8 @@ def build_site(
         raw = (json.dumps(grid_feed, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
         grid_gzip_bytes[q] = len(gzip.compress(raw, mtime=0))
         _write_bytes(f"api/grid-q{q}.json", raw)
-        _write_bytes(f"api/records-q{q}.json", _dump_json_bytes(build_records_feed(dataset, q)))
+        records = build_records_feed(dataset, q, repo_url=site_config.repo_url, proof_docs=proof_docs)
+        _write_bytes(f"api/records-q{q}.json", _dump_json_bytes(records))
 
     for paper in dataset.papers:
         paper_feed = build_paper_feed(paper)
@@ -333,7 +340,10 @@ def build_site(
         pretty_rel = cell_pretty_relpath(summary.q, summary.n, summary.k)
         _write_text(
             pretty_rel,
-            render_cell_page(dataset, summary, base=_base_prefix(pretty_rel), config=site_config),
+            render_cell_page(
+                dataset, summary, base=_base_prefix(pretty_rel), config=site_config,
+                proof_doc=proof_docs.get(cell_id),
+            ),
         )
         sitemap_urls.append(site_config.abs_url(cell_pretty_url_path(summary.q, summary.n, summary.k)))
 
@@ -341,7 +351,10 @@ def build_site(
         legacy_rel = cell_legacy_relpath(cell_id)
         _write_text(
             legacy_rel,
-            render_cell_page(dataset, summary, base=_base_prefix(legacy_rel), config=site_config),
+            render_cell_page(
+                dataset, summary, base=_base_prefix(legacy_rel), config=site_config,
+                proof_doc=proof_docs.get(cell_id),
+            ),
         )
 
     highlights_rel = "highlights/index.html"

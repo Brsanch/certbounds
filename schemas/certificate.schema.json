@@ -239,6 +239,7 @@
                 "macwilliams_rains_shadow_general_v1",
                 "binary_stabilizer_cases_v1",
                 "binary_projection_split_v1",
+                "binary_singleton_phase_v1",
                 "binary_residue_v1",
                 "binary_shadow_pairs_v1",
                 "binary_refined_shadow_v1",
@@ -253,6 +254,7 @@
                 "binary_sections_v1"
               ]
             },
+            "phase_sha256": { "$ref": "common.schema.json#/$defs/Sha256Prefixed" },
             "rows_sha256": {
               "$ref": "common.schema.json#/$defs/Sha256Prefixed"
             },
@@ -273,6 +275,11 @@
               }
             }
           },
+          "if": {
+            "properties": { "encoding_profile": { "const": "binary_singleton_phase_v1" } }
+          },
+          "then": { "required": ["phase_sha256"] },
+          "else": { "not": { "required": ["phase_sha256"] } },
           "additionalProperties": false
         }
       },

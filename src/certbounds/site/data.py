@@ -9,12 +9,13 @@ import io
 from pathlib import Path
 import re
 import subprocess
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping, Sequence, TypedDict
 
 from certbounds.schemas import load_structured_file
 from certbounds.semantics import find_discharging_cell_bound, is_subfamily_of
 from certbounds.paper_paths import paper_storage_key
 from certbounds.site.citations import bibliography_source, collect_citations, normalize_identifier
+from certbounds.site.config import DEFAULT_REPO_URL
 from certbounds.site.left_to_certify import BestBound, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, SlotProblem, compute_left_to_certify, status_counts
 
 SCHEMA_VERSION = "1.2"
@@ -1427,7 +1428,58 @@ def build_literature_cited_feed(dataset: SiteDataset) -> dict[str, Any]:
     }
 
 
-def build_records_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
+class UpperExclusion(TypedDict):
+    min_distance: int
+    proof_url: str | None
+    certificate_url: str | None
+
+
+def upper_exclusion(
+    summary: CellSummary, *, repo_url: str = DEFAULT_REPO_URL, proof_doc: str | None = None
+) -> UpperExclusion | None:
+    """Describe distances excluded for the whole additive family by a checked upper."""
+    upper = summary.certified_d_upper
+    record = summary.record or {}
+    if type(upper) is not int or upper < 1 or record.get("default_family") != "additive_stabilizer":
+        return None
+    bound = record["certified"]["d_upper"]
+    scope = bound.get("scope") or {}
+    if (
+        bound.get("trust_level") not in CERTIFIED_TRUST_LEVELS
+        or not is_subfamily_of("additive_stabilizer", scope.get("code_family", ""))
+        or scope.get("distance_mode") != ("pure" if summary.k == 0 else "degenerate")
+        or scope.get("subfamily")
+        or scope.get("assumptions")
+    ):
+        return None
+
+    # Only universal certificates qualify. A logical cap on one code cannot rule
+    # out larger distances for every other code with the same parameters.
+    ptr = bound.get("certificate") or {}
+    kind = ptr.get("certificate_kind")
+    root = repo_url.rstrip("/")
+    certificate_url = None
+    if kind == "closed_form_bound" and ptr.get("bound_formula") == "quantum_singleton":
+        proof_doc = "lean/CertBounds/Pure.lean" if summary.k == 0 else "lean/CertBounds/Singleton.lean"
+    elif kind in {"lp_farkas_exact", "class_nonexistence_lrat"}:
+        digest = re.fullmatch(r"sha256:([0-9a-f]{64})", str(ptr.get("artifact_id")))
+        if not digest:
+            return None
+        sha = digest[1]
+        certificate_url = f"{root}/raw/main/certificates/sha256/{sha[:2]}/{sha}.cert.json"
+    else:
+        return None
+    return {
+        "min_distance": upper + 1,
+        "proof_url": f"{root}/blob/main/{proof_doc}" if proof_doc else None,
+        "certificate_url": certificate_url,
+    }
+
+
+def build_records_feed(
+    dataset: SiteDataset, q: int, *, repo_url: str = DEFAULT_REPO_URL,
+    proof_docs: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
     """Build /api/records-q<q>.json: the full public cell record of every populated slot.
 
     The grid shard carries the per-slot bounds, trust and status; the records (scope,
@@ -1437,12 +1489,21 @@ def build_records_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:
     if q not in V1_Q_VALUES:
         raise ValueError(f"q={q} is outside v1 grid scope {V1_Q_VALUES}")
     records: dict[str, Any] = {}
+    exclusions: dict[str, UpperExclusion] = {}
     for n in range(V1_N_MIN, V1_N_MAX + 1):
         for k in range(0, n + 1):
             summary = dataset.cells_by_id.get(f"q{q}-n{n}-k{k}")
             if summary is not None and summary.has_record:
                 records[summary.cell_id] = public_grid_record(summary.record)
-    return {"schema_version": "1.2", "q": q, "count": len(records), "records": records}
+                exclusion = upper_exclusion(
+                    summary, repo_url=repo_url, proof_doc=(proof_docs or {}).get(summary.cell_id)
+                )
+                if exclusion:
+                    exclusions[summary.cell_id] = exclusion
+    return {
+        "schema_version": "1.2", "q": q, "count": len(records),
+        "records": records, "upper_exclusions": exclusions,
+    }
 
 
 def build_grid_feed(dataset: SiteDataset, q: int) -> dict[str, Any]:

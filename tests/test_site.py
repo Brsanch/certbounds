@@ -561,9 +561,9 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 938
+    assert len(yaml_exact) == 939
     assert {
-        "q2-n22-k9": 5, "q2-n23-k9": 5, "q4-n16-k2": 7,
+        "q2-n21-k7": 5, "q2-n22-k9": 5, "q2-n23-k9": 5, "q4-n16-k2": 7,
         "q2-n16-k4": 5, "q3-n14-k4": 5, "q3-n26-k15": 5, "q3-n28-k23": 3,
     }.items() <= yaml_exact.items()
 
@@ -2286,6 +2286,11 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
     assert hl_json["totals"]["cells_total"] == sum(q["cells_total"] for q in hl_json["by_q"])
     assert hl_json["totals"]["cells_exact_certified"] == sum(q["exact_certified"] for q in hl_json["by_q"])
     obs_by_id = {g["profile_id"]: g for g in hl_json["obstruction_groups"]}
+    phase = obs_by_id["binary_singleton_phase_v1"]
+    assert (phase["count"], phase["exact_count"]) == (1, 1)
+    assert phase["doc_relpath"] == "docs/design/binary_singleton_phase.md"
+    assert phase["entries"][0]["parameter"] == "[[21, 7, 5]]_2"
+    assert phase["entries"][0]["distance_mode"] == "degenerate"
     split = obs_by_id["binary_projection_split_v1"]
     assert (split["count"], split["exact_count"]) == (1, 1)
     assert split["doc_relpath"] == "docs/design/binary_projection_split.md"

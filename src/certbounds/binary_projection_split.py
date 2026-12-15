@@ -16,7 +16,7 @@ PARAMETERS = (23, 9, 6)
 _PARITY_ROWS = ((0, 7, -14, 18, -16, 8), (-63, 63, -56, 42, -24, 8))
 
 
-def _check_parity(n: int, m: int, j: int) -> None:
+def check_parity(n: int, m: int, j: int) -> None:
     """Check that U_j / 2^(m-2j) is even for either zero-count parity."""
     for e in (0, 1):
         row = _PARITY_ROWS[e]
@@ -40,11 +40,12 @@ def forced_weights(n: int, k: int, d: int) -> tuple[int, ...]:
     # incidence sum over short stabilizers is therefore even, including A_0.
     if not 2 * j <= n - k < 3 * j or comb(n, j) % 2 != 1:
         raise ValueError("full-projection parity does not force a positive weight")
-    _check_parity(n, n - k, j)
+    check_parity(n, n - k, j)
     return tuple(i for i in range(1, j + 1) if comb(n - i, j - i) % 2)
 
 
-def _case(n: int, k: int, d: int, w: int) -> LpRows:
+def split_case(n: int, k: int, d: int, w: int, *, extra_shadow: bool = False) -> LpRows:
+    """Pair by a word of weight w, optionally retaining shadow terms at d."""
     # An unordered pair {s,s+h}, with wt(h)=w. The smaller Z count is b.
     # Even c expresses commutation. No weight is assumed minimal.
     pairs = [(a, b, c) for a in range(n - w + 1)
@@ -63,11 +64,12 @@ def _case(n: int, k: int, d: int, w: int) -> LpRows:
         z = sum((-1)**r * comb(c, r) * comb(w - c - ell, j - r) for r in range(j + 1))
         return (1 << ell) * xy * z
 
-    # Every output type below d. B compares stabilizer with normalizer.
-    # C is minus the corresponding count in the parity coset, scaled by |S|.
-    for i in range(d):
-        for j in range(min(w, d - 1 - i) + 1):
-            for ell in range(min(w - j, d - 1 - i - j) + 1):
+    # Below d the normalizer equals the stabilizer. Shadow counts are
+    # nonnegative even at d, where the two spaces need no longer agree.
+    limit = d - 1 + int(extra_shadow)
+    for i in range(limit + 1):
+        for j in range(min(w, limit - i) + 1):
+            for ell in range(min(w - j, limit - i - j) + 1):
                 normalizer, shadow = [], []
                 for a, b, c in pairs:
                     b2 = w - b - c
@@ -77,9 +79,10 @@ def _case(n: int, k: int, d: int, w: int) -> LpRows:
                     normalizer.append(size * count - f - g)
                     # For odd w the partner's weight has opposite parity.
                     shadow.append(-(-1)**(a + b + c) * (f + (-1)**w * g))
-                rows.eq_names.append(f"B_{i}_{j}_{ell}")
-                rows.eq_rows.append(normalizer)
-                rows.eq_rhs.append(0)
+                if i + j + ell < d:
+                    rows.eq_names.append(f"B_{i}_{j}_{ell}")
+                    rows.eq_rows.append(normalizer)
+                    rows.eq_rhs.append(0)
                 rows.ub_names.append(f"C_{i}_{j}_{ell}")
                 rows.ub_rows.append(shadow)
                 rows.ub_rhs.append(0)
@@ -88,4 +91,4 @@ def _case(n: int, k: int, d: int, w: int) -> LpRows:
 
 def build_cases(n: int, k: int, d: int) -> list[LpRows]:
     """Cover each possible short word forced by the five-site parity sum."""
-    return [_case(n, k, d, w) for w in forced_weights(n, k, d)]
+    return [split_case(n, k, d, w) for w in forced_weights(n, k, d)]

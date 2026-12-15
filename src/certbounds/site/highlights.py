@@ -107,6 +107,16 @@ _KNOWN_PROFILES: dict[str, ProfileSpec] = {
         doc_relpath="docs/design/lp_farkas_selfdual_v1.md",
         order=60,
     ),
+    "binary_singleton_phase_v1": ProfileSpec(
+        profile_id="binary_singleton_phase_v1",
+        title="A single short stabilizer and phase sums",
+        summary=(
+            "At (21, 7) a binary stabilizer of distance six would have exactly one "
+            "nonidentity check below weight six. Signed weight sums exclude both possible weights."
+        ),
+        doc_relpath="docs/design/binary_singleton_phase.md",
+        order=64,
+    ),
     "binary_projection_split_v1": ProfileSpec(
         profile_id="binary_projection_split_v1",
         title="Five-site projection parity for qubits",
