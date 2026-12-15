@@ -759,9 +759,9 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
     assert {"q2-n2-k0", "q2-n4-k2", "q2-n5-k1", "q2-n6-k0", "q2-n7-k1", "q2-n8-k3", "q2-n9-k1"} <= q2_l3_lower
     assert not any(cells[cid]["parameters"]["k"] >= cells[cid]["parameters"]["n"] - 1
                    and cells[cid]["parameters"]["n"] > 1 for cid in q2_l3_lower)
-    # q = 3: 256 of the 495 Lean bounds are now in history after stronger L2 results.
+    # q = 3: 258 of the 495 Lean bounds are now in history after stronger L2 results.
     q3_l3_lower = {cid for cid in seen_l3_lower if cid.startswith("q3-")}
-    assert len(q3_l3_lower) == 239
+    assert len(q3_l3_lower) == 237
     assert {"q3-n2-k0", "q3-n6-k0", "q3-n11-k2", "q3-n15-k0", "q3-n15-k3"} <= q3_l3_lower
     # q = 4: 35 active L3 nodes remain (superseded replay nodes moved to history,
     # including q4-n9-k3 superseded by L2 [[9, 3, 4]]_4).
@@ -1034,15 +1034,16 @@ def _certified(cell_id: str) -> dict:
 
 
 def test_q4_k1_row_and_small_k0_values_are_pinned() -> None:
-    """The q = 4 k = 1 row reaches 7 by shortening and 8 through 11 via trace quotients. The small
+    """The q = 4 k = 1 row reaches 7 by shortening and 8 through 11 via
+    trace quotients and propagation from the length-21 and length-22 tableaux. The small
     Lean-seeded rows are pinned by value and trust (the seeds [[13, 1, 6]]_4 and [[14, 0, 7]]_4 are
     L2 stabilizer + LRAT certificates, so their descendants stay L2)."""
     seed = _certified("q4-n13-k1")["d_lower"]
     assert (seed["value"], seed["trust_level"], seed["certificate"]["certificate_kind"]) == (6, "L2", "stabilizer_and_lrat")
-    for n in range(14, 31):
+    distances = (6, 7, 7, 7, 7, 7, 8, 9, 9, 9, 9, 9, 10, 10, 10, 11, 11)
+    for n, distance in enumerate(distances, start=14):
         low = _certified(f"q4-n{n}-k1")["d_lower"]
-        distance = 6 if n == 14 else 7 if n < 20 else 8 + (n-20)//3
-        kind = "stabilizer_cut_rank" if n >= 20 else "propagation_step"
+        kind = "stabilizer_cut_rank" if n == 21 or n >= 26 else "propagation_step"
         assert (low["value"], low["trust_level"], low["certificate"]["certificate_kind"]) == (
             distance, "L2", kind), n
     low13 = _certified("q4-n13-k0")["d_lower"]

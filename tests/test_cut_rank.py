@@ -190,3 +190,81 @@ def test_cyclic_and_neighbor_tableaux_match_certified_bounds(repo_root, monkeypa
         (2, 14, 2, 5), (3, 13, 3, 5), (3, 13, 6, 4), (3, 14, 2, 6),
         (3, 14, 3, 5), (3, 16, 6, 5), (4, 14, 4, 5), (4, 15, 3, 6),
     }
+
+
+def test_source_tableaux_and_double_circulant_reproduce_registry(repo_root, monkeypatch):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_cut_ranks import certificate
+    from scripts.certify_stabilizer_rows import seeds
+    from certbounds.semantics import jcs_sha256
+
+    targets = []
+    for seed, label in seeds():
+        q, n, k, d, _ = seed
+        path = repo_root / f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml"
+        lower = yaml.safe_load(path.read_bytes())["certified"]["d_lower"]
+        cert = certificate(*seed)
+        assert lower["scope"]["proves"].startswith(label)
+        assert lower["scope"]["distance_mode"] == "pure"
+        assert lower["value"] == d
+        assert jcs_sha256(cert) == lower["verification_id"] == lower["certificate"]["artifact_id"]
+        targets.append((q, n, k, d))
+    assert sorted(targets) == [
+        (2, 16, 4, 5), (3, 14, 4, 5), (3, 24, 0, 10), (3, 26, 15, 5),
+        (3, 28, 23, 3), (4, 21, 1, 9), (4, 22, 0, 10),
+    ]
+
+
+def test_ququart_basis_rejects_inequivalent_or_dependent_rows(repo_root, monkeypatch):
+    monkeypatch.syspath_prepend(str(repo_root))
+    from scripts.certify_stabilizer_rows import ququart_basis
+
+    assert ququart_basis([[1, 0], [3, 0]]) == [[1, 0]]
+    for second in ([1, 0], [0, 1]):
+        with pytest.raises(ValueError, match="binary rows"):
+            ququart_basis([[1, 0], second])
+
+
+@pytest.mark.parametrize("q,n,k,rule,parent,mode", [
+    (3, 23, 1, "shortening", "q3-n24-k0", "degenerate"),
+    (4, 21, 0, "puncturing", "q4-n22-k0", "pure"),
+    (4, 22, 1, "lengthening", "q4-n21-k1", "degenerate"),
+])
+def test_tableau_propagation_and_history(repo_root, q, n, k, rule, parent, mode):
+    path = repo_root / f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml"
+    cell = yaml.safe_load(path.read_bytes())
+    lower = cell["certified"]["d_lower"]
+    assert (lower["value"], lower["trust_level"], lower["scope"]["distance_mode"]) == (9, "L2", mode)
+    assert lower["certificate"]["propagation"] == dict(rule=rule, parent_cell_id=parent, direction="lower")
+    former = [item["bound"] for item in cell["history"] if item["direction"] == "lower"]
+    assert former[-1]["value"] == 8
+
+
+def test_ququart_same_distance_steps_keep_additive_history(repo_root):
+    for n, k, d, parent, rule in [
+        (19, 0, 7, "q4-n20-k0", "puncturing"),
+        (19, 3, 7, "q4-n20-k2", "shortening"),
+        (20, 2, 8, "q4-n21-k1", "shortening"),
+        (20, 3, 7, "q4-n19-k3", "lengthening"),
+        (21, 2, 8, "q4-n20-k2", "lengthening"),
+        (22, 2, 8, "q4-n21-k2", "lengthening"),
+        (20, 0, 8, "q4-n21-k0", "puncturing"),
+        (20, 1, 8, "q4-n21-k0", "shortening"),
+        (23, 1, 9, "q4-n22-k1", "lengthening"),
+        (24, 1, 9, "q4-n23-k1", "lengthening"),
+        (25, 1, 9, "q4-n24-k1", "lengthening"),
+    ]:
+        cell = yaml.safe_load((repo_root / f"cells/q=04/n={n:04d}/k={k:04d}.yaml").read_bytes())
+        lower = cell["certified"]["d_lower"]
+        previous = [h["bound"] for h in cell["history"] if h["direction"] == "lower"][-1]
+        assert lower["value"] == previous["value"] == d
+        assert lower["scope"]["code_family"] == "fq_linear_stabilizer"
+        assert lower["scope"]["distance_mode"] == ("degenerate" if k else "pure")
+        assert lower["certificate"]["propagation"] == dict(rule=rule, parent_cell_id=parent, direction="lower")
+        assert previous["scope"]["code_family"] == "additive_stabilizer"
+        if k == 3:
+            assert previous["scope"]["distance_mode"] == "degenerate"
+            assert previous["certificate"]["certificate_kind"] == "propagation_step"
+        else:
+            assert previous["scope"]["distance_mode"] == "pure"
+            assert previous["certificate"]["certificate_kind"] == "stabilizer_cut_rank"

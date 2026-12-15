@@ -561,7 +561,10 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 931
+    assert len(yaml_exact) == 935
+    assert {
+        "q2-n16-k4": 5, "q3-n14-k4": 5, "q3-n26-k15": 5, "q3-n28-k23": 3,
+    }.items() <= yaml_exact.items()
 
     # No CodeTables/Grassl credit or deep links anywhere on cell pages (Bryan, 2026-12-03).
     cell_pages = sorted((out_dir / "cells").glob("*/index.html"))
@@ -2368,6 +2371,10 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
         assert param in readme, f"Missing {param} in README.md"
 
     zen = _load_json(REPO_ROOT / ".zenodo.json")
+    exact_total = hl_json["totals"]["cells_exact_certified"]
+    assert exact_total == idx["totals"]["cells_exact_certified"]
+    for text in (readme, zen["description"]):
+        assert re.findall(r"\b(\d+) exact distances\b", text) == [str(exact_total)]
     for token in ("[[18, 10, 4]]_4", "[[21, 7, 7]]_4", "[[11, 2, 4]]_3", "binary subspace arc"):
         assert token in zen["description"], f"Missing {token!r} in .zenodo.json description"
     assert {"ququart", "qutrit", "qubit", "additive stabilizer codes"}.issubset(set(zen["keywords"]))

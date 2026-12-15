@@ -12,16 +12,16 @@ from certbounds import ququart_spectrum as spectrum
 from certbounds.lrat import verify_certificate_math
 from certbounds.semantics import jcs_sha256, validate_cell_semantics
 
-# (n, k, certified lower, new upper) independently transcribed from the
-# open even-redundancy Singleton cells at 99cc548a.
+# (n, k, current lower, certified upper) for the 27 even-redundancy
+# Singleton cells that were open at 99cc548a.
 CASES = (
     (10, 2, 4, 4), (12, 2, 5, 5), (13, 1, 6, 6), (13, 3, 5, 5),
     (14, 0, 7, 7), (14, 4, 5, 5), (14, 6, 4, 4), (15, 3, 6, 6),
     (15, 5, 5, 5), (16, 2, 6, 7), (16, 4, 6, 6), (17, 1, 7, 8),
     (17, 7, 5, 5), (18, 0, 8, 9), (18, 4, 7, 7), (18, 6, 6, 6),
     (18, 8, 5, 5), (19, 3, 7, 8), (19, 5, 7, 7), (19, 7, 6, 6),
-    (20, 2, 8, 9), (20, 6, 6, 7), (21, 1, 8, 10), (21, 5, 7, 8),
-    (22, 0, 8, 11), (22, 4, 8, 9), (23, 3, 9, 10),
+    (20, 2, 8, 9), (20, 6, 6, 7), (21, 1, 9, 10), (21, 5, 7, 8),
+    (22, 0, 10, 11), (22, 4, 8, 9), (23, 3, 9, 10),
 )
 
 

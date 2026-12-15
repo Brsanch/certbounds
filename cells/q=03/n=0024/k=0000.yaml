@@ -65,23 +65,23 @@ claimed:
         arXiv:quant-ph/0508070, arXiv:1907.07733; not certified (L0, not rechecked).
 certified:
   d_lower:
-    value: 9
+    value: 10
     trust_level: L2
-    verification_id: sha256:5c0393bb22b733c5287b9151701efd6391cebc477f479fba8548fe78e7fe55d3
+    verification_id: sha256:6cd930fd7a654b1fa74c1ed48b0bf26d77fd0c6e151b681ad0681088a290f313
     scope:
       code_family: fq_linear_stabilizer
       distance_mode: pure
       assumptions: []
-      proves: Circulant graph witness for parameters in arXiv:0801.3773, Table 6. Full rank on every support
-        of size 8 excludes all nonzero normalizer words of weight below 9 for [[24, 0]]_3.
+      proves: GF(9) double circulant with first row 246682373525. Full rank on every support of size 9 excludes
+        all nonzero normalizer words of weight below 10 for [[24, 0]]_3.
     certificate:
       certificate_kind: stabilizer_cut_rank
-      artifact_id: sha256:5c0393bb22b733c5287b9151701efd6391cebc477f479fba8548fe78e7fe55d3
+      artifact_id: sha256:6cd930fd7a654b1fa74c1ed48b0bf26d77fd0c6e151b681ad0681088a290f313
     credits:
       verification:
       - name: Codex
         role: agent
-    verified_at: '2026-12-11T20:55:00Z'
+    verified_at: '2026-12-15T06:41:00Z'
   d_upper:
     value: 12
     trust_level: L2
@@ -173,4 +173,24 @@ history:
         - name: CertBounds L3 Lean comparator
           role: system
       verified_at: '2026-12-11T00:00:00Z'
+  - direction: lower
+    superseded_at: '2026-12-15T06:41:00Z'
+    bound:
+      value: 9
+      trust_level: L2
+      verification_id: sha256:5c0393bb22b733c5287b9151701efd6391cebc477f479fba8548fe78e7fe55d3
+      scope:
+        code_family: fq_linear_stabilizer
+        distance_mode: pure
+        assumptions: []
+        proves: Circulant graph witness for parameters in arXiv:0801.3773, Table 6. Full rank on every support
+          of size 8 excludes all nonzero normalizer words of weight below 9 for [[24, 0]]_3.
+      certificate:
+        certificate_kind: stabilizer_cut_rank
+        artifact_id: sha256:5c0393bb22b733c5287b9151701efd6391cebc477f479fba8548fe78e7fe55d3
+      credits:
+        verification:
+        - name: Codex
+          role: agent
+      verified_at: '2026-12-11T20:55:00Z'
 disputes: []
