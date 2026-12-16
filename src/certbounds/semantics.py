@@ -13,7 +13,7 @@ import rfc8785
 
 from certbounds import (
     ququart_arc, ququart_linear, ququart_short, ququart_spectrum,
-    binary_lp, binary_projection_split, lean_l3, lp_bounds, projection_lp, refined_lp, residue, sections, shadow_pairs,
+    binary_lp, binary_projection_split, binary_singleton_phase, lean_l3, lp_bounds, projection_lp, refined_lp, residue, sections, shadow_pairs,
     ternary_planes, ternary_shortening, ternary_spread,
 )
 from certbounds.diagnostics import Diagnostic, json_pointer
@@ -22,7 +22,7 @@ from certbounds.schemas import SchemaBundle, validate_structured_file
 _STABILIZER_CASES = {
     builder.PROFILE: builder for builder in (
         ququart_arc, ququart_linear, ququart_short, ququart_spectrum,
-        binary_lp, binary_projection_split, refined_lp, projection_lp, residue, sections, shadow_pairs,
+        binary_lp, binary_projection_split, binary_singleton_phase, refined_lp, projection_lp, residue, sections, shadow_pairs,
         ternary_planes, ternary_shortening, ternary_spread,
     )
 }
@@ -435,6 +435,8 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
         try:
             FiniteField.from_field_spec(field_spec if isinstance(field_spec, dict) else {}, expected_q=q)
             builder = _STABILIZER_CASES[profile]
+            if builder is binary_singleton_phase and proof.get("phase_sha256") != builder.CUTS_SHA256:
+                raise ValueError("missing or incorrect phase certificate digest")
             cases = builder.build_cases(n, k, d_target)
         except ValueError as exc:
             return [Diagnostic(display_path, "/parameters", "lp_parameters_invalid", str(exc))]

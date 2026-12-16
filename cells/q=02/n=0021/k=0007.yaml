@@ -72,25 +72,24 @@ certified:
         role: system
     verified_at: '2026-12-14T03:00:00Z'
   d_upper:
-    value: 6
+    value: 5
     trust_level: L2
-    verification_id: sha256:19e43a5647bfc166798a42f0a94067b5eb56394faaab80ea33878774feac681e
+    verification_id: sha256:a2fece26fa76b75636fbea1c046a279c4191b8b20e208cea74255989aa9c2257
     scope:
-      code_family: general_quantum
+      code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
-        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=21, K=2^7,
-        d>=7))_2 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
-        certifying d_upper = 6.
+      proves: A binary [[21, 7]] stabilizer at distance at least six would have a single nonzero check below
+        six. Its weight must be four or five. Signed weight sums and exact character inequalities exclude
+        both cases, including degeneracy.
     certificate:
       certificate_kind: lp_farkas_exact
-      artifact_id: sha256:19e43a5647bfc166798a42f0a94067b5eb56394faaab80ea33878774feac681e
+      artifact_id: sha256:a2fece26fa76b75636fbea1c046a279c4191b8b20e208cea74255989aa9c2257
     credits:
       verification:
-      - name: CertBounds lp_farkas_exact checker
-        role: system
-    verified_at: '2026-12-06T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-15T21:49:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-04T23:00:00Z'
@@ -186,4 +185,26 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-07T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-15T21:49:00Z'
+  bound:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:19e43a5647bfc166798a42f0a94067b5eb56394faaab80ea33878774feac681e
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=21, K=2^7,
+        d>=7))_2 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
+        certifying d_upper = 6.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:19e43a5647bfc166798a42f0a94067b5eb56394faaab80ea33878774feac681e
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
 disputes: []

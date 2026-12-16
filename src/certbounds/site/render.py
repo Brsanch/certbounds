@@ -9,7 +9,7 @@ from typing import Any, Mapping, Sequence
 from urllib.parse import quote
 from xml.sax.saxutils import escape as xml_escape
 
-from certbounds.site.config import SiteConfig, make_site_config
+from certbounds.site.config import DEFAULT_REPO_URL, SiteConfig, make_site_config
 from certbounds.site.highlights import (
     HighlightEntry,
     ProfileGroup,
@@ -38,6 +38,7 @@ from certbounds.site.data import (
     public_text,
     public_proves_text,
     cell_yaml_relpath,
+    upper_exclusion,
     claim_anchor_slug,
     compute_claim_bound_progress,
     parse_cell_id,
@@ -1047,6 +1048,27 @@ def _record_badge_html(problem: "SlotProblem", base: str) -> str:
 
 
 
+def _render_upper_exclusion(summary: CellSummary, repo_url: str, proof_doc: str | None) -> str:
+    exclusion = upper_exclusion(summary, repo_url=repo_url, proof_doc=proof_doc)
+    if not exclusion:
+        return ""
+    links = []
+    for url, label in (
+        (exclusion["proof_url"], "View proof"),
+        (exclusion["certificate_url"], "Certificate (JSON)"),
+    ):
+        if _safe_external_href(url):
+            links.append(f'<a href="{_e(url)}">{label}</a>')
+    if not links:
+        return ""
+    distance = "Pure distance d" if summary.k == 0 else "d"
+    family = "stabilizer states" if summary.k == 0 else "additive stabilizer codes"
+    return (
+        f'<div class="meta-line"><strong>{distance} &ge; {exclusion["min_distance"]} is impossible</strong> '
+        f'for {family}. {" &middot; ".join(links)}</div>'
+    )
+
+
 def render_cell_drawer_section(
     summary: CellSummary,
     *,
@@ -1054,6 +1076,8 @@ def render_cell_drawer_section(
     base: str,
     problem: SlotProblem,
     include_standalone_link: bool = False,
+    repo_url: str = DEFAULT_REPO_URL,
+    proof_doc: str | None = None,
     dataset: "SiteDataset | None" = None,
 ) -> str:
     """Render the Cell Drawer card layout (docs/mockups/cell-drawer.svg) strictly honestly."""
@@ -1306,6 +1330,7 @@ def render_cell_drawer_section(
           {_record_badge_html(problem, base)}
           {_cert_row("d &ge;", "d_lower")}
           {_cert_row("d &le;", "d_upper")}
+          {_render_upper_exclusion(summary, repo_url, proof_doc)}
           {linked_html}
         </section>
       </div>
@@ -1672,6 +1697,7 @@ def render_cell_page(
     *,
     base: str,
     config: SiteConfig | None = None,
+    proof_doc: str | None = None,
 ) -> str:
     """Render standalone static Cell Drawer page (pretty /q<q>/n<n>/k<k>/ and legacy /cells/<cell_id>/)."""
     site_cfg = config if config is not None else make_site_config()
@@ -1680,6 +1706,10 @@ def render_cell_page(
     back_href = f"{base}q{summary.q}/index.html#cell={quote(summary.cell_id, safe='')}" if active_q else f"{base}index.html"
     back_label = f"&larr; Back to q={_e(summary.q)} grid" if active_q else "&larr; Back to grid"
 
+    drawer = render_cell_drawer_section(
+        summary, linked_claims=linked, base=base, problem=dataset.left_to_certify[summary.cell_id],
+        dataset=dataset, repo_url=site_cfg.repo_url, proof_doc=proof_doc,
+    )
     body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=active_q)}
 
   <div class="meta-line" style="margin-bottom: 12px;">
@@ -1687,7 +1717,7 @@ def render_cell_page(
   </div>
 
   <main>
-{render_cell_drawer_section(summary, linked_claims=linked, base=base, problem=dataset.left_to_certify[summary.cell_id], include_standalone_link=False, dataset=dataset)}
+{drawer}
   </main>
 
 {_render_footer(base=base, active_q=active_q)}"""
