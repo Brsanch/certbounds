@@ -30,6 +30,7 @@ All paths are relative to https://brsanch.github.io/certbounds/
    - Additive LP profiles include binary_stabilizer_cases_v1, binary_refined_shadow_v1, binary_sections_v1, binary_residue_v1, binary_shadow_pairs_v1 (q=2), ternary_mds_projection_v1 and ternary_partial_spread_v1 (q=3).
    - C++17 and integer duals verify ternary_coupled_planes_v1 (states n=11,15), ternary_three_site_shortening_v1 (pure/impure 11,2) and ququart_binary_arc_v1 (additive q=4, n-k=2t, t>=4, k>0, n-t>=14). See docs/design/ququart_arc.md.
    - ququart_additive_spectrum_v1 checks 27 additive ququart ceilings with binary subspace enumeration, alternating forms and exact integer duals. Seventeen meet verified lower bounds. See docs/design/ququart_spectrum.md.
+   - ternary_rank13_v1 proves d <= 6 for additive qutrit stabilizers with k=n-13 at n=14,16,18 through 24, including degeneracy. Exact at 14 and 16. See docs/design/ternary_rank13.md.
    - binary_singleton_phase_v1 proves d <= 5 for additive binary [[21,7]] including degeneracy. See docs/design/binary_singleton_phase.md.
    - binary_projection_split_v1 certifies the additive binary [[23,9]] maximum distance five, allowing degeneracy. See docs/design/binary_projection_split.md.
    - scripts/certify_additional_rows.py rebuilds 29 direct L2 lower proofs and propagates their consequences. Large field-linear pure qubit and ququart tableaux use exhaustive binary support checks in C++17.

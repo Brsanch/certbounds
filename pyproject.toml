@@ -44,4 +44,4 @@ pythonpath = ["src"]
 license-files = ["LICENSE", "LICENSE-DATA"]
 
 [tool.setuptools.package-data]
-certbounds = ["binary_phase_cuts.json", "binary_supports.cpp", "ququart_arc.cpp", "ququart_linear.cpp", "ququart_short.cpp", "ququart_spectrum.cpp", "ququart_*.hpp", "ternary_planes.cpp", "ternary_shortening.cpp", "ternary_supports.cpp"]
+certbounds = ["rank13/*.py", "rank13/*.cpp", "rank13/arcs.txt", "binary_phase_cuts.json", "binary_supports.cpp", "ququart_arc.cpp", "ququart_linear.cpp", "ququart_short.cpp", "ququart_spectrum.cpp", "ququart_*.hpp", "ternary_planes.cpp", "ternary_shortening.cpp", "ternary_supports.cpp"]

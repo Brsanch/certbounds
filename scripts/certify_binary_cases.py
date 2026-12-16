@@ -16,12 +16,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from certbounds import (
     binary_lp, projection_lp, ququart_arc, ququart_short, ququart_spectrum, refined_lp, residue, sections, shadow_pairs,
-    ternary_planes, ternary_shortening, ternary_spread,
+    ternary_planes, ternary_rank13, ternary_shortening, ternary_spread,
 )
 from certbounds.schemas import default_schemas_dir, load_schema_bundle, validate_record_schema
 from certbounds.semantics import jcs_sha256, stabilizer_case_q, _validate_lp_farkas
 from certbounds.stabilizer import default_field_spec
 from scripts.backfill_lp_farkas import cell_path, cert_artifact_path, solve_farkas_fraction_simplex
+from scripts.certify_closed_literature import _supersede_upper_entry
 from scripts.sync_literature_claims import sync_literature_claims
 
 STAMP = "2026-12-11T21:17:00Z"
@@ -38,13 +39,14 @@ def certificate(n: int, k: int, d: int, *, profile=binary_lp) -> dict:
             raise ValueError(f"Missing contradiction for {(n, k, d)}")
         eq.extend(map(str, dual[0]))
         ub.extend(map(str, dual[1]))
+    extra = {"census_sha256": profile.census_sha256(n, k, d)} if profile is ternary_rank13 else {}
     return {
         "cert_schema_version": "1.2",
         "certificate_kind": "lp_farkas_exact",
         "field_spec": default_field_spec(q),
         "parameters": dict(q=q, n=n, k=k, d_target=d, distance_mode="pure" if k == 0 else "degenerate"),
         "lp_farkas": dict(encoding_profile=profile.PROFILE, rows_sha256=binary_lp.cases_sha256(cases, profile.PROFILE),
-                          y_eq=eq, y_ub=ub),
+                          y_eq=eq, y_ub=ub, **extra),
     }
 
 
@@ -77,6 +79,7 @@ def install(targets, stamp: str, *, profile=binary_lp) -> None:
             ququart_spectrum: "Binary subspace and alternating-form exclusions and an exact larger-distance Farkas dual",
             ququart_arc: "Binary subspace arc exclusion and an exact larger-distance Farkas dual",
             ternary_spread: "Ternary partial spread incidence and disjoint-support Farkas cases",
+            ternary_rank13: "Short-check and completion exclusions for ternary rank thirteen and an exact larger-distance dual",
             ternary_shortening: "Three-site shortening and an exact general Farkas dual",
             ternary_planes: "Coupled ternary planes and an exact self-dual Farkas dual",
             projection_lp: "Ternary projection constraints and exact Farkas duals",
@@ -99,7 +102,10 @@ def install(targets, stamp: str, *, profile=binary_lp) -> None:
             dest.write_text(json.dumps(cert, indent=2) + "\n", encoding="utf-8")
         elif json.loads(dest.read_bytes()) != cert:
             raise ValueError(f"Unexpected existing artifact at {dest}")
-        path.write_text(yaml.safe_dump(cell, sort_keys=False, width=100, allow_unicode=True), encoding="utf-8")
+        if profile is ternary_rank13:
+            _supersede_upper_entry(path, cell["certified"]["d_upper"], stamp)
+        else:
+            path.write_text(yaml.safe_dump(cell, sort_keys=False, width=100, allow_unicode=True), encoding="utf-8")
 
 
 def main() -> None:

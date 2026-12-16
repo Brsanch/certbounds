@@ -617,7 +617,7 @@ def test_registry_status_counts_and_lower_kinds():
     # all 1,485 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {"exact_certified": 370, "certified": 125},
-        3: {"exact_certified": 265, "certified": 230},
+        3: {"exact_certified": 267, "certified": 228},
         4: {"exact_certified": 304, "certified": 191},
     }
     for q in (2, 3, 4):

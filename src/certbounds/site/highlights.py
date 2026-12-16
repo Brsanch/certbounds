@@ -72,6 +72,16 @@ _KNOWN_PROFILES: dict[str, ProfileSpec] = {
         doc_relpath="docs/design/ququart_short.md",
         order=15,
     ),
+    "ternary_rank13_v1": ProfileSpec(
+        profile_id="ternary_rank13_v1",
+        title="Thirteen ternary checks",
+        summary=(
+            "Shortening, coset weights and finite geometry exclude distance seven "
+            "for these additive qutrit codes, including degenerate codes."
+        ),
+        doc_relpath="docs/design/ternary_rank13.md",
+        order=19,
+    ),
     "ternary_three_site_shortening_v1": ProfileSpec(
         profile_id="ternary_three_site_shortening_v1",
         title="Ternary three-site shortening exclusion",
