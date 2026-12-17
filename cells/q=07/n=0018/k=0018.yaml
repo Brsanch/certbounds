@@ -1,0 +1,51 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q7-n18-k18
+parameters:
+  q: 7
+  n: 18
+  k: 18
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 1
+    trust_level: L2
+    verification_id: sha256:962f4a20179647fb6644e6e7ef160c3bd40dfb641c38752eccdad5f1837a94c2
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Trivial [[18, 18, 1]]_7 code with empty stabilizer (full space encoded), which is F_7-linear.
+        Every nonzero Pauli operator has qudit weight at least 1, checked by stabilizer validation and
+        a cake_lpr-verified binary LRAT proof for d_target = 1.
+    certificate:
+      certificate_kind: stabilizer_and_lrat
+      artifact_id: sha256:962f4a20179647fb6644e6e7ef160c3bd40dfb641c38752eccdad5f1837a94c2
+      lrat_sha256: sha256:8cd7608dabe9d3657bb3270cd5a679a5b006f753f4eaf378ab90e9f7dc279370
+    credits:
+      verification:
+      - name: CertBounds Agent
+        role: agent
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 1
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q7_n18_k18_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[18, 18]]_7 gives
+        d <= 1.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q7_n18_k18_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []

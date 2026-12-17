@@ -57,6 +57,9 @@ _Q_DIM_LABELS: dict[int, str] = {
     3: "qutrit",
     4: "ququart",
     5: "ququint",
+    7: "7-level qudit",
+    8: "8-level qudit",
+    9: "9-level qudit",
 }
 
 
@@ -1389,7 +1392,7 @@ def render_grid_page(
     config: SiteConfig | None = None,
     is_home: bool = False,
 ) -> str:
-    """Render the v1 Grid View page for q in {2, 3, 4, 5}, n = 1..30, 0 <= k <= n."""
+    """Render the v1 Grid View page for q in {2, 3, 4, 5, 7, 8, 9}, n = 1..30, 0 <= k <= n."""
     if q not in V1_Q_VALUES:
         raise ValueError(f"q={q} is outside v1 scope {V1_Q_VALUES}")
     site_cfg = config if config is not None else make_site_config()

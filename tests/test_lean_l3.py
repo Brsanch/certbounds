@@ -549,9 +549,122 @@ def test_cells_module_is_generated_from_cells() -> None:
     q5_l3 = {f"q5-n{n}-k{k}" for n in range(1, 31) for k in range(n + 1)} - q5_lp_tightened
     assert len(q5_l3) == 483 and not q5_l3 & expected
     expected |= q5_l3
+    # All 1,485 q in {7, 8, 9} cells carry L3 Singleton upper-bound obligations.
+    q789_l3 = {f"q{q}-n{n}-k{k}" for q in (7, 8, 9) for n in range(1, 31) for k in range(n + 1)}
+    assert len(q789_l3) == 1485 and not q789_l3 & expected
+    expected |= q789_l3
     assert {ob["cell_id"] for ob in obligations} == expected
     rendered = lean_l3.render_cells_module(obligations)
     assert (REPO_ROOT / lean_l3.CELLS_MODULE_REL).read_text(encoding="utf-8") == rendered
+
+
+def test_l3_worker_selection_and_chunk_merge(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.delenv("CERTBOUNDS_L3_WORKERS", raising=False)
+    assert lean_l3._default_l3_workers(50, None) == 1
+    assert lean_l3._default_l3_workers(500, None) in (1, 2)
+    assert lean_l3._default_l3_workers(500, 3) == 3
+    assert lean_l3._default_l3_workers(500, 0) == 1
+    assert lean_l3._default_l3_workers(500, -3) == 1
+    monkeypatch.setenv("CERTBOUNDS_L3_WORKERS", "4")
+    assert lean_l3._default_l3_workers(10, None) == 4
+    monkeypatch.setenv("CERTBOUNDS_L3_WORKERS", "0")
+    assert lean_l3._default_l3_workers(500, None) == 1
+    monkeypatch.setenv("CERTBOUNDS_L3_WORKERS", "-2")
+    assert lean_l3._default_l3_workers(500, None) == 1
+    monkeypatch.setenv("CERTBOUNDS_L3_WORKERS", "not-an-int")
+    assert lean_l3._default_l3_workers(10, None) == 1
+    monkeypatch.delenv("CERTBOUNDS_L3_WORKERS", raising=False)
+
+    def make_ob(i: int, decl: str | None = None) -> dict:
+        return {
+            "cell": f"cells/q=07/n=0001/k=000{i % 2}.yaml",
+            "cell_id": f"q7-n{i + 1}-k0",
+            "pointer": "/certified/d_upper",
+            "lean_decl": decl or f"CertBounds.Cells.q7_n{i + 1}_k0_d_upper",
+            "statement": f"CertBounds.Pure.PureUpperBound 7 1 {i + 1} 1",
+            "direction": "upper",
+            "q": 7,
+            "n": i + 1,
+            "k": 0,
+            "value": 1,
+        }
+
+    fake_obs = [make_ob(i) for i in range(6)]
+    seen_rels: list[Path] = []
+
+    def fake_run_ok(repo_root: Path, rel: Path, text: str, lake: str, timeout: int) -> tuple[int, str]:
+        p = repo_root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+        seen_rels.append(rel)
+        lines_out = []
+        for raw in text.splitlines():
+            if raw.startswith("#certbounds_l3_check "):
+                decl = raw.split()[1]
+                lines_out.append(f"CERTBOUNDS_L3_OK {decl} axioms=[propext, Quot.sound]")
+        return 0, "\n".join(lines_out) + "\n"
+
+    monkeypatch.setattr(lean_l3, "verify_pins", lambda _r: [])
+    monkeypatch.setattr(lean_l3, "_find_lake", lambda _l: "/fake/lake")
+    monkeypatch.setattr(lean_l3, "_run_lean_file", fake_run_ok)
+
+    # 1. Happy path: exact order preserved, unique chunk files created and unlinked on exit.
+    report = lean_l3.run_comparator(tmp_path, obligations=fake_obs, workers=3)
+    assert report["ok"] is True
+    assert [e["cell_id"] for e in report["entries"]] == [ob["cell_id"] for ob in fake_obs]
+    assert len(seen_rels) == 3
+    assert all(rel.name.startswith("L3Check_") and rel.name.endswith(".lean") for rel in seen_rels)
+    assert all(not (tmp_path / rel).exists() for rel in seen_rels)
+
+    # 2. Empty obligations list runs cleanly on single path.
+    empty_report = lean_l3.run_comparator(tmp_path, obligations=[], workers=3)
+    assert empty_report["ok"] is True and empty_report["entries"] == []
+
+    # 3. Chunk error diagnostics + stray error + duplicate decl in same chunk:
+    #    - chunk 0 has a stray error on line 1;
+    #    - chunk 1 has duplicate decl: first line passes, second line fails with CERTBOUNDS_L3_FAIL!
+    dup_obs = [
+        make_ob(0),
+        make_ob(1),
+        make_ob(2, decl="CertBounds.Cells.dup_decl"),
+        make_ob(3, decl="CertBounds.Cells.dup_decl"),
+    ]
+
+    def fake_run_mixed(repo_root: Path, rel: Path, text: str, lake: str, timeout: int) -> tuple[int, str]:
+        p = repo_root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+        check_rows = [(idx + 1, line) for idx, line in enumerate(text.splitlines()) if line.startswith("#certbounds_l3_check ")]
+        out_lines = []
+        if rel.name.endswith("_0.lean"):
+            out_lines.append(f".lake/certbounds-l3/{rel.name}:1:0: error: stray import failure")
+            for _ln, raw in check_rows:
+                out_lines.append(f"CERTBOUNDS_L3_OK {raw.split()[1]} axioms=[propext]")
+            return 1, "\n".join(out_lines) + "\n"
+        # Chunk 1: first check passes, second check fails with explicit line diagnostic.
+        ln0, raw0 = check_rows[0]
+        ln1, raw1 = check_rows[1]
+        out_lines.append(f"CERTBOUNDS_L3_OK {raw0.split()[1]} axioms=[propext]")
+        out_lines.append(f".lake/certbounds-l3/{rel.name}:{ln1}:0: error: CERTBOUNDS_L3_FAIL {raw1.split()[1]}: statement mismatch")
+        return 1, "\n".join(out_lines) + "\n"
+
+    monkeypatch.setattr(lean_l3, "_run_lean_file", fake_run_mixed)
+    mixed = lean_l3.run_comparator(tmp_path, obligations=dup_obs, workers=2)
+    assert mixed["ok"] is False
+    assert any("stray import failure" in err and "_0.lean:line 1:" in err for err in mixed["errors"]), mixed["errors"]
+    assert mixed["entries"][2]["status"] == "ok"
+    assert mixed["entries"][3]["status"] == "fail"
+    assert "statement mismatch" in mixed["entries"][3]["detail"]
+
+    # 4. Nonzero exit code even if every check logged OK must still fail closed.
+    def fake_run_rc1(repo_root: Path, rel: Path, text: str, lake: str, timeout: int) -> tuple[int, str]:
+        rc, out = fake_run_ok(repo_root, rel, text, lake, timeout)
+        return 1, out
+
+    monkeypatch.setattr(lean_l3, "_run_lean_file", fake_run_rc1)
+    bad_rc = lean_l3.run_comparator(tmp_path, obligations=fake_obs, workers=2)
+    assert bad_rc["ok"] is False
+    assert any("exited with code 1" in err for err in bad_rc["errors"])
 
 
 def test_render_check_file_refuses_non_identifiers() -> None:

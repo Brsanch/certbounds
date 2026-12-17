@@ -19,8 +19,8 @@ from certbounds.site.config import DEFAULT_REPO_URL
 from certbounds.site.left_to_certify import BestBound, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, SlotProblem, compute_left_to_certify, status_counts
 
 SCHEMA_VERSION = "1.2"
-V1_Q_VALUES: tuple[int, ...] = (2, 3, 4, 5)
-DEFERRED_Q_VALUES: tuple[int, ...] = (7, 8, 9)
+V1_Q_VALUES: tuple[int, ...] = (2, 3, 4, 5, 7, 8, 9)
+DEFERRED_Q_VALUES: tuple[int, ...] = (11, 13, 16)
 V1_N_MIN = 1
 V1_N_MAX = 30
 

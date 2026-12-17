@@ -8,6 +8,7 @@ from itertools import combinations
 from math import comb
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 from typing import Any, Iterator
@@ -345,25 +346,21 @@ def _cyclic_site_shift_exists(rows: list[list[int]], p: int, width: int) -> bool
     return len(rref_fp([*rows, *shifted], p)[1]) == len(rows)
 
 
-_COMPILED_TMPDIRS: list[tempfile.TemporaryDirectory[str]] = []
-
-
 @lru_cache(maxsize=1)
 def _compiled_field_supports_binary() -> Path:
-    tmpdir = tempfile.TemporaryDirectory(prefix="certbounds-field-supports-")
-    binary = Path(tmpdir.name) / "field_supports"
+    tmpdir = Path(tempfile.mkdtemp(prefix="certbounds-field-supports-"))
+    binary = tmpdir / "field_supports"
     source = Path(__file__).with_name("field_supports.cpp")
     try:
         subprocess.run(["c++", "-std=c++17", "-O3", str(source), "-o", str(binary)], check=True)
-    except Exception:
-        tmpdir.cleanup()
+    except BaseException:
+        shutil.rmtree(tmpdir, ignore_errors=True)
         raise
     owner_pid = os.getpid()
-    _COMPILED_TMPDIRS.append(tmpdir)
 
-    def _cleanup_if_owner(td: tempfile.TemporaryDirectory[str] = tmpdir, pid: int = owner_pid) -> None:
+    def _cleanup_if_owner(td: Path = tmpdir, pid: int = owner_pid) -> None:
         if os.getpid() == pid:
-            td.cleanup()
+            shutil.rmtree(td, ignore_errors=True)
 
     atexit.register(_cleanup_if_owner)
     return binary

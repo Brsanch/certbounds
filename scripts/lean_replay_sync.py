@@ -573,13 +573,13 @@ def main(argv: list[str] | None = None) -> int:
     pp.add_argument("--dry-run", action="store_true")
     pp.add_argument("--q", type=int, action="append", choices=[2, 3, 4], help="dimensions to promote (default: all)")
     ps = sub.add_parser("singleton-uppers")
-    ps.add_argument("--q", type=int, action="append", choices=[2, 3, 4, 5], help="dimensions (default: all)")
+    ps.add_argument("--q", type=int, action="append", choices=[2, 3, 4, 5, 7, 8, 9], help="dimensions (default: all)")
     ps.add_argument("--dry-run", action="store_true")
     ps.add_argument("--everywhere", action="store_true",
                     help="add to every certified-lower cell, not only exact ones")
     args = ap.parse_args(argv)
     if args.cmd == "singleton-uppers":
-        return cmd_singleton_uppers(ROOT, set(args.q or [2, 3, 4, 5]), args.dry_run, args.everywhere)
+        return cmd_singleton_uppers(ROOT, set(args.q or [2, 3, 4, 5, 7, 8, 9]), args.dry_run, args.everywhere)
     q_values = set(args.q or [2, 3, 4])
     if args.cmd == "generate":
         return cmd_generate(ROOT, q_values)

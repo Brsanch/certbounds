@@ -591,4 +591,86 @@ def test_higher_alphabet_cut_rank_edge_cases_and_mutants(schema_bundle):
             assert verify_certificate_math(cert_hq_bad)
 
 
+def test_higher_q_seeds_reproduce_registry(repo_root):
+    """Frozen q in {7, 8, 9} seeds reproduce committed certificates, math verification, and cell bounds."""
+    from certbounds.semantics import jcs_sha256
+
+    seeds = json.loads((repo_root / "evidence" / "higher-q" / "seeds.json").read_text(encoding="utf-8"))
+    assert len(seeds) == 111
+    counts = {7: 0, 8: 0, 9: 0}
+    for seed in seeds:
+        q, n, k, d = seed["q"], seed["n"], seed["k"], seed["d"]
+        counts[q] += 1
+        cert = {
+            "cert_schema_version": "1.2",
+            "certificate_kind": KIND,
+            "field_spec": default_field_spec(q),
+            "parameters": {"q": q, "n": n, "k": k, "d_target": d, "distance_mode": "pure"},
+            "stabilizer": seed["stabilizer"],
+        }
+        digest = jcs_sha256(cert)
+        key = digest.split(":")[1]
+        disk_cert = json.loads((repo_root / "certificates" / "sha256" / key[:2] / f"{key}.cert.json").read_bytes())
+        assert disk_cert == cert
+        assert not verify_certificate_math(cert), f"Seed q{q}-n{n}-k{k} failed verify_certificate_math"
+        cell = yaml.safe_load((repo_root / f"cells/q={q:02d}/n={n:04d}/k={k:04d}.yaml").read_bytes())
+        candidates = [cell["certified"]["d_lower"]] + [
+            h["bound"] for h in cell.get("history", []) if h.get("direction") == "lower"
+        ]
+        assert any(
+            b["verification_id"] == digest and b["value"] == d
+            for b in candidates
+        ), f"Missing seed digest for q{q}-n{n}-k{k}"
+    assert counts == {7: 38, 8: 37, 9: 36}
+
+
+def test_compiled_field_supports_cleanup_on_error_and_pid_guard(monkeypatch, tmp_path):
+    """Compile failure removes the temp dir and atexit cleanup is restricted to the owner PID."""
+    import atexit
+    import os
+    import subprocess
+    from certbounds import cut_rank
+
+    created: list[Path] = []
+    registered: list = []
+
+    def fake_mkdtemp(prefix: str = "") -> str:
+        d = tmp_path / f"{prefix}{len(created)}"
+        d.mkdir()
+        created.append(d)
+        return str(d)
+
+    monkeypatch.setattr(cut_rank.tempfile, "mkdtemp", fake_mkdtemp)
+    monkeypatch.setattr(atexit, "register", registered.append)
+
+    # 1. Compile error cleans up tmpdir and registers nothing.
+    cut_rank._compiled_field_supports_binary.cache_clear()
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *a, **kw: (_ for _ in ()).throw(subprocess.CalledProcessError(1, "c++")),
+    )
+    with pytest.raises(subprocess.CalledProcessError):
+        cut_rank._compiled_field_supports_binary()
+    assert len(created) == 1 and not created[0].exists()
+    assert registered == []
+
+    # 2. Successful compile registers PID-guarded cleanup that skips deletion in a child PID.
+    cut_rank._compiled_field_supports_binary.cache_clear()
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw: None)
+    binary = cut_rank._compiled_field_supports_binary()
+    assert len(created) == 2 and created[1].exists() and binary.parent == created[1]
+    assert len(registered) == 1
+    real_pid = os.getpid()
+    monkeypatch.setattr(os, "getpid", lambda: real_pid + 1)
+    registered[0]()
+    assert created[1].exists()
+    monkeypatch.setattr(os, "getpid", lambda: real_pid)
+    registered[0]()
+    assert not created[1].exists()
+    cut_rank._compiled_field_supports_binary.cache_clear()
+
+
+
+
 

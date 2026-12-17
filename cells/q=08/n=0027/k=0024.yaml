@@ -1,0 +1,52 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q8-n27-k24
+parameters:
+  q: 8
+  n: 27
+  k: 24
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 2
+    trust_level: L2
+    verification_id: prop:puncture-q8-n28-k24-to-q8-n27-k24
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified puncturing (lower) propagation from CI-certified premise cell q8-n28-k24 yields degenerate
+        fq_linear_stabilizer [[27, 24, >=2]]_8; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: puncturing
+        direction: lower
+        parent_cell_id: q8-n28-k24
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 2
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q8_n27_k24_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[27, 24]]_8 gives
+        d <= 2.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q8_n27_k24_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []

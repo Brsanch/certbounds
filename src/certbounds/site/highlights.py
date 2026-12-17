@@ -24,6 +24,9 @@ _Q_DIM_LABELS: dict[int, str] = {
     3: "qutrit",
     4: "ququart",
     5: "ququint",
+    7: "7-level qudit",
+    8: "8-level qudit",
+    9: "9-level qudit",
 }
 
 _BASELINE_LP_PROFILES = frozenset({"macwilliams_rains_shadow_general_v1"})

@@ -28,6 +28,7 @@ other L3 pointer fails closed (`L3Unsupported`).
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -36,6 +37,7 @@ import re
 import shutil
 import subprocess
 from typing import Any, Iterable, Mapping
+import uuid
 
 import yaml
 
@@ -63,7 +65,9 @@ LOWER_WITNESS_SCOPE_FAMILIES = frozenset(
     {"additive_stabilizer", "fq_linear_stabilizer", "fq2_hermitian", "css"}
 )
 LEAN_DECL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_']*(\.[A-Za-z_][A-Za-z0-9_']*)+$")
-_LINE_RE = re.compile(r"^(?P<file>[^:\n]*L3(?:Check|Mutants)\.lean):(?P<line>\d+):(?P<col>\d+): (?P<sev>error|info|warning): (?P<msg>.*)$")
+_LINE_RE = re.compile(
+    r"^(?P<file>[^:\n]*L3(?:Check(?:_[A-Za-z0-9_-]+)?|Mutants)\.lean):(?P<line>\d+):(?P<col>\d+): (?P<sev>error|info|warning): (?P<msg>.*)$"
+)
 
 
 class L3Unsupported(ValueError):
@@ -566,12 +570,55 @@ def _statuses(
     return out
 
 
+def _default_l3_workers(n_obligations: int, workers: int | None) -> int:
+    if workers is not None:
+        return max(1, min(workers, max(1, n_obligations)))
+    env = os.environ.get("CERTBOUNDS_L3_WORKERS")
+    if env is not None:
+        try:
+            return max(1, min(int(env), max(1, n_obligations)))
+        except ValueError:
+            pass
+    if n_obligations >= 200:
+        return min(2, max(1, os.cpu_count() or 1))
+    return 1
+
+
+def _run_comparator_chunk(
+    repo_root: Path,
+    rel: Path,
+    chunk: list[dict[str, Any]],
+    lake_bin: str,
+    timeout: int,
+    *,
+    cleanup: bool = False,
+) -> tuple[list[tuple[bool, str]], list[str], int]:
+    text, lines = render_check_file((ob["lean_decl"], ob["statement"]) for ob in chunk)
+    try:
+        rc, output = _run_lean_file(repo_root, rel, text, lake_bin, timeout)
+    finally:
+        if cleanup:
+            (repo_root / rel).unlink(missing_ok=True)
+    by_line = _messages_by_line(output)
+    statuses = _statuses([(ob["lean_decl"], ln) for ob, ln in zip(chunk, lines)], by_line, output)
+    prefix = f"{rel.name}:" if rel != CHECK_FILE_REL else ""
+    stray = [
+        f"{prefix}line {ln}: {m.splitlines()[0]}"
+        for ln, ms in by_line.items()
+        if ln not in lines
+        for sev, m in ms
+        if sev == "error"
+    ]
+    return statuses, stray, rc
+
+
 def run_comparator(
     repo_root: Path,
     *,
     lake: str | None = None,
     obligations: list[dict[str, Any]] | None = None,
-    timeout: int = 1800,
+    timeout: int = 2400,
+    workers: int | None = None,
 ) -> dict[str, Any]:
     """Run the Lean comparator over all cell obligations and return a report dict."""
     errors = verify_pins(repo_root)
@@ -596,10 +643,38 @@ def run_comparator(
     if lake_bin is None:
         report["errors"].append("lake not found")
         return report
-    text, lines = render_check_file((ob["lean_decl"], ob["statement"]) for ob in obligations)
-    rc, output = _run_lean_file(repo_root, CHECK_FILE_REL, text, lake_bin, timeout)
-    by_line = _messages_by_line(output)
-    statuses = _statuses([(ob["lean_decl"], ln) for ob, ln in zip(obligations, lines)], by_line, output)
+    n_workers = _default_l3_workers(len(obligations), workers)
+    if n_workers <= 1 or len(obligations) < 2:
+        chunk_results = [_run_comparator_chunk(repo_root, CHECK_FILE_REL, obligations, lake_bin, timeout)]
+    else:
+        # Keep contiguous slices so entry ordering matches obligations identically.
+        size = (len(obligations) + n_workers - 1) // n_workers
+        chunks = [obligations[i : i + size] for i in range(0, len(obligations), size)]
+        run_tag = f"{os.getpid()}_{uuid.uuid4().hex[:8]}"
+        with ThreadPoolExecutor(max_workers=len(chunks)) as pool:
+            futs = [
+                pool.submit(
+                    _run_comparator_chunk,
+                    repo_root,
+                    CHECK_FILE_REL.with_name(f"L3Check_{run_tag}_{idx}.lean"),
+                    chunk,
+                    lake_bin,
+                    timeout,
+                    cleanup=True,
+                )
+                for idx, chunk in enumerate(chunks)
+            ]
+            chunk_results = [f.result() for f in futs]
+
+    statuses: list[tuple[bool, str]] = []
+    stray: list[str] = []
+    nonzero_rcs: list[int] = []
+    for ch_statuses, ch_stray, ch_rc in chunk_results:
+        statuses.extend(ch_statuses)
+        stray.extend(ch_stray)
+        if ch_rc != 0:
+            nonzero_rcs.append(ch_rc)
+
     all_ok = True
     for ob, (ok, detail) in zip(obligations, statuses):
         all_ok = all_ok and ok
@@ -607,12 +682,11 @@ def run_comparator(
         entry["status"] = "ok" if ok else "fail"
         entry["detail"] = detail
         report["entries"].append(entry)
-    stray = [f"line {ln}: {m.splitlines()[0]}" for ln, ms in by_line.items() if ln not in lines for sev, m in ms if sev == "error"]
     if stray:
         report["errors"].extend(stray)
-    if rc != 0 and all_ok and not stray:
-        report["errors"].append(f"lean exited with code {rc}")
-    report["ok"] = all_ok and rc == 0 and not report["errors"]
+    if nonzero_rcs and all_ok and not stray:
+        report["errors"].append(f"lean exited with code {nonzero_rcs[0]}")
+    report["ok"] = all_ok and not nonzero_rcs and not report["errors"]
     return report
 
 

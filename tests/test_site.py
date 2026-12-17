@@ -106,6 +106,9 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(
         "q3/index.html",
         "q4/index.html",
         "q5/index.html",
+        "q7/index.html",
+        "q8/index.html",
+        "q9/index.html",
         "highlights/index.html",
         "papers/index.html",
         "papers/doi/10.5281/zenodo.24603361/index.html",
@@ -122,16 +125,28 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(
         "api/grid-q3.json",
         "api/grid-q4.json",
         "api/grid-q5.json",
+        "api/grid-q7.json",
+        "api/grid-q8.json",
+        "api/grid-q9.json",
         "api/records-q2.json",
         "api/records-q3.json",
         "api/records-q4.json",
         "api/records-q5.json",
+        "api/records-q7.json",
+        "api/records-q8.json",
+        "api/records-q9.json",
         "api/papers/doi/10.5281/zenodo.24603361.json",
         "api/papers/doi/10.5281/zenodo.24613225.json",
+        "q9/n16/k2/index.html",
+        "q8/n17/k0/index.html",
+        "q7/n17/k1/index.html",
         "q5/n17/k1/index.html",
         "q4/n11/k3/index.html",
         "q3/n11/k2/index.html",
         "q3/n15/k0/index.html",
+        "cells/q9-n16-k2/index.html",
+        "cells/q8-n17-k0/index.html",
+        "cells/q7-n17-k1/index.html",
         "cells/q5-n17-k1/index.html",
         "cells/q4-n11-k3/index.html",
         "cells/q3-n11-k2/index.html",
@@ -145,8 +160,8 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(
     for rel in required_paths:
         assert (out_dir / rel).is_file(), f"Missing expected site artifact: {rel}"
 
-    # Deferred q values (7, 8, 9) must not have emitted grids
-    for deferred_q in (7, 8, 9):
+    # Deferred q values (11, 13, 16) must not have emitted grids
+    for deferred_q in (11, 13, 16):
         assert not (out_dir / f"q{deferred_q}").exists()
         assert not (out_dir / "api" / f"grid-q{deferred_q}.json").exists()
         assert not (out_dir / "api" / f"records-q{deferred_q}.json").exists()
@@ -278,11 +293,12 @@ def test_site_feeds_validate_against_v12_schemas_and_protocol_structure(
     assert idx["totals"]["papers_total"] == len(site_dataset.papers)
     assert sum(1 for pb in site_dataset.papers if pb.entry_kind == "scored") == expected_papers >= 2
     assert idx["totals"]["claims_total"] == expected_claims >= 16
-    assert set(idx["by_q"].keys()) == {"2", "3", "4", "5"}
+    assert set(idx["by_q"].keys()) == {"2", "3", "4", "5", "7", "8", "9"}
     assert idx["by_q"]["2"]["cells_total"] >= 0
     assert idx["by_q"]["3"]["cells_total"] >= 15
     assert idx["by_q"]["4"]["cells_total"] >= 14
-    assert idx["by_q"]["5"]["cells_total"] == 495
+    for q_hi in ("5", "7", "8", "9"):
+        assert idx["by_q"][q_hi]["cells_total"] == 495
     assert (
         sum(idx["by_q"][str(q)]["cells_total"] for q in V1_Q_VALUES)
         == expected_cells
@@ -565,7 +581,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 1228
+    assert len(yaml_exact) == 2174
     assert {
         "q2-n21-k7": 5, "q2-n22-k9": 5, "q2-n23-k9": 5, "q4-n16-k2": 7,
         "q2-n16-k4": 5, "q3-n14-k4": 5, "q3-n26-k15": 5, "q3-n28-k23": 3,
@@ -1711,6 +1727,11 @@ def test_certify_site_cli_makefile_and_localhost_preview_server(tmp_path: Path) 
             ("/q3/index.html", "text/html"),
             ("/q4/index.html", "text/html"),
             ("/q5/index.html", "text/html"),
+            ("/q7/index.html", "text/html"),
+            ("/q8/index.html", "text/html"),
+            ("/q9/index.html", "text/html"),
+            ("/q9/n16/k2/", "text/html"),
+            ("/q7/n17/k1/", "text/html"),
             ("/q5/n17/k1/", "text/html"),
             ("/q4/n11/k3/", "text/html"),
             ("/q4/n11/k3/index.html", "text/html"),
@@ -1732,6 +1753,9 @@ def test_certify_site_cli_makefile_and_localhost_preview_server(tmp_path: Path) 
             ("/api/gaps.csv", "text/csv"),
             ("/api/grid-q4.json", "application/json"),
             ("/api/grid-q5.json", "application/json"),
+            ("/api/grid-q7.json", "application/json"),
+            ("/api/grid-q8.json", "application/json"),
+            ("/api/grid-q9.json", "application/json"),
             ("/api/papers/doi/10.5281/zenodo.24603361.json", "application/json"),
             ("/schemas/cell.schema.json", "application/json"),
             ("/assets/style.css", "text/css"),
@@ -2485,8 +2509,8 @@ def test_collect_highlights_synthetic_edge_cases(tmp_path: Path) -> None:
         ],
     }
     rec_out_of_v1 = {
-        "parameters": {"q": 7, "n": 6, "k": 0},
-        "cell_id": "q7-n6-k0",
+        "parameters": {"q": 11, "n": 6, "k": 0},
+        "cell_id": "q11-n6-k0",
         "default_family": "additive_stabilizer",
         "certified": {
             "d_lower": {"value": 4, "trust_level": "L2", "scope": {}, "certificate": {"certificate_kind": "stabilizer_and_lrat"}},
@@ -2497,7 +2521,7 @@ def test_collect_highlights_synthetic_edge_cases(tmp_path: Path) -> None:
         repo_root=tmp_path,
         cells_by_id={
             "q4-n12-k4": summarize_cell(4, 12, 4, rec_v1),
-            "q7-n6-k0": summarize_cell(7, 6, 0, rec_out_of_v1),
+            "q11-n6-k0": summarize_cell(11, 6, 0, rec_out_of_v1),
         },
         papers=(),
         claims_by_id={},
@@ -2507,7 +2531,7 @@ def test_collect_highlights_synthetic_edge_cases(tmp_path: Path) -> None:
         left_to_certify={},
     )
     feed = build_highlights_feed(syn_ds)
-    # Out-of-v1 cell (q=7) is excluded from v1 totals; has_gap cell is not counted as exact
+    # Out-of-v1 cell (q=11) is excluded from v1 totals; has_gap cell is not counted as exact
     assert feed["totals"]["cells_total"] == 1
     assert feed["totals"]["cells_exact_certified"] == 0
     assert feed["obstruction_groups"] == []

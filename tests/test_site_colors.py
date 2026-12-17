@@ -307,7 +307,7 @@ def built_site(built_repo_site):
 
 @pytest.fixture(scope="module")
 def grids(built_site):
-    pages = {q: (built_site / f"q{q}/index.html").read_text(encoding="utf-8") for q in (2, 3, 4, 5)}
+    pages = {q: (built_site / f"q{q}/index.html").read_text(encoding="utf-8") for q in (2, 3, 4, 5, 7, 8, 9)}
     return {q: (source, _GridMarkup(source)) for q, source in pages.items()}
 
 

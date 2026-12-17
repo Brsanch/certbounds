@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q9-n2-k0
+parameters:
+  q: 9
+  n: 2
+  k: 0
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 2
+    trust_level: L2
+    verification_id: sha256:909b7542d41c55530cd5a236f59ef2daf38c61a2bdd186c334e9c8b3a75ea7c4
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Hermitian generalized Reed-Solomon construction over GF(81). Full rank on every support
+        of size 1 excludes all nonzero normalizer words of weight below 2 for [[2, 0]]_9.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:909b7542d41c55530cd5a236f59ef2daf38c61a2bdd186c334e9c8b3a75ea7c4
+    credits:
+      verification:
+      - name: CertBounds Agent
+        role: agent
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 2
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q9_n2_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[2, 0]]_9
+        gives pure d <= 2.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q9_n2_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []

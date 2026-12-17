@@ -24,7 +24,7 @@ from typing import Any
 import yaml
 
 SCHEMA_VERSION = "1.2"
-GRID_Q = (2, 3, 4, 5)
+GRID_Q = (2, 3, 4, 5, 7, 8, 9)
 N_MIN, N_MAX = 1, 30
 SIDES = {"lower": "d_lower", "upper": "d_upper"}
 PROVES_MAX = 1200

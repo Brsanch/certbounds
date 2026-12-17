@@ -222,7 +222,7 @@ def compute_left_to_certify(
     claims: Sequence[dict[str, Any]],
     *,
     runnable_artifacts: Sequence[PinnedAuthorArtifact] = (),
-    q_values: tuple[int, ...] = (2, 3, 4, 5),
+    q_values: tuple[int, ...] = (2, 3, 4, 5, 7, 8, 9),
     n_max: int = 30,
 ) -> dict[str, SlotProblem]:
     """Build deterministic bounds and status; raise on contradictory bounds.

@@ -43,9 +43,9 @@ def record(n=5, k=1, q=2, *, lower=None, upper=None, certified=False,
 def test_full_range_feed_and_csv_bounds_agree():
     dataset = load_site_dataset(ROOT)
     rows = list(csv.DictReader(io.StringIO(build_cells_csv(dataset))))
-    assert len(rows) == len({row["cell_id"] for row in rows}) == 1980
+    assert len(rows) == len({row["cell_id"] for row in rows}) == 3465
     assert [(int(r["q"]), int(r["n"]), int(r["k"])) for r in rows] == [
-        (q, n, k) for q in (2, 3, 4, 5) for n in range(1, 31) for k in range(n + 1)]
+        (q, n, k) for q in (2, 3, 4, 5, 7, 8, 9) for n in range(1, 31) for k in range(n + 1)]
     csv_by_id = {r["cell_id"]: r for r in rows}
     citations_on_disk = set()
     for path in [*ROOT.glob("cells/**/*.yaml"), *ROOT.glob("claims/**/*.yaml")]:
@@ -60,7 +60,7 @@ def test_full_range_feed_and_csv_bounds_agree():
                 for child in value:
                     identifiers(child)
         identifiers(yaml.safe_load(path.read_text()))
-    for q in (2, 3, 4, 5):
+    for q in (2, 3, 4, 5, 7, 8, 9):
         grid = build_grid_feed(dataset, q)
         assert sum(grid["summary"]["counts_by_problem_status"].values()) == len(grid["cells"]) == 495
         for cell in grid["cells"]:
@@ -95,7 +95,7 @@ def test_certify_queue_preserves_legacy_gaps_and_orders_nulls_last():
     feed = build_gaps_feed(dataset)
     assert {g["cell_id"] for g in feed["gaps"]} == {c.cell_id for c in dataset.cells_by_id.values() if c.has_gap}
     rows = feed["left_to_certify"]
-    assert feed["left_to_certify_count"] == len(rows) == 1980 - feed["counts_by_problem_status"]["exact_certified"]
+    assert feed["left_to_certify_count"] == len(rows) == 3465 - feed["counts_by_problem_status"]["exact_certified"]
     assert all(r["problem_status"] != "exact_certified" for r in rows)
     keys = [(r["gap_size"] is None, r["gap_size"] or 0, *(r["parameters"][p] for p in ("q", "n", "k"))) for r in rows]
     assert keys == sorted(keys)
@@ -111,7 +111,7 @@ def test_citation_lists_round_trip_against_both_json_feeds(site_dataset):
         return [unquote(item) for item in field.split(";") if item]
 
     assert decode(citation_ids([{"doi": "a%3B;b"}, {"arxiv": "c"}])) == ["doi:a%3B;b", "arxiv:c"]
-    grid = [cell for q in (2, 3, 4, 5) for cell in build_grid_feed(site_dataset, q)["cells"]]
+    grid = [cell for q in (2, 3, 4, 5, 7, 8, 9) for cell in build_grid_feed(site_dataset, q)["cells"]]
     queue = build_gaps_feed(site_dataset)["left_to_certify"]
     for feed, export in [(grid, build_cells_csv), (queue, build_left_to_certify_csv)]:
         rows = {r["cell_id"]: r["literature_citations"]
@@ -266,10 +266,10 @@ def test_empty_slot_server_drawer_includes_status_and_computations():
     from certbounds.site.data import summarize_cell
 
     dataset = load_site_dataset(ROOT)
-    # All 1,980 live n <= 30 slots now carry certified records; exercise the empty-slot
+    # All 3,465 live n <= 30 slots now carry certified records; exercise the empty-slot
     # server drawer on synthetic unpopulated slots (both trivial d >= 1 floor and literature
     # propagation + computed quantum Singleton ceiling).
-    assert len(dataset.cells_by_id) == 1980
+    assert len(dataset.cells_by_id) == 3465
     trivial = compute_left_to_certify({}, [], q_values=(2,), n_max=5)["q2-n5-k1"]
     singleton = compute_left_to_certify(record(n=6, k=1, q=2, lower=2), [], q_values=(2,), n_max=8)["q2-n7-k1"]
     for slot, computed in ((trivial, "trivial d &gt;= 1"), (singleton, "quantum Singleton")):
@@ -612,14 +612,17 @@ def test_tie_break_order_certified_l3_over_l2_over_computed_over_literature():
 def test_registry_status_counts_and_lower_kinds():
     dataset = load_site_dataset(ROOT)
     slots = dataset.left_to_certify
-    counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4, 5)}
+    counts = {q: status_counts([s for s in slots.values() if s.q == q]) for q in (2, 3, 4, 5, 7, 8, 9)}
     # After cut-rank replay, propagation and the additional literature ceilings,
-    # all 1,980 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
+    # all 3,465 cells carry certified d_lower and d_upper, eliminating open_gap and closed_computed_needs_result.
     assert {q: {k: v for k, v in c.items() if v} for q, c in counts.items()} == {
         2: {"exact_certified": 375, "certified": 120},
         3: {"exact_certified": 276, "certified": 219},
         4: {"exact_certified": 304, "certified": 191},
         5: {"exact_certified": 273, "certified": 222},
+        7: {"exact_certified": 314, "certified": 181},
+        8: {"exact_certified": 304, "certified": 191},
+        9: {"exact_certified": 328, "certified": 167},
     }
     for q in (2, 3, 4):
         for n in range(1, 12):
@@ -630,9 +633,17 @@ def test_registry_status_counts_and_lower_kinds():
         for k in range(n + 1):
             cid = f"q5-n{n}-k{k}"
             assert slots[cid].problem_status == "exact_certified", cid
+    for q in (7, 8, 9):
+        for n in range(1, 13):
+            for k in range(n + 1):
+                cid = f"q{q}-n{n}-k{k}"
+                assert slots[cid].problem_status == "exact_certified", cid
     for cid, expected in (
         ("q5-n10-k0", 6), ("q5-n11-k0", 6), ("q5-n13-k1", 7), ("q5-n17-k1", 9),
         ("q5-n26-k16", 6), ("q5-n29-k21", 4), ("q5-n30-k22", 4),
+        ("q7-n12-k0", 7), ("q7-n15-k0", 8), ("q7-n17-k1", 9), ("q7-n25-k13", 7),
+        ("q8-n12-k0", 7), ("q8-n13-k1", 7), ("q8-n17-k0", 9), ("q8-n24-k12", 7),
+        ("q9-n12-k0", 7), ("q9-n16-k2", 8), ("q9-n20-k8", 7), ("q9-n30-k18", 7),
     ):
         assert slots[cid].problem_status == "exact_certified", cid
         assert slots[cid].d_lower.value == slots[cid].d_upper.value == expected, cid

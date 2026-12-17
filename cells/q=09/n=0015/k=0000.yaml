@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q9-n15-k0
+parameters:
+  q: 9
+  n: 15
+  k: 0
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 8
+    trust_level: L2
+    verification_id: sha256:11bf4d792fabd8e048b8d9a58ac1e8937abfe424d961d2abc866f40da6416070
+    scope:
+      code_family: graph_state
+      distance_mode: pure
+      assumptions: []
+      proves: Circulant graph-state construction over GF(9). Full rank on every support of size 7 excludes
+        all nonzero normalizer words of weight below 8 for [[15, 0]]_9.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:11bf4d792fabd8e048b8d9a58ac1e8937abfe424d961d2abc866f40da6416070
+    credits:
+      verification:
+      - name: CertBounds Agent
+        role: agent
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 8
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q9_n15_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[15, 0]]_9
+        gives pure d <= 8.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q9_n15_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []

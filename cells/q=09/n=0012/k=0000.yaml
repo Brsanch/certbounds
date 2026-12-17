@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q9-n12-k0
+parameters:
+  q: 9
+  n: 12
+  k: 0
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 7
+    trust_level: L2
+    verification_id: sha256:b71fccea076ffadff80d485e264bed58d85c4cd9447a62e7197f630bbf23595c
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Block-unitary Hermitian stabilizer construction over GF(81). Full rank on every support
+        of size 6 excludes all nonzero normalizer words of weight below 7 for [[12, 0]]_9.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:b71fccea076ffadff80d485e264bed58d85c4cd9447a62e7197f630bbf23595c
+    credits:
+      verification:
+      - name: CertBounds Agent
+        role: agent
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 7
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q9_n12_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[12, 0]]_9
+        gives pure d <= 7.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q9_n12_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []
