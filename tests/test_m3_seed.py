@@ -747,10 +747,19 @@ def test_m3_honesty_invariants_on_seeded_cells_and_claims() -> None:
         "q4-n28-k21 q4-n30-k23 q4-n30-k24 "
     ).split())
     assert len(cb19_q4) == 28 and not cb19_q4 & (l3_singleton_cells | set(c_q4) | cb18_q4)
+    # q = 5: L3 Singleton uppers on all 483 cells not strictly tightened by the exact rational Rains LP.
+    q5_lp_tightened = {
+        "q5-n27-k1", "q5-n27-k23",
+        "q5-n28-k0", "q5-n28-k22", "q5-n28-k24",
+        "q5-n29-k21", "q5-n29-k23", "q5-n29-k25",
+        "q5-n30-k20", "q5-n30-k22", "q5-n30-k24", "q5-n30-k26",
+    }
+    q5_l3_upper = {f"q5-n{n}-k{k}" for n in range(1, 31) for k in range(n + 1)} - q5_lp_tightened
+    assert len(q5_l3_upper) == 483 and not q5_l3_upper & (l3_singleton_cells | q2_l3_upper | set(c_q4) | set(d_q3) | cb18_q4 | cb19_q4)
     assert not seen_l3 & seen_l3_superseded_upper
     assert (
         seen_l3 | seen_l3_superseded_upper
-        == l3_singleton_cells | q2_l3_upper | set(c_q4) | set(d_q3) | cb18_q4 | cb19_q4
+        == l3_singleton_cells | q2_l3_upper | set(c_q4) | set(d_q3) | cb18_q4 | cb19_q4 | q5_l3_upper
     )
     # q = 2: 26 active L3 replay nodes remain at optimal distance (7 Lean seeds + 19 derived);
     # the other 242 suboptimal L3 replay nodes were superseded into history by strictly larger L2 bounds.

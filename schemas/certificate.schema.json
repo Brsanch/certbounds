@@ -20,9 +20,9 @@
           "required": ["d_target"],
           "not": { "required": ["d_upper_witness"] },
           "properties": {
-            "q": { "enum": [2, 3, 4] },
+            "q": { "enum": [2, 3, 4, 5, 7, 8, 9] },
             "n": { "minimum": 2, "maximum": 30 },
-            "d_target": { "minimum": 2, "maximum": 12 }
+            "d_target": { "minimum": 2, "maximum": 16 }
           },
           "anyOf": [
             { "properties": { "distance_mode": { "const": "pure" } } },
@@ -31,7 +31,7 @@
         },
         "stabilizer": {
           "$ref": "#/$defs/StabilizerTableau",
-          "properties": { "linearity": { "enum": ["graph_state_fq", "fq_linear", "fp_additive", "fq2_hermitian"] } }
+          "properties": { "linearity": { "enum": ["graph_state_fq", "fq_linear", "css_fq_linear", "fp_additive", "fq2_hermitian"] } }
         }
       },
       "required": ["stabilizer"],

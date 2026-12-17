@@ -1,0 +1,72 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q5-n28-k2
+parameters:
+  q: 5
+  n: 28
+  k: 2
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 10
+    trust_level: L2
+    verification_id: prop:lengthen-q5-n27-k2-to-q5-n28-k2
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q5-n27-k2 yields degenerate
+        fq_linear_stabilizer [[28, 2, >=10]]_5; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q5-n27-k2
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 14
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q5_n28_k2_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[28, 2]]_5 gives d
+        <= 14.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q5_n28_k2_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history:
+  - direction: lower
+    superseded_at: '2026-12-16T00:00:00Z'
+    bound:
+      value: 9
+      trust_level: L2
+      verification_id: sha256:320730652e72a31cef1f5aebf6ed2345febece076bcf5afbde84f8e27f3c542e
+      scope:
+        code_family: fq2_hermitian
+        distance_mode: pure
+        assumptions: []
+        proves: Constacyclic Hermitian stabilizer construction over GF(25). Full rank on every support of
+          size 8 excludes all nonzero normalizer words of weight below 9 for [[28, 2]]_5.
+      certificate:
+        certificate_kind: stabilizer_cut_rank
+        artifact_id: sha256:320730652e72a31cef1f5aebf6ed2345febece076bcf5afbde84f8e27f3c542e
+      credits:
+        verification:
+        - name: CertBounds Agent
+          role: agent
+      verified_at: '2026-12-16T00:00:00Z'
+disputes: []

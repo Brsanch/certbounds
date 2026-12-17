@@ -1,0 +1,54 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q5-n28-k0
+parameters:
+  q: 5
+  n: 28
+  k: 0
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 7
+    trust_level: L2
+    verification_id: prop:dsum-q5-n13-k0-and-q5-n15-k0-to-q5-n28-k0
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Verified direct_sum (lower) propagation from CI-certified premise cells q5-n13-k0 and q5-n15-k0
+        (stabilizers on disjoint coordinate blocks) yields pure fq_linear_stabilizer [[28, 0, >=7]]_5; checked
+        by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: direct_sum
+        direction: lower
+        parent_cell_id: q5-n13-k0
+        second_parent_cell_id: q5-n15-k0
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 14
+    trust_level: L2
+    verification_id: sha256:7b222d585d99181312618547065bf71fc97d9a0f27487b7e4dc7dfde9033b95c
+    scope:
+      code_family: general_quantum
+      distance_mode: pure
+      assumptions: []
+      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
+        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of pure ((n=28, K=1, d>=15))_5 quantum codes
+        (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper =
+        14.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:7b222d585d99181312618547065bf71fc97d9a0f27487b7e4dc7dfde9033b95c
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []

@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q5-n10-k0
+parameters:
+  q: 5
+  n: 10
+  k: 0
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:5069c0b1d914a343d1d1664e9dfe201a65b67461c4ffe9ebbc8fe9fb8f110a1a
+    scope:
+      code_family: graph_state
+      distance_mode: pure
+      assumptions: []
+      proves: Circulant graph-state construction over GF(5). Full rank on every support of size 5 excludes
+        all nonzero normalizer words of weight below 6 for [[10, 0]]_5.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:5069c0b1d914a343d1d1664e9dfe201a65b67461c4ffe9ebbc8fe9fb8f110a1a
+    credits:
+      verification:
+      - name: CertBounds Agent
+        role: agent
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 6
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q5_n10_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[10, 0]]_5
+        gives pure d <= 6.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q5_n10_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []

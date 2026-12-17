@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q5-n6-k0
+parameters:
+  q: 5
+  n: 6
+  k: 0
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:011da9f1ac272a091ef77d1a6be615b2ead8c4747895a22fcb4a7db6d49b4abc
+    scope:
+      code_family: css
+      distance_mode: pure
+      assumptions: []
+      proves: Extended CSS Reed-Solomon construction over GF(5). Full rank on every support of size 3
+        excludes all nonzero normalizer words of weight below 4 for [[6, 0]]_5.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:011da9f1ac272a091ef77d1a6be615b2ead8c4747895a22fcb4a7db6d49b4abc
+    credits:
+      verification:
+      - name: CertBounds Agent
+        role: agent
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 4
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q5_n6_k0_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: pure
+      assumptions: []
+      proves: Lean 4 kernel-checked pure-distance quantum Singleton bound 2(d - 1) <= n for additive stabilizer
+        states (CertBounds.Pure.pure_quantum_singleton, standard axioms only) instantiated at [[6, 0]]_5
+        gives pure d <= 4.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q5_n6_k0_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []

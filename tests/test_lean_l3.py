@@ -538,6 +538,17 @@ def test_cells_module_is_generated_from_cells() -> None:
     expected |= cb19_q4
     # All 495 q = 3 cells now carry L3 Lean lower-bound obligations (Q3Seeds + ReplayQ3).
     expected |= {f"q3-n{n}-k{k}" for n in range(1, 31) for k in range(n + 1)}
+    # All 495 q = 5 cells carry L3 Singleton upper-bound obligations except the 12 cells
+    # where the exact rational MacWilliams + Rains shadow LP strictly beats Singleton.
+    q5_lp_tightened = {
+        "q5-n27-k1", "q5-n27-k23",
+        "q5-n28-k0", "q5-n28-k22", "q5-n28-k24",
+        "q5-n29-k21", "q5-n29-k23", "q5-n29-k25",
+        "q5-n30-k20", "q5-n30-k22", "q5-n30-k24", "q5-n30-k26",
+    }
+    q5_l3 = {f"q5-n{n}-k{k}" for n in range(1, 31) for k in range(n + 1)} - q5_lp_tightened
+    assert len(q5_l3) == 483 and not q5_l3 & expected
+    expected |= q5_l3
     assert {ob["cell_id"] for ob in obligations} == expected
     rendered = lean_l3.render_cells_module(obligations)
     assert (REPO_ROOT / lean_l3.CELLS_MODULE_REL).read_text(encoding="utf-8") == rendered

@@ -3,7 +3,7 @@
 """Deterministic, idempotent backfill of general LP Farkas upper-bound certificates.
 
 Computes the exact LP upper bound d_upper_lp for every slot (q, n, k) with
-q in {2, 3, 4}, 1 <= n <= 30, 0 <= k <= n under profile
+q in {2, 3, 4, 5}, 1 <= n <= 30, 0 <= k <= n under profile
 ``macwilliams_rains_shadow_general_v1`` (arXiv:quant-ph/9703048;
 arXiv:1708.06298 Theorem 4), asserts soundness against all certified and
 literature lower bounds in the dataset, checks contrapositive upper propagation,
@@ -652,7 +652,7 @@ def check_contrapositive_upper_propagation(
 def run_backfill(
     repo_root: Path,
     *,
-    q_values: tuple[int, ...] = (2, 3, 4),
+    q_values: tuple[int, ...] = (2, 3, 4, 5),
     n_max: int = 30,
     check_only: bool = False,
     apply_cached_only: bool = False,
@@ -738,7 +738,7 @@ def run_backfill(
                 lp_uppers[(q, n, k)] = d_up
                 chosen_certs[(q, n, k)] = best_cert
 
-    if not apply_cached_only and q_values == (2, 3, 4) and n_max == 30:
+    if not apply_cached_only and set(q_values) >= {2, 3, 4} and n_max == 30:
         prop_improvements = check_contrapositive_upper_propagation(lp_uppers, q_values, n_max)
         if prop_improvements:
             raise AssertionError(
@@ -835,8 +835,8 @@ def main(argv: list[str] | None = None) -> int:
         "--q",
         type=int,
         nargs="+",
-        default=[2, 3, 4],
-        help="Local dimensions q to process (default: 2 3 4).",
+        default=[2, 3, 4, 5],
+        help="Local dimensions q to process (default: 2 3 4 5).",
     )
     parser.add_argument("--n-max", type=int, default=30, help="Maximum blocklength n (default: 30).")
     args = parser.parse_args(argv)

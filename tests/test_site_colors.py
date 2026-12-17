@@ -307,7 +307,7 @@ def built_site(built_repo_site):
 
 @pytest.fixture(scope="module")
 def grids(built_site):
-    pages = {q: (built_site / f"q{q}/index.html").read_text(encoding="utf-8") for q in (2, 3, 4)}
+    pages = {q: (built_site / f"q{q}/index.html").read_text(encoding="utf-8") for q in (2, 3, 4, 5)}
     return {q: (source, _GridMarkup(source)) for q, source in pages.items()}
 
 
@@ -403,7 +403,7 @@ def test_q3_legend_lists_the_full_numerical_key_and_accent(grids):
     assert found[-1] == ACCENT  # the accent entry is always last; observed extras may sit between
 
 
-@pytest.mark.parametrize("q", [2, 3, 4])
+@pytest.mark.parametrize("q", [2, 3, 4, 5])
 def test_every_grid_slot_and_feed_entry_follows_the_color_table(built_site, grids, q):
     _, page = grids[q]
     entries = _load_json(built_site / "api" / f"grid-q{q}.json")["cells"]

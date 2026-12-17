@@ -34,7 +34,7 @@ from certbounds.semantics import (  # noqa: E402
 )
 
 SCHEMA_VERSION = "1.2"
-GRID_Q = (2, 3, 4)
+GRID_Q = (2, 3, 4, 5)
 N_MIN, N_MAX = 1, 30
 LOCATOR_MAX = 300
 DEFAULT_VERIFIED_AT = "2026-12-07T00:00:00Z"

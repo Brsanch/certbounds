@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q5-n30-k22
+parameters:
+  q: 5
+  n: 30
+  k: 22
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:38b0f4fd5518359bb867de7814dccb088aa259c0f436e6ad57bfc8d85d99dce5
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Hermitian ovoid cap construction in PG(3, 25). Full rank on every support of size 3 excludes
+        all nonzero normalizer words of weight below 4 for [[30, 22]]_5.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:38b0f4fd5518359bb867de7814dccb088aa259c0f436e6ad57bfc8d85d99dce5
+    credits:
+      verification:
+      - name: CertBounds Agent
+        role: agent
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 4
+    trust_level: L2
+    verification_id: sha256:e99ca6e96087c5d1a69c9ee04e15db4dc4e564429185a595e41506508435fecf
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
+        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=30, K=5^22, d>=5))_5 quantum
+        codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper
+        = 4.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:e99ca6e96087c5d1a69c9ee04e15db4dc4e564429185a595e41506508435fecf
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []

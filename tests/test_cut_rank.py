@@ -71,7 +71,7 @@ def test_accepts_graph_and_rejects_false_rank_or_malformed_tableau(schema_bundle
 
 
 @pytest.mark.parametrize("key,value", [("distance_mode", "degenerate"), ("k", 1),
-                                        ("d_target", 4), ("d_target", True), ("q", 5)])
+                                        ("d_target", 4), ("d_target", True), ("q", 5), ("q", 6)])
 def test_rejects_wrong_parameters(key, value):
     cert = graph(2, "01001", 3)
     cert["parameters"][key] = value
@@ -273,3 +273,322 @@ def test_ququart_same_distance_steps_keep_additive_history(repo_root):
         else:
             assert previous["scope"]["distance_mode"] == "pure"
             assert previous["certificate"]["certificate_kind"] == "stabilizer_cut_rank"
+
+
+def test_ququint_css_grs_and_adversarial_mutations(schema_bundle):
+    """Pure CSS GRS [[6, 0, 4]]_5 and [[6, 1, 3]]_5 verify via extended Vandermonde and reject mutants."""
+    # Extended RS on P^1(F_5) = (0, 1, 2, 3, 4, inf): sum_{x in F_5} x^s = 0 for s=0..3, = 4 for s=4.
+    # Setting v_inf = 1 on H_X and w_inf = 1 on H_Z makes H_X H_Z^T = 0 for a + b <= 4!
+    def ext_rs_rows(r: int) -> list[list[int]]:
+        rows = []
+        for a in range(r):
+            row = [pow(x, a, 5) for x in range(5)] + [1 if a == r - 1 else 0]
+            rows.append(row)
+        return rows
+
+    hx = ext_rs_rows(3)
+    hz = ext_rs_rows(3)
+    gens = [{"x": r, "z": [0] * 6} for r in hx] + [{"x": [0] * 6, "z": r} for r in hz]
+    cert = {
+        "cert_schema_version": "1.2",
+        "certificate_kind": KIND,
+        "parameters": {"q": 5, "n": 6, "k": 0, "d_target": 4, "distance_mode": "pure"},
+        "field_spec": default_field_spec(5),
+        "stabilizer": {"linearity": "css_fq_linear", "generators": gens},
+    }
+    assert not validate_record_schema(cert, "certificate", "test", schema_bundle)
+    assert not verify_certificate_math(cert)
+
+    # Odd redundancy [[5, 0, 3]]_5 on F_5 (no infinity point): r_x = 3, r_z = 2 -> max(a+b) = 3 < 4 -> exact d = 3!
+    def aff_rs_rows(r: int) -> list[list[int]]:
+        return [[pow(x, a, 5) for x in range(5)] for a in range(r)]
+
+    gens_odd = [{"x": r, "z": [0] * 5} for r in aff_rs_rows(3)] + [
+        {"x": [0] * 5, "z": r} for r in aff_rs_rows(2)
+    ]
+    cert_odd = {
+        "cert_schema_version": "1.2",
+        "certificate_kind": KIND,
+        "parameters": {"q": 5, "n": 5, "k": 0, "d_target": 3, "distance_mode": "pure"},
+        "field_spec": default_field_spec(5),
+        "stabilizer": {"linearity": "css_fq_linear", "generators": gens_odd},
+    }
+    assert not validate_record_schema(cert_odd, "certificate", "test", schema_bundle)
+    assert not verify_certificate_math(cert_odd)
+    # Requesting d=4 must fail (exceeds r_z + 1 = 3 and Singleton floor(5/2)+1 = 3).
+    cert_odd_bad = {**cert_odd, "parameters": {**cert_odd["parameters"], "d_target": 4}}
+    assert verify_certificate_math(cert_odd_bad)
+
+    # Mutant: commuting full-rank CSS [[5, 1]]_5 with duplicate columns in H_X -> pure d = 2, not 3!
+    cert_low = {
+        "cert_schema_version": "1.2",
+        "certificate_kind": KIND,
+        "parameters": {"q": 5, "n": 5, "k": 1, "d_target": 3, "distance_mode": "pure"},
+        "field_spec": default_field_spec(5),
+        "stabilizer": {
+            "linearity": "css_fq_linear",
+            "generators": [
+                {"x": [1, 1, 1, 1, 1], "z": [0] * 5},
+                {"x": [1, 4, 0, 0, 0], "z": [0] * 5},
+                {"x": [0] * 5, "z": [1, 1, 1, 1, 1]},
+                {"x": [0] * 5, "z": [0, 0, 1, 4, 0]},
+            ],
+        },
+    }
+    # Commutes (H_X H_Z^T = 0) and full rank 4, but columns (2, 3) of H_X are identical -> pure d = 2, not 3!
+    assert verify_certificate_math(cert_low)
+    cert_low["parameters"]["d_target"] = 2
+    assert not verify_certificate_math(cert_low)
+
+
+def test_ququint_hermitian_grs_and_field_supports(schema_bundle):
+    """Hermitian GRS over F_25 and compiled field_supports.cpp accept true codes and reject mutants."""
+    from certbounds.cut_rank import _is_extended_vandermonde
+    from certbounds.stabilizer import HermitianProjector
+
+    f5 = FiniteField(5, 1, (0, 1))
+    f25 = HermitianProjector(f5).ext_field
+
+    def f25_pow(a: int, e: int) -> int:
+        res = 1
+        for _ in range(e):
+            res = f25.mul(res, a)
+        return res
+
+    # Extended Hermitian GRS [[26, 16, 6]]_5 on P^1(F_25) = F_25 U {inf}, r = 5:
+    # sum_{x in F_25} x^{a + 5b} = 0 for 0 <= a, b < 5 except (4, 4) where x^{24} = 1 -> sum = 24 = 4 (mod 5).
+    # At inf: h_a(inf) = 1 if a == 4 else 0, contributing +1 to (4, 4) -> 4 + 1 = 0 (mod 5)!
+    h_rows = []
+    for a in range(5):
+        row = [f25_pow(x, a) for x in range(25)] + [1 if a == 4 else 0]
+        h_rows.append(row)
+    assert _is_extended_vandermonde(h_rows, f25)
+
+    cert = {
+        "cert_schema_version": "1.2",
+        "certificate_kind": KIND,
+        "parameters": {"q": 5, "n": 26, "k": 16, "d_target": 6, "distance_mode": "pure"},
+        "field_spec": default_field_spec(5),
+        "stabilizer": {"linearity": "fq2_hermitian", "hermitian_fq2_generators": h_rows},
+    }
+    assert not validate_record_schema(cert, "certificate", "test", schema_bundle)
+    assert not verify_certificate_math(cert)
+
+    # Mutant 1: claiming d_target = 7 exceeds Singleton (2*(7-1) = 12 > 10) -> rejected.
+    cert_bad_d = {**cert, "parameters": {**cert["parameters"], "d_target": 7}}
+    assert verify_certificate_math(cert_bad_d)
+
+    # Mutant 2: two infinity columns rejected by _is_extended_vandermonde.
+    h_two_inf = [r[:-2] + [1 if a == 4 else 0, 1 if a == 4 else 0] for a, r in enumerate(h_rows)]
+    assert not _is_extended_vandermonde(h_two_inf, f25)
+
+    # Non-Vandermonde Hermitian code [[6, 0, 4]]_5 (r=3) exercises compiled field_supports.cpp over F_25.
+    # Start from extended Hermitian GRS [[6, 0, 4]]_5 on P^1(F_5) and swap rows 1 and 2 so
+    # monomial powers are out of order -> _is_extended_vandermonde is False -> field_supports.cpp verifies!
+    h_n6 = [
+        [1, 1, 1, 1, 1, 0],
+        [0, 1, 2, 3, 4, 0],
+        [0, 1, 4, 4, 1, 1],
+    ]
+    h_swapped = [h_n6[0], h_n6[2], h_n6[1]]
+    assert not _is_extended_vandermonde(h_swapped, f25)
+    cert_cpp = {
+        "cert_schema_version": "1.2",
+        "certificate_kind": KIND,
+        "parameters": {"q": 5, "n": 6, "k": 0, "d_target": 4, "distance_mode": "pure"},
+        "field_spec": default_field_spec(5),
+        "stabilizer": {"linearity": "fq2_hermitian", "hermitian_fq2_generators": h_swapped},
+    }
+    assert not validate_record_schema(cert_cpp, "certificate", "test", schema_bundle)
+    assert not verify_certificate_math(cert_cpp)
+
+    # Low-distance non-Vandermonde Hermitian [[6, 2]]_5 with duplicate columns -> d=2 passes, d=3 fails!
+    # Rows (1,1,1,1,1,0) and (0,0,0,0,0,?) -> use two disjoint weight-5 vectors on n=10? Better: n=6, r=2:
+    # [[1,1,1,1,1,0], [1,1,0,0,3,0]] -> col 5 is zero -> d=1 (fails even d=2!)
+    # [[1,1,1,1,1,0], [0,0,1,2,2,1]]? Check: row0.row0 = 5 = 0, row0.row1 = 1+2+2 = 5 = 0, row1.row1 = 1+4+4+1 = 10 = 0!
+    # Columns 0 and 1 are both (1, 0)^T -> dependent 2-subset -> pure d = 2, NOT 3!
+    h_dep = [[1, 1, 1, 1, 1, 0], [0, 0, 1, 2, 2, 1]]
+    cert_dep = {
+        "cert_schema_version": "1.2",
+        "certificate_kind": KIND,
+        "parameters": {"q": 5, "n": 6, "k": 2, "d_target": 3, "distance_mode": "pure"},
+        "field_spec": default_field_spec(5),
+        "stabilizer": {"linearity": "fq2_hermitian", "hermitian_fq2_generators": h_dep},
+    }
+    assert verify_certificate_math(cert_dep)
+    cert_dep["parameters"]["d_target"] = 2
+    assert not verify_certificate_math(cert_dep)
+
+
+def test_ququint_seeds_and_lp_duals_reproduce_registry(repo_root):
+    """Frozen ququint seeds and LP duals reproduce committed q=5 certificates and bounds."""
+    from certbounds.lp_bounds import GENERAL_PROFILE, build_general_rows, rows_sha256, verify_farkas
+    from certbounds.semantics import jcs_sha256
+
+    seeds = json.loads((repo_root / "evidence" / "ququint" / "seeds.json").read_text(encoding="utf-8"))
+    assert len(seeds) == 41
+    for seed in seeds:
+        n, k, d = seed["n"], seed["k"], seed["d"]
+        cert = {
+            "cert_schema_version": "1.2",
+            "certificate_kind": KIND,
+            "field_spec": default_field_spec(5),
+            "parameters": {"q": 5, "n": n, "k": k, "d_target": d, "distance_mode": "pure"},
+            "stabilizer": seed["stabilizer"],
+        }
+        digest = jcs_sha256(cert)
+        key = digest.split(":")[1]
+        disk_cert = json.loads((repo_root / "certificates" / "sha256" / key[:2] / f"{key}.cert.json").read_bytes())
+        assert disk_cert == cert
+        assert not verify_certificate_math(cert), f"Seed q5-n{n}-k{k} failed verify_certificate_math"
+        cell = yaml.safe_load((repo_root / f"cells/q=05/n={n:04d}/k={k:04d}.yaml").read_bytes())
+        candidates = [cell["certified"]["d_lower"]] + [
+            h["bound"] for h in cell.get("history", []) if h.get("direction") == "lower"
+        ]
+        assert any(
+            b["verification_id"] == digest and b["value"] == d
+            for b in candidates
+        ), f"Missing seed digest for q5-n{n}-k{k}"
+
+    lp_duals = json.loads((repo_root / "evidence" / "ququint" / "lp_duals.json").read_text(encoding="utf-8"))
+    assert len(lp_duals) == 12
+    for v in lp_duals.values():
+        n, k, dt, dup = v["n"], v["k"], v["d_target"], v["d_upper"]
+        rows = build_general_rows(5, n, k, dt)
+        assert verify_farkas(rows, v["y_eq"], v["y_ub"])[0]
+        cert = {
+            "cert_schema_version": "1.2",
+            "certificate_kind": "lp_farkas_exact",
+            "field_spec": default_field_spec(5),
+            "parameters": {
+                "q": 5,
+                "n": n,
+                "k": k,
+                "distance_mode": "pure" if k == 0 else "degenerate",
+                "d_target": dt,
+            },
+            "lp_farkas": {
+                "encoding_profile": GENERAL_PROFILE,
+                "rows_sha256": rows_sha256(rows),
+                "y_eq": [str(x) for x in v["y_eq"]],
+                "y_ub": [str(x) for x in v["y_ub"]],
+            },
+        }
+        digest = jcs_sha256(cert)
+        cell = yaml.safe_load((repo_root / f"cells/q=05/n={n:04d}/k={k:04d}.yaml").read_bytes())
+        up = cell["certified"]["d_upper"]
+        assert (up["value"], up["trust_level"], up["verification_id"]) == (dup, "L2", digest)
+
+
+def test_higher_alphabet_cut_rank_edge_cases_and_mutants(schema_bundle):
+    """Cover q=8 r>64, q=7/9 GF(49)/GF(81), cyclic fq_linear, rank guards, and asymmetric CSS mutants."""
+    from certbounds.cut_rank import (
+        _constacyclic_shift_exists,
+        _cyclic_site_shift_exists,
+        _is_extended_vandermonde,
+    )
+    from certbounds.stabilizer import HermitianProjector
+
+    def make_field(q: int) -> FiniteField:
+        spec = default_field_spec(q)
+        return FiniteField(spec["p"], spec["m"], tuple(spec["modulus_poly"]))
+
+    # 1. Rank-deficient inputs must never pass cyclic/constacyclic symmetry guards.
+    f5 = make_field(5)
+    assert not _constacyclic_shift_exists([[1, 0, 0, 0], [1, 0, 0, 0]], f5)
+    assert not _cyclic_site_shift_exists([[1, 0, 0, 0], [1, 0, 0, 0]], 5, 2)
+
+    # 2. _is_extended_vandermonde edge cases.
+    assert not _is_extended_vandermonde([[1, 0, 1]], f5)
+    assert not _is_extended_vandermonde([[1, 2, 1], [1, 2, 2]], f5)
+    assert not _is_extended_vandermonde([[1, 1, 1, 0], [0, 1, 2, 1], [0, 1, 4, 1]], f5)
+
+    # 3. Asymmetric css_fq_linear: one half is Vandermonde (d=3) while the other has duplicate columns (d=2).
+    hx_mds = [[1, 1, 1, 1, 1], [0, 1, 2, 3, 4]]
+    hz_dup = [[1, 1, 1, 1, 1], [0, 1, 4, 4, 1]]
+    assert _is_extended_vandermonde(hx_mds, f5)
+    assert not _is_extended_vandermonde(hz_dup, f5)
+    for left, right in ((hx_mds, hz_dup), (hz_dup, hx_mds)):
+        gens = [{"x": r, "z": [0] * 5} for r in left] + [{"x": [0] * 5, "z": r} for r in right]
+        cert_asym = {
+            "cert_schema_version": "1.2",
+            "certificate_kind": KIND,
+            "parameters": {"q": 5, "n": 5, "k": 1, "d_target": 3, "distance_mode": "pure"},
+            "field_spec": default_field_spec(5),
+            "stabilizer": {"linearity": "css_fq_linear", "generators": gens},
+        }
+        assert verify_certificate_math(cert_asym)
+        cert_asym["parameters"]["d_target"] = 2
+        assert not verify_certificate_math(cert_asym)
+
+    # 4. q = 5 cyclic fq_linear [[5, 1, 3]]_5 exercises _cyclic_site_shift_exists with width = 2.
+    cyc_q5_rows = [
+        {"x": [1, 0, 0, 1, 0], "z": [0, 1, 1, 0, 0]},
+        {"x": [0, 1, 0, 0, 1], "z": [0, 0, 1, 1, 0]},
+        {"x": [1, 0, 1, 0, 0], "z": [0, 0, 0, 1, 1]},
+        {"x": [0, 1, 0, 1, 0], "z": [1, 0, 0, 0, 1]},
+    ]
+    cert_q5_cyc = {
+        "cert_schema_version": "1.2",
+        "certificate_kind": KIND,
+        "parameters": {"q": 5, "n": 5, "k": 1, "d_target": 3, "distance_mode": "pure"},
+        "field_spec": default_field_spec(5),
+        "stabilizer": {"linearity": "fq_linear", "generators": cyc_q5_rows},
+    }
+    assert not validate_record_schema(cert_q5_cyc, "certificate", "test", schema_bundle)
+    assert not verify_certificate_math(cert_q5_cyc)
+    cert_q5_cyc_bad = {**cert_q5_cyc, "parameters": {**cert_q5_cyc["parameters"], "d_target": 4}}
+    assert verify_certificate_math(cert_q5_cyc_bad)
+
+    # 5. q = 8 (m = 3) fq_linear C_22 graph state [[22, 0, 3]]_8 has r = 66 > 64 rows over GF(2).
+    n_q8 = 22
+    gens_q8 = []
+    for i in range(n_q8):
+        x_row = [1 if j == i else 0 for j in range(n_q8)]
+        z_row = [1 if j in ((i - 1) % n_q8, (i + 1) % n_q8) else 0 for j in range(n_q8)]
+        gens_q8.append({"x": x_row, "z": z_row})
+    cert_q8 = {
+        "cert_schema_version": "1.2",
+        "certificate_kind": KIND,
+        "parameters": {"q": 8, "n": n_q8, "k": 0, "d_target": 3, "distance_mode": "pure"},
+        "field_spec": default_field_spec(8),
+        "stabilizer": {"linearity": "fq_linear", "generators": gens_q8},
+    }
+    assert not validate_record_schema(cert_q8, "certificate", "test", schema_bundle)
+    assert not verify_certificate_math(cert_q8)
+    cert_q8_bad = {**cert_q8, "parameters": {**cert_q8["parameters"], "d_target": 4}}
+    assert verify_certificate_math(cert_q8_bad)
+
+    # 6. q = 7 (GF(49)) and q = 9 (GF(81)) Hermitian GRS and non-Vandermonde field_supports.cpp replay.
+    for q in (7, 9):
+        base_f = make_field(q)
+        ext_f = HermitianProjector(base_f).ext_field
+
+        def ext_pow(a: int, e: int, fld: FiniteField = ext_f) -> int:
+            res = 1
+            for _ in range(e):
+                res = fld.mul(res, a)
+            return res
+
+        # Base subfield elements satisfy x^q == x inside GF(q^2).
+        sub_pts = [x for x in range(ext_f.q) if ext_pow(x, q) == x]
+        assert len(sub_pts) == q
+        h_grs = [[ext_pow(x, a) for x in sub_pts] for a in range(3)]
+        assert _is_extended_vandermonde(h_grs, ext_f)
+        h_swapped = [h_grs[0], h_grs[2], h_grs[1]]
+        assert not _is_extended_vandermonde(h_swapped, ext_f)
+        for rows in (h_grs, h_swapped):
+            cert_hq = {
+                "cert_schema_version": "1.2",
+                "certificate_kind": KIND,
+                "parameters": {"q": q, "n": q, "k": q - 6, "d_target": 4, "distance_mode": "pure"},
+                "field_spec": default_field_spec(q),
+                "stabilizer": {"linearity": "fq2_hermitian", "hermitian_fq2_generators": rows},
+            }
+            assert not validate_record_schema(cert_hq, "certificate", "test", schema_bundle)
+            assert not verify_certificate_math(cert_hq)
+            cert_hq_bad = {**cert_hq, "parameters": {**cert_hq["parameters"], "d_target": 5}}
+            assert verify_certificate_math(cert_hq_bad)
+
+
+

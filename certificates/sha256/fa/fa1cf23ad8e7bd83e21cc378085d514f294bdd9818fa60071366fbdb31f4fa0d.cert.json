@@ -1,0 +1,105 @@
+{
+  "cert_schema_version": "1.2",
+  "certificate_kind": "stabilizer_cut_rank",
+  "field_spec": {
+    "p": 5,
+    "m": 1,
+    "modulus_poly": [
+      0,
+      1
+    ],
+    "element_encoding": "base_p_le"
+  },
+  "parameters": {
+    "q": 5,
+    "n": 18,
+    "k": 10,
+    "d_target": 5,
+    "distance_mode": "pure"
+  },
+  "stabilizer": {
+    "linearity": "fq2_hermitian",
+    "hermitian_fq2_generators": [
+      [
+        7,
+        2,
+        7,
+        7,
+        2,
+        7,
+        7,
+        1,
+        1,
+        7,
+        1,
+        1,
+        1,
+        1,
+        7,
+        1,
+        1,
+        7
+      ],
+      [
+        7,
+        24,
+        13,
+        23,
+        6,
+        17,
+        18,
+        21,
+        16,
+        12,
+        9,
+        14,
+        8,
+        2,
+        5,
+        22,
+        3,
+        20
+      ],
+      [
+        7,
+        22,
+        10,
+        7,
+        22,
+        10,
+        9,
+        24,
+        3,
+        9,
+        24,
+        3,
+        12,
+        4,
+        17,
+        12,
+        4,
+        17
+      ],
+      [
+        7,
+        3,
+        7,
+        23,
+        2,
+        23,
+        3,
+        7,
+        23,
+        2,
+        23,
+        7,
+        2,
+        3,
+        14,
+        3,
+        2,
+        16
+      ]
+    ]
+  }
+}

@@ -383,7 +383,7 @@ def test_general_rows_primal_feasibility_on_pure_and_impure_codes(
         assert sum(a * x for a, x in zip(row, enumerator)) <= rhs, (q, n, k, d, name)
 
 
-@pytest.mark.parametrize("q", [2, 3, 4])
+@pytest.mark.parametrize("q", [2, 3, 4, 5])
 @pytest.mark.parametrize("k,d_target", [(0, 3), (2, 3)])
 def test_general_rows_match_independent_polynomial_expansion(q: int, k: int, d_target: int) -> None:
     n = 6

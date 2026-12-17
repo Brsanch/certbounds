@@ -2,18 +2,28 @@
 
 from __future__ import annotations
 
+import atexit
 from functools import lru_cache
 from itertools import combinations
 from math import comb
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 from typing import Any, Iterator
 
 from certbounds.diagnostics import Diagnostic
-from certbounds.stabilizer import FiniteField, rref_fp, validate_stabilizer_tableau
+from certbounds.stabilizer import (
+    FiniteField,
+    HermitianProjector,
+    rank_gf,
+    rref_fp,
+    validate_stabilizer_tableau,
+)
 
 KIND = "stabilizer_cut_rank"
+_SUPPORTED_CUT_RANK_Q = frozenset({2, 3, 4, 5, 7, 8, 9})
+_FIELD_SUPPORT_LIMIT = 2_500_000
 
 
 def cyclic_supports(n: int, weight: int) -> Iterator[tuple[tuple[int, ...], int]]:
@@ -67,7 +77,7 @@ def _graph_failure(graph: list[list[int]], field: FiniteField, t: int) -> str | 
         return "the noncirculant graph exceeds the exhaustive support limit"
     q = field.q
     packed = [sum(v << j for j, v in enumerate(row)) for row in graph] if q == 2 else []
-    # At most 4^3 entries. Factor out field arithmetic from the elimination loop.
+    # At most q^3 <= 729 entries. Factor out field arithmetic from the elimination loop.
     sub = [[[field.sub(x, field.mul(c, y)) for y in range(q)] for x in range(q)]
            for c in range(q)]
     div = [[field.mul(x, field.inv(y)) if y else 0 for y in range(q)] for x in range(q)]
@@ -269,6 +279,126 @@ def _binary_support_failure(n: int, t: int, width: int, rows: tuple[str, ...]) -
     return _compiled_support_failure("binary", n, t, rows, f"{n} {len(rows)} {t} {width}")
 
 
+def _is_extended_vandermonde(rows: list[list[int]], field: FiniteField) -> bool:
+    """Return True iff an r x n matrix over `field` is an extended GRS/Vandermonde matrix.
+
+    Every column must be either affine v_j * (1, x_j, ..., x_j^(r-1))^T with v_j != 0 and
+    pairwise distinct x_j in F, or at most one projective-infinity column (0, ..., 0, v_inf)^T
+    with v_inf != 0. Any r columns of such a matrix are F-linearly independent.
+    """
+    r = len(rows)
+    if r == 0:
+        return False
+    n = len(rows[0])
+    if n < r:
+        return False
+    if r == 1:
+        return all(rows[0][j] != 0 for j in range(n))
+    seen_x: set[int] = set()
+    inf_cols = 0
+    for j in range(n):
+        v = rows[0][j]
+        if v == 0:
+            if any(rows[a][j] != 0 for a in range(1, r - 1)) or rows[r - 1][j] == 0:
+                return False
+            inf_cols += 1
+            if inf_cols > 1:
+                return False
+            continue
+        x = field.mul(rows[1][j], field.inv(v))
+        if x in seen_x:
+            return False
+        seen_x.add(x)
+        cur = v
+        for a in range(r):
+            if rows[a][j] != cur:
+                return False
+            cur = field.mul(cur, x)
+    return True
+
+
+def _constacyclic_shift_exists(rows: list[list[int]], field: FiniteField) -> bool:
+    """Return True iff full-rank rows admit a nonzero lam preserving rowspace_F(rows) under lam-shift."""
+    r = len(rows)
+    if r == 0 or rank_gf(rows, field) != r:
+        return False
+    neg_one = field.sub(0, 1)
+    candidates = [1]
+    if neg_one != 1:
+        candidates.append(neg_one)
+    candidates.extend(lam for lam in range(1, field.q) if lam not in (1, neg_one))
+    for lam in candidates:
+        shifted_0 = [field.mul(lam, rows[0][-1]), *rows[0][:-1]]
+        if rank_gf([*rows, shifted_0], field) != r:
+            continue
+        shifted = [[field.mul(lam, row[-1]), *row[:-1]] for row in rows]
+        if rank_gf([*rows, *shifted], field) == r:
+            return True
+    return False
+
+
+def _cyclic_site_shift_exists(rows: list[list[int]], p: int, width: int) -> bool:
+    """Return True iff full-rank rows have an F_p row space invariant under one-site rotation."""
+    if not rows or len(rref_fp(rows, p)[1]) != len(rows):
+        return False
+    shifted = [row[width:] + row[:width] for row in rows]
+    return len(rref_fp([*rows, *shifted], p)[1]) == len(rows)
+
+
+_COMPILED_TMPDIRS: list[tempfile.TemporaryDirectory[str]] = []
+
+
+@lru_cache(maxsize=1)
+def _compiled_field_supports_binary() -> Path:
+    tmpdir = tempfile.TemporaryDirectory(prefix="certbounds-field-supports-")
+    binary = Path(tmpdir.name) / "field_supports"
+    source = Path(__file__).with_name("field_supports.cpp")
+    try:
+        subprocess.run(["c++", "-std=c++17", "-O3", str(source), "-o", str(binary)], check=True)
+    except Exception:
+        tmpdir.cleanup()
+        raise
+    owner_pid = os.getpid()
+    _COMPILED_TMPDIRS.append(tmpdir)
+
+    def _cleanup_if_owner(td: tempfile.TemporaryDirectory[str] = tmpdir, pid: int = owner_pid) -> None:
+        if os.getpid() == pid:
+            td.cleanup()
+
+    atexit.register(_cleanup_if_owner)
+    return binary
+
+
+@lru_cache(maxsize=128)
+def _field_support_failure(
+    p: int,
+    m: int,
+    modulus_poly: tuple[int, ...],
+    n: int,
+    t: int,
+    width: int,
+    rows: tuple[tuple[int, ...], ...],
+    cyclic: bool,
+) -> str | None:
+    """Exact finite-field support-rank replay using compiled field_supports.cpp."""
+    lines = [
+        f"{p} {m} " + " ".join(map(str, modulus_poly)),
+        f"{n} {len(rows)} {t} {width} {1 if cyclic else 0}",
+        *(" ".join(map(str, row)) for row in rows),
+    ]
+    data = "\n".join(lines) + "\n"
+    try:
+        binary = _compiled_field_supports_binary()
+        result = subprocess.run([str(binary)], input=data, text=True, stdout=subprocess.PIPE)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        return f"field support checker unavailable: {exc}"
+    if result.returncode == 1:
+        return f"dependent GF({p**m}) columns on at most {t} sites"
+    if result.returncode or result.stdout.strip() != str(comb(n, t)):
+        return f"incomplete GF({p**m}) support replay"
+    return None
+
+
 def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]:
     """Validate the actual tableau before applying either rank criterion."""
     def fail(message: str) -> list[Diagnostic]:
@@ -282,42 +412,87 @@ def verify_cut_rank(cert: dict[str, Any], display_path: str) -> list[Diagnostic]
     mode = params.get("distance_mode")
     if (cert.get("certificate_kind") != KIND or mode not in ("pure", "degenerate")
             or any(type(x) is not int for x in (q, n, k, d))
-            or q not in (2, 3, 4) or not 2 <= n <= 30 or not 0 <= k < n
-            or not 2 <= d <= 12 or 2 * (d - 1) > n - k):
+            or q not in _SUPPORTED_CUT_RANK_Q or not 2 <= n <= 30 or not 0 <= k < n
+            or not 2 <= d <= 16 or 2 * (d - 1) > n - k):
         return fail("invalid cut-rank parameters")
+    linearity = stab.get("linearity")
     if mode == "degenerate" and (
-        q != 2 or k == 0 or stab.get("linearity") != "fq_linear" or comb(n, d-1) > 1_000_000
+        q != 2 or k == 0 or linearity != "fq_linear" or comb(n, d - 1) > 1_000_000
     ):
         return fail("unsupported degenerate cut-rank parameters")
-    graph = stab.get("linearity") == "graph_state_fq"
+    graph = linearity == "graph_state_fq"
     if graph:
         if k or (q != 2 and comb(n, d - 1) > 1_000_000):
             return fail("unsupported graph parameters")
-    elif stab.get("linearity") not in ("fq_linear", "fp_additive", "fq2_hermitian"):
+    elif linearity not in ("fq_linear", "css_fq_linear", "fp_additive", "fq2_hermitian"):
         return fail("expected a supported graph or additive stabilizer")
     validated, errors = validate_stabilizer_tableau(
         cert.get("field_spec", {}), params, stab, display_path=display_path
     )
     if errors or validated is None:
         return errors or fail("tableau validation failed")
+
+    t = d - 1
     if graph:
-        error = _graph_failure([r["z"] for r in stab["generators"]], validated.field, d - 1)
+        error = _graph_failure([r["z"] for r in stab["generators"]], validated.field, t)
     elif mode == "degenerate":
-        error = _binary_logical_failure(validated.g_tilde, n, d - 1)
-    elif (q == 4 and stab["linearity"] == "fp_additive"
-          and _ququart_interpolation(validated.g_tilde, n, d - 1)):
+        error = _binary_logical_failure(validated.g_tilde, n, t)
+    elif linearity == "fq2_hermitian":
+        h_gens = stab["hermitian_fq2_generators"]
+        ef = HermitianProjector(validated.field).ext_field
+        if t <= len(h_gens) and _is_extended_vandermonde(h_gens, ef):
+            return []
+        cyclic = _constacyclic_shift_exists(h_gens, ef)
+        est = comb(n, t) // n if cyclic else comb(n, t)
+        if est > _FIELD_SUPPORT_LIMIT:
+            return fail("hermitian stabilizer exceeds the support verification limit")
+        error = _field_support_failure(
+            ef.p, ef.m, ef.modulus_poly, n, t, 1, tuple(tuple(r) for r in h_gens), cyclic
+        )
+    elif linearity == "css_fq_linear":
+        gens = stab["generators"]
+        hx = [g["x"] for g in gens if any(g["x"])]
+        hz = [g["z"] for g in gens if any(g["z"])]
+        if len(hx) + len(hz) != len(gens) or len(hx) < t or len(hz) < t:
+            return fail("CSS stabilizer rank is below pure distance requirement")
+        error = None
+        for mat in (hx, hz):
+            if _is_extended_vandermonde(mat, validated.field):
+                continue
+            cyclic = _constacyclic_shift_exists(mat, validated.field)
+            est = comb(n, t) // n if cyclic else comb(n, t)
+            if est > _FIELD_SUPPORT_LIMIT:
+                return fail("CSS stabilizer exceeds the support verification limit")
+            error = _field_support_failure(
+                validated.field.p, validated.field.m, validated.field.modulus_poly,
+                n, t, 1, tuple(tuple(r) for r in mat), cyclic,
+            )
+            if error:
+                break
+    elif (q == 4 and linearity == "fp_additive"
+          and _ququart_interpolation(validated.g_tilde, n, t)):
         return []
-    elif (q in (2, 4) and stab["linearity"] == "fq_linear"
-          and comb(n, d - 1) > 1_000_000):
+    elif (q in (2, 4) and linearity == "fq_linear"
+          and comb(n, t) > 1_000_000):
         rows = tuple("".join(map(str, row)) for row in validated.g_tilde)
-        error = _binary_support_failure(n, d - 1, width=2 * validated.field.m, rows=rows)
-    elif q == 2 and comb(n, d - 1) > 1_000_000:
-        error = _binary_cyclic_failure(n, d - 1, tuple(map(tuple, validated.g_tilde)))
-    elif q == 3 and comb(n, d - 1) > 10_000:
+        error = _binary_support_failure(n, t, width=2 * validated.field.m, rows=rows)
+    elif q == 2 and comb(n, t) > 1_000_000:
+        error = _binary_cyclic_failure(n, t, tuple(map(tuple, validated.g_tilde)))
+    elif q == 3 and comb(n, t) > 10_000:
         rows = tuple("".join(map(str, row)) for row in validated.g_tilde)
-        error = _ternary_support_failure(n, d - 1, rows)
-    elif comb(n, d - 1) > 1_000_000 and not (q == 4 and d == 8):
+        error = _ternary_support_failure(n, t, rows)
+    elif q >= 5:
+        width = 2 * validated.field.m
+        cyclic = _cyclic_site_shift_exists(validated.g_tilde, validated.field.p, width)
+        est = comb(n, t) // n if cyclic else comb(n, t)
+        if est > _FIELD_SUPPORT_LIMIT:
+            return fail("additive stabilizer exceeds the exhaustive support limit")
+        error = _field_support_failure(
+            validated.field.p, 1, (0, 1), n, t, width,
+            tuple(tuple(r) for r in validated.g_tilde), cyclic,
+        )
+    elif comb(n, t) > 1_000_000 and not (q == 4 and d == 8):
         return fail("additive stabilizer exceeds the exhaustive support limit")
     else:
-        error = _syndrome_failure(validated.g_tilde, validated.field, n, d - 1)
+        error = _syndrome_failure(validated.g_tilde, validated.field, n, t)
     return fail(error) if error else []

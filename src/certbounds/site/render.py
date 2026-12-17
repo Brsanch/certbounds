@@ -55,7 +55,12 @@ _Q_DIM_LABELS: dict[int, str] = {
     2: "qubit",
     3: "qutrit",
     4: "ququart",
+    5: "ququint",
 }
+
+
+def _q_scope_label() -> str:
+    return ", ".join(str(q) for q in V1_Q_VALUES)
 
 
 def _e(value: Any) -> str:
@@ -182,10 +187,11 @@ def _render_nav_chrome(
         cls = "seg-item seg-active" if (active_nav == "grid" and active_q == q) else "seg-item"
         href = f"{base}q{q}/index.html"
         q_pills.append(f'<a class="{cls}" href="{_e(href)}">q={_e(q)}</a>')
+    q_scope = _q_scope_label()
     for q in DEFERRED_Q_VALUES:
         q_pills.append(
             f'<span class="seg-item seg-disabled" aria-disabled="true" '
-            f'title="Deferred beyond v1 scope (q in {{2,3,4}}, n <= 30)">q={_e(q)}</span>'
+            f'title="Deferred beyond current scope (q in {{{q_scope}}}, n <= {V1_N_MAX})">q={_e(q)}</span>'
         )
 
     grid_cls = "seg-item seg-active" if active_nav == "grid" else "seg-item"
@@ -378,7 +384,7 @@ def _root_dataset_description(dataset: SiteDataset) -> str:
     n_papers = len(dataset.papers)
     return (
         f"CertBounds is a CI-verified registry of machine-checked [[n, k, d]]_q quantum "
-        f"error-correcting code bounds (q in {{2, 3, 4}}, n <= {V1_N_MAX}; "
+        f"error-correcting code bounds (q in {{{_q_scope_label()}}}, n <= {V1_N_MAX}; "
         f"{n_exact}/{n_cells} exact L2/L3 cells, {n_papers} indexed papers) and "
         f"identifier-indexed per-paper claims."
     )
@@ -388,7 +394,7 @@ def _highlights_dataset_description(highlights: SiteHighlights) -> str:
     return (
         f"Verified highlights and exact [[n, k, d]]_q parameter index on CertBounds: "
         f"{highlights.exact_certified_total}/{highlights.cells_total} exact L2/L3 cells "
-        f"across q in {{2, 3, 4}} (n <= {V1_N_MAX}), "
+        f"across q in {{{_q_scope_label()}}} (n <= {V1_N_MAX}), "
         f"{highlights.specialized_obstruction_count} specialized obstruction ceilings, and "
         f"{highlights.direct_exact_total} direct nontrivial code witnesses."
     )
@@ -1379,7 +1385,7 @@ def render_grid_page(
     config: SiteConfig | None = None,
     is_home: bool = False,
 ) -> str:
-    """Render the v1 Grid View page for q in {2, 3, 4}, n = 1..30, 0 <= k <= n."""
+    """Render the v1 Grid View page for q in {2, 3, 4, 5}, n = 1..30, 0 <= k <= n."""
     if q not in V1_Q_VALUES:
         raise ValueError(f"q={q} is outside v1 scope {V1_Q_VALUES}")
     site_cfg = config if config is not None else make_site_config()
@@ -2419,7 +2425,7 @@ def _render_home_highlights_section(
           <h2 id="registry-highlights-heading">Machine-Checked Registry Highlights</h2>
           <p class="meta-line">
             <strong>{_e(highlights.exact_certified_total)} / {_e(highlights.cells_total)}</strong> exact L2/L3 cells across
-            q &isin; {{2, 3, 4}}, n &le; {_e(V1_N_MAX)}
+            q &isin; {{{_e(_q_scope_label())}}}, n &le; {_e(V1_N_MAX)}
             ({per_q_bits}) &middot;
             <strong>{_e(highlights.l3_lower_total)}</strong> Lean 4 L3 lower bounds &middot;
             <strong>{_e(highlights.l3_upper_total)}</strong> Lean 4 L3 upper bounds &middot;
@@ -2448,6 +2454,7 @@ def _build_highlights_json_ld(
     extra_keywords = [
         "binary subspace arcs",
         "exact quantum code distances",
+        "ququint stabilizer codes",
         "ququart stabilizer codes",
         "qutrit stabilizer codes",
         "qubit stabilizer codes",
@@ -2580,7 +2587,7 @@ def render_highlights_page(
 
   <main>
     <section class="highlights-section" aria-labelledby="coverage-summary-heading">
-      <h2 id="coverage-summary-heading">Machine-Checked Coverage Across q &isin; {{2, 3, 4}}, n &le; {_e(V1_N_MAX)}</h2>
+      <h2 id="coverage-summary-heading">Machine-Checked Coverage Across q &isin; {{{_e(_q_scope_label())}}}, n &le; {_e(V1_N_MAX)}</h2>
       <p class="meta-line">
         Every bound listed below is derived deterministically from committed YAML cells and verified
         certificates (SAT/LRAT via <code>cake_lpr</code>, exact rational Farkas duals, pure cut ranks,

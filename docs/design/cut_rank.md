@@ -149,16 +149,28 @@ The trusted computation includes the Python tableau validator, support enumerati
 and exact elimination or interpolation in `src/certbounds/cut_rank.py`. For
 large explicit tableaux it also includes the C++17 elimination backends and compiler.
 Binary elimination
-uses XOR. Other fields use the declared field operations. The verifier limits
-q to 2, 3 or 4, n to 30 and d to 12. The usual limit before symmetry
-reduction is one million supports. Large binary additive circulants can use cyclic orbits.
+uses XOR. Other fields use the declared field operations. The verifier accepts
+prime-power alphabets `q ∈ {2, 3, 4, 5, 7, 8, 9}`, `n ≤ 30`, and `d ≤ 16`
+(with `2(d − 1) ≤ n − k`), including `css_fq_linear` and `fq2_hermitian` tableaus.
+The usual limit before symmetry reduction is one million supports (2.5 million for
+finite-field C++ support replay). Large binary additive circulants can use cyclic orbits.
 Ququart distance-eight tableaux can cover up to binom(30,7) = 2,035,800
 supports by sharing binary echelon bases across common prefixes.
 Noncirculant graphs have a separate limit of 100,000 supports.
 For binary-additive ququart matrices the checker can also reconstruct
 a [GF(32) interpolation proof](trace32.md) from the first 5(d−1) rows
-of a validated tableau. This proves all required ranks simultaneously
-without enumeration. If recognition fails the enumeration limits apply.
+of a validated tableau. For validated `fq2_hermitian` and `css_fq_linear` tableaux,
+the checker likewise recognizes extended generalized Reed-Solomon (Vandermonde)
+matrices directly from the matrix entries: every column must be either an affine
+scaled power vector `v_j (1, x_j, …, x_j^{r-1})^T` with nonzero `v_j` and pairwise
+distinct `x_j`, or at most one projective-infinity column `(0, …, 0, v_∞)^T` with
+nonzero `v_∞`, which guarantees full rank on every `t ≤ r` columns without
+combinatorial enumeration. For non-Vandermonde finite-field tableaux (including
+constacyclic Hermitian, algebraic-geometry, and ovoid-cap constructions over
+GF(25)), `field_supports.cpp` builds exact arithmetic tables directly from the
+declared `(p, m, modulus_poly)` and replays either all `binom(n, t)` supports or,
+after verifying exact `λ`-constacyclic row-space invariance, every fixed-weight
+necklace orbit summing to `binom(n, t)`. If recognition fails the enumeration limits apply.
 
 Run `./certify verify-diff` for the full replay, including digest bindings,
 math and propagation. Running `.venv/bin/python scripts/certify_cut_ranks.py`

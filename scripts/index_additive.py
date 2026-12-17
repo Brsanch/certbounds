@@ -56,7 +56,7 @@ def claims(doc: dict):
             family = group.get("family", FAMILY)
             if family not in {FAMILY, "fq2_hermitian"}:
                 raise ValueError(f"Unknown supplement family for {identifier}: {family}")
-            if direction not in {"lower", "upper"} or q not in {2, 3, 4}:
+            if direction not in {"lower", "upper"} or q not in {2, 3, 4, 5}:
                 raise ValueError(f"Invalid direction or alphabet for {identifier}")
             slug = group["slug"]
             locator = group["locator"]

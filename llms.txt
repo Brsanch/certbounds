@@ -9,14 +9,14 @@ All paths are relative to https://brsanch.github.io/certbounds/
 - Certification gaps by increasing q^n in /api/gaps.json and /api/gaps.csv
 - Full queue by increasing gap, unknowns last, in /api/gaps.json and /api/left-to-certify.csv
 - Literature queue at /api/literature-cited-claims.json
-- UTF-8 tables /api/cells.csv (1,485 slots, status and best bounds) and /api/claims.csv (paper claims)
-- Grids /api/grid-q2.json, /api/grid-q3.json, /api/grid-q4.json and full records /api/records-q<q>.json
+- UTF-8 tables /api/cells.csv (1,980 slots, status and best bounds) and /api/claims.csv (paper claims)
+- Grids /api/grid-q2.json, /api/grid-q3.json, /api/grid-q4.json, /api/grid-q5.json and full records /api/records-q<q>.json
 - Paper scorecards /api/papers/<kind>/<id>.json
 - Discovery via /sitemap.xml and /robots.txt
 - JSON Schemas (Draft 2020-12, v1.2): /schemas/common.schema.json, /schemas/cell.schema.json, /schemas/claim.schema.json, /schemas/certificate.schema.json, /schemas/paper.schema.json
 
 ## Canonical URL Patterns & Structured Metadata
-- Dimension grids: /q<q>/ (v1 covers q in {2, 3, 4}, n <= 30; / defaults to q=4)
+- Dimension grids: /q<q>/ (covers q in {2, 3, 4, 5}, n <= 30; / defaults to q=4)
 - Individual cells (unpadded integers): /q<q>/n<n>/k<k>/ (e.g., /q4/n11/k3/; legacy /cells/q<q>-n<n>-k<k>/ remains served with canonical pointing to the pretty URL)
 - Highlights & paper scorecards: /highlights/, /papers/, /papers/<arxiv|doi>/<id>/
 - Every HTML page embeds schema.org JSON-LD (`Dataset` on grids, highlights, and cells; `ScholarlyArticle` + `Dataset` on paper scorecards).

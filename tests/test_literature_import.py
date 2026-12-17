@@ -734,7 +734,7 @@ def test_grid_feeds_report_only_yaml_certified_values(site_out: Path) -> None:
     import json
 
     cells = _read_cells(REPO_ROOT)
-    for q in (2, 3, 4):
+    for q in (2, 3, 4, 5):
         feed = json.loads((site_out / "api" / f"grid-q{q}.json").read_text(encoding="utf-8"))
         exact = 0
         for entry in feed["cells"]:

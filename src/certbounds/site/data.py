@@ -19,8 +19,8 @@ from certbounds.site.config import DEFAULT_REPO_URL
 from certbounds.site.left_to_certify import BestBound, PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS, SlotProblem, compute_left_to_certify, status_counts
 
 SCHEMA_VERSION = "1.2"
-V1_Q_VALUES: tuple[int, ...] = (2, 3, 4)
-DEFERRED_Q_VALUES: tuple[int, ...] = (5, 7, 8)
+V1_Q_VALUES: tuple[int, ...] = (2, 3, 4, 5)
+DEFERRED_Q_VALUES: tuple[int, ...] = (7, 8, 9)
 V1_N_MIN = 1
 V1_N_MAX = 30
 
@@ -806,7 +806,11 @@ def load_site_dataset(repo_root: Path) -> SiteDataset:
                 source = {**paper_source, **source}
             bound_claims.append({**claim, "source": source})
     problems = compute_left_to_certify(
-        {cid: c.record for cid, c in ordered_cells.items() if c.record is not None}, bound_claims)
+        {cid: c.record for cid, c in ordered_cells.items() if c.record is not None},
+        bound_claims,
+        q_values=V1_Q_VALUES,
+        n_max=V1_N_MAX,
+    )
 
     papers_list = _attach_cited_papers(ordered_cells, papers_list)
 

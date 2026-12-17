@@ -1,0 +1,52 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q5-n27-k1
+parameters:
+  q: 5
+  n: 27
+  k: 1
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 10
+    trust_level: L2
+    verification_id: prop:lengthen-q5-n26-k1-to-q5-n27-k1
+    scope:
+      code_family: fq_linear_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Verified lengthening (lower) propagation from CI-certified premise cell q5-n26-k1 yields degenerate
+        fq_linear_stabilizer [[27, 1, >=10]]_5; checked by the CertBounds propagation validator (spec 4.1.2).
+    certificate:
+      certificate_kind: propagation_step
+      propagation:
+        rule: lengthening
+        direction: lower
+        parent_cell_id: q5-n26-k1
+    credits:
+      verification:
+      - name: CertBounds M3 Checker
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 13
+    trust_level: L2
+    verification_id: sha256:529f190e46083e1d53854b26aa91222c5629cc6135d22f64ee4a31238fc3b8bd
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
+        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=27, K=5^1, d>=14))_5 quantum
+        codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper
+        = 13.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:529f190e46083e1d53854b26aa91222c5629cc6135d22f64ee4a31238fc3b8bd
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []

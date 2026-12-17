@@ -38,6 +38,7 @@ SITE_KEYWORDS: tuple[str, ...] = (
     "qubit",
     "qutrit",
     "ququart",
+    "ququint",
     "minimum distance bounds",
     "Lean",
     "SAT/LRAT",

@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q5-n30-k24
+parameters:
+  q: 5
+  n: 30
+  k: 24
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:05a5954c85227113c03835df5460004439237d51a460d29c6fcf210b19331177
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Hermitian curve evaluation construction over GF(25). Full rank on every support of size
+        2 excludes all nonzero normalizer words of weight below 3 for [[30, 24]]_5.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:05a5954c85227113c03835df5460004439237d51a460d29c6fcf210b19331177
+    credits:
+      verification:
+      - name: CertBounds Agent
+        role: agent
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 3
+    trust_level: L2
+    verification_id: sha256:468ab34890961fe741e94f33f30b8418ef911e229f6439a148e4289c313e7f5b
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the quantum MacWilliams and generalized shadow linear program
+        (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=30, K=5^24, d>=4))_5 quantum
+        codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible, certifying d_upper
+        = 3.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:468ab34890961fe741e94f33f30b8418ef911e229f6439a148e4289c313e7f5b
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []

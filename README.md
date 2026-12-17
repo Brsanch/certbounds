@@ -10,13 +10,14 @@ Machine-checked minimum distance bounds for `[[n, k, d]]_q` quantum codes — co
 
 **DOI:** concept [10.5281/zenodo.24740076](https://doi.org/10.5281/zenodo.24740076) (all versions); archived release (`v1.1.0`) [10.5281/zenodo.25200278](https://doi.org/10.5281/zenodo.25200278).
 
-**Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), exact rational LP Farkas dual checker, propagation checker, Lean 4 `QeccFarkas` axiom gate, Lean 4 quantum Singleton and constructive/replayed witness theorems with an L3 declaration comparator, full `q=2`, `q=3`, and `q=4` (`n ≤ 30`) cell coverage and per-paper claims, and deterministic static site generator.
+**Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), exact rational LP Farkas dual checker, propagation checker, Lean 4 `QeccFarkas` axiom gate, Lean 4 quantum Singleton and constructive/replayed witness theorems with an L3 declaration comparator, full `q=2`, `q=3`, `q=4`, and `q=5` (`n ≤ 30`) cell coverage and per-paper claims, and deterministic static site generator.
 
-## Verified Highlights (`q ∈ {2, 3, 4}`, `n ≤ 30`)
+## Verified Highlights (`q ∈ {2, 3, 4, 5}`, `n ≤ 30`)
 
 See the live parameter index at <https://brsanch.github.io/certbounds/highlights/> (machine-readable feed at `/api/highlights.json`). All counts below are checked offline in CI; no claim of priority is made.
 
-- **Grid and literature coverage.** All 1,485 cells have certified lower and upper bounds. The registry certifies 941 exact distances, with 370 for qubits, 267 for qutrits and 304 for ququarts. All 231 cells through length 11 are exact. The remaining 544 grid cells have certified intervals. Across 59 indexed papers the registry certifies 2,180 of 2,180 numerical bound occurrences and 123 of 125 whole claims. Two aggregate classifications remain literature-cited.
+- **Grid and literature coverage.** All 1,980 cells have certified lower and upper bounds. The registry certifies 1214 exact distances, with 370 for qubits, 267 for qutrits, 304 for ququarts and 273 for ququints. All 231 cells through length 11 for `q ∈ {2, 3, 4}` and all 54 cells through length 9 for `q = 5` are exact. The remaining 766 grid cells have certified intervals. Across 59 indexed papers the registry certifies 2,180 of 2,180 numerical bound occurrences and 123 of 125 whole claims. Two aggregate classifications remain literature-cited.
+- **[Ququint stabilizer grid (`q = 5`, `n ≤ 30`)](scripts/certify_ququint_codes.py).** Exact CSS and Hermitian generalized Reed-Solomon checks, constacyclic Hermitian codes over GF(25), circulant and two-block GF(5) graph states, PG(3, 25) ovoid caps, Hermitian curve evaluation codes, propagation, 483 Lean 4 L3 Singleton bounds and 12 exact rational Rains shadow LP duals (`n = 27..30`) certify all 495 ququint cells, with 273 exact cells — including `[[17, 1, 9]]_5`, `[[13, 1, 7]]_5`, `[[26, 16, 6]]_5`, `[[29, 21, 4]]_5`, `[[30, 22, 4]]_5`, and stabilizer AME states `[[7, 0, 4]]_5`, `[[8, 0, 5]]_5`, `[[9, 0, 5]]_5`, `[[10, 0, 6]]_5`, `[[11, 0, 6]]_5`, `[[13, 0, 7]]_5`, and `[[17, 0, 9]]_5`.
 - **[Thirteen ternary checks](docs/design/ternary_rank13.md).** The maximum distance is six for `[[14, 1]]_3` and `[[16, 3]]_3`. The same upper bound narrows seven more intervals to 5–6 for lengths 18 through 24 with `k = n − 13`. The proof covers degenerate additive stabilizers.
 - **[A single short stabilizer](docs/design/binary_singleton_phase.md).** The maximum distance for `[[21, 7]]_2` is five. The exclusion of distance six uses a signed second moment and exact character inequalities. The site shows the first impossible distance and links to evidence for each certified upper bound.
 - **[Binary projection parity](docs/design/binary_projection_split.md).** The maximum distance for `[[23, 9]]_2` is five. At distance six, parity forces a stabilizer word of weight 1, 4 or 5. Exact integer duals exclude all three cases, including degenerate codes.
@@ -64,7 +65,7 @@ docs/mockups/ UI wireframes (grid, cell drawer, paper-claims scorecard)
 2. Small-`n` certificate and class-nonexistence checkers, `./certify` CLI, and GitHub Actions CI (`verify` + `lean` jobs).
 3. Seeded `q=3` and `q=4` cells and per-paper claims from `Brsanch/qutrit-stabilizer-ame` and `Brsanch/ququad-qmds-classification` (with `proofs-v1` and `proofs-v2` Release assets).
 4. Deterministic static grid site, per-paper claims scorecards, and machine-readable `/api/*.json` feeds + `llms.txt`.
-5. Full `q ∈ {2, 3, 4}` (`1 ≤ n ≤ 30`) grid coverage (`1,485` cells) and identifier-indexed `arXiv` and `DOI` per-paper claim scorecards.
+5. Full `q ∈ {2, 3, 4, 5}` (`1 ≤ n ≤ 30`) grid coverage (`1,980` cells) and identifier-indexed `arXiv` and `DOI` per-paper claim scorecards.
 
 ## Running the gate and tests
 

@@ -1,0 +1,49 @@
+schema_version: '1.2'
+record_type: cell
+cell_id: q5-n13-k1
+parameters:
+  q: 5
+  n: 13
+  k: 1
+default_family: additive_stabilizer
+certified:
+  d_lower:
+    value: 7
+    trust_level: L2
+    verification_id: sha256:ee0e8c250b0d2a8b84c317fb12e6e4fe1ac599c6009f473a65f834e70879c082
+    scope:
+      code_family: fq2_hermitian
+      distance_mode: pure
+      assumptions: []
+      proves: Constacyclic Hermitian stabilizer construction over GF(25). Full rank on every support of
+        size 6 excludes all nonzero normalizer words of weight below 7 for [[13, 1]]_5.
+    certificate:
+      certificate_kind: stabilizer_cut_rank
+      artifact_id: sha256:ee0e8c250b0d2a8b84c317fb12e6e4fe1ac599c6009f473a65f834e70879c082
+    credits:
+      verification:
+      - name: CertBounds Agent
+        role: agent
+    verified_at: '2026-12-16T00:00:00Z'
+  d_upper:
+    value: 7
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q5_n13_k1_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[13, 1]]_5 gives d
+        <= 7.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q5_n13_k1_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-16T00:00:00Z'
+history: []
+disputes: []
