@@ -170,7 +170,7 @@
       .join("");
   }
 
-  function renderCertifiedSideRow(symbol, sideData, base) {
+  function renderCertifiedSideRow(symbol, sideData, base, finiteCensus) {
     if (!isCertifiedSide(sideData)) {
       return (
         '<div class="bound-row">' +
@@ -180,7 +180,8 @@
         "</div>"
       );
     }
-    const kindLabel = esc(sideData.trust_level) + " " + esc(certKindShort(sideData.certificate));
+    const kindLabel = esc(sideData.trust_level) + " " + esc(certKindShort(sideData.certificate)) +
+      (finiteCensus ? " + finite checks" : "");
     let detail = '<code title="' + esc(sideData.verification_id) + '">' + esc(shortHash(sideData.verification_id)) + "</code>";
     if (
       sideData.certificate &&
@@ -429,7 +430,7 @@
       '<section class="card-cert">' +
       '<div class="card-label">Certified record (official L2 / L3 only)</div>' +
       renderCertifiedSideRow("d &ge;", certLower, base) +
-      renderCertifiedSideRow("d &le;", certUpper, base) +
+      renderCertifiedSideRow("d &le;", certUpper, base, entry.upper_exclusion && entry.upper_exclusion.finite_census) +
       renderUpperExclusion(entry, certUpper) +
       linkedClaimsHtml +
       "</section>" +

@@ -9,7 +9,7 @@ import io
 from pathlib import Path
 import re
 import subprocess
-from typing import Any, Mapping, Sequence, TypedDict
+from typing import Any, Mapping, NotRequired, Sequence, TypedDict
 
 from certbounds.schemas import load_structured_file
 from certbounds.semantics import find_discharging_cell_bound, is_subfamily_of
@@ -1432,7 +1432,18 @@ def build_literature_cited_feed(dataset: SiteDataset) -> dict[str, Any]:
     }
 
 
+def has_finite_census(proof_doc: str | None) -> bool:
+    """Identify the combined finite replay and larger-distance LP proofs."""
+    return proof_doc in {
+        "docs/design/binary_cubic.md",
+        "docs/design/ternary_rank7.md",
+        "docs/design/ternary_rank11.md",
+        "docs/design/ternary_rank13.md",
+    }
+
+
 class UpperExclusion(TypedDict):
+    finite_census: NotRequired[bool]
     min_distance: int
     proof_url: str | None
     certificate_url: str | None
@@ -1473,11 +1484,14 @@ def upper_exclusion(
         certificate_url = f"{root}/raw/main/certificates/sha256/{sha[:2]}/{sha}.cert.json"
     else:
         return None
-    return {
+    result: UpperExclusion = {
         "min_distance": upper + 1,
         "proof_url": f"{root}/blob/main/{proof_doc}" if proof_doc else None,
         "certificate_url": certificate_url,
     }
+    if kind == "lp_farkas_exact" and has_finite_census(proof_doc):
+        result["finite_census"] = True
+    return result
 
 
 def build_records_feed(

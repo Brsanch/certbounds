@@ -17,9 +17,12 @@ sys.path.insert(0, str(ROOT / "src"))
 from certbounds import (
     binary_lp, projection_lp, ququart_arc, ququart_short, ququart_spectrum, refined_lp, residue, sections, shadow_pairs,
     ternary_planes, ternary_rank13, ternary_shortening, ternary_spread,
+    binary_cubic, ternary_rank7, ternary_rank11,
 )
 from certbounds.schemas import default_schemas_dir, load_schema_bundle, validate_record_schema
-from certbounds.semantics import jcs_sha256, stabilizer_case_q, _validate_lp_farkas
+from certbounds.semantics import (
+    FINITE_PROFILES, _validate_lp_farkas, jcs_sha256, stabilizer_case_evidence, stabilizer_case_q,
+)
 from certbounds.stabilizer import default_field_spec
 from scripts.backfill_lp_farkas import cell_path, cert_artifact_path, solve_farkas_fraction_simplex
 from scripts.certify_closed_literature import _supersede_upper_entry
@@ -31,7 +34,7 @@ TARGETS = ((13, 0, 6), (17, 6, 5), (18, 12, 3), (19, 8, 5), (19, 13, 3), (22, 14
 
 def certificate(n: int, k: int, d: int, *, profile=binary_lp) -> dict:
     q = stabilizer_case_q(profile.PROFILE)
-    cases = profile.build_cases(n, k, d)
+    cases, census = stabilizer_case_evidence(profile.PROFILE, n, k, d)
     eq, ub = [], []
     for rows in cases:
         dual = solve_farkas_fraction_simplex(rows)
@@ -39,7 +42,7 @@ def certificate(n: int, k: int, d: int, *, profile=binary_lp) -> dict:
             raise ValueError(f"Missing contradiction for {(n, k, d)}")
         eq.extend(map(str, dual[0]))
         ub.extend(map(str, dual[1]))
-    extra = {"census_sha256": profile.census_sha256(n, k, d)} if profile is ternary_rank13 else {}
+    extra = {"census_sha256": census} if census is not None else {}
     return {
         "cert_schema_version": "1.2",
         "certificate_kind": "lp_farkas_exact",
@@ -71,6 +74,9 @@ def install(targets, stamp: str, *, profile=binary_lp) -> None:
         cell.setdefault("history", []).append({"direction": "upper", "superseded_at": stamp, "bound": old})
         description = {
             binary_lp: "Exact Farkas contradictions in every binary stabilizer case",
+            binary_cubic: "Signed weight sums for binary stabilizers and an exact larger-distance dual",
+            ternary_rank7: "A ternary seven-check length bound and an exact larger-distance dual",
+            ternary_rank11: "Ternary eleven-check projection exclusions and an exact larger-distance dual",
             sections: "Binary hyperplane sections and exact Farkas cases",
             shadow_pairs: "Self-dual shadow pair packing and exact Farkas inequalities",
             residue: "Uniform four-site projections and exact residue-class Farkas cases",
@@ -102,7 +108,7 @@ def install(targets, stamp: str, *, profile=binary_lp) -> None:
             dest.write_text(json.dumps(cert, indent=2) + "\n", encoding="utf-8")
         elif json.loads(dest.read_bytes()) != cert:
             raise ValueError(f"Unexpected existing artifact at {dest}")
-        if profile is ternary_rank13:
+        if profile in FINITE_PROFILES:
             _supersede_upper_entry(path, cell["certified"]["d_upper"], stamp)
         else:
             path.write_text(yaml.safe_dump(cell, sort_keys=False, width=100, allow_unicode=True), encoding="utf-8")

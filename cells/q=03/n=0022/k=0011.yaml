@@ -26,25 +26,23 @@ certified:
         role: agent
     verified_at: '2026-12-15T15:37:00Z'
   d_upper:
-    value: 6
-    trust_level: L3
-    verification_id: lean:CertBounds.Cells.q3_n22_k11_d_upper
+    value: 5
+    trust_level: L2
+    verification_id: sha256:9c6b499f4a505b83d88d90cdcbf0a50aed912ada5e0262ea41c15ab095447e82
     scope:
       code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
-        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[22, 11]]_3 gives
-        d <= 6.
+      proves: Ternary eleven-check projection exclusions and an exact larger-distance dual exclude [[22,
+        11, d]]_3 with d >= 6.
     certificate:
-      certificate_kind: closed_form_bound
-      bound_formula: quantum_singleton
-      lean_decl: CertBounds.Cells.q3_n22_k11_d_upper
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:9c6b499f4a505b83d88d90cdcbf0a50aed912ada5e0262ea41c15ab095447e82
     credits:
       verification:
-      - name: CertBounds L3 Lean comparator
-        role: system
-    verified_at: '2026-12-04T23:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-16T13:45:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-07T00:00:00Z'
@@ -143,4 +141,26 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-11T23:35:00Z'
+- direction: upper
+  superseded_at: '2026-12-16T13:45:00Z'
+  bound:
+    value: 6
+    trust_level: L3
+    verification_id: lean:CertBounds.Cells.q3_n22_k11_d_upper
+    scope:
+      code_family: additive_stabilizer
+      distance_mode: degenerate
+      assumptions: []
+      proves: Lean 4 kernel-checked quantum Singleton bound 2(d - 1) <= n - k for additive stabilizer
+        codes (CertBounds.quantum_singleton, standard axioms only) instantiated at [[22, 11]]_3 gives
+        d <= 6.
+    certificate:
+      certificate_kind: closed_form_bound
+      bound_formula: quantum_singleton
+      lean_decl: CertBounds.Cells.q3_n22_k11_d_upper
+    credits:
+      verification:
+      - name: CertBounds L3 Lean comparator
+        role: system
+    verified_at: '2026-12-04T23:00:00Z'
 disputes: []

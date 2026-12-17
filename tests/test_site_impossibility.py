@@ -48,6 +48,22 @@ def test_binary_exclusion_matches_record_and_profile():
     assert "is impossible" not in _drawer(cell, proof_doc=doc, repo_url="javascript:bad")
 
 
+def test_combined_proof_label_and_links():
+    cell = summarize_cell(2, 25, 11, _read(25, 11))
+    dataset = SiteDataset(ROOT, {cell.cell_id: cell}, (), {}, {}, (), (), {})
+    group, = collect_highlights(dataset).obstruction_groups
+    doc = group.spec.doc_relpath
+    assert doc == "docs/design/binary_cubic.md"
+    feed = build_records_feed(dataset, 2, proof_docs={cell.cell_id: doc})
+    exclusion = feed["upper_exclusions"][cell.cell_id]
+    assert exclusion["finite_census"] is True
+    assert exclusion["min_distance"] == 6
+    drawer = _drawer(cell, proof_doc=doc)
+    assert drawer.count("L2 LP dual + finite checks") == 1
+    assert exclusion["proof_url"] in drawer and exclusion["certificate_url"] in drawer
+    assert "finite_census" not in upper_exclusion(summarize_cell(2, 21, 7, _read()))
+
+
 def test_pure_distance_for_stabilizer_states():
     state = summarize_cell(2, 1, 0, _read(1, 0))
     drawer = _drawer(state)

@@ -565,7 +565,7 @@ def test_seeded_honesty_and_site_level_baseline_credit_in_html_drawers(
             and lo_e.get("value") == up_e.get("value")
         ):
             yaml_exact[rec["cell_id"]] = lo_e["value"]
-    assert len(yaml_exact) == 1214
+    assert len(yaml_exact) == 1228
     assert {
         "q2-n21-k7": 5, "q2-n22-k9": 5, "q2-n23-k9": 5, "q4-n16-k2": 7,
         "q2-n16-k4": 5, "q3-n14-k4": 5, "q3-n26-k15": 5, "q3-n28-k23": 3,
@@ -2298,6 +2298,12 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
     assert hl_json["totals"]["cells_total"] == sum(q["cells_total"] for q in hl_json["by_q"])
     assert hl_json["totals"]["cells_exact_certified"] == sum(q["exact_certified"] for q in hl_json["by_q"])
     obs_by_id = {g["profile_id"]: g for g in hl_json["obstruction_groups"]}
+    for name, total, closed in (
+        ("binary_cubic", 7, 5), ("ternary_rank7", 7, 7), ("ternary_rank11", 2, 2),
+    ):
+        group = obs_by_id[name + "_v1"]
+        assert (group["count"], group["exact_count"]) == (total, closed)
+        assert group["doc_relpath"] == f"docs/design/{name}.md"
     rank13 = obs_by_id["ternary_rank13_v1"]
     assert (rank13["count"], rank13["exact_count"]) == (9, 2)
     assert rank13["doc_relpath"] == "docs/design/ternary_rank13.md"

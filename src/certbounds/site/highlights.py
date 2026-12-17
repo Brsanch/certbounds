@@ -73,6 +73,26 @@ _KNOWN_PROFILES: dict[str, ProfileSpec] = {
         doc_relpath="docs/design/ququart_short.md",
         order=15,
     ),
+    "ternary_rank7_v1": ProfileSpec(
+        profile_id="ternary_rank7_v1",
+        title="Seven ternary checks",
+        summary=(
+            "A length bound excludes distance four from length 23 onward for qutrit "
+            "stabilizers with seven checks. The argument allows degeneracy."
+        ),
+        doc_relpath="docs/design/ternary_rank7.md",
+        order=17,
+    ),
+    "ternary_rank11_v1": ProfileSpec(
+        profile_id="ternary_rank11_v1",
+        title="Eleven ternary checks",
+        summary=(
+            "Finite projections exclude distance six at lengths 22 and 23 for qutrit "
+            "stabilizers with eleven checks, including degenerate codes."
+        ),
+        doc_relpath="docs/design/ternary_rank11.md",
+        order=18,
+    ),
     "ternary_rank13_v1": ProfileSpec(
         profile_id="ternary_rank13_v1",
         title="Thirteen ternary checks",
@@ -127,6 +147,16 @@ _KNOWN_PROFILES: dict[str, ProfileSpec] = {
         ),
         doc_relpath="docs/design/binary_singleton_phase.md",
         order=64,
+    ),
+    "binary_cubic_v1": ProfileSpec(
+        profile_id="binary_cubic_v1",
+        title="Binary cubic signs",
+        summary=(
+            "Signed weight sums exclude the first forbidden distance for seven qubit "
+            "stabilizer parameters. Exact LP duals exclude larger distances."
+        ),
+        doc_relpath="docs/design/binary_cubic.md",
+        order=63,
     ),
     "binary_projection_split_v1": ProfileSpec(
         profile_id="binary_projection_split_v1",

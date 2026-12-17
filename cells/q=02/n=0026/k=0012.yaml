@@ -69,25 +69,23 @@ certified:
         role: agent
     verified_at: '2026-12-14T06:01:30Z'
   d_upper:
-    value: 6
+    value: 5
     trust_level: L2
-    verification_id: sha256:6a55e2316b216b084f8cf9c26ebc3381af1795638d0248076a9701b5be7d5089
+    verification_id: sha256:752ad8a42e089158cda511a2b109179047905d43652afdfda5e1f98980f10083
     scope:
-      code_family: general_quantum
+      code_family: additive_stabilizer
       distance_mode: degenerate
       assumptions: []
-      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
-        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=26, K=2^12,
-        d>=7))_2 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
-        certifying d_upper = 6.
+      proves: Signed weight sums for binary stabilizers and an exact larger-distance dual exclude [[26,
+        12, d]]_2 with d >= 6.
     certificate:
       certificate_kind: lp_farkas_exact
-      artifact_id: sha256:6a55e2316b216b084f8cf9c26ebc3381af1795638d0248076a9701b5be7d5089
+      artifact_id: sha256:752ad8a42e089158cda511a2b109179047905d43652afdfda5e1f98980f10083
     credits:
       verification:
-      - name: CertBounds lp_farkas_exact checker
-        role: system
-    verified_at: '2026-12-06T00:00:00Z'
+      - name: Codex
+        role: agent
+    verified_at: '2026-12-16T13:45:00Z'
 history:
 - direction: lower
   superseded_at: '2026-12-04T23:00:00Z'
@@ -184,4 +182,26 @@ history:
       - name: CertBounds M3 Checker
         role: system
     verified_at: '2026-12-07T00:00:00Z'
+- direction: upper
+  superseded_at: '2026-12-16T13:45:00Z'
+  bound:
+    value: 6
+    trust_level: L2
+    verification_id: sha256:6a55e2316b216b084f8cf9c26ebc3381af1795638d0248076a9701b5be7d5089
+    scope:
+      code_family: general_quantum
+      distance_mode: degenerate
+      assumptions: []
+      proves: Exact-integer Farkas dual for the degenerate Shor-Laflamme MacWilliams and generalized shadow
+        linear program (arXiv:quant-ph/9703048; arXiv:1708.06298 Theorem 4) of general ((n=26, K=2^12,
+        d>=7))_2 quantum codes (profile macwilliams_rains_shadow_general_v1). The program is infeasible,
+        certifying d_upper = 6.
+    certificate:
+      certificate_kind: lp_farkas_exact
+      artifact_id: sha256:6a55e2316b216b084f8cf9c26ebc3381af1795638d0248076a9701b5be7d5089
+    credits:
+      verification:
+      - name: CertBounds lp_farkas_exact checker
+        role: system
+    verified_at: '2026-12-06T00:00:00Z'
 disputes: []

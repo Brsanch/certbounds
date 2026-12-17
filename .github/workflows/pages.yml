@@ -28,7 +28,9 @@ jobs:
         github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     # The public build also replays the finite geometry certificates.
-    timeout-minutes: 20
+    timeout-minutes: 75
+    env:
+      CERTBOUNDS_RANK7_WORKERS: "2"
     steps:
       - name: Checkout verified commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2

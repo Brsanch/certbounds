@@ -38,6 +38,7 @@ from certbounds.site.data import (
     public_text,
     public_proves_text,
     cell_yaml_relpath,
+    has_finite_census,
     upper_exclusion,
     claim_anchor_slug,
     compute_claim_bound_progress,
@@ -1170,6 +1171,9 @@ def render_cell_drawer_section(
             )
         cert_ptr = entry.get("certificate", {})
         pill_label = f"{entry['trust_level']} {_cert_kind_short(cert_ptr)}"
+        if (side_key == "d_upper" and cert_ptr.get("certificate_kind") == "lp_farkas_exact"
+                and has_finite_census(proof_doc)):
+            pill_label += " + finite checks"
         vid = str(entry["verification_id"])
         details = [f'<code title="{_e(vid)}">{_e(_short_hash(vid))}</code>']
         if isinstance(cert_ptr.get("artifact_id"), str) and cert_ptr["artifact_id"] != vid:

@@ -246,6 +246,9 @@
                 "ternary_mds_projection_v1",
                 "ternary_coupled_planes_v1",
                 "ternary_partial_spread_v1",
+                "binary_cubic_v1",
+                "ternary_rank7_v1",
+                "ternary_rank11_v1",
                 "ternary_rank13_v1",
                 "ternary_three_site_shortening_v1",
                 "ququart_additive_spectrum_v1",
@@ -284,7 +287,11 @@
           "allOf": [
             {
               "if": {
-                "properties": { "encoding_profile": { "const": "ternary_rank13_v1" } }
+                "properties": {
+                  "encoding_profile": {
+                    "enum": ["binary_cubic_v1", "ternary_rank7_v1", "ternary_rank11_v1", "ternary_rank13_v1"]
+                  }
+                }
               },
               "then": { "required": ["census_sha256"] },
               "else": { "not": { "required": ["census_sha256"] } }

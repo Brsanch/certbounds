@@ -13,8 +13,10 @@ jobs:
   verify:
     needs: lean
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # Several independent Python processes replay the finite exclusions.
+    timeout-minutes: 300
     env:
+      CERTBOUNDS_RANK7_WORKERS: "2"
       # Every L3 bound fails closed unless this Lean comparator report (from the lean job) accepts it.
       CERTBOUNDS_L3_REPORT: ${{ github.workspace }}/scratch/l3/l3-report.json
     steps:

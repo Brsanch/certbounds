@@ -15,6 +15,7 @@ from certbounds import (
     ququart_arc, ququart_linear, ququart_short, ququart_spectrum,
     binary_lp, binary_projection_split, binary_singleton_phase, lean_l3, lp_bounds, projection_lp, refined_lp, residue, sections, shadow_pairs,
     ternary_planes, ternary_rank13, ternary_shortening, ternary_spread,
+    binary_cubic, ternary_rank7, ternary_rank11,
 )
 from certbounds.diagnostics import Diagnostic, json_pointer
 from certbounds.schemas import SchemaBundle, validate_structured_file
@@ -24,6 +25,7 @@ _STABILIZER_CASES = {
         ququart_arc, ququart_linear, ququart_short, ququart_spectrum,
         binary_lp, binary_projection_split, binary_singleton_phase, refined_lp, projection_lp, residue, sections, shadow_pairs,
         ternary_planes, ternary_rank13, ternary_shortening, ternary_spread,
+        binary_cubic, ternary_rank7, ternary_rank11,
     )
 }
 
@@ -33,7 +35,28 @@ def stabilizer_case_q(profile: str) -> int:
     builder = _STABILIZER_CASES[profile]
     if builder in (ququart_arc, ququart_linear, ququart_short, ququart_spectrum):
         return 4
-    return 3 if builder in (projection_lp, ternary_planes, ternary_rank13, ternary_shortening, ternary_spread) else 2
+    if builder in (
+        projection_lp, ternary_planes, ternary_rank7, ternary_rank11, ternary_rank13,
+        ternary_shortening, ternary_spread,
+    ):
+        return 3
+    return 2
+
+
+FINITE_PROFILES = (binary_cubic, ternary_rank7, ternary_rank11, ternary_rank13)
+
+
+def stabilizer_case_evidence(
+    profile: str, n: int, k: int, d: int
+) -> tuple[list[lp_bounds.LpRows], str | None]:
+    """Replay the distance-d exclusion before constructing any larger-distance rows."""
+    builder = _STABILIZER_CASES[profile]
+    if builder in FINITE_PROFILES:
+        digest = builder.census_sha256(n, k, d)
+        if not isinstance(digest, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+            raise ValueError("invalid finite replay result")
+        return [lp_bounds.build_general_rows(stabilizer_case_q(profile), n, k, d + 1)], digest
+    return builder.build_cases(n, k, d), None
 
 
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -437,9 +460,11 @@ def _validate_lp_farkas(cert: dict[str, Any], display_path: str) -> list[Diagnos
             builder = _STABILIZER_CASES[profile]
             if builder is binary_singleton_phase and proof.get("phase_sha256") != builder.CUTS_SHA256:
                 raise ValueError("missing or incorrect phase certificate digest")
-            if builder is ternary_rank13 and proof.get("census_sha256") != builder.census_sha256(n, k, d_target):
-                raise ValueError("missing or incorrect ternary rank-thirteen census digest")
-            cases = builder.build_cases(n, k, d_target)
+            cases, census = stabilizer_case_evidence(profile, n, k, d_target)
+            if census is not None and proof.get("census_sha256") != census:
+                raise ValueError("missing or incorrect finite census digest")
+            if census is None and "census_sha256" in proof:
+                raise ValueError("unexpected finite census digest")
         except ValueError as exc:
             return [Diagnostic(display_path, "/parameters", "lp_parameters_invalid", str(exc))]
     elif profile == lp_bounds.GENERAL_PROFILE:
