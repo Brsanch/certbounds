@@ -316,6 +316,7 @@ def build_site(
 
     extended_union = build_extended_union(root, dataset)
     has_extended = extended_union is not None
+    ext_summary_for_pages = extended_union[0] if extended_union is not None else None
     if extended_union is not None:
         ext_summary, ext_bounds = extended_union
         _write_bytes("api/extended/summary.json", _dump_json_bytes(ext_summary))
@@ -337,6 +338,7 @@ def build_site(
             config=site_config,
             is_home=True,
             has_extended=has_extended,
+            extended_summary=ext_summary_for_pages,
         ),
     )
     sitemap_urls.append(site_config.abs_url(""))
@@ -352,6 +354,7 @@ def build_site(
                 config=site_config,
                 is_home=False,
                 has_extended=has_extended,
+                extended_summary=ext_summary_for_pages,
             ),
         )
         sitemap_urls.append(site_config.abs_url(f"q{q}/"))

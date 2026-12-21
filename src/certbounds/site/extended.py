@@ -254,7 +254,7 @@ def render_extended_page(
         qs_row = summary["by_q"][str(q)]
         by_q_rows.append(
             f"          <tr>"
-            f'<td class="mono">{q}</td>'
+            f'<td class="mono"><a href="?q={q}">{q}</a></td>'
             f'<td class="mono">{qs_row["total_cells"]:,}</td>'
             f'<td class="mono">{qs_row["union_exact"]:,}</td>'
             f'<td class="mono">{qs_row["union_open"]:,}</td>'
@@ -356,6 +356,12 @@ def render_extended_page(
           <option value="all" selected>All cells</option>
           <option value="exact">Exact only</option>
           <option value="open">Open interval only</option>
+        </select>
+      </label>
+      <label class="ext-field">
+        <span>Source</span>
+        <select id="ext-source-filter">
+          <option value="all" selected>All sources</option>
           <option value="union">Tightened over v1.2 (union)</option>
           <option value="extended_tier1">Extended-only (outside v1.2)</option>
           <option value="v1_core">v1.2 core unchanged</option>
@@ -398,7 +404,7 @@ def render_extended_page(
     </div>
     <p id="ext-trunc-note" class="ext-meta" hidden></p>
 
-    <section class="ext-summary-section">
+    <section id="ext-alphabet-summary" class="ext-summary-section">
       <h3>Alphabet-by-alphabet union summary</h3>
       <div class="ext-table-wrap">
         <table class="ext-table">

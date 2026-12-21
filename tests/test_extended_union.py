@@ -1,4 +1,4 @@
-"""Regression tests for the sidecar tables/extended/ archive and monotone union."""
+"""Regression tests for the sidecar tables/extended/ archive, monotone union, and site UX."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from certbounds.site.builder import build_site
-from certbounds.site.data import load_site_dataset
+from certbounds.site.data import V1_Q_VALUES, load_site_dataset
 from certbounds.site.extended import build_extended_union, load_extended_table
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -52,8 +52,10 @@ def test_extended_monotone_union_zero_conflicts_and_zero_regressions() -> None:
     assert ext_summary["max_n"] == 60
     assert ext_summary["total_cells"] == 34020
     assert ext_summary["conflicts"] == 0
-    assert ext_summary["lower_witnesses"] == 1424
+    assert ext_summary["lower_witnesses"] == 1446
     assert ext_summary["upper_certificates"] == 1318
+    assert ext_summary["propagation_edges"] == 33750
+    assert ext_summary["exact_cells"] == 13643
     assert len(ext_cells) == 34020
 
     # Every extended cell must satisfy e_lo <= e_hi.
@@ -86,17 +88,18 @@ def test_extended_monotone_union_zero_conflicts_and_zero_regressions() -> None:
             improved_hi += 1
 
     assert n_le_30_v1_exact == 2174
-    assert n_le_30_union_exact == 2332
-    assert improved_lo == 526
+    assert n_le_30_union_exact == 2339
+    assert improved_lo == 534
     assert improved_hi == 0
 
     union_pair = build_extended_union(REPO_ROOT, dataset)
     assert union_pair is not None
     summary_feed, bounds_feed = union_pair
     assert summary_feed["total_cells"] == 34020
-    assert summary_feed["all_union_exact"] == 14754
-    assert summary_feed["n_le_30_union_exact"] == 2332
-    assert summary_feed["n_le_30_lower_improved"] == 526
+    assert summary_feed["extended_standalone_exact"] == 13643
+    assert summary_feed["all_union_exact"] == 14767
+    assert summary_feed["n_le_30_union_exact"] == 2339
+    assert summary_feed["n_le_30_lower_improved"] == 534
     assert summary_feed["n_le_30_upper_improved"] == 0
     assert summary_feed["n_31_60_cells"] == 9765
     assert summary_feed["q_ge_11_cells"] == 20790
@@ -116,17 +119,20 @@ def test_extended_witness_8way_shard_partition_exact_and_disjoint() -> None:
         assert rec["id"] not in seen_ids
         seen_ids.add(rec["id"])
         meta.append({"id": rec["id"], "q": rec["q"], "m": rec["m"], "n": rec["n"], "d": rec["d"]})
-    assert len(meta) == 1424
+    assert len(meta) == 1446
+    # Retired Wave 1 IDs must never be reused.
+    for retired_id in ("w-0078", "w-0293", "w-0298", "w-0577", "w-0598"):
+        assert retired_id not in seen_ids
 
     buckets = ext_verify.assign_shard_indices(meta, 8)
     assert len(buckets) == 8
     covered = [idx for bucket in buckets for idx in bucket]
     assert sorted(covered) == list(range(len(meta)))
     assert len(covered) == len(set(covered))
-    assert all(len(bucket) == 178 for bucket in buckets)
+    assert sorted(len(bucket) for bucket in buckets) == [180, 180, 181, 181, 181, 181, 181, 181]
 
 
-def test_build_site_emits_extended_union_view(tmp_path: Path) -> None:
+def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     out_dir = tmp_path / "site_out"
     build_site(REPO_ROOT, out_dir, validate=False)
     assert (out_dir / "extended" / "index.html").is_file()
@@ -136,17 +142,54 @@ def test_build_site_emits_extended_union_view(tmp_path: Path) -> None:
 
     summary = json.loads((out_dir / "api" / "extended" / "summary.json").read_text(encoding="utf-8"))
     assert summary["total_cells"] == 34020
-    assert summary["all_union_exact"] == 14754
+    assert summary["all_union_exact"] == 14767
     assert summary["conflicts"] == 0
 
     bounds = json.loads((out_dir / "api" / "extended" / "bounds.json").read_text(encoding="utf-8"))
     assert len(bounds["cells"]) == 34020
     assert set(bounds["source_tags"]) == {"v1_core", "extended_tier1", "union"}
 
+    # 1. Homepage above-the-fold Extended Archive callout with 18 quick-jump ?q= links.
+    home_html = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert 'class="ext-callout"' in home_html
+    assert home_html.index('class="ext-callout"') < home_html.index('<table id="qec-grid"')
+    assert 'href="extended/"' in home_html
+    assert "14,767" in home_html
+    assert "+165" in home_html
+    for q in summary["qs"]:
+        assert f'href="extended/?q={q}"' in home_html
+
+    # 2. Per-alphabet /q<q>/ compact banner linking to ../extended/?q=<q>.
+    for q in V1_Q_VALUES:
+        q_html = (out_dir / f"q{q}" / "index.html").read_text(encoding="utf-8")
+        q_row = summary["by_q"][str(q)]
+        assert 'class="ext-q-banner"' in q_html
+        assert f'href="../extended/?q={q}"' in q_html
+        assert f'{q_row["union_exact"]:,}/{q_row["total_cells"]:,}' in q_html
+        assert f'+{q_row["lower_improved_over_v1"]:,}' in q_html
+
+    # 3. /extended/ view: clean nav, separate status/source filters, zero Deferred tooltips, zero https:// in <main>.
     ext_html = (out_dir / "extended" / "index.html").read_text(encoding="utf-8")
     assert "34,020" in ext_html
+    assert "14,767" in ext_html
     assert "extended.js" in ext_html
+    assert 'id="ext-status-filter"' in ext_html
+    assert 'id="ext-source-filter"' in ext_html
+    assert 'id="ext-alphabet-summary"' in ext_html
+    assert "Deferred beyond current scope" not in ext_html
+    for q in (11, 13, 16):
+        assert f'href="../extended/?q={q}"' in ext_html
+    assert 'href="#ext-alphabet-summary"' in ext_html
+    for q in summary["qs"]:
+        assert f'href="?q={q}"' in ext_html
     assert "https://" not in ext_html.split("<main", 1)[1].split("</main>", 1)[0]
+
+    # 4. extended.js deep-link support without innerHTML.
+    ext_js = (out_dir / "assets" / "extended.js").read_text(encoding="utf-8")
+    assert "URLSearchParams" in ext_js
+    assert "history.replaceState" in ext_js
+    assert "ext-source-filter" in ext_js
+    assert "innerHTML" not in ext_js
 
 
 def test_load_extended_table_verifies_manifest_digest(tmp_path: Path) -> None:

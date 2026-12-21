@@ -37,13 +37,13 @@ Options passed to `./verify.sh` are forwarded to `verify.py`:
 | Prime-power alphabets `q` | `18` (`2..32`) |
 | Block-length range `n` | `1..60` (`0 <= k <= n`) |
 | Total `(q, n, k)` cells | `34,020` |
-| Exact cells (`d_lo == d_hi`) | `13,630` |
-| Open cells (`d_lo < d_hi`) | `20,390` |
+| Exact cells (`d_lo == d_hi`) | `13,643` |
+| Open cells (`d_lo < d_hi`) | `20,377` |
 | Conflicts (`d_lo > d_hi`) | `0` |
-| Lower-bound raw matrix witnesses (`data/lower_witnesses.jsonl`) | `1,424` |
-| — pure (`k >= 1`) / degenerate (`k >= 1`) / self-dual (`k == 0`) | `1,238` / `1` / `185` |
+| Lower-bound raw matrix witnesses (`data/lower_witnesses.jsonl`) | `1,446` |
+| — pure (`k >= 1`) / degenerate (`k >= 1`) / self-dual (`k == 0`) | `1,247` / `14` / `185` |
 | Upper-bound exact-$\mathbb{Q}$ Farkas certificates (`data/upper_certificates.jsonl`) | `1,318` |
-| Topological propagation edges (`data/propagation_dag.jsonl`) | `33,735` |
+| Topological propagation edges (`data/propagation_dag.jsonl`) | `33,750` |
 
 ## File Layout
 
@@ -53,9 +53,9 @@ Options passed to `./verify.sh` are forwarded to `verify.py`:
 | `verify.py` | Single-file Python 3 (standard library only) manifest, schema, isotropy/rank, exact-$\mathbb{Q}$ Farkas, DAG, and fixpoint verifier (with `--skip-lower`, `--only-lower`, and `--shard i/N`) |
 | `verify.sh` | One-command build-and-verify entrypoint (builds into a temporary directory) |
 | `tests/test_tamper.py` | Standalone tamper-resistance, gauge-invariance, and sharding unit test suite (`17` test methods) |
-| `data/lower_witnesses.jsonl` | Canonical-RREF block-form check matrices `[H_X | H_Z]` with anonymous IDs `w-0001..w-1424` |
+| `data/lower_witnesses.jsonl` | Canonical-RREF block-form check matrices `[H_X | H_Z]` with stable anonymous IDs (`1,446` active in `w-0001..w-1451`; `5` retired IDs omitted) |
 | `data/upper_certificates.jsonl` | Sanitized exact-$\mathbb{Q}$ Shor--Laflamme + Rains shadow duals with anonymous IDs `u-0001..u-1318` |
-| `data/propagation_dag.jsonl` | Topologically ordered derivation edges `e-00001..e-33735` |
+| `data/propagation_dag.jsonl` | Topologically ordered derivation edges `e-00001..e-33750` |
 | `data/bounds_table.json` | Summary metadata and `[d_lo, d_hi]` interval for all `34,020` cells |
 | `manifest.json` | SHA-256 checksum index of every other file in the bundle |
 
