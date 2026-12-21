@@ -114,7 +114,7 @@
       truncNote.hidden = false;
       truncNote.textContent =
         "Showing first " + MAX_ROWS + " of " + totalMatched.toLocaleString() +
-        " matching cells. Narrow n, k, or download /api/extended/bounds.json for the complete table.";
+        " matching cells. Narrow n, k, or download " + base + "api/extended/bounds.json for the complete table.";
     } else {
       truncNote.hidden = true;
       truncNote.textContent = "";

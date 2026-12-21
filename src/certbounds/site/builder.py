@@ -393,7 +393,9 @@ def build_site(
         ext_rel = "extended/index.html"
         _write_text(
             ext_rel,
-            render_extended_page(ext_summary, base=_base_prefix(ext_rel), config=site_config),
+            render_extended_page(
+                ext_summary, dataset=dataset, base=_base_prefix(ext_rel), config=site_config
+            ),
         )
         sitemap_urls.append(site_config.abs_url("extended/"))
 

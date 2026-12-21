@@ -9,13 +9,14 @@ from pathlib import Path
 from typing import Any
 
 from certbounds.site.config import SiteConfig
-from certbounds.site.data import SiteDataset
+from certbounds.site.data import SCHEMA_VERSION, SiteDataset
 from certbounds.site.render import (
     _creator_json_ld,
     _data_download_ld,
     _nested_dataset_ref,
     _render_footer,
     _render_nav_chrome,
+    _root_dataset_description,
     _wrap_page,
 )
 
@@ -44,8 +45,19 @@ def load_extended_table(repo_root: Path) -> tuple[dict[str, Any], str] | None:
         raise FileNotFoundError(
             f"Found {table_path} without companion manifest {manifest_path}"
         )
-    table_obj = json.loads(table_path.read_text(encoding="utf-8"))
-    manifest_sha256 = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    manifest_bytes = manifest_path.read_bytes()
+    manifest_obj = json.loads(manifest_bytes.decode("utf-8"))
+    expected_sha = manifest_obj.get("files", {}).get("data/bounds_table.json")
+    if not isinstance(expected_sha, str) or len(expected_sha) != 64:
+        raise ValueError(f"Manifest {manifest_path} missing valid SHA-256 for data/bounds_table.json")
+    table_bytes = table_path.read_bytes()
+    got_sha = hashlib.sha256(table_bytes).hexdigest()
+    if got_sha != expected_sha:
+        raise ValueError(
+            f"SHA-256 mismatch for {table_path}: expected {expected_sha}, got {got_sha}"
+        )
+    table_obj = json.loads(table_bytes.decode("utf-8"))
+    manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
     return table_obj, manifest_sha256
 
 
@@ -216,6 +228,7 @@ def build_extended_union(
 def render_extended_page(
     summary: dict[str, Any],
     *,
+    dataset: SiteDataset,
     base: str,
     config: SiteConfig,
 ) -> str:
@@ -252,6 +265,7 @@ def render_extended_page(
         )
     by_q_table_html = "\n".join(by_q_rows)
 
+    creator = _creator_json_ld(config)
     json_ld = [
         {
             "@context": "https://schema.org",
@@ -260,12 +274,15 @@ def render_extended_page(
             "name": "CertBounds Extended Monotone Union Table",
             "description": description,
             "url": canonical_url,
+            "version": SCHEMA_VERSION,
             "license": config.data_license_url,
-            "creator": _creator_json_ld(config),
+            "isAccessibleForFree": True,
+            "creator": creator,
+            "author": creator,
             "isPartOf": _nested_dataset_ref(
                 dataset_id=config.abs_url(""),
-                name="CertBounds",
-                description="Machine-checked [[n, k, d]]_q quantum error-correcting code bounds.",
+                name=config.site_name,
+                description=_root_dataset_description(dataset),
                 config=config,
             ),
             "distribution": [

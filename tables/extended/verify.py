@@ -617,7 +617,7 @@ def _apply_lower_rule(
             raise ValueError(
                 f"shortening precondition failed: (n={n}, k={k}, d={d}, pt={pt}) -> {target}"
             )
-        return d - 1, math.inf if (k + 1 == n - 1) else (d - 1)
+        return d - 1, d - 1
     raise ValueError(f"Disallowed lower propagation rule: {rule!r}")
 
 
@@ -743,7 +743,7 @@ def replay_textbook_grid(
                             elif is_p or pt >= 2:
                                 cands.append(((n - 1, k), d - 1, max(1, pt - 1)))
                         if n >= 2 and d >= 2 and k + 1 <= n - 1 and pt >= d:
-                            cands.append(((n - 1, k + 1), d - 1, math.inf if (k + 1 == n - 1) else (d - 1)))
+                            cands.append(((n - 1, k + 1), d - 1, d - 1))
                         for tgt, nd, npt in cands:
                             if add_cand(tgt, nd, npt):
                                 pending.add(tgt)

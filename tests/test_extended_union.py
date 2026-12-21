@@ -12,7 +12,7 @@ import pytest
 
 from certbounds.site.builder import build_site
 from certbounds.site.data import load_site_dataset
-from certbounds.site.extended import build_extended_union
+from certbounds.site.extended import build_extended_union, load_extended_table
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXTENDED_DIR = REPO_ROOT / "tables" / "extended"
@@ -147,3 +147,16 @@ def test_build_site_emits_extended_union_view(tmp_path: Path) -> None:
     assert "34,020" in ext_html
     assert "extended.js" in ext_html
     assert "https://" not in ext_html.split("<main", 1)[1].split("</main>", 1)[0]
+
+
+def test_load_extended_table_verifies_manifest_digest(tmp_path: Path) -> None:
+    fake_ext = tmp_path / "tables" / "extended"
+    (fake_ext / "data").mkdir(parents=True)
+    bt = fake_ext / "data" / "bounds_table.json"
+    bt.write_text('{"summary":{},"cells":{}}\n', encoding="utf-8")
+    (fake_ext / "manifest.json").write_text(
+        json.dumps({"files": {"data/bounds_table.json": "0" * 64}}) + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        load_extended_table(tmp_path)

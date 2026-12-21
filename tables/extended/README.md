@@ -93,7 +93,7 @@ Starting from textbook base bounds ($d_{\text{lo}}(q, n, k) = 1$ with `pure_to =
   1. `lengthening`: $(n, k, d) \to (n + 1, k, d)$ for $k \ge 1$, $n + 1 \le 60$, yielding `pure_to = 1`.
   2. `subcode`: $(n, k, d) \to (n, k - 1, d)$ with `pure_to = min(pt, d)` for $k \ge 2$; for $k = 1 \to 0$, requires `pt >= d`, yielding `pure_to = d`.
   3. `puncturing`: $(n, k, d) \to (n - 1, k, d - 1)$ for $n \ge 2, d \ge 2, k \le n - 1$, yielding `pure_to = max(1, pt - 1)`; requires `pt >= d` when $k = 0$, and requires either $q$ prime or `pt >= 2` when $k \ge 1$.
-  4. `shortening`: $(n, k, d) \to (n - 1, k + 1, d - 1)$ for $n \ge 2, d \ge 2, k + 1 \le n - 1$, requiring `pt >= d`, yielding `pure_to = inf` if $k + 1 = n - 1$ else $d - 1$.
+  4. `shortening`: $(n, k, d) \to (n - 1, k + 1, d - 1)$ for $n \ge 2, d \ge 2, k + 1 \le n - 1$, requiring `pt >= d`, yielding `pure_to = d - 1`.
   5. `direct_sum`: $(n_1, k_1, d_1, pt_1) + (n_2, k_2, d_2, pt_2) \to (n_1 + n_2, k_1 + k_2, \min(d_1, d_2))$ for $n_1 + n_2 \le 60$, yielding `pure_to = min(pt_1, pt_2)`.
 - **Upper contrapositives (3):**
   1. `lengthening_upper`: $(n, k, \le u) \to (n - 1, k, \le u)$ for $k \ge 1, n - 1 \ge \max(1, k)$.

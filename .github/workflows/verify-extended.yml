@@ -7,6 +7,7 @@ on:
       - "tests/test_extended_union.py"
       - "src/certbounds/site/**"
       - "site/assets/extended.js"
+      - "site/assets/style.css"
       - ".github/workflows/verify-extended.yml"
   push:
     branches:
@@ -16,6 +17,7 @@ on:
       - "tests/test_extended_union.py"
       - "src/certbounds/site/**"
       - "site/assets/extended.js"
+      - "site/assets/style.css"
       - ".github/workflows/verify-extended.yml"
   workflow_dispatch:
 
@@ -69,6 +71,7 @@ jobs:
             tables/extended/data/bounds_table.json \
             tables/extended/manifest.json \
             site/assets/extended.js \
+            site/assets/style.css \
             README.md \
             llms.txt \
             AI_USAGE.md

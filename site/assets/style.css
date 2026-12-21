@@ -1593,6 +1593,14 @@ a.param-chip:hover {
   color: var(--green-pale-fg);
 }
 
+.ext-row-exact a {
+  color: var(--green-accent);
+}
+
+.ext-row-exact a:hover {
+  color: var(--green-pale-fg);
+}
+
 .ext-empty {
   text-align: center;
   color: var(--lumi-muted);

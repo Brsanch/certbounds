@@ -1,13 +1,13 @@
 {
   "files": {
-    "README.md": "1f98d342e9a924d908a0334ad878d39fb1196dbdf75ccccd73494c58a2dece8f",
+    "README.md": "a4a5ec9ee32fe0d674941ec272c020cc8f7db59f46619e0f80f1c5b694a73eb5",
     "data/bounds_table.json": "cfdc9e3985a14a1867da6c80071273012e9940882ac2a9b81c6bcf9ad0870b67",
     "data/lower_witnesses.jsonl": "9ed84c0a4ad14c3d204f62c0c5fdd90a9696e2bf4f3269acdbc764100559cd50",
     "data/propagation_dag.jsonl": "43ef0362b01989d220f620e3926ebd1c6c6300755f9b5e47937ca2f2570b4883",
     "data/upper_certificates.jsonl": "a037eaaa59dfd863f8e8d3a1055b6644a15c56f9dbe458e590d3352fb7869311",
     "distance_checker.cpp": "cc47cb080779eb71f5118922bb0274b43271bb284abb6b2ffd79d9cac1d3403e",
     "tests/test_tamper.py": "145457f164312ad06eb8839a711480cba5c74c5bf347e519598638016aec632b",
-    "verify.py": "f67f684295689b10db5c4704f108002283f81be52abf0e0d4d1300d7c548a1ce",
+    "verify.py": "27ee4495e58644a5c1b4b77f2bc156f4e695aa9d9b73867e039ad8d12cb2364f",
     "verify.sh": "2b195f923730e25e5779cab61b609c49b6bc2fab5c9e88fde221d7ad118c6963"
   }
 }
