@@ -183,8 +183,9 @@ def _render_sources_html(sources: list[dict[str, Any]]) -> str:
 def _render_nav_chrome(
     *,
     base: str,
-    active_nav: str,  # "grid" | "highlights" | "papers"
+    active_nav: str,  # "grid" | "highlights" | "papers" | "extended"
     active_q: int | None,
+    has_extended: bool = False,
 ) -> str:
     q_pills: list[str] = []
     for q in V1_Q_VALUES:
@@ -204,6 +205,10 @@ def _render_nav_chrome(
     grid_href = f"{base}q{active_q}/index.html" if active_q in V1_Q_VALUES else f"{base}index.html"
     highlights_href = f"{base}highlights/index.html"
     papers_href = f"{base}papers/index.html"
+    extended_link = ""
+    if has_extended:
+        ext_cls = "seg-item seg-active" if active_nav == "extended" else "seg-item"
+        extended_link = f'\n      <a class="{ext_cls}" href="{_e(base)}extended/index.html">Extended</a>'
 
     return f"""  <header class="site-header">
     <div class="brand-block">
@@ -219,7 +224,7 @@ def _render_nav_chrome(
     <div class="seg-bar nav-bar" role="group" aria-label="View switcher">
       <a class="{grid_cls}" href="{_e(grid_href)}">Grid</a>
       <a class="{highlights_cls}" href="{_e(highlights_href)}">Highlights</a>
-      <a class="{papers_cls}" href="{_e(papers_href)}">Papers</a>
+      <a class="{papers_cls}" href="{_e(papers_href)}">Papers</a>{extended_link}
     </div>
   </nav>"""
 
@@ -230,12 +235,18 @@ def _public_source_type(source_type: Any) -> str:
 
 
 
-def _render_footer(*, base: str, active_q: int | None) -> str:
+def _render_footer(*, base: str, active_q: int | None, has_extended: bool = False) -> str:
     grid_feed_link = (
         f'<a href="{_e(base)}api/grid-q{_e(active_q)}.json">api/grid-q{_e(active_q)}.json</a>'
         if active_q in V1_Q_VALUES
         else f'<a href="{_e(base)}api/grid-q4.json">api/grid-q4.json</a>'
     )
+    extended_links = ""
+    if has_extended:
+        extended_links = (
+            f'\n      <a href="{_e(base)}extended/index.html">extended</a>'
+            f'\n      <a href="{_e(base)}api/extended/summary.json">api/extended/summary.json</a>'
+        )
     return f"""  <footer class="site-footer">
     <div>
       Official records count CERTIFIED (L2/L3) only
@@ -244,7 +255,7 @@ def _render_footer(*, base: str, active_q: int | None) -> str:
       (cite CertBounds and the original papers)
     </div>
     <div class="footer-links">
-      <a href="{_e(base)}highlights/index.html">highlights</a>
+      <a href="{_e(base)}highlights/index.html">highlights</a>{extended_links}
       <a href="{_e(base)}llms.txt">llms.txt</a>
       <a href="{_e(base)}api/index.json">api/index.json</a>
       <a href="{_e(base)}api/highlights.json">api/highlights.json</a>
@@ -990,10 +1001,14 @@ def _wrap_page(
     og_type: str = "website",
     json_ld: Sequence[dict[str, Any]] = (),
     data_q: int | None = None,
+    extra_scripts: Sequence[str] = (),
 ) -> str:
     q_attr = f' data-q="{_e(data_q)}"' if data_q is not None else ""
     og_image_url = config.og_image_url
     ld_html = ("\n" + "\n".join(_serialize_json_ld(obj) for obj in json_ld)) if json_ld else ""
+    extra_script_html = "".join(
+        f'\n  <script src="{_e(src)}" defer></script>' for src in extra_scripts
+    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1022,7 +1037,7 @@ def _wrap_page(
   <div class="page-shell">
 {body_html}
   </div>
-  <script src="{_e(base)}assets/app.js" defer></script>
+  <script src="{_e(base)}assets/app.js" defer></script>{extra_script_html}
 </body>
 </html>
 """
@@ -1391,6 +1406,7 @@ def render_grid_page(
     base: str,
     config: SiteConfig | None = None,
     is_home: bool = False,
+    has_extended: bool = False,
 ) -> str:
     """Render the v1 Grid View page for q in {2, 3, 4, 5, 7, 8, 9}, n = 1..30, 0 <= k <= n."""
     if q not in V1_Q_VALUES:
@@ -1546,7 +1562,7 @@ def render_grid_page(
         else ""
     )
 
-    body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=q)}
+    body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=q, has_extended=has_extended)}
 
   <div class="legend-row" aria-label="Grid legend">
     <span class="legend-format">Cell format: best lower–upper · basis</span>
@@ -1598,7 +1614,7 @@ def render_grid_page(
     </section>{home_highlights_html}
   </main>
 
-{_render_footer(base=base, active_q=q)}"""
+{_render_footer(base=base, active_q=q, has_extended=has_extended)}"""
 
     dim_label = _Q_DIM_LABELS.get(q, f"q={q}")
     if is_home:
@@ -1711,6 +1727,7 @@ def render_cell_page(
     base: str,
     config: SiteConfig | None = None,
     proof_doc: str | None = None,
+    has_extended: bool = False,
 ) -> str:
     """Render standalone static Cell Drawer page (pretty /q<q>/n<n>/k<k>/ and legacy /cells/<cell_id>/)."""
     site_cfg = config if config is not None else make_site_config()
@@ -1723,7 +1740,7 @@ def render_cell_page(
         summary, linked_claims=linked, base=base, problem=dataset.left_to_certify[summary.cell_id],
         dataset=dataset, repo_url=site_cfg.repo_url, proof_doc=proof_doc,
     )
-    body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=active_q)}
+    body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=active_q, has_extended=has_extended)}
 
   <div class="meta-line" style="margin-bottom: 12px;">
     <a href="{_e(back_href)}">{back_label}</a>
@@ -1733,7 +1750,7 @@ def render_cell_page(
 {drawer}
   </main>
 
-{_render_footer(base=base, active_q=active_q)}"""
+{_render_footer(base=base, active_q=active_q, has_extended=has_extended)}"""
 
     honest_summary = _cell_honest_status_summary(summary)
     if summary.is_exact_certified and not summary.has_gap and summary.certified_d_lower is not None:
@@ -2093,6 +2110,7 @@ def render_paper_scorecard_page(
     *,
     base: str,
     config: SiteConfig | None = None,
+    has_extended: bool = False,
 ) -> str:
     """Render /papers/<kind>/<id>/index.html matching docs/mockups/paper-claims-scorecard.svg."""
     site_cfg = config if config is not None else make_site_config()
@@ -2171,7 +2189,7 @@ def render_paper_scorecard_page(
         heading += f" ({_e(year)})"
     title_html = f'<div class="paper-title">{_e(title)}</div>' if title else ""
 
-    body = f"""{_render_nav_chrome(base=base, active_nav="papers", active_q=None)}
+    body = f"""{_render_nav_chrome(base=base, active_nav="papers", active_q=None, has_extended=has_extended)}
 
   <div class="meta-line" style="margin-bottom: 12px;">
     <a href="{_e(base)}papers/index.html">&larr; All indexed papers</a>
@@ -2196,7 +2214,7 @@ def render_paper_scorecard_page(
 {main_section}
   </main>
 
-{_render_footer(base=base, active_q=None)}"""
+{_render_footer(base=base, active_q=None, has_extended=has_extended)}"""
 
     canonical_url = site_cfg.abs_url(f"papers/{paper.paper_key}/")
     page_kind = "Cited paper" if cited else "Claims Scorecard"
@@ -2227,6 +2245,7 @@ def render_papers_index_page(
     *,
     base: str,
     config: SiteConfig | None = None,
+    has_extended: bool = False,
 ) -> str:
     """Render /papers/index.html listing all identifier-indexed papers and status totals."""
     site_cfg = config if config is not None else make_site_config()
@@ -2300,7 +2319,7 @@ def render_papers_index_page(
         bounds_pill_html=_render_bound_progress_pill(bounds_totals, noun="paper-bound occurrences"),
     )
 
-    body = f"""{_render_nav_chrome(base=base, active_nav="papers", active_q=None)}
+    body = f"""{_render_nav_chrome(base=base, active_nav="papers", active_q=None, has_extended=has_extended)}
 
 {_render_papers_legend_html(dataset)}
 
@@ -2323,7 +2342,7 @@ def render_papers_index_page(
 {cards_html}
   </main>
 
-{_render_footer(base=base, active_q=None)}"""
+{_render_footer(base=base, active_q=None, has_extended=has_extended)}"""
 
     canonical_url = site_cfg.abs_url("papers/")
     page_title = "Per-Paper Claims — Identifier-Indexed Quantum Code Verifications — CertBounds"
@@ -2506,6 +2525,7 @@ def render_highlights_page(
     *,
     base: str,
     config: SiteConfig | None = None,
+    has_extended: bool = False,
 ) -> str:
     """Render /highlights/index.html summarizing verified counts, obstructions, and exact parameters."""
     site_cfg = config if config is not None else make_site_config()
@@ -2575,7 +2595,7 @@ def render_highlights_page(
         else '    <p class="meta-line">No nontrivial direct exact witnesses are present in this build.</p>'
     )
 
-    body = f"""{_render_nav_chrome(base=base, active_nav="highlights", active_q=None)}
+    body = f"""{_render_nav_chrome(base=base, active_nav="highlights", active_q=None, has_extended=has_extended)}
 
   <div class="stats-strip">
     <div class="stats-counts">
@@ -2620,7 +2640,7 @@ def render_highlights_page(
     </section>
   </main>
 
-{_render_footer(base=base, active_q=None)}"""
+{_render_footer(base=base, active_q=None, has_extended=has_extended)}"""
 
     canonical_url = site_cfg.abs_url("highlights/")
     page_title = "Verified Highlights & Exact Parameters — CertBounds"
