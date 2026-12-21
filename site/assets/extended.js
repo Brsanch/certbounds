@@ -15,7 +15,10 @@
   var truncNote = document.getElementById("ext-trunc-note");
 
   var MAX_ROWS = 400;
-  var SOURCE_VALUES = { union: true, extended_tier1: true, v1_core: true };
+  var SOURCE_VALUES = Object.create(null);
+  SOURCE_VALUES.union = true;
+  SOURCE_VALUES.extended_tier1 = true;
+  SOURCE_VALUES.v1_core = true;
   var boundsData = null;
 
   function hasOption(selectEl, value) {
@@ -73,7 +76,11 @@
     }
     var qs = params.toString();
     var nextUrl = window.location.pathname + (qs ? "?" + qs : "") + (window.location.hash || "");
-    window.history.replaceState(null, "", nextUrl);
+    try {
+      window.history.replaceState(null, "", nextUrl);
+    } catch (_err) {
+      // Ignore History API restrictions on sandboxed/file origins or rate limits.
+    }
   }
 
   function parseRange(val) {
@@ -182,8 +189,8 @@
   }
 
   function onFilterChange() {
-    syncUrlFromControls();
     render();
+    syncUrlFromControls();
   }
 
   applyQueryParams();

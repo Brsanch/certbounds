@@ -1685,3 +1685,20 @@ a.param-chip:hover {
   font-family: var(--lumi-mono);
 }
 
+.ext-q-banner a {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--lumi-hairline);
+  background: var(--lumi-bright);
+  color: var(--lumi-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ext-q-banner a:hover {
+  border-color: var(--lumi-primary);
+  text-decoration: none;
+}
+
