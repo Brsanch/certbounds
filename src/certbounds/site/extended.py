@@ -1,0 +1,434 @@
+"""Sidecar extended bounds archive reader, monotone union builder, and HTML renderer."""
+
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+from pathlib import Path
+from typing import Any
+
+from certbounds.site.config import SiteConfig
+from certbounds.site.data import SCHEMA_VERSION, SiteDataset
+from certbounds.site.render import (
+    _creator_json_ld,
+    _data_download_ld,
+    _nested_dataset_ref,
+    _render_footer,
+    _render_nav_chrome,
+    _root_dataset_description,
+    _wrap_page,
+)
+
+EXTENDED_DIR_RELPATH = "tables/extended"
+EXTENDED_TABLE_RELPATH = f"{EXTENDED_DIR_RELPATH}/data/bounds_table.json"
+EXTENDED_MANIFEST_RELPATH = f"{EXTENDED_DIR_RELPATH}/manifest.json"
+EXTENDED_UNION_SCHEMA = "certbounds-extended-union-v1"
+EXTENDED_SOURCE_TAGS: tuple[str, ...] = ("v1_core", "extended_tier1", "union")
+
+
+def _e(value: Any) -> str:
+    return html.escape("" if value is None else str(value), quote=True)
+
+
+def _quantum_singleton(n: int, k: int) -> int:
+    return (n - k) // 2 + 1
+
+
+def load_extended_table(repo_root: Path) -> tuple[dict[str, Any], str] | None:
+    """Load tables/extended/data/bounds_table.json and manifest SHA-256 if present."""
+    table_path = repo_root / EXTENDED_TABLE_RELPATH
+    manifest_path = repo_root / EXTENDED_MANIFEST_RELPATH
+    if not table_path.is_file():
+        return None
+    if not manifest_path.is_file():
+        raise FileNotFoundError(
+            f"Found {table_path} without companion manifest {manifest_path}"
+        )
+    manifest_bytes = manifest_path.read_bytes()
+    manifest_obj = json.loads(manifest_bytes.decode("utf-8"))
+    expected_sha = manifest_obj.get("files", {}).get("data/bounds_table.json")
+    if not isinstance(expected_sha, str) or len(expected_sha) != 64:
+        raise ValueError(f"Manifest {manifest_path} missing valid SHA-256 for data/bounds_table.json")
+    table_bytes = table_path.read_bytes()
+    got_sha = hashlib.sha256(table_bytes).hexdigest()
+    if got_sha != expected_sha:
+        raise ValueError(
+            f"SHA-256 mismatch for {table_path}: expected {expected_sha}, got {got_sha}"
+        )
+    table_obj = json.loads(table_bytes.decode("utf-8"))
+    manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
+    return table_obj, manifest_sha256
+
+
+def build_extended_union(
+    repo_root: Path,
+    dataset: SiteDataset,
+) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """Combine certified v1.2 cells with tables/extended via monotone union.
+
+    Returns ``(summary_feed, bounds_feed)`` or ``None`` when the sidecar archive is absent.
+    Raises ``ValueError`` on any conflict or malformed cell interval.
+    """
+    loaded = load_extended_table(repo_root)
+    if loaded is None:
+        return None
+    table_obj, manifest_sha256 = loaded
+    ext_summary = table_obj["summary"]
+    ext_cells = table_obj["cells"]
+    qs = [int(q) for q in ext_summary["qs"]]
+    max_n = int(ext_summary["max_n"])
+
+    union_cells: dict[str, list[Any]] = {}
+    by_q: dict[str, dict[str, int]] = {}
+    for q in qs:
+        by_q[str(q)] = {
+            "total_cells": 0,
+            "union_exact": 0,
+            "union_open": 0,
+            "extended_standalone_exact": 0,
+            "v1_cells": 0,
+            "v1_exact": 0,
+            "lower_improved_over_v1": 0,
+            "upper_improved_over_v1": 0,
+            "source_v1_core": 0,
+            "source_extended_tier1": 0,
+            "source_union": 0,
+        }
+
+    ext_exact = 0
+    union_exact = 0
+    n_le_30_cells = 0
+    n_le_30_v1_exact = 0
+    n_le_30_union_exact = 0
+    n_le_30_lower_improved = 0
+    n_le_30_upper_improved = 0
+    n_31_60_cells = 0
+    n_31_60_exact = 0
+    q_ge_11_cells = 0
+    q_ge_11_exact = 0
+
+    for q in qs:
+        q_stats = by_q[str(q)]
+        for n in range(1, max_n + 1):
+            for k in range(0, n + 1):
+                cid = f"q{q}-n{n}-k{k}"
+                if cid not in ext_cells:
+                    raise ValueError(f"Extended table missing cell {cid}")
+                pair = ext_cells[cid]
+                if not isinstance(pair, list) or len(pair) != 2:
+                    raise ValueError(f"Extended table invalid pair at {cid}: {pair!r}")
+                e_lo, e_hi = int(pair[0]), int(pair[1])
+                if e_lo > e_hi:
+                    raise ValueError(f"Extended table conflict at {cid}: {e_lo} > {e_hi}")
+                if e_lo == e_hi:
+                    ext_exact += 1
+                    q_stats["extended_standalone_exact"] += 1
+
+                v1_cell = dataset.cells_by_id.get(cid)
+                if v1_cell is not None:
+                    c_lo = v1_cell.certified_d_lower
+                    c_hi = v1_cell.certified_d_upper
+                    base_lo = c_lo if c_lo is not None else 1
+                    base_hi = c_hi if c_hi is not None else _quantum_singleton(n, k)
+                    if base_lo > base_hi:
+                        raise ValueError(f"v1.2 cell conflict at {cid}: {base_lo} > {base_hi}")
+                    u_lo = max(base_lo, e_lo)
+                    u_hi = min(base_hi, e_hi)
+                    if u_lo > u_hi:
+                        raise ValueError(
+                            f"Monotone union conflict at {cid}: "
+                            f"v1=({base_lo},{base_hi}) ext=({e_lo},{e_hi}) union=({u_lo},{u_hi})"
+                        )
+                    improved_lo = e_lo > base_lo
+                    improved_hi = e_hi < base_hi
+                    tag = "union" if (improved_lo or improved_hi) else "v1_core"
+                    q_stats["v1_cells"] += 1
+                    if base_lo == base_hi:
+                        q_stats["v1_exact"] += 1
+                    if improved_lo:
+                        q_stats["lower_improved_over_v1"] += 1
+                    if improved_hi:
+                        q_stats["upper_improved_over_v1"] += 1
+                    if n <= 30:
+                        if base_lo == base_hi:
+                            n_le_30_v1_exact += 1
+                        if improved_lo:
+                            n_le_30_lower_improved += 1
+                        if improved_hi:
+                            n_le_30_upper_improved += 1
+                else:
+                    u_lo, u_hi = e_lo, e_hi
+                    tag = "extended_tier1"
+
+                union_cells[cid] = [u_lo, u_hi, tag]
+                q_stats["total_cells"] += 1
+                q_stats[f"source_{tag}"] += 1
+                is_ex = u_lo == u_hi
+                if is_ex:
+                    union_exact += 1
+                    q_stats["union_exact"] += 1
+                else:
+                    q_stats["union_open"] += 1
+
+                if n <= 30 and q <= 9:
+                    n_le_30_cells += 1
+                    if is_ex:
+                        n_le_30_union_exact += 1
+                elif n > 30 and q <= 9:
+                    n_31_60_cells += 1
+                    if is_ex:
+                        n_31_60_exact += 1
+                elif q >= 11:
+                    q_ge_11_cells += 1
+                    if is_ex:
+                        q_ge_11_exact += 1
+
+    expected_total = len(qs) * max_n * (max_n + 3) // 2
+    if len(union_cells) != expected_total:
+        raise ValueError(
+            f"Extended union cell count mismatch: got {len(union_cells)}, expected {expected_total}"
+        )
+
+    summary_feed: dict[str, Any] = {
+        "schema": EXTENDED_UNION_SCHEMA,
+        "qs": qs,
+        "max_n": max_n,
+        "total_cells": len(union_cells),
+        "extended_standalone_exact": ext_exact,
+        "extended_standalone_open": len(union_cells) - ext_exact,
+        "all_union_exact": union_exact,
+        "all_union_open": len(union_cells) - union_exact,
+        "n_le_30_cells": n_le_30_cells,
+        "n_le_30_v1_exact": n_le_30_v1_exact,
+        "n_le_30_union_exact": n_le_30_union_exact,
+        "n_le_30_lower_improved": n_le_30_lower_improved,
+        "n_le_30_upper_improved": n_le_30_upper_improved,
+        "n_31_60_cells": n_31_60_cells,
+        "n_31_60_exact": n_31_60_exact,
+        "q_ge_11_cells": q_ge_11_cells,
+        "q_ge_11_exact": q_ge_11_exact,
+        "lower_witnesses": int(ext_summary["lower_witnesses"]),
+        "upper_certificates": int(ext_summary["upper_certificates"]),
+        "propagation_edges": int(ext_summary["propagation_edges"]),
+        "conflicts": 0,
+        "manifest_sha256": manifest_sha256,
+        "by_q": by_q,
+    }
+    bounds_feed: dict[str, Any] = {
+        "schema": EXTENDED_UNION_SCHEMA,
+        "qs": qs,
+        "max_n": max_n,
+        "source_tags": list(EXTENDED_SOURCE_TAGS),
+        "cells": union_cells,
+    }
+    return summary_feed, bounds_feed
+
+
+def render_extended_page(
+    summary: dict[str, Any],
+    *,
+    dataset: SiteDataset,
+    base: str,
+    config: SiteConfig,
+) -> str:
+    """Render the static /extended/ monotone union viewer consuming /api/extended/*.json."""
+    qs: list[int] = [int(q) for q in summary["qs"]]
+    max_n = int(summary["max_n"])
+    q_list_str = ", ".join(str(q) for q in qs)
+    canonical_url = config.abs_url("extended/")
+    title = f"CertBounds — Extended Bounds Union (q in {{{qs[0]}..{qs[-1]}}}, n <= {max_n})"
+    description = (
+        f"Monotone union of v1.2 machine-checked CertBounds records and the standalone "
+        f"tables/extended/ archive across {len(qs)} prime-power alphabets (q in {{{q_list_str}}}, "
+        f"n <= {max_n}; {summary['total_cells']:,} cells, {summary['all_union_exact']:,} exact, "
+        f"0 conflicts)."
+    )
+
+    q_options = "\n".join(
+        f'          <option value="{q}"{" selected" if q == 4 else ""}>q = {q}</option>'
+        for q in qs
+    )
+    by_q_rows = []
+    for q in qs:
+        qs_row = summary["by_q"][str(q)]
+        by_q_rows.append(
+            f"          <tr>"
+            f'<td class="mono">{q}</td>'
+            f'<td class="mono">{qs_row["total_cells"]:,}</td>'
+            f'<td class="mono">{qs_row["union_exact"]:,}</td>'
+            f'<td class="mono">{qs_row["union_open"]:,}</td>'
+            f'<td class="mono">{qs_row["v1_exact"]:,}</td>'
+            f'<td class="mono">{qs_row["lower_improved_over_v1"]:,}</td>'
+            f'<td class="mono">{qs_row["upper_improved_over_v1"]:,}</td>'
+            f"</tr>"
+        )
+    by_q_table_html = "\n".join(by_q_rows)
+
+    creator = _creator_json_ld(config)
+    json_ld = [
+        {
+            "@context": "https://schema.org",
+            "@type": "Dataset",
+            "@id": canonical_url,
+            "name": "CertBounds Extended Monotone Union Table",
+            "description": description,
+            "url": canonical_url,
+            "version": SCHEMA_VERSION,
+            "license": config.data_license_url,
+            "isAccessibleForFree": True,
+            "creator": creator,
+            "author": creator,
+            "isPartOf": _nested_dataset_ref(
+                dataset_id=config.abs_url(""),
+                name=config.site_name,
+                description=_root_dataset_description(dataset),
+                config=config,
+            ),
+            "distribution": [
+                _data_download_ld(
+                    "Extended union summary JSON",
+                    "application/json",
+                    config.abs_url("api/extended/summary.json"),
+                ),
+                _data_download_ld(
+                    "Extended union bounds JSON",
+                    "application/json",
+                    config.abs_url("api/extended/bounds.json"),
+                ),
+            ],
+        }
+    ]
+
+    nav_html = _render_nav_chrome(
+        base=base,
+        active_nav="extended",
+        active_q=None,
+        has_extended=True,
+    )
+    footer_html = _render_footer(base=base, active_q=None, has_extended=True)
+    exact_delta = int(summary["n_le_30_union_exact"]) - int(summary["n_le_30_v1_exact"])
+    body = f"""{nav_html}
+  <main class="ext-main" data-ext-base="{_e(base)}">
+    <section class="ext-hero">
+      <h2>Extended Bounds Union (<code>q &isin; {{{_e(qs[0])}..{_e(qs[-1])}}}</code>, <code>n &le; {_e(max_n)}</code>)</h2>
+      <p class="ext-lead">
+        Monotone interval union (<code>max(d_lower)</code>, <code>min(d_upper)</code>) combining
+        the v1.2 registry (<code>cells/</code>, <code>q &isin; {{2,3,4,5,7,8,9}}</code>, <code>n &le; 30</code>)
+        with the standalone raw-matrix and exact-&#x211A; Farkas sidecar archive
+        <code>tables/extended/</code>. Native v1.2 records remain unchanged.
+      </p>
+      <div class="ext-kpi-grid" role="region" aria-label="Extended union summary metrics">
+        <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['total_cells']:,}</span><span class="ext-kpi-lbl">Total cells ({len(qs)} alphabets, n=1..{max_n})</span></div>
+        <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['all_union_exact']:,}</span><span class="ext-kpi-lbl">Union exact cells ({summary['all_union_open']:,} open)</span></div>
+        <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['n_le_30_union_exact']:,}</span><span class="ext-kpi-lbl">n&le;30 exact (v1.2: {summary['n_le_30_v1_exact']:,}, +{exact_delta:,})</span></div>
+        <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['n_le_30_lower_improved']:,}</span><span class="ext-kpi-lbl">n&le;30 d_lower tightened ({summary['n_le_30_upper_improved']:,} d_upper)</span></div>
+        <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['lower_witnesses']:,}</span><span class="ext-kpi-lbl">Raw F_p lower witnesses</span></div>
+        <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['upper_certificates']:,}</span><span class="ext-kpi-lbl">Exact-&#x211A; Farkas upper duals</span></div>
+        <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['propagation_edges']:,}</span><span class="ext-kpi-lbl">Propagation DAG edges</span></div>
+        <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['conflicts']}</span><span class="ext-kpi-lbl">Conflicts</span></div>
+      </div>
+      <p class="ext-meta">
+        Sidecar manifest SHA-256: <code class="mono">{_e(summary['manifest_sha256'])}</code>
+        &middot; Feeds: <a href="{_e(base)}api/extended/summary.json">api/extended/summary.json</a>
+        &middot; <a href="{_e(base)}api/extended/bounds.json">api/extended/bounds.json</a>
+      </p>
+    </section>
+
+    <section class="ext-controls" aria-label="Extended table filters">
+      <label class="ext-field">
+        <span>Alphabet <code>q</code></span>
+        <select id="ext-q-select">
+{q_options}
+        </select>
+      </label>
+      <label class="ext-field">
+        <span>Length range <code>n</code></span>
+        <select id="ext-n-range">
+          <option value="1-30">1 &ndash; 30 (v1.2 range)</option>
+          <option value="31-60">31 &ndash; 60 (extended)</option>
+          <option value="1-60" selected>1 &ndash; 60 (all)</option>
+        </select>
+      </label>
+      <label class="ext-field">
+        <span>Status</span>
+        <select id="ext-status-filter">
+          <option value="all" selected>All cells</option>
+          <option value="exact">Exact only</option>
+          <option value="open">Open interval only</option>
+          <option value="union">Tightened over v1.2 (union)</option>
+          <option value="extended_tier1">Extended-only (outside v1.2)</option>
+          <option value="v1_core">v1.2 core unchanged</option>
+        </select>
+      </label>
+      <label class="ext-field">
+        <span>Optional <code>k</code></span>
+        <input id="ext-k-filter" type="number" min="0" max="{max_n}" placeholder="any">
+      </label>
+      <span id="ext-status-text" class="ext-status-text" aria-live="polite">Loading bounds feed&hellip;</span>
+    </section>
+
+    <div class="ext-legend" aria-label="Source tag legend">
+      <span class="ext-tag ext-tag-v1_core">v1_core</span>
+      <span>Matched or surpassed by v1.2 <code>cells/</code></span>
+      <span class="ext-tag ext-tag-union">union</span>
+      <span>v1.2 cell tightened by <code>tables/extended/</code></span>
+      <span class="ext-tag ext-tag-extended_tier1">extended_tier1</span>
+      <span>Outside v1.2 range (<code>n &gt; 30</code> or <code>q &ge; 11</code>)</span>
+    </div>
+
+    <div class="ext-table-wrap">
+      <table class="ext-table" id="ext-bounds-table">
+        <thead>
+          <tr>
+            <th>Cell</th>
+            <th>q</th>
+            <th>n</th>
+            <th>k</th>
+            <th>d<sub>lower</sub></th>
+            <th>d<sub>upper</sub></th>
+            <th>Gap</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody id="ext-table-body">
+          <tr><td colspan="8" class="ext-empty">Enable JavaScript to browse individual cells, or download the JSON feeds above.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p id="ext-trunc-note" class="ext-meta" hidden></p>
+
+    <section class="ext-summary-section">
+      <h3>Alphabet-by-alphabet union summary</h3>
+      <div class="ext-table-wrap">
+        <table class="ext-table">
+          <thead>
+            <tr>
+              <th>q</th>
+              <th>Cells (n=1..{max_n})</th>
+              <th>Union exact</th>
+              <th>Union open</th>
+              <th>v1.2 exact (n&le;30)</th>
+              <th>d<sub>lower</sub> tightened</th>
+              <th>d<sub>upper</sub> tightened</th>
+            </tr>
+          </thead>
+          <tbody>
+{by_q_table_html}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+{footer_html}"""
+
+    return _wrap_page(
+        title=title,
+        description=description,
+        canonical_url=canonical_url,
+        base=base,
+        body_html=body,
+        config=config,
+        json_ld=json_ld,
+        extra_scripts=(f"{base}assets/extended.js",),
+    )

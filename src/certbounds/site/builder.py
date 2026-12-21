@@ -39,6 +39,7 @@ from certbounds.site.data import (
     cell_pretty_url_path,
     load_site_dataset,
 )
+from certbounds.site.extended import build_extended_union, render_extended_page
 from certbounds.site.highlights import build_highlights_feed
 from certbounds.site.render import (
     render_cell_page,
@@ -62,6 +63,7 @@ _MANAGED_TOP_ENTRIES: tuple[str, ...] = (
     "q3",
     "q4",
     "cells",
+    "extended",
     "highlights",
     "papers",
     "api",
@@ -312,6 +314,16 @@ def build_site(
         paper_feed = build_paper_feed(paper)
         _write_bytes(f"api/papers/{paper.paper_key}.json", _dump_json_bytes(paper_feed))
 
+    extended_union = build_extended_union(root, dataset)
+    has_extended = extended_union is not None
+    if extended_union is not None:
+        ext_summary, ext_bounds = extended_union
+        _write_bytes("api/extended/summary.json", _dump_json_bytes(ext_summary))
+        _write_bytes(
+            "api/extended/bounds.json",
+            (json.dumps(ext_bounds, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
+        )
+
     # 5. Emit HTML views and collect canonical public URLs for sitemap.xml
     sitemap_urls: list[str] = []
 
@@ -324,6 +336,7 @@ def build_site(
             base=_base_prefix("index.html"),
             config=site_config,
             is_home=True,
+            has_extended=has_extended,
         ),
     )
     sitemap_urls.append(site_config.abs_url(""))
@@ -332,7 +345,14 @@ def build_site(
         rel = f"q{q}/index.html"
         _write_text(
             rel,
-            render_grid_page(dataset, q, base=_base_prefix(rel), config=site_config, is_home=False),
+            render_grid_page(
+                dataset,
+                q,
+                base=_base_prefix(rel),
+                config=site_config,
+                is_home=False,
+                has_extended=has_extended,
+            ),
         )
         sitemap_urls.append(site_config.abs_url(f"q{q}/"))
 
@@ -343,6 +363,7 @@ def build_site(
             render_cell_page(
                 dataset, summary, base=_base_prefix(pretty_rel), config=site_config,
                 proof_doc=proof_docs.get(cell_id),
+                has_extended=has_extended,
             ),
         )
         sitemap_urls.append(site_config.abs_url(cell_pretty_url_path(summary.q, summary.n, summary.k)))
@@ -354,20 +375,36 @@ def build_site(
             render_cell_page(
                 dataset, summary, base=_base_prefix(legacy_rel), config=site_config,
                 proof_doc=proof_docs.get(cell_id),
+                has_extended=has_extended,
             ),
         )
 
     highlights_rel = "highlights/index.html"
     _write_text(
         highlights_rel,
-        render_highlights_page(dataset, base=_base_prefix(highlights_rel), config=site_config),
+        render_highlights_page(
+            dataset, base=_base_prefix(highlights_rel), config=site_config, has_extended=has_extended
+        ),
     )
     sitemap_urls.append(site_config.abs_url("highlights/"))
+
+    if extended_union is not None:
+        ext_summary, _ = extended_union
+        ext_rel = "extended/index.html"
+        _write_text(
+            ext_rel,
+            render_extended_page(
+                ext_summary, dataset=dataset, base=_base_prefix(ext_rel), config=site_config
+            ),
+        )
+        sitemap_urls.append(site_config.abs_url("extended/"))
 
     papers_idx_rel = "papers/index.html"
     _write_text(
         papers_idx_rel,
-        render_papers_index_page(dataset, base=_base_prefix(papers_idx_rel), config=site_config),
+        render_papers_index_page(
+            dataset, base=_base_prefix(papers_idx_rel), config=site_config, has_extended=has_extended
+        ),
     )
     sitemap_urls.append(site_config.abs_url("papers/"))
 
@@ -375,7 +412,9 @@ def build_site(
         rel = f"papers/{paper.paper_key}/index.html"
         _write_text(
             rel,
-            render_paper_scorecard_page(dataset, paper, base=_base_prefix(rel), config=site_config),
+            render_paper_scorecard_page(
+                dataset, paper, base=_base_prefix(rel), config=site_config, has_extended=has_extended
+            ),
         )
         sitemap_urls.append(site_config.abs_url(f"papers/{paper.paper_key}/"))
 

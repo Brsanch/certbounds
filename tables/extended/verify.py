@@ -1,0 +1,1293 @@
+#!/usr/bin/env python3
+"""Standalone pure-stdlib verifier for the minimal quantum code bounds bundle.
+
+Zero external packages, zero local imports, zero hidden assumptions:
+  1. Verifies manifest.json SHA-256 digests and rejects unhashed/extra files or symlinks.
+  2. Verifies every lower-bound witness in data/lower_witnesses.jsonl:
+       - Strict JSON schema and canonical anonymous IDs
+       - Exact F_p symplectic isotropy (H_X H_Z^T - H_Z H_X^T == 0 mod p) in Python
+       - Exact F_p row rank (rank([H_X | H_Z]) == m*(n - k)) in Python
+       - Exact minimum distance >= d and exact purity flag via compiled distance_checker
+  3. Verifies every upper-bound certificate in data/upper_certificates.jsonl
+     using exact fractions.Fraction arithmetic (1997-1999 Shor-Laflamme + Rains shadow).
+  4. Verifies data/propagation_dag.jsonl (acyclic, well-founded, all rule preconditions
+     checked strictly) and independently replays the 5 textbook additive lower rules +
+     3 upper contrapositives from base bounds and verified seeds, confirming exact match with data/bounds_table.json
+     and zero conflicts.
+"""
+
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from fractions import Fraction
+import functools
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import time
+from typing import Any
+
+LOWER_KEYS = frozenset({"id", "q", "p", "m", "n", "k", "d", "pure", "H_X", "H_Z"})
+UPPER_KEYS = frozenset({"id", "q", "n", "k", "d", "pure", "dual"})
+DUAL_KEYS = frozenset({
+    "y_a0",
+    "y_sum",
+    "y_pure_zero",
+    "y_macwilliams_eq",
+    "y_macwilliams_ub",
+    "y_shadow_eq",
+    "y_shadow_ub",
+})
+DUAL_SUBDICT_KEYS = (
+    "y_pure_zero",
+    "y_macwilliams_eq",
+    "y_macwilliams_ub",
+    "y_shadow_eq",
+    "y_shadow_ub",
+)
+DAG_KEYS = frozenset({"id", "dir", "q", "n", "k", "cell", "rule", "value", "pure_to", "parents"})
+SUMMARY_KEYS = frozenset({
+    "qs",
+    "max_n",
+    "total_cells",
+    "exact_cells",
+    "open_cells",
+    "conflicts",
+    "lower_witnesses",
+    "upper_certificates",
+    "propagation_edges",
+})
+LOWER_RULES = frozenset({"lengthening", "subcode", "puncturing", "shortening", "direct_sum"})
+UPPER_RULES = frozenset({"lengthening_upper", "subcode_upper", "puncturing_upper"})
+
+LOWER_ID_RE = re.compile(r"^w-[0-9]{4,}$")
+UPPER_ID_RE = re.compile(r"^u-[0-9]{4,}$")
+EDGE_ID_RE = re.compile(r"^e-[0-9]{5,}$")
+CELL_ID_RE = re.compile(r"^q([0-9]+)-n([0-9]+)-k([0-9]+)$")
+EXACT_RATIONAL_RE = re.compile(r"^(?:0|-?[1-9][0-9]*(?:/[1-9][0-9]*)?)$")
+EXACT_INT_KEY_RE = re.compile(r"^(?:0|[1-9][0-9]*)$")
+
+
+def _require_int(val: Any, name: str) -> int:
+    if not isinstance(val, int) or isinstance(val, bool):
+        raise ValueError(f"{name}: expected int (not bool/float), got {type(val).__name__}")
+    return val
+
+
+def _require_bool(val: Any, name: str) -> bool:
+    if not isinstance(val, bool):
+        raise ValueError(f"{name}: expected bool, got {type(val).__name__}")
+    return val
+
+
+def _is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    if n % 2 == 0:
+        return n == 2
+    d = 3
+    while d * d <= n:
+        if n % d == 0:
+            return False
+        d += 2
+    return True
+
+
+def _quantum_singleton(n: int, k: int) -> int:
+    return (n - k) // 2 + 1
+
+
+def _reject_float_constant(tok: str) -> None:
+    raise ValueError(f"Non-finite JSON constant forbidden: {tok}")
+
+
+def _reject_float(s: str) -> Any:
+    raise ValueError(f"Floating-point literal forbidden in exact verification payload: {s}")
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in obj:
+            raise ValueError(f"Duplicate JSON key: {k!r}")
+        obj[k] = v
+    return obj
+
+
+def _load_strict_json(text: str) -> Any:
+    return json.loads(
+        text,
+        object_pairs_hook=_reject_duplicate_keys,
+        parse_float=_reject_float,
+        parse_constant=_reject_float_constant,
+    )
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while True:
+            chunk = f.read(1 << 20)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_manifest(bundle_dir: Path) -> int:
+    manifest_path = bundle_dir / "manifest.json"
+    if not manifest_path.exists() and not manifest_path.is_symlink():
+        raise ValueError("manifest.json missing")
+    mst = os.lstat(manifest_path)
+    if not stat.S_ISREG(mst.st_mode):
+        raise ValueError("manifest.json must be a regular file (not symlink/FIFO/device)")
+    manifest = _load_strict_json(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict) or set(manifest.keys()) != {"files"}:
+        raise ValueError("manifest.json must have exact top-level key {'files'}")
+    files_map = manifest["files"]
+    if not isinstance(files_map, dict) or not files_map:
+        raise ValueError("manifest.json 'files' must be a non-empty object")
+
+    actual_files: set[str] = set()
+    for root, dirs, files in os.walk(bundle_dir, followlinks=False):
+        root_p = Path(root)
+        if root_p != bundle_dir and not dirs and not files:
+            raise ValueError(f"Empty directory forbidden in bundle: {root_p.relative_to(bundle_dir).as_posix()}")
+        for d in dirs:
+            dp = root_p / d
+            dst = os.lstat(dp)
+            if stat.S_ISLNK(dst.st_mode):
+                raise ValueError(f"Symlink directory forbidden in bundle: {dp.relative_to(bundle_dir).as_posix()}")
+            if not stat.S_ISDIR(dst.st_mode):
+                raise ValueError(f"Non-directory entry forbidden in bundle: {dp.relative_to(bundle_dir).as_posix()}")
+        for fn in files:
+            fp = root_p / fn
+            rel = fp.relative_to(bundle_dir).as_posix()
+            fst = os.lstat(fp)
+            if stat.S_ISLNK(fst.st_mode):
+                raise ValueError(f"Symlink file forbidden in bundle: {rel}")
+            if not stat.S_ISREG(fst.st_mode):
+                raise ValueError(f"Non-regular file forbidden in bundle: {rel}")
+            if rel == "manifest.json":
+                continue
+            actual_files.add(rel)
+
+    listed_files = set(files_map.keys())
+    extra = sorted(actual_files - listed_files)
+    if extra:
+        raise ValueError(f"Unhashed/extra file(s) present in bundle: {extra}")
+    missing = sorted(listed_files - actual_files)
+    if missing:
+        raise ValueError(f"Manifest file(s) missing from bundle: {missing}")
+
+    for rel in sorted(listed_files):
+        if rel.startswith("/") or ".." in Path(rel).parts:
+            raise ValueError(f"Invalid manifest path: {rel}")
+        expected_hex = files_map[rel]
+        if not isinstance(expected_hex, str) or len(expected_hex) != 64:
+            raise ValueError(f"Invalid SHA-256 digest for {rel}")
+        got_hex = _sha256_file(bundle_dir / rel)
+        if got_hex != expected_hex:
+            raise ValueError(f"SHA-256 mismatch for {rel}: expected {expected_hex}, got {got_hex}")
+    return len(listed_files)
+
+
+def _rank_fp(rows: list[list[int]], ncols: int, p: int) -> int:
+    # Fast exact Gaussian elimination over F_p using Python big-int bitmask for p == 2.
+    if p == 2:
+        basis: dict[int, int] = {}
+        rk = 0
+        for row in rows:
+            v = 0
+            for c, val in enumerate(row):
+                if val:
+                    v |= 1 << c
+            while v:
+                lb = v & -v
+                bv = basis.get(lb)
+                if bv is None:
+                    basis[lb] = v
+                    rk += 1
+                    break
+                v ^= bv
+        return rk
+    mat = [list(r) for r in rows]
+    nrows = len(mat)
+    rk = 0
+    for c in range(ncols):
+        if rk >= nrows:
+            break
+        piv = -1
+        for i in range(rk, nrows):
+            if mat[i][c] % p != 0:
+                piv = i
+                break
+        if piv < 0:
+            continue
+        if piv != rk:
+            mat[rk], mat[piv] = mat[piv], mat[rk]
+        ip = pow(mat[rk][c], p - 2, p)
+        prow = mat[rk]
+        if ip != 1:
+            for j in range(c, ncols):
+                prow[j] = (prow[j] * ip) % p
+        for i in range(rk + 1, nrows):
+            fac = mat[i][c]
+            if fac:
+                irow = mat[i]
+                for j in range(c, ncols):
+                    if prow[j]:
+                        irow[j] = (irow[j] - fac * prow[j]) % p
+        rk += 1
+    return rk
+
+
+def validate_lower_record(rec: Any, *, check_algebra: bool = True) -> dict[str, Any]:
+    if not isinstance(rec, dict):
+        raise ValueError("Lower witness must be a JSON object")
+    if set(rec.keys()) != LOWER_KEYS:
+        raise ValueError(f"Lower witness keys mismatch: got {sorted(rec.keys())}, expected {sorted(LOWER_KEYS)}")
+    wid = rec["id"]
+    if not isinstance(wid, str) or not LOWER_ID_RE.fullmatch(wid):
+        raise ValueError(f"Invalid lower witness id: {wid!r}")
+    q = _require_int(rec["q"], f"{wid}.q")
+    p = _require_int(rec["p"], f"{wid}.p")
+    m = _require_int(rec["m"], f"{wid}.m")
+    n = _require_int(rec["n"], f"{wid}.n")
+    k = _require_int(rec["k"], f"{wid}.k")
+    d = _require_int(rec["d"], f"{wid}.d")
+    pure = _require_bool(rec["pure"], f"{wid}.pure")
+
+    if not _is_prime(p) or p > 251:
+        raise ValueError(f"{wid}: p must be prime in [2, 251], got {p}")
+    if m < 1 or q != p ** m:
+        raise ValueError(f"{wid}: expected q == p**m with m >= 1, got q={q}, p={p}, m={m}")
+    if n < 1 or n > 64 or 2 * m * n > 1024:
+        raise ValueError(f"{wid}: out of range n={n}, m={m}")
+    if not (0 <= k <= n):
+        raise ValueError(f"{wid}: k={k} out of range [0, {n}]")
+    if not (2 <= d <= _quantum_singleton(n, k)):
+        raise ValueError(f"{wid}: d={d} out of range [2, {_quantum_singleton(n, k)}]")
+    if k == 0 and not pure:
+        raise ValueError(f"{wid}: self-dual code (k=0) must have pure=true")
+
+    r = m * (n - k)
+    nm = m * n
+    hx = rec["H_X"]
+    hz = rec["H_Z"]
+    if not isinstance(hx, list) or not isinstance(hz, list) or len(hx) != r or len(hz) != r:
+        raise ValueError(f"{wid}: H_X and H_Z must be lists of {r} rows")
+
+    for name, mat in (("H_X", hx), ("H_Z", hz)):
+        for i, row in enumerate(mat):
+            if not isinstance(row, list) or len(row) != nm:
+                raise ValueError(f"{wid}: {name}[{i}] must have length {nm}")
+            for j, val in enumerate(row):
+                v = _require_int(val, f"{wid}.{name}[{i}][{j}]")
+                if v < 0 or v >= p:
+                    raise ValueError(f"{wid}: {name}[{i}][{j}]={v} out of [0, {p - 1}]")
+
+    combined: list[list[int]] = []
+    if check_algebra:
+        # Independent Python symplectic isotropy check: H_X * H_Z^T - H_Z * H_X^T == 0 (mod p).
+        for a in range(r):
+            hxa = hx[a]
+            hza = hz[a]
+            for b in range(a, r):
+                hxb = hx[b]
+                hzb = hz[b]
+                acc = 0
+                for c in range(nm):
+                    acc += hxa[c] * hzb[c] - hza[c] * hxb[c]
+                if acc % p != 0:
+                    raise ValueError(f"{wid}: symplectic isotropy failed at rows ({a}, {b}) mod {p}")
+
+        # Independent Python F_p row rank check.
+        combined = [hx[i] + hz[i] for i in range(r)]
+        rk = _rank_fp(combined, 2 * nm, p)
+        if rk != r:
+            raise ValueError(f"{wid}: F_p rank {rk} != expected {r}")
+
+    return {
+        "id": wid,
+        "q": q,
+        "p": p,
+        "m": m,
+        "n": n,
+        "k": k,
+        "d": d,
+        "pure": pure,
+        "H_block": combined,
+    }
+
+
+def _check_chunk_with_cpp(args: tuple[str, list[dict[str, Any]], float]) -> list[dict[str, Any]]:
+    checker_bin, chunk, timeout_sec = args
+    lines: list[str] = []
+    for item in chunk:
+        lines.append(
+            f"BLOCK_SYMP {item['id']} {item['p']} {item['m']} {item['n']} "
+            f"{item['k']} {item['d']} {timeout_sec:.3f}"
+        )
+        for row in item["H_block"]:
+            lines.append(" ".join(str(x) for x in row))
+    payload = "\n".join(lines) + "\n"
+    proc = subprocess.run(
+        [checker_bin],
+        input=payload,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    out_lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+    if proc.returncode != 0 or len(out_lines) != len(chunk):
+        raise ValueError(
+            f"distance_checker failed (rc={proc.returncode}, lines={len(out_lines)}/{len(chunk)}): "
+            f"{proc.stderr.strip()[:200]} | {proc.stdout.strip()[:200]}"
+        )
+    results: list[dict[str, Any]] = []
+    for item, ln in zip(chunk, out_lines):
+        toks = ln.split()
+        if len(toks) < 2 or toks[0] != item["id"]:
+            raise ValueError(f"Malformed checker response for {item['id']}: {ln!r}")
+        kv: dict[str, str] = {}
+        for tok in toks[2:]:
+            if "=" in tok:
+                kk, vv = tok.split("=", 1)
+                kv[kk] = vv
+        status = toks[1]
+        if status != "PASS":
+            raise ValueError(f"{item['id']}: distance_checker returned {ln!r}")
+        if "is_pure" not in kv or kv["is_pure"] not in ("0", "1"):
+            raise ValueError(f"{item['id']}: missing/invalid is_pure in {ln!r}")
+        got_pure = kv["is_pure"] == "1"
+        if got_pure != item["pure"]:
+            raise ValueError(
+                f"{item['id']}: purity mismatch (claimed pure={item['pure']}, "
+                f"measured pure={got_pure})"
+            )
+        results.append({
+            "id": item["id"],
+            "mode": kv.get("mode", "unknown"),
+            "is_pure": got_pure,
+            "sec": float(kv["sec"]) if "sec" in kv else 0.0,
+        })
+    return results
+
+
+def _parse_exact_rational(val: Any, name: str) -> Fraction:
+    if isinstance(val, bool) or isinstance(val, float):
+        raise ValueError(f"{name}: bool/float forbidden")
+    if isinstance(val, int):
+        return Fraction(val)
+    if isinstance(val, str):
+        if not EXACT_RATIONAL_RE.fullmatch(val):
+            raise ValueError(f"{name}: expected integer or canonical 'num/den', got {val!r}")
+        num_s, sep, den_s = val.partition("/")
+        if not sep:
+            return Fraction(int(num_s))
+        num = int(num_s)
+        den = int(den_s)
+        if den <= 0 or math.gcd(abs(num), den) != 1 or den == 1:
+            raise ValueError(f"{name}: rational string must be reduced with den >= 2, got {val!r}")
+        return Fraction(num, den)
+    raise ValueError(f"{name}: invalid rational type {type(val).__name__}")
+
+
+def _parse_index_map(raw: Any, family: str, n: int) -> dict[int, Fraction]:
+    if not isinstance(raw, dict):
+        raise ValueError(f"dual.{family}: must be an object")
+    out: dict[int, Fraction] = {}
+    for k, v in raw.items():
+        if not isinstance(k, str) or not EXACT_INT_KEY_RE.fullmatch(k):
+            raise ValueError(f"dual.{family}: invalid integer key {k!r}")
+        idx = int(k)
+        if idx < 0 or idx > n:
+            raise ValueError(f"dual.{family}[{idx}]: out of range [0, {n}]")
+        if idx in out:
+            raise ValueError(f"dual.{family}: duplicate index {idx}")
+        frac = _parse_exact_rational(v, f"dual.{family}[{idx}]")
+        if frac == 0:
+            raise ValueError(f"dual.{family}[{idx}]: zero entries should be omitted")
+        out[idx] = frac
+    return out
+
+
+@functools.lru_cache(maxsize=256)
+def _krawtchouk_q2(q: int, n: int) -> tuple[tuple[int, ...], ...]:
+    qm1 = q * q - 1
+    return tuple(
+        tuple(
+            sum(
+                (-1 if (b & 1) else 1)
+                * math.comb(r, b)
+                * math.comb(n - r, j - b)
+                * (qm1 ** (j - b))
+                for b in range(max(0, j - (n - r)), min(r, j) + 1)
+            )
+            for r in range(n + 1)
+        )
+        for j in range(n + 1)
+    )
+
+
+@functools.lru_cache(maxsize=256)
+def _shadow_tilde_q(q: int, n: int) -> tuple[tuple[int, ...], ...]:
+    qm1 = q - 1
+    qp1 = q + 1
+    return tuple(
+        tuple(
+            sum(
+                (-1 if (b & 1) else 1)
+                * math.comb(r, b)
+                * math.comb(n - r, j - b)
+                * (qm1 ** ((n - r) - (j - b)))
+                * (qp1 ** (j - b))
+                for b in range(max(0, j - (n - r)), min(r, j) + 1)
+            )
+            for r in range(n + 1)
+        )
+        for j in range(n + 1)
+    )
+
+
+def verify_farkas_record(rec: Any) -> dict[str, Any]:
+    if not isinstance(rec, dict):
+        raise ValueError("Upper certificate must be a JSON object")
+    if set(rec.keys()) != UPPER_KEYS:
+        raise ValueError(f"Upper certificate keys mismatch: got {sorted(rec.keys())}, expected {sorted(UPPER_KEYS)}")
+    uid = rec["id"]
+    if not isinstance(uid, str) or not UPPER_ID_RE.fullmatch(uid):
+        raise ValueError(f"Invalid upper certificate id: {uid!r}")
+    q = _require_int(rec["q"], f"{uid}.q")
+    n = _require_int(rec["n"], f"{uid}.n")
+    k = _require_int(rec["k"], f"{uid}.k")
+    d = _require_int(rec["d"], f"{uid}.d")
+    pure = _require_bool(rec["pure"], f"{uid}.pure")
+    if q < 2 or n < 1 or not (0 <= k <= n) or not (2 <= d <= n + 1):
+        raise ValueError(f"{uid}: invalid parameters q={q}, n={n}, k={k}, d={d}")
+    # Strictly enforce textbook general-quantum soundness:
+    # pure=false for all k >= 1, pure=true for all k == 0.
+    if k >= 1 and pure:
+        raise ValueError(f"{uid}: pure=true is forbidden for k={k} >= 1")
+    if k == 0 and not pure:
+        raise ValueError(f"{uid}: pure=false is forbidden for k=0")
+
+    dual = rec["dual"]
+    if not isinstance(dual, dict):
+        raise ValueError(f"{uid}: dual must be a JSON object")
+    unknown = sorted(set(dual.keys()) - DUAL_KEYS)
+    if unknown:
+        raise ValueError(f"{uid}: unknown dual keys: {unknown}")
+
+    y_a0 = _parse_exact_rational(dual["y_a0"], f"{uid}.dual.y_a0") if "y_a0" in dual else Fraction(0)
+    y_sum = _parse_exact_rational(dual["y_sum"], f"{uid}.dual.y_sum") if "y_sum" in dual else Fraction(0)
+    submaps = {
+        key: _parse_index_map(dual[key], f"{uid}.{key}", n) if key in dual else {}
+        for key in DUAL_SUBDICT_KEYS
+    }
+    z = d - 1
+    y_pure_zero = submaps["y_pure_zero"]
+    y_macw_eq = submaps["y_macwilliams_eq"]
+    y_macw_ub = submaps["y_macwilliams_ub"]
+    y_shad_eq = submaps["y_shadow_eq"]
+    y_shad_ub = submaps["y_shadow_ub"]
+
+    for j, val in y_pure_zero.items():
+        if val != 0 and ((k >= 1 and not pure) or not (1 <= j <= z)):
+            raise ValueError(f"{uid}: illegal y_pure_zero[{j}] for (k={k}, pure={pure}, z={z})")
+    if k >= 1:
+        for j, val in y_macw_eq.items():
+            if val != 0 and j > z:
+                raise ValueError(f"{uid}: illegal y_macwilliams_eq[{j}] > z={z} for k={k} >= 1")
+    for j, val in y_shad_eq.items():
+        if val != 0 and not (k == 0 and (n - j) % 2 == 1):
+            raise ValueError(f"{uid}: illegal y_shadow_eq[{j}] requires k=0 and odd (n - j)")
+
+    for fam, mp in (("y_macwilliams_ub", y_macw_ub), ("y_shadow_ub", y_shad_ub)):
+        for j, val in mp.items():
+            if val < 0:
+                raise ValueError(f"{uid}: negative inequality dual {fam}[{j}]={val}")
+
+    K = _krawtchouk_q2(q, n)
+    S = _shadow_tilde_q(q, n)
+    q_pow = q ** (n - k)
+
+    cols = [y_sum for _ in range(n + 1)]
+    cols[0] += y_a0
+    for j, val in y_pure_zero.items():
+        cols[j] += val
+    for j, val in y_macw_eq.items():
+        kj = K[j]
+        for r in range(n + 1):
+            coeff = kj[r] - (q_pow if r == j else 0)
+            if coeff:
+                cols[r] += val * coeff
+    for j, val in y_macw_ub.items():
+        kj = K[j]
+        for r in range(n + 1):
+            coeff = (q_pow if r == j else 0) - kj[r]
+            if coeff:
+                cols[r] += val * coeff
+    for j, val in y_shad_eq.items():
+        sj = S[j]
+        for r in range(n + 1):
+            coeff = sj[r] if (r & 1) else -sj[r]
+            if coeff:
+                cols[r] += val * coeff
+    for j, val in y_shad_ub.items():
+        sj = S[j]
+        for r in range(n + 1):
+            coeff = sj[r] if (r & 1) else -sj[r]
+            if coeff:
+                cols[r] += val * coeff
+
+    for r, c_r in enumerate(cols):
+        if c_r < 0:
+            raise ValueError(f"{uid}: column feasibility violated at r={r}: {c_r} < 0")
+
+    rhs = y_a0 + y_sum * q_pow
+    if rhs >= 0:
+        raise ValueError(f"{uid}: Farkas RHS must be strictly negative, got {rhs}")
+
+    return {"id": uid, "q": q, "n": n, "k": k, "d_hi": d - 1}
+
+
+def _parse_pure_to(val: Any, name: str) -> float | int:
+    if val == "inf":
+        return math.inf
+    v = _require_int(val, name)
+    if v < 1:
+        raise ValueError(f"{name}: pure_to must be >= 1 or 'inf', got {v}")
+    return v
+
+
+def _apply_lower_rule(
+    rule: str,
+    q: int,
+    max_n: int,
+    parents: list[tuple[int, int, int, float | int]],
+    target: tuple[int, int],
+) -> tuple[int, float | int]:
+    is_p = _is_prime(q)
+    nt, kt = target
+    if rule == "direct_sum":
+        if len(parents) != 2:
+            raise ValueError("direct_sum requires exactly 2 parents")
+        (n1, k1, d1, pt1), (n2, k2, d2, pt2) = parents
+        if n1 + n2 != nt or k1 + k2 != kt or nt > max_n:
+            raise ValueError(f"direct_sum parameter mismatch: {(n1, k1)} + {(n2, k2)} != {(nt, kt)}")
+        d_new = min(d1, d2)
+        if d_new < 2 or d_new > _quantum_singleton(nt, kt):
+            raise ValueError(f"direct_sum invalid distance {d_new} for ({nt}, {kt})")
+        return d_new, min(pt1, pt2)
+
+    if len(parents) != 1:
+        raise ValueError(f"{rule} requires exactly 1 parent")
+    n, k, d, pt = parents[0]
+    if rule == "lengthening":
+        if not (k >= 1 and n + 1 <= max_n and (n + 1, k) == target):
+            raise ValueError(f"lengthening precondition failed: {(n, k)} -> {target}")
+        return d, 1
+    if rule == "subcode":
+        if k >= 2 and (n, k - 1) == target:
+            return d, min(pt, d)
+        if k == 1 and pt >= d and (n, 0) == target:
+            return d, d
+        raise ValueError(f"subcode precondition failed: (n={n}, k={k}, d={d}, pt={pt}) -> {target}")
+    if rule == "puncturing":
+        if not (n >= 2 and d >= 2 and k <= n - 1 and (n - 1, k) == target):
+            raise ValueError(f"puncturing parameter precondition failed: {(n, k, d)} -> {target}")
+        if k == 0:
+            if pt < d:
+                raise ValueError(f"puncturing at k=0 requires pure premise (pt={pt} < d={d})")
+        else:
+            if not (is_p or pt >= 2):
+                raise ValueError(f"puncturing composite q={q} at k={k} requires pt >= 2 (got {pt})")
+        return d - 1, max(1, pt - 1)
+    if rule == "shortening":
+        if not (n >= 2 and d >= 2 and k + 1 <= n - 1 and pt >= d and (n - 1, k + 1) == target):
+            raise ValueError(
+                f"shortening precondition failed: (n={n}, k={k}, d={d}, pt={pt}) -> {target}"
+            )
+        return d - 1, d - 1
+    raise ValueError(f"Disallowed lower propagation rule: {rule!r}")
+
+
+def _apply_upper_rule(
+    rule: str,
+    q: int,
+    max_n: int,
+    parents: list[tuple[int, int, int]],
+    target: tuple[int, int],
+) -> int:
+    if len(parents) != 1:
+        raise ValueError(f"{rule} requires exactly 1 parent")
+    n, k, u = parents[0]
+    if rule == "lengthening_upper":
+        if not (k >= 1 and n - 1 >= max(1, k) and (n - 1, k) == target):
+            raise ValueError(f"lengthening_upper precondition failed: {(n, k)} -> {target}")
+        return u
+    if rule == "subcode_upper":
+        if not (k >= 1 and k + 1 <= n and (n, k + 1) == target):
+            raise ValueError(f"subcode_upper precondition failed: {(n, k)} -> {target}")
+        return u
+    if rule == "puncturing_upper":
+        if not (k >= 1 and n + 1 <= max_n and _is_prime(q) and (n + 1, k) == target):
+            raise ValueError(f"puncturing_upper precondition failed (q={q}, prime={_is_prime(q)}): {(n, k)} -> {target}")
+        return u + 1
+    raise ValueError(f"Disallowed upper propagation rule: {rule!r}")
+
+
+def _covers_lower(a: tuple[int, float | int], b: tuple[int, float | int]) -> bool:
+    ad, apt = a
+    bd, bpt = b
+    if ad < bd or apt < bpt:
+        return False
+    if bpt >= bd and apt < ad:
+        return False
+    return True
+
+
+def _insert_frontier(frontier: list[tuple[int, float | int]], item: tuple[int, float | int]) -> bool:
+    if any(_covers_lower(x, item) for x in frontier):
+        return False
+    new_f = [x for x in frontier if not _covers_lower(item, x)]
+    new_f.append(item)
+    frontier[:] = new_f
+    return True
+
+
+def replay_textbook_grid(
+    qs: list[int],
+    max_n: int,
+    lower_seeds: list[dict[str, Any]],
+    upper_seeds: list[dict[str, Any]],
+) -> tuple[dict[tuple[int, int, int], int], dict[tuple[int, int, int], int]]:
+    lo_by_q: dict[int, dict[tuple[int, int], int]] = {}
+    hi_by_q: dict[int, dict[tuple[int, int], int]] = {}
+    l_seeds_q: dict[int, list[dict[str, Any]]] = {q: [] for q in qs}
+    u_seeds_q: dict[int, list[dict[str, Any]]] = {q: [] for q in qs}
+    for s in lower_seeds:
+        if s["q"] not in l_seeds_q:
+            raise ValueError(f"Lower seed q={s['q']} not in grid qs={qs}")
+        l_seeds_q[s["q"]].append(s)
+    for s in upper_seeds:
+        if s["q"] not in u_seeds_q:
+            raise ValueError(f"Upper seed q={s['q']} not in grid qs={qs}")
+        u_seeds_q[s["q"]].append(s)
+
+    for q in qs:
+        is_p = _is_prime(q)
+        ds_table = [[_quantum_singleton(n, k) for k in range(n + 1)] for n in range(max_n + 1)]
+        frontiers: dict[tuple[int, int], list[tuple[int, float | int]]] = {}
+        cov_pure: dict[tuple[int, int], int] = {}
+        best_d: dict[tuple[int, int], int] = {}
+        for n in range(1, max_n + 1):
+            for k in range(0, n + 1):
+                frontiers[(n, k)] = [(1, math.inf if k == n else 1)]
+                cov_pure[(n, k)] = 1 if k == n else 0
+                best_d[(n, k)] = 1
+
+        def add_cand(tgt: tuple[int, int], nd: int, npt: float | int) -> bool:
+            if nd < 2 or nd > ds_table[tgt[0]][tgt[1]]:
+                return False
+            if nd <= cov_pure[tgt] and npt <= nd:
+                return False
+            if _insert_frontier(frontiers[tgt], (nd, npt)):
+                if nd > best_d[tgt]:
+                    best_d[tgt] = nd
+                if npt >= nd and nd > cov_pure[tgt]:
+                    cov_pure[tgt] = nd
+                return True
+            return False
+
+        pending: set[tuple[int, int]] = set()
+        pending_sums: set[tuple[int, int]] = set()
+        for s in l_seeds_q[q]:
+            n, k, d = s["n"], s["k"], s["d"]
+            if n < 1 or n > max_n or k < 0 or k > n:
+                raise ValueError(f"Lower seed out of grid: {s}")
+            pt = d if (k == 0 or s["pure"]) else 1
+            if add_cand((n, k), d, pt):
+                pending.add((n, k))
+                pending_sums.add((n, k))
+
+        while pending or pending_sums:
+            if pending:
+                snap = [(key, list(frontiers[key])) for key in pending]
+                pending.clear()
+                for (n, k), fl in snap:
+                    for d, pt in fl:
+                        if d < 2:
+                            continue
+                        cands: list[tuple[tuple[int, int], int, float | int]] = []
+                        if k >= 1 and n + 1 <= max_n:
+                            cands.append(((n + 1, k), d, 1))
+                        if k >= 1:
+                            if k >= 2:
+                                cands.append(((n, k - 1), d, min(pt, d)))
+                            elif pt >= d:
+                                cands.append(((n, 0), d, d))
+                        if n >= 2 and d >= 2 and k <= n - 1:
+                            if k == 0:
+                                if pt >= d:
+                                    cands.append(((n - 1, 0), d - 1, max(1, pt - 1)))
+                            elif is_p or pt >= 2:
+                                cands.append(((n - 1, k), d - 1, max(1, pt - 1)))
+                        if n >= 2 and d >= 2 and k + 1 <= n - 1 and pt >= d:
+                            cands.append(((n - 1, k + 1), d - 1, d - 1))
+                        for tgt, nd, npt in cands:
+                            if add_cand(tgt, nd, npt):
+                                pending.add(tgt)
+                                pending_sums.add(tgt)
+            if pending_sums:
+                active_keys = sorted(pending_sums)
+                pending_sums.clear()
+                by_n: list[list[tuple[int, int, float | int]]] = [[] for _ in range(max_n + 1)]
+                for n in range(1, max_n):
+                    lst = by_n[n]
+                    for k in range(0, n + 1):
+                        if best_d[(n, k)] >= 2:
+                            for d, pt in frontiers[(n, k)]:
+                                if d >= 2:
+                                    lst.append((k, d, pt))
+                for key1 in active_keys:
+                    n1, k1 = key1
+                    ws1 = [w for w in frontiers[key1] if w[0] >= 2]
+                    if not ws1:
+                        continue
+                    max_n2 = max_n - n1
+                    for n2 in range(1, max_n2 + 1):
+                        ws2 = by_n[n2]
+                        if not ws2:
+                            continue
+                        nt = n1 + n2
+                        for d1, pt1 in ws1:
+                            for k2, d2, pt2 in ws2:
+                                nd = d1 if d1 < d2 else d2
+                                tgt = (nt, k1 + k2)
+                                if nd <= cov_pure[tgt] or nd > ds_table[nt][k1 + k2]:
+                                    continue
+                                npt = pt1 if pt1 < pt2 else pt2
+                                if add_cand(tgt, nd, npt):
+                                    pending.add(tgt)
+                                    pending_sums.add(tgt)
+
+        lo_by_q[q] = best_d
+
+        uppers = {(n, k): ds_table[n][k] for n in range(1, max_n + 1) for k in range(0, n + 1)}
+        for s in u_seeds_q[q]:
+            n, k, u = s["n"], s["k"], s["d_hi"]
+            if n < 1 or n > max_n or k < 0 or k > n:
+                raise ValueError(f"Upper certificate out of grid bounds: q={q}, n={n}, k={k}")
+            if u < uppers[(n, k)]:
+                uppers[(n, k)] = u
+        u_pend = set(uppers.keys())
+        while u_pend:
+            snap_u = [(key, uppers[key]) for key in u_pend]
+            u_pend.clear()
+            for (n, k), u in snap_u:
+                ucands: list[tuple[tuple[int, int], int]] = []
+                if k >= 1 and n - 1 >= max(1, k):
+                    ucands.append(((n - 1, k), u))
+                if k >= 1 and k + 1 <= n:
+                    ucands.append(((n, k + 1), u))
+                if k >= 1 and n + 1 <= max_n and is_p:
+                    ucands.append(((n + 1, k), u + 1))
+                for tgt, nu in ucands:
+                    if nu < uppers[tgt]:
+                        uppers[tgt] = nu
+                        u_pend.add(tgt)
+        hi_by_q[q] = uppers
+
+    lo_all: dict[tuple[int, int, int], int] = {}
+    hi_all: dict[tuple[int, int, int], int] = {}
+    for q in qs:
+        for (n, k), v in lo_by_q[q].items():
+            lo_all[(q, n, k)] = v
+        for (n, k), v in hi_by_q[q].items():
+            hi_all[(q, n, k)] = v
+    return lo_all, hi_all
+
+
+def verify_dag(
+    dag_path: Path,
+    qs: list[int],
+    max_n: int,
+    lower_seeds_by_id: dict[str, dict[str, Any]],
+    upper_seeds_by_id: dict[str, dict[str, Any]],
+    expected_bounds: dict[tuple[int, int, int], tuple[int, int]],
+) -> int:
+    qs_set = set(qs)
+    # Available facts indexed by ref id ("w-xxxx", "u-xxxx", or "e-xxxxx").
+    lower_facts: dict[str, tuple[int, int, int, int, float | int]] = {}
+    upper_facts: dict[str, tuple[int, int, int, int]] = {}
+
+    # Also track strongest derived bound per cell.
+    cell_lo: dict[tuple[int, int, int], int] = {}
+    cell_hi: dict[tuple[int, int, int], int] = {}
+    for q in qs:
+        for n in range(1, max_n + 1):
+            for k in range(0, n + 1):
+                cell_lo[(q, n, k)] = 1
+                cell_hi[(q, n, k)] = _quantum_singleton(n, k)
+
+    for wid, s in lower_seeds_by_id.items():
+        pt = s["d"] if (s["k"] == 0 or s["pure"]) else 1
+        lower_facts[wid] = (s["q"], s["n"], s["k"], s["d"], pt)
+        key = (s["q"], s["n"], s["k"])
+        if s["d"] > cell_lo[key]:
+            cell_lo[key] = s["d"]
+
+    for uid, s in upper_seeds_by_id.items():
+        sq, sn, sk = s["q"], s["n"], s["k"]
+        if sq not in qs_set or sn < 1 or sn > max_n or sk < 0 or sk > sn:
+            raise ValueError(f"Upper certificate {uid} out of grid bounds: ({sq}, {sn}, {sk})")
+        upper_facts[uid] = (sq, sn, sk, s["d_hi"])
+        key = (sq, sn, sk)
+        if s["d_hi"] < cell_hi[key]:
+            cell_hi[key] = s["d_hi"]
+
+    seen_eids: set[str] = set()
+    edge_count = 0
+    for line_no, raw in enumerate(dag_path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not raw.strip():
+            continue
+        edge = _load_strict_json(raw)
+        if not isinstance(edge, dict) or set(edge.keys()) != DAG_KEYS:
+            raise ValueError(f"DAG line {line_no}: invalid keys")
+        eid = edge["id"]
+        if not isinstance(eid, str) or not EDGE_ID_RE.fullmatch(eid):
+            raise ValueError(f"DAG line {line_no}: invalid edge id {eid!r}")
+        if eid in seen_eids:
+            raise ValueError(f"DAG line {line_no}: duplicate edge id {eid}")
+        seen_eids.add(eid)
+
+        direction = edge["dir"]
+        q = _require_int(edge["q"], f"{eid}.q")
+        n = _require_int(edge["n"], f"{eid}.n")
+        k = _require_int(edge["k"], f"{eid}.k")
+        cell = edge["cell"]
+        rule = edge["rule"]
+        value = _require_int(edge["value"], f"{eid}.value")
+        parents = edge["parents"]
+
+        if q not in qs_set or n < 1 or n > max_n or not (0 <= k <= n):
+            raise ValueError(f"{eid}: invalid cell ({q}, {n}, {k})")
+        if cell != f"q{q}-n{n}-k{k}":
+            raise ValueError(f"{eid}: cell {cell!r} != q{q}-n{n}-k{k}")
+        if not isinstance(parents, list) or not parents or not all(isinstance(x, str) for x in parents):
+            raise ValueError(f"{eid}: parents must be a non-empty list of reference strings")
+
+        if direction == "lower":
+            if rule not in LOWER_RULES:
+                raise ValueError(f"{eid}: disallowed lower rule {rule!r}")
+            claimed_pt = _parse_pure_to(edge["pure_to"], f"{eid}.pure_to")
+            p_tuples: list[tuple[int, int, int, float | int]] = []
+            for pref in parents:
+                if pref not in lower_facts:
+                    raise ValueError(f"{eid}: unknown/future lower parent {pref!r} (cycle or missing)")
+                pq, pn, pk, pd, ppt = lower_facts[pref]
+                if pq != q:
+                    raise ValueError(f"{eid}: cross-q parent {pref} (q={pq} != {q})")
+                p_tuples.append((pn, pk, pd, ppt))
+            got_d, got_pt = _apply_lower_rule(rule, q, max_n, p_tuples, (n, k))
+            if got_d != value or got_pt != claimed_pt:
+                raise ValueError(
+                    f"{eid}: rule {rule} yields (d={got_d}, pt={got_pt}), "
+                    f"claimed (d={value}, pt={claimed_pt})"
+                )
+            lower_facts[eid] = (q, n, k, got_d, got_pt)
+            if got_d > cell_lo[(q, n, k)]:
+                cell_lo[(q, n, k)] = got_d
+        elif direction == "upper":
+            if rule not in UPPER_RULES:
+                raise ValueError(f"{eid}: disallowed upper rule {rule!r}")
+            if edge["pure_to"] is not None:
+                raise ValueError(f"{eid}: upper edge pure_to must be null")
+            u_tuples: list[tuple[int, int, int]] = []
+            for pref in parents:
+                if pref not in upper_facts:
+                    raise ValueError(f"{eid}: unknown/future upper parent {pref!r} (cycle or missing)")
+                pq, pn, pk, pu = upper_facts[pref]
+                if pq != q:
+                    raise ValueError(f"{eid}: cross-q parent {pref} (q={pq} != {q})")
+                u_tuples.append((pn, pk, pu))
+            got_u = _apply_upper_rule(rule, q, max_n, u_tuples, (n, k))
+            if got_u != value:
+                raise ValueError(f"{eid}: rule {rule} yields u={got_u}, claimed u={value}")
+            upper_facts[eid] = (q, n, k, got_u)
+            if got_u < cell_hi[(q, n, k)]:
+                cell_hi[(q, n, k)] = got_u
+        else:
+            raise ValueError(f"{eid}: invalid dir {direction!r}")
+        edge_count += 1
+
+    for key, (exp_lo, exp_hi) in expected_bounds.items():
+        if cell_lo[key] != exp_lo:
+            raise ValueError(f"DAG lower mismatch at {key}: DAG={cell_lo[key]}, table={exp_lo}")
+        if cell_hi[key] != exp_hi:
+            raise ValueError(f"DAG upper mismatch at {key}: DAG={cell_hi[key]}, table={exp_hi}")
+    return edge_count
+
+
+SHARD_SPEC_RE = re.compile(r"^([1-9][0-9]*)/([1-9][0-9]*)$")
+_MAX_WORK_ESTIMATE = 10**18
+
+
+def parse_shard_spec(spec: str) -> tuple[int, int]:
+    m = SHARD_SPEC_RE.fullmatch(spec)
+    if not m:
+        raise ValueError(f"Invalid --shard value {spec!r}; expected i/N with 1 <= i <= N")
+    idx = int(m.group(1))
+    total = int(m.group(2))
+    if idx < 1 or idx > total:
+        raise ValueError(f"Invalid --shard value {spec!r}; shard index must satisfy 1 <= i <= N")
+    return idx, total
+
+
+def _public_work_sort_key(rec: dict[str, Any]) -> tuple[int, int, int, int, str]:
+    n = _require_int(rec["n"], "n")
+    d = _require_int(rec["d"], "d")
+    m = _require_int(rec["m"], "m")
+    q = _require_int(rec["q"], "q")
+    wid = str(rec["id"])
+    sub = min(max(d - 1, 0), max(n, 0))
+    est = math.comb(n, sub) * m
+    if est > _MAX_WORK_ESTIMATE:
+        est = _MAX_WORK_ESTIMATE
+    return (-est, -n, -d, -q, wid)
+
+
+def assign_shard_indices(records: list[dict[str, Any]], num_shards: int) -> list[list[int]]:
+    if not isinstance(num_shards, int) or isinstance(num_shards, bool) or num_shards < 1:
+        raise ValueError(f"num_shards must be a positive integer, got {num_shards!r}")
+    ordered = sorted(range(len(records)), key=lambda idx: _public_work_sort_key(records[idx]))
+    buckets: list[list[int]] = [[] for _ in range(num_shards)]
+    for pos, rec_idx in enumerate(ordered):
+        block, rem = divmod(pos, num_shards)
+        target = rem if (block % 2 == 0) else (num_shards - 1 - rem)
+        buckets[target].append(rec_idx)
+    return [sorted(b) for b in buckets]
+
+
+def select_shard_records(records: list[dict[str, Any]], shard_index: int, num_shards: int) -> list[int]:
+    if shard_index < 1 or shard_index > num_shards:
+        raise ValueError(f"Invalid shard {shard_index}/{num_shards}")
+    return assign_shard_indices(records, num_shards)[shard_index - 1]
+
+
+def _run_cpp_lower_checks(
+    lower_records: list[dict[str, Any]],
+    checker_bin: str,
+    jobs: int,
+    timeout_sec: float,
+) -> list[dict[str, Any]]:
+    if not lower_records:
+        return []
+    n_workers = max(1, min(jobs, len(lower_records)))
+    chunks: list[list[dict[str, Any]]] = [[] for _ in range(n_workers)]
+    # Round-robin across workers so heavy and light witnesses spread evenly.
+    for idx, rec in enumerate(lower_records):
+        chunks[idx % n_workers].append(rec)
+    work_args = [(checker_bin, ch, timeout_sec) for ch in chunks if ch]
+    if len(work_args) == 1:
+        return _check_chunk_with_cpp(work_args[0])
+    cpp_results: list[dict[str, Any]] = []
+    with ProcessPoolExecutor(max_workers=len(work_args)) as ex:
+        for res in ex.map(_check_chunk_with_cpp, work_args):
+            cpp_results.extend(res)
+    return cpp_results
+
+
+def verify_bundle(
+    bundle_dir: Path,
+    checker_bin: str | None,
+    jobs: int,
+    timeout_sec: float,
+    *,
+    skip_lower: bool = False,
+    only_lower: bool = False,
+    shard: tuple[int, int] | None = None,
+) -> dict[str, Any]:
+    if skip_lower and only_lower:
+        raise ValueError("--skip-lower and --only-lower are mutually exclusive")
+    if shard is not None and not only_lower:
+        raise ValueError("--shard requires --only-lower")
+    if not skip_lower and not checker_bin:
+        raise ValueError("--checker is required unless --skip-lower is set")
+
+    t_start = time.monotonic()
+
+    t0 = time.monotonic()
+    hashed_files = verify_manifest(bundle_dir)
+    t_manifest = time.monotonic() - t0
+    print(f"[1/4] Manifest SHA-256 verified: {hashed_files} files ({t_manifest:.2f}s)", flush=True)
+
+    # 2. Lower-bound witnesses.
+    t0 = time.monotonic()
+    lower_path = bundle_dir / "data" / "lower_witnesses.jsonl"
+    raw_lower_meta: list[dict[str, Any]] = []
+    raw_lower_objs: list[dict[str, Any]] = []
+    seen_wids: set[str] = set()
+    for line_no, raw in enumerate(lower_path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not raw.strip():
+            continue
+        obj = _load_strict_json(raw)
+        meta = validate_lower_record(obj, check_algebra=False)
+        if meta["id"] in seen_wids:
+            raise ValueError(f"Duplicate lower witness id at line {line_no}: {meta['id']}")
+        seen_wids.add(meta["id"])
+        raw_lower_meta.append(meta)
+        if not skip_lower:
+            raw_lower_objs.append(obj)
+
+    total_lower_count = len(raw_lower_meta)
+    lower_records: list[dict[str, Any]] = raw_lower_meta
+    cpp_results: list[dict[str, Any]] = []
+    max_w_sec = 0.0
+
+    if only_lower:
+        if shard is not None:
+            s_idx, s_tot = shard
+            selected = select_shard_records(raw_lower_meta, s_idx, s_tot)
+            shard_label = f"shard {s_idx}/{s_tot}"
+        else:
+            selected = list(range(total_lower_count))
+            shard_label = "all"
+        checked_records = [validate_lower_record(raw_lower_objs[idx], check_algebra=True) for idx in selected]
+        assert checker_bin is not None
+        cpp_results = _run_cpp_lower_checks(checked_records, checker_bin, jobs, timeout_sec)
+        t_lower = time.monotonic() - t0
+        max_w_sec = max((r["sec"] for r in cpp_results), default=0.0)
+        t_total = time.monotonic() - t_start
+        print(
+            f"[2/4] Lower witnesses verified ({shard_label}, isotropy + rank + exact distance/purity): "
+            f"{len(checked_records)}/{total_lower_count} witnesses, max_checker={max_w_sec:.2f}s ({t_lower:.2f}s)",
+            flush=True,
+        )
+        print(f"LOWER VERIFICATION OK ({shard_label}) in {t_total:.2f}s", flush=True)
+        return {
+            "ok": True,
+            "mode": "only_lower",
+            "shard": f"{shard[0]}/{shard[1]}" if shard is not None else None,
+            "hashed_files": hashed_files,
+            "lower_witnesses_total": total_lower_count,
+            "lower_witnesses_checked": len(checked_records),
+            "checked_ids": [r["id"] for r in checked_records],
+            "wall_sec": round(t_total, 4),
+            "max_checker_sec": round(max_w_sec, 4),
+        }
+
+    if skip_lower:
+        t_lower = time.monotonic() - t0
+        print(
+            f"[2/4] Lower witnesses schema/IDs/count validated (algebra + C++ skipped via --skip-lower): "
+            f"{total_lower_count} witnesses ({t_lower:.2f}s)",
+            flush=True,
+        )
+    else:
+        checked_records = [validate_lower_record(obj, check_algebra=True) for obj in raw_lower_objs]
+        assert checker_bin is not None
+        cpp_results = _run_cpp_lower_checks(checked_records, checker_bin, jobs, timeout_sec)
+        lower_records = checked_records
+        t_lower = time.monotonic() - t0
+        max_w_sec = max((r["sec"] for r in cpp_results), default=0.0)
+        print(
+            f"[2/4] Lower witnesses verified (isotropy + rank + exact distance/purity): "
+            f"{len(lower_records)} witnesses, max_checker={max_w_sec:.2f}s ({t_lower:.2f}s)",
+            flush=True,
+        )
+
+    # 3. Upper-bound Farkas certificates.
+    t0 = time.monotonic()
+    upper_path = bundle_dir / "data" / "upper_certificates.jsonl"
+    upper_records: list[dict[str, Any]] = []
+    seen_uids: set[str] = set()
+    for line_no, raw in enumerate(upper_path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not raw.strip():
+            continue
+        parsed_u = verify_farkas_record(_load_strict_json(raw))
+        if parsed_u["id"] in seen_uids:
+            raise ValueError(f"Duplicate upper certificate id at line {line_no}: {parsed_u['id']}")
+        seen_uids.add(parsed_u["id"])
+        upper_records.append(parsed_u)
+    t_upper = time.monotonic() - t0
+    print(
+        f"[3/4] Upper Farkas certificates verified (exact Q): "
+        f"{len(upper_records)} certs ({t_upper:.2f}s)",
+        flush=True,
+    )
+
+    # 4. Propagation DAG + independent fixpoint replay + bounds_table.json comparison.
+    t0 = time.monotonic()
+    bounds_obj = _load_strict_json((bundle_dir / "data" / "bounds_table.json").read_text(encoding="utf-8"))
+    if not isinstance(bounds_obj, dict) or set(bounds_obj.keys()) != {"summary", "cells"}:
+        raise ValueError("bounds_table.json must have exact keys {'summary', 'cells'}")
+    summary = bounds_obj["summary"]
+    cells_raw = bounds_obj["cells"]
+    if not isinstance(summary, dict) or set(summary.keys()) != SUMMARY_KEYS:
+        raise ValueError(f"bounds_table.json summary keys mismatch: {sorted(summary.keys()) if isinstance(summary, dict) else type(summary)}")
+    qs = [_require_int(x, "summary.qs[]") for x in summary["qs"]]
+    max_n = _require_int(summary["max_n"], "summary.max_n")
+    if len(qs) != len(set(qs)) or any(q < 2 for q in qs) or max_n < 1:
+        raise ValueError("Invalid qs or max_n in bounds_table.json summary")
+
+    expected_bounds: dict[tuple[int, int, int], tuple[int, int]] = {}
+    if not isinstance(cells_raw, dict):
+        raise ValueError("bounds_table.json 'cells' must be an object")
+    for cid, pair in cells_raw.items():
+        m_cid = CELL_ID_RE.fullmatch(cid)
+        if not m_cid:
+            raise ValueError(f"Invalid cell id in bounds_table.json: {cid!r}")
+        q, n, k = int(m_cid.group(1)), int(m_cid.group(2)), int(m_cid.group(3))
+        if not isinstance(pair, list) or len(pair) != 2:
+            raise ValueError(f"bounds_table.json[{cid}] must be [d_lo, d_hi]")
+        lo_v = _require_int(pair[0], f"{cid}[0]")
+        hi_v = _require_int(pair[1], f"{cid}[1]")
+        expected_bounds[(q, n, k)] = (lo_v, hi_v)
+
+    expected_keys = {
+        (q, n, k)
+        for q in qs
+        for n in range(1, max_n + 1)
+        for k in range(0, n + 1)
+    }
+    if set(expected_bounds.keys()) != expected_keys:
+        raise ValueError(
+            f"bounds_table.json cell set mismatch: got {len(expected_bounds)}, expected {len(expected_keys)}"
+        )
+
+    lower_seeds_by_id = {r["id"]: r for r in lower_records}
+    upper_seeds_by_id = {r["id"]: r for r in upper_records}
+    dag_edges = verify_dag(
+        bundle_dir / "data" / "propagation_dag.jsonl",
+        qs,
+        max_n,
+        lower_seeds_by_id,
+        upper_seeds_by_id,
+        expected_bounds,
+    )
+
+    replayed_lo, replayed_hi = replay_textbook_grid(qs, max_n, lower_records, upper_records)
+    conflicts = 0
+    exact_cells = 0
+    open_cells = 0
+    for key in sorted(expected_keys):
+        r_lo = replayed_lo[key]
+        r_hi = replayed_hi[key]
+        if r_lo > r_hi:
+            conflicts += 1
+            raise ValueError(f"Conflict at {key}: d_lo={r_lo} > d_hi={r_hi}")
+        exp_lo, exp_hi = expected_bounds[key]
+        if r_lo != exp_lo or r_hi != exp_hi:
+            raise ValueError(
+                f"Replay mismatch at {key}: replayed=({r_lo}, {r_hi}) != table=({exp_lo}, {exp_hi})"
+            )
+        if r_lo == r_hi:
+            exact_cells += 1
+        else:
+            open_cells += 1
+
+    expected_summary = {
+        "total_cells": len(expected_keys),
+        "exact_cells": exact_cells,
+        "open_cells": open_cells,
+        "conflicts": conflicts,
+        "lower_witnesses": len(lower_records),
+        "upper_certificates": len(upper_records),
+        "propagation_edges": dag_edges,
+    }
+    for k, v in expected_summary.items():
+        if _require_int(summary[k], f"summary.{k}") != v:
+            raise ValueError(f"bounds_table.json summary.{k} mismatch: got {summary[k]}, expected {v}")
+
+    t_prop = time.monotonic() - t0
+    t_total = time.monotonic() - t_start
+    print(
+        f"[4/4] DAG ({dag_edges} edges) + fixpoint replay verified: "
+        f"{len(expected_keys)} cells, {exact_cells} exact, {open_cells} open, "
+        f"{conflicts} conflicts ({t_prop:.2f}s)",
+        flush=True,
+    )
+    status = "VERIFICATION OK (skip-lower)" if skip_lower else "VERIFICATION OK"
+    print(f"{status} in {t_total:.2f}s", flush=True)
+    return {
+        "ok": True,
+        "mode": "skip_lower" if skip_lower else "full",
+        "hashed_files": hashed_files,
+        "lower_witnesses": len(lower_records),
+        "upper_certificates": len(upper_records),
+        "propagation_edges": dag_edges,
+        "total_cells": len(expected_keys),
+        "exact_cells": exact_cells,
+        "open_cells": open_cells,
+        "conflicts": conflicts,
+        "wall_sec": round(t_total, 4),
+        "max_checker_sec": round(max_w_sec, 4),
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(
+        description="Verify minimal quantum code bounds bundle.",
+        allow_abbrev=False,
+    )
+    ap.add_argument("--bundle-dir", type=Path, default=Path(__file__).resolve().parent)
+    ap.add_argument("--checker", type=str, required=False)
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--timeout-sec", type=float, default=120.0)
+    ap.add_argument("--skip-lower", action="store_true")
+    ap.add_argument("--only-lower", action="store_true")
+    ap.add_argument("--shard", type=str, default=None)
+    ap.add_argument("--verify-matrix-json", type=Path, default=None)
+    ap.add_argument("--verify-farkas-json", type=Path, default=None)
+    args = ap.parse_args()
+
+    try:
+        single_mode = (args.verify_matrix_json is not None) or (args.verify_farkas_json is not None)
+        if single_mode and (args.skip_lower or args.only_lower or args.shard is not None):
+            raise ValueError("--skip-lower/--only-lower/--shard cannot be combined with single-record flags")
+        if args.verify_matrix_json is not None:
+            if not args.checker:
+                raise ValueError("--checker is required with --verify-matrix-json")
+            rec = validate_lower_record(_load_strict_json(args.verify_matrix_json.read_text(encoding="utf-8")))
+            res = _check_chunk_with_cpp((args.checker, [rec], args.timeout_sec))[0]
+            print(json.dumps({"ok": True, **res}))
+            return 0
+        if args.verify_farkas_json is not None:
+            res = verify_farkas_record(_load_strict_json(args.verify_farkas_json.read_text(encoding="utf-8")))
+            print(json.dumps({"ok": True, **res}))
+            return 0
+        if args.skip_lower and args.only_lower:
+            raise ValueError("--skip-lower and --only-lower are mutually exclusive")
+        shard_tuple = parse_shard_spec(args.shard) if args.shard is not None else None
+        if shard_tuple is not None and not args.only_lower:
+            raise ValueError("--shard requires --only-lower")
+        if not args.skip_lower and not args.checker:
+            raise ValueError("--checker is required unless --skip-lower is set")
+        verify_bundle(
+            args.bundle_dir.resolve(),
+            args.checker,
+            args.jobs,
+            args.timeout_sec,
+            skip_lower=args.skip_lower,
+            only_lower=args.only_lower,
+            shard=shard_tuple,
+        )
+        return 0
+    except Exception as exc:
+        print(f"VERIFICATION FAILED: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

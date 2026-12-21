@@ -10,7 +10,8 @@ All paths are relative to https://brsanch.github.io/certbounds/
 - Full queue by increasing gap, unknowns last, in /api/gaps.json and /api/left-to-certify.csv
 - Literature queue at /api/literature-cited-claims.json
 - UTF-8 tables /api/cells.csv (3,465 slots, status and best bounds) and /api/claims.csv (paper claims)
-- Grids /api/grid-q<q>.json and full records /api/records-q<q>.json for q in {2, 3, 4, 5, 7, 8, 9}
+- Grids /api/grid-q<q>.json and /api/records-q<q>.json for q in {2,3,4,5,7,8,9}
+- Extended monotone union (18 prime powers q in {2..32}, n<=60, 34,020 cells, 14,754 exact, 0 conflicts): /extended/, /api/extended/summary.json, /api/extended/bounds.json (sidecar tables/extended/verify.sh)
 - Paper scorecards /api/papers/<kind>/<id>.json
 - Discovery via /sitemap.xml and /robots.txt
 - JSON Schemas (Draft 2020-12, v1.2): /schemas/common.schema.json, /schemas/cell.schema.json, /schemas/claim.schema.json, /schemas/certificate.schema.json, /schemas/paper.schema.json
@@ -37,9 +38,9 @@ All paths are relative to https://brsanch.github.io/certbounds/
    - scripts/certify_additional_rows.py rebuilds 29 direct L2 lower proofs and propagates their consequences. Large field-linear pure qubit and ququart tableaux use exhaustive binary support checks in C++17.
    - Restrict ququart_linear_arcs_v1 to F4-linear subfamily_bounds. See docs/design/ququart_linear.md.
    - `reproducible_run` records a pinned L1 rerun and cannot certify bounds.
-3. Scope honesty (`scope.code_family` & `scope.distance_mode`):
-   - When k == 0 (stabilizer / graph / AME states), `distance_mode` MUST be `"pure"` (since N(S) = S); `graph_state` is valid only when k == 0.
-   - For prime-power qudits (e.g., q = 4), never conflate `additive_stabilizer`, `fq_linear_stabilizer`, and `fq2_hermitian` (the `scope.code_family` enum is `general_quantum`, `additive_stabilizer`, `fq_linear_stabilizer`, `fq2_hermitian`, `css`, `graph_state`). Narrower upper bounds belong in `subfamily_bounds`, never top-level `certified.d_upper`.
+3. Scope honesty (`scope.code_family`, `scope.distance_mode`):
+   - At k==0, `distance_mode` MUST be `"pure"` (N(S)=S); `graph_state` only for k==0.
+   - Do not conflate `additive_stabilizer`, `fq_linear_stabilizer`, and `fq2_hermitian`; keep narrower upper bounds in `subfamily_bounds`, never top-level `certified.d_upper`.
 4. Purity through lower propagation (`pure_to`, an integer lower bound on the minimum weight of a nonzero stabilizer element; infinity for a trivial stabilizer):
    - Lengthening adds a weight-one ancilla stabilizer and poisons purity (`pure_to = 1`).
    - Puncturing gives `pure_to = max(1, parent_pure_to - 1)`; at k = 0 it maps pure [[n, 0, d]] to pure [[n-1, 0, d-1]].

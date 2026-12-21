@@ -1442,3 +1442,168 @@ a.param-chip:hover {
   border-style: solid;
   text-decoration: none;
 }
+
+/* Extended monotone union view (/extended/) */
+.ext-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ext-hero h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.ext-lead {
+  margin: 0 0 12px;
+  color: var(--lumi-muted);
+  max-width: 82ch;
+}
+
+.ext-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.ext-kpi {
+  border: 1px solid var(--lumi-hairline);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--lumi-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ext-kpi-val {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.ext-kpi-lbl {
+  font-size: 12px;
+  color: var(--lumi-muted);
+}
+
+.ext-meta {
+  font-size: 12px;
+  color: var(--lumi-muted);
+  margin: 8px 0 0;
+}
+
+.ext-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--lumi-hairline);
+  border-radius: 8px;
+  background: var(--lumi-dim);
+}
+
+.ext-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.ext-field select,
+.ext-field input {
+  background: var(--lumi-bright);
+  color: var(--lumi-ink);
+  border: 1px solid var(--lumi-outline);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+
+.ext-status-text {
+  font-size: 12px;
+  color: var(--lumi-muted);
+  margin-left: auto;
+  padding-bottom: 6px;
+}
+
+.ext-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--lumi-muted);
+}
+
+.ext-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: var(--lumi-mono);
+  font-size: 11px;
+  border: 1px solid var(--lumi-hairline);
+}
+
+.ext-tag-v1_core {
+  background: var(--lumi-dim);
+  color: var(--lumi-ink);
+}
+
+.ext-tag-union {
+  background: var(--lumi-pos-bg);
+  color: var(--lumi-pos);
+  border-color: var(--lumi-pos);
+}
+
+.ext-tag-extended_tier1 {
+  background: var(--lumi-accent-bg);
+  color: var(--lumi-primary);
+  border-color: var(--lumi-primary);
+}
+
+.ext-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--lumi-hairline);
+  border-radius: 8px;
+}
+
+.ext-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ext-table th,
+.ext-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--lumi-hairline);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ext-table th {
+  background: var(--lumi-dim);
+  font-weight: 600;
+}
+
+.ext-row-exact {
+  background: var(--green-pale-bg);
+  color: var(--green-pale-fg);
+}
+
+.ext-row-exact a {
+  color: var(--green-accent);
+}
+
+.ext-row-exact a:hover {
+  color: var(--green-pale-fg);
+}
+
+.ext-empty {
+  text-align: center;
+  color: var(--lumi-muted);
+  padding: 18px;
+}
+

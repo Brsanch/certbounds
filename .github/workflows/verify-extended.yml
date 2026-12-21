@@ -1,0 +1,122 @@
+name: Verify Extended Archive
+
+on:
+  pull_request:
+    paths:
+      - "tables/extended/**"
+      - "tests/test_extended_union.py"
+      - "src/certbounds/site/**"
+      - "site/assets/extended.js"
+      - "site/assets/style.css"
+      - ".github/workflows/verify-extended.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "tables/extended/**"
+      - "tests/test_extended_union.py"
+      - "src/certbounds/site/**"
+      - "site/assets/extended.js"
+      - "site/assets/style.css"
+      - ".github/workflows/verify-extended.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extended-fast:
+    name: Extended manifest, Farkas, DAG, union & policy checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Build extended distance_checker
+        run: |
+          c++ -O3 -std=c++17 -Wall -Wextra -Werror \
+            tables/extended/distance_checker.cpp \
+            -o "$RUNNER_TEMP/distance_checker"
+
+      - name: Run tamper-resistance, gauge-invariance, and shard unit tests
+        run: |
+          python3 -B tables/extended/tests/test_tamper.py \
+            --bundle-dir tables/extended \
+            --checker "$RUNNER_TEMP/distance_checker"
+
+      - name: Verify manifest, lower schema/IDs/count, exact-Q Farkas certs, DAG & fixpoint replay
+        run: |
+          python3 -B tables/extended/verify.py \
+            --bundle-dir tables/extended \
+            --skip-lower
+
+      - name: Run monotone union tests against v1.2 cells/
+        run: pytest -q tests/test_extended_union.py
+
+      - name: Policy-lint extended archive docs, JSON, assets, and repo docs
+        run: |
+          python checkers/check_schema_and_policy.py \
+            tables/extended/README.md \
+            tables/extended/data/bounds_table.json \
+            tables/extended/manifest.json \
+            site/assets/extended.js \
+            site/assets/style.css \
+            README.md \
+            llms.txt \
+            AI_USAGE.md
+
+  extended-witnesses:
+    name: Extended witnesses shard ${{ matrix.shard }}/8
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Build extended distance_checker
+        run: |
+          c++ -O3 -std=c++17 -Wall -Wextra -Werror \
+            tables/extended/distance_checker.cpp \
+            -o "$RUNNER_TEMP/distance_checker"
+
+      - name: Verify witness shard ${{ matrix.shard }}/8 (isotropy, rank, exact distance & purity)
+        run: |
+          python3 -B tables/extended/verify.py \
+            --bundle-dir tables/extended \
+            --checker "$RUNNER_TEMP/distance_checker" \
+            --only-lower \
+            --shard "${{ matrix.shard }}/8" \
+            --jobs "$(nproc)"
+
+  extended-gate:
+    name: Extended archive gate
+    needs: [extended-fast, extended-witnesses]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all extended jobs to succeed
+        run: |
+          test "${{ needs.extended-fast.result }}" = "success"
+          test "${{ needs.extended-witnesses.result }}" = "success"
+          echo "All extended checks and 8/8 witness shards passed."
