@@ -985,12 +985,11 @@ def test_grid_fill_legend_badges_and_record_disclosure(
             assert snippet is not None
             assert "data-trust-level" not in snippet.group(0)
 
-    # Home (q=4) also uses the badge legend rather than a home-only trust-tiers line.
+    # The main page contains a single current table with per-cell evidence.
     home = (out_dir / "index.html").read_text(encoding="utf-8")
-    assert "Trust tiers:" not in home
-    assert "The L0–L3 badge is the weakest recorded or certified trust" in home
-    assert "L0 literature, L1 reproduced, L2 independent checker, L3 Lean kernel" in home
-    assert "cells with records" in home
+    assert 'id="dx-grid"' in home and 'id="qec-grid"' not in home
+    assert 'id="dx-proof"' in home and 'href="#registry"' not in home
+    assert "assets/evidence.js" in home
 
     # The historical L0 examples now have checked witnesses on both sides.
     for q_idx, pair in (
@@ -2388,7 +2387,7 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
 
     # Homepage renders crawlable highlights below the interactive grid and exposes exact parameters
     home_html = (out_dir / "index.html").read_text(encoding="utf-8")
-    assert home_html.index('<table id="qec-grid"') < home_html.index('id="registry-highlights"')
+    assert home_html.index('id="dx-grid"') < home_html.index('id="registry-highlights"')
     assert 'href="highlights/index.html"' in home_html
     assert 'href="https://brsanch.github.io/publications/">Related preprints by Bryan Sanchez</a>' in home_html
     for param, rel_href in (

@@ -1,4 +1,4 @@
-// Only this explorer reads the frozen comparison. Registry views use their own feeds.
+// The current grid also resolves legacy links to individual certificate records.
 (() => {
   "use strict";
   const el = id => document.getElementById("dx-" + id);
@@ -82,7 +82,7 @@
     ctx.fillStyle = "white";
     ctx.fillRect(column(n,k)*6-2,(n-1)*6-2,10,10);
   }
-  function select(row, logical, center=false) {
+  function select(row, logical, center=false, open=false) {
     n = row;
     k = logical;
     if (selected) selected.removeAttribute("aria-current");
@@ -94,7 +94,7 @@
     const c = groups.get(q)[n][k];
     const label = "q = " + q + "   ·   n = " + n + "   ·   k = " + k;
     el("label").textContent = label;
-    el("readout").textContent = label + "  ·  d = " + distance(...c.current);
+    el("readout").textContent = label + "  ·  d = " + distance(...c.current)+"  ·  Evidence →";
     el("distance").textContent = "d = " + distance(...c.current);
     const [lo,hi] = c.current;
     el("meaning").textContent = lo === hi
@@ -104,8 +104,6 @@
     el("n").value = n;
     el("k").value = k;
     el("k").setCustomValidity("");
-    el("record").hidden = n>30 || ![2,3,4,5,7,8,9].includes(q);
-    el("record").href = "q"+q+"/n"+n+"/k"+k+"/";
     if (center && state.size !== "fit") {
       scroller.scrollTop = selected.offsetTop - scroller.clientHeight / 2;
       scroller.scrollLeft = selected.offsetLeft - scroller.clientWidth / 2;
@@ -114,11 +112,13 @@
     if (root.hidden) return;
     const url = new URL(location.href);
     url.searchParams.delete("source");
+    url.hash = "";
     for (const [key,value] of Object.entries({q,n,k,...state,filter:filter.value})) url.searchParams.set(key,value);
     try { history.replaceState(null,"",url); } catch { /* Local copies may disallow URL changes. */ }
+    root.dispatchEvent(new CustomEvent("distance-selection",{detail:{q,n,k,lo,hi,open}}));
   }
 
-  function render() {
+  function render(open=false) {
     coverage();
     for (const name of Object.keys(state)) {
       for (const button of root.querySelectorAll("[data-"+name+"]")) mark(button,button.dataset[name]===state[name]);
@@ -168,7 +168,7 @@
     }
     el("count").textContent = "q = "+q+" · "+fmt(shown)+(filter.value==="all" ? " cells" : " highlighted");
     grid.replaceChildren(header,body);
-    select(n,k,true);
+    select(n,k,true,open===true);
   }
 
   for (const key of Object.keys(state)) {
@@ -188,9 +188,17 @@
   };
   grid.onclick = event => {
     const td = event.target.closest("td");
-    if (td) select(td.parentElement.rowIndex,Number(td.dataset.k));
+    if (td) {
+      scroller.focus({preventScroll:true});
+      select(td.parentElement.rowIndex,Number(td.dataset.k),false,true);
+    }
   };
   scroller.onkeydown = event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      el("open-proof").click();
+      return;
+    }
     const delta = {ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[event.key];
     if (!delta) return;
     event.preventDefault();
@@ -206,8 +214,13 @@
   scroller.addEventListener("scroll",drawMap,{passive:true});
   window.addEventListener("resize",drawMap);
   function route() {
-    root.hidden = Boolean(location.hash && location.hash!=="#grid");
-    if (!root.hidden) render();
+    const legacy = location.hash.match(/^#cell=q(\d+)-n(\d+)-k(\d+)$/);
+    if (legacy) {
+      const [a,b,c] = legacy.slice(1).map(Number);
+      if (groups.get(a)?.[b]?.[c]) [q,n,k] = [a,b,c];
+    }
+    root.hidden = false;
+    render(Boolean(legacy) || location.hash === "#evidence");
   }
   // Old archive bookmarks open the same selection in version history.
   if (params.get("source") === "archive" && (!location.hash || location.hash === "#grid")) {

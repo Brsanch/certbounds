@@ -313,7 +313,7 @@ def render_extended_page(
     <section class="ext-hero">
       <h2>Previous table · Extended archive</h2>
       <p class="ext-lead">
-        This snapshot combines the registry and the standalone archive.
+        This snapshot combines individual certificates and the standalone archive.
         <a href="{_e(base)}">Open the current table</a> or
         <a href="{_e(base)}atlas/">compare versions</a>.
       </p>

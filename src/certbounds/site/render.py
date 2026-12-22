@@ -190,7 +190,7 @@ def _render_nav_chrome(
     q_pills: list[str] = []
     for q in V1_Q_VALUES:
         cls = "seg-item seg-active" if (active_nav == "grid" and active_q == q) else "seg-item"
-        href = f"{base}q{q}/index.html"
+        href = f"{base}?q={q}" if has_extended else f"{base}q{q}/index.html"
         q_pills.append(f'<a class="{cls}" href="{_e(href)}">q={_e(q)}</a>')
     q_scope = _q_scope_label()
     if active_nav == "extended":
@@ -203,6 +203,8 @@ def _render_nav_chrome(
             '<a class="seg-item" href="#ext-alphabet-summary" '
             'title="Jump to all 18 alphabets (q = 2..32)">q=17..32</a>'
         )
+    elif has_extended:
+        q_pills.append(f'<a class="seg-item" href="{_e(base)}index.html">All 18 alphabets</a>')
     else:
         for q in DEFERRED_Q_VALUES:
             q_pills.append(
@@ -214,6 +216,8 @@ def _render_nav_chrome(
     highlights_cls = "seg-item seg-active" if active_nav == "highlights" else "seg-item"
     papers_cls = "seg-item seg-active" if active_nav == "papers" else "seg-item"
     grid_href = f"{base}q{active_q}/index.html" if active_q in V1_Q_VALUES else f"{base}index.html"
+    if has_extended:
+        grid_href = f"{base}?q={active_q}" if active_q else f"{base}index.html"
     highlights_href = f"{base}highlights/index.html"
     papers_href = f"{base}papers/index.html"
     extended_link = ""
@@ -400,6 +404,12 @@ def _nested_dataset_ref(
 
 
 def _root_dataset_description(dataset: SiteDataset) -> str:
+    # Home and nested Dataset references share an ID and description.
+    if (dataset.repo_root / "tables" / "extended" / "manifest.json").is_file():
+        return (
+            "Explore the latest machine-checked bounds for 34,020 stabilizer code parameters "
+            "across 18 alphabets through length 60, including 20,656 exact distances."
+        )
     v1_cells = [
         cs
         for cs in dataset.cells_by_id.values()
@@ -1443,11 +1453,11 @@ def _grid_bound_html(bound: BestBound | None) -> str:
 
 
 def _render_registry_banner(*, base: str, q: int | None) -> str:
-    """Keep the registry accessible alongside the current distance table."""
+    """Fallback for archived certificate index links without scripting."""
     target = f"?q={q}" if q is not None else "#grid"
     return (
         f'    <aside class="ext-q-banner" aria-label="Registry coverage">'
-        f'<span>The registry lists L2 certificates and L3 Lean proofs through length 30.</span> '
+        f'<span>Individual certificates through length 30. For the latest bounds open the full table.</span> '
         f'<a href="{_e(base)}{target}">Current bounds through length 60 &rarr;</a>'
         f'</aside>'
     )
@@ -1694,13 +1704,16 @@ def render_grid_page(
         is_home=is_home,
         highlights=home_highlights,
     )
-    # The Dataset describes only the registry feeds. Shared links open the current distance table.
+    # Keep certificate downloads available alongside the current bounds.
     if explorer:
+        body = f"""    <noscript><p>Enable JavaScript for cell evidence or
+    <a href="atlas/current.csv">download the current bounds</a>.</p>
+    {home_highlights_html}
+    {_render_footer(base=base, active_q=None, has_extended=True)}</noscript>"""
         page_title = "CertBounds — Stabilizer code distances through length 60"
-        page_desc = (
-            "Explore the latest machine-checked bounds for 34,020 stabilizer code parameters "
-            "across 18 alphabets through length 60, including 20,656 exact distances."
-        )
+        grid_ld["distribution"].insert(0, _data_download_ld(
+            "Current bounds", "text/csv", site_cfg.abs_url("atlas/current.csv")
+        ))
     return _wrap_page(
         title=page_title,
         description=page_desc,
@@ -1712,7 +1725,8 @@ def render_grid_page(
         json_ld=(grid_ld,),
         data_q=q,
         explorer=explorer,
-        extra_scripts=("assets/explorer.js",) if explorer else (),
+        extra_scripts=(("assets/evidence.js", "assets/explorer.js") if explorer else
+                       (("../assets/legacy-grid.js",) if has_extended else ())),
     )
 
 
@@ -1802,6 +1816,12 @@ def render_cell_page(
     linked = dataset.linked_claims_by_cell.get(summary.cell_id, ())
     active_q = summary.q if summary.q in V1_Q_VALUES else None
     back_href = f"{base}q{summary.q}/index.html#cell={quote(summary.cell_id, safe='')}" if active_q else f"{base}index.html"
+    if has_extended:
+        back_href = f"{base}?q={summary.q}&n={summary.n}&k={summary.k}"
+    evidence_link = (
+        f' · Individual certificate record. <a href="{_e(back_href)}#evidence">See current bounds and evidence</a>'
+        if has_extended else ""
+    )
     back_label = f"&larr; Back to q={_e(summary.q)} grid" if active_q else "&larr; Back to grid"
 
     drawer = render_cell_drawer_section(
@@ -1811,7 +1831,7 @@ def render_cell_page(
     body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=active_q, has_extended=has_extended)}
 
   <div class="meta-line" style="margin-bottom: 12px;">
-    <a href="{_e(back_href)}">{back_label}</a>
+    <a href="{_e(back_href)}">{back_label}</a>{evidence_link}
   </div>
 
   <main>
@@ -2499,7 +2519,7 @@ def _render_home_highlights_section(
 ) -> str:
     """Render a compact, crawlable summary of verified counts and specialized bounds on index.html."""
     per_q_bits = " &middot; ".join(
-        f'<a href="{_e(base)}q{_e(item.q)}/index.html">'
+        f'<a href="{_e(base)}?q={_e(item.q)}">'
         f"q={_e(item.q)} ({_e(item.dim_label)}): <strong>{_e(item.exact_certified)}/{_e(item.cells_total)}</strong> exact</a>"
         for item in highlights.by_q
     )
@@ -2516,7 +2536,7 @@ def _render_home_highlights_section(
     <section id="registry-highlights" class="highlights-section" aria-labelledby="registry-highlights-heading">
       <div class="highlights-head">
         <div>
-          <h2 id="registry-highlights-heading">Machine-Checked Registry Highlights</h2>
+          <h2 id="registry-highlights-heading">Machine-Checked Certificate Highlights</h2>
           <p class="meta-line">
             <strong>{_e(highlights.exact_certified_total)} / {_e(highlights.cells_total)}</strong> exact L2/L3 cells across
             q &isin; {{{_e(_q_scope_label())}}}, n &le; {_e(V1_N_MAX)}
@@ -2607,7 +2627,7 @@ def render_highlights_page(
         <div class="bound-big">{_e(item.exact_certified)} / {_e(item.cells_total)} exact</div>
         <div class="meta-line">Lean 4 L3 lower: <strong>{_e(item.l3_lower)}</strong> &middot; Lean 4 L3 upper: <strong>{_e(item.l3_upper)}</strong></div>
         <div class="meta-line">Direct exact witnesses (d &ge; 3): <strong>{_e(len(item.direct_exact_entries))}</strong></div>
-        <div class="meta-line"><a href="{_e(base)}q{_e(item.q)}/index.html">Open q={_e(item.q)} grid &rarr;</a></div>
+        <div class="meta-line"><a href="{_e(base)}?q={_e(item.q)}">Open q={_e(item.q)} grid &rarr;</a></div>
       </article>"""
         )
 

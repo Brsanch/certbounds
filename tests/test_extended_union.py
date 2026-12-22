@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 
+from certbounds.lean_l3 import l3_obligation, regenerated_replay_lower_value
 from certbounds.site.builder import build_site
 from certbounds.site.data import V1_Q_VALUES, load_site_dataset
 from certbounds.site.extended import build_extended_union, load_extended_table
@@ -154,9 +155,9 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     assert intervals in comparison and "@@INTERVALS@@" not in comparison
     home = (out_dir / "index.html").read_text(encoding="utf-8")
     assert intervals in home and "@@INTERVALS@@" not in home
-    assert 'id="dx-grid"' in home and 'id="qec-grid"' in home
+    assert 'id="dx-grid"' in home and 'id="qec-grid"' not in home
     assert "Stabilizer code distances through length 60" in home
-    assert "Latest machine-checked bounds" in home
+    assert "Machine-checked bounds" in home
     assert "data-source=" not in home and "Preprint atlas" not in home
     assert "Version history" in comparison and "How verification works" in comparison
     assert 'href="../extended/"' in comparison
@@ -165,7 +166,7 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     assert "purity claims" not in home + comparison
     for asset in ("assets/explorer.css", "assets/explorer.js"):
         assert asset in home and (out_dir / asset).is_file()
-    assert 'href="#registry"' in home
+    assert 'href="#registry"' not in home
     assert 'href="atlas/current.csv"' in home
     assert 'href="atlas/"' in (out_dir / "index.html").read_text(encoding="utf-8")
     assert 'href="../atlas/"' in (out_dir / "extended" / "index.html").read_text(encoding="utf-8")
@@ -191,11 +192,11 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     assert set(bounds["source_tags"]) == {"v1_core", "extended_tier1", "union"}
 
     # Registry views send users to current bounds. Older snapshots live in history.
-    assert 'href="#grid"' in home
+    assert 'id="dx-open-proof"' in home
     assert 'href="extended/' not in home
     for q in V1_Q_VALUES:
         q_html = (out_dir / f"q{q}" / "index.html").read_text(encoding="utf-8")
-        assert 'class="ext-q-banner"' in q_html
+        assert 'src="../assets/legacy-grid.js"' in q_html
         assert f'href="../?q={q}"' in q_html
         assert 'href="../atlas/"' in q_html
 
@@ -235,3 +236,123 @@ def test_load_extended_table_verifies_manifest_digest(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="SHA-256 mismatch"):
         load_extended_table(tmp_path)
+
+
+def test_every_current_endpoint_has_traceable_evidence(tmp_path: Path) -> None:
+    """Cover every selection, including exact distances with two different proofs."""
+    from certbounds.site.evidence import evidence_feeds
+
+    data = load_site_dataset(REPO_ROOT)
+    table = (REPO_ROOT / "tables" / "atlas.csv").read_bytes()
+    expected = {}
+    for row in csv.reader(table.decode().splitlines()[1:]):
+        q, n, k, _, _, _, d, e = map(int, row)
+        expected[q, n, k] = (d, e)
+    for name, payload in evidence_feeds(REPO_ROOT, data, table):
+        (tmp_path / Path(name).name).write_bytes(payload)
+
+    lean_files: dict[str, list[str]] = {}
+    direct = shortened = covered = 0
+    for q in sorted({key[0] for key in expected}):
+        graph = json.loads((tmp_path / f"q{q}.json").read_bytes())
+        inputs = json.loads((tmp_path / f"inputs-q{q}.json").read_bytes())
+        nodes = graph["nodes"]
+        checked: set[str] = set()
+        active: set[str] = set()
+
+        def trace(ref: str) -> None:
+            if ref in checked:
+                return
+            assert ref not in active
+            active.add(ref)
+            node = nodes[ref]
+            if ref.startswith(("w-", "u-", "e-")):
+                raw = json.loads(inputs[ref])
+                assert raw["id"] == ref
+                assert (raw["q"], raw["n"], raw["k"]) == (node["q"], node["n"], node["k"])
+                if ref.startswith("u-"):
+                    assert raw["d"] - 1 == node["d"]
+                if ref.startswith("e-"):
+                    assert raw["parents"] == node["parents"]
+            if node["rule"] == "seed":
+                assert json.loads(inputs[ref])["kind"] == node["kind"]
+            if node.get("tier") == "L3":
+                assert node["lean"].startswith("lean/CertBounds/")
+            for parent in node.get("parents", []):
+                assert nodes[parent]["side"] == node["side"]
+                trace(parent)
+            active.remove(ref)
+            checked.add(ref)
+
+        for key, evidence in graph["cells"].items():
+            n, k = map(int, key.split("-"))
+            lo, hi = expected.pop((q, n, k))
+            for side, value in (("lower", lo), ("upper", hi)):
+                assert evidence[side]
+                for ref in evidence[side]:
+                    node = nodes[ref]
+                    assert (node["q"], node["n"], node["k"], node["side"], node["d"]) == (q, n, k, side, value)
+                    if ref.startswith("atlas-"):
+                        if node["rule"] == "singleton_shortening":
+                            shortened += 1
+                        else:
+                            direct += 1
+                    trace(ref)
+                covered += 1
+            cell = data.cells_by_id.get(f"q{q}-n{n}-k{k}")
+            assert evidence["record"] == bool(cell)
+            if cell:
+                for field, original in (("scoped", "subfamily_bounds"), ("history", "history")):
+                    assert [r["verification"] for r in evidence[field]] == [
+                        item["bound"]["verification_id"] for item in cell.record.get(original, [])
+                    ]
+                for old, source in zip(evidence["history"], cell.record.get("history", []), strict=True):
+                    if "lean_decl" not in source["bound"]["certificate"]:
+                        continue
+                    bound = source["bound"]
+                    expected_proof = l3_obligation(
+                        cert_ptr=bound["certificate"], scope=bound["scope"], bound_value=bound["value"],
+                        direction=source["direction"], q=q, n=n, k=k, superseded=True,
+                        active_lower_value=regenerated_replay_lower_value(cell.record),
+                    )
+                    path, line = old["lean"].split("#L")
+                    if path not in lean_files:
+                        lean_files[path] = (REPO_ROOT / path).read_text().splitlines()
+                    lines = lean_files[path][int(line) - 1:int(line) + 1]
+                    header = " ".join(" ".join(lines).split(":=")[0].split())
+                    assert header.endswith(expected_proof["lean_decl"].split(".")[-1] + " : " + expected_proof["statement"])
+            for ref in evidence["previous"]:
+                node = nodes[ref]
+                assert node["d"] < lo if node["side"] == "lower" else node["d"] > hi
+                trace(ref)
+        assert checked == set(nodes)
+        if q == 2:
+            sample = graph["cells"]["5-1"]
+            assert "84c3ccb4" in sample["history"][0]["artifact"]
+            assert sample["history"][0]["lrat"] and sample["history"][0]["superseded"]
+            assert "313ebdf4" in sample["scoped"][0]["artifact"]
+            assert sample["scoped"][0]["family"] == "fq2_hermitian"
+            assert all(nodes[p].get("tier") != "L2" for p in sample["lower"])
+        if q == 3:
+            seven = graph["cells"]["23-16"]
+            assert "q3-n23-k16/upper" in seven["upper"]
+            combined = nodes["q3-n23-k16/upper"]
+            assert combined["d"] == 3 and combined["finite_census"]
+            assert combined["proof_doc"] == "docs/design/ternary_rank7.md"
+            assert "fd074a2a" in combined["artifact"]
+            old_dual, = (r for r in seven["history"] if r["side"] == "upper")
+            assert old_dual["d"] == 4 and "proof_doc" not in old_dual
+            earlier = graph["cells"]["12-2"]["history"]
+            links = {r["side"]: r["lean"] for r in earlier if r["tier"] == "L3"}
+            assert "ReplayQ3.lean#L" in links["lower"]
+            assert "Cells.lean#L" in links["upper"]
+        if q == 4:
+            assert nodes["q4-n10-k2/upper"]["proof_doc"] == "docs/design/ququart_spectrum.md"
+            assert any(r.get("proof_doc") == "docs/design/ququart_linear.md"
+                       for r in graph["cells"]["10-2"]["scoped"])
+        if q == 5:
+            assert graph["cells"]["28-19"]["lower"] == ["w-1433"]
+            assert "q5-n28-k19/lower" in graph["cells"]["28-19"]["previous"]
+            assert nodes["atlas-5-28-20"]["parents"] == ["atlas-5-27-21"]
+    assert not expected
+    assert (covered, direct, shortened) == (68040, 13, 963)

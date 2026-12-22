@@ -40,6 +40,7 @@ from certbounds.site.data import (
     cell_pretty_url_path,
     load_site_dataset,
 )
+from certbounds.site.evidence import evidence_feeds
 from certbounds.site.extended import build_extended_union, render_extended_page
 from certbounds.site.highlights import build_highlights_feed
 from certbounds.site.render import (
@@ -331,12 +332,14 @@ def build_site(
     # 5. Emit HTML views and collect canonical public URLs for sitemap.xml
     sitemap_urls: list[str] = []
 
-    # Keep the q=4 registry and its deep links as the no-script fallback.
+    # Build the current table and the evidence behind every endpoint.
     explorer = ""
     if extended_union is not None:
         table = (root / "tables" / "atlas.csv").read_bytes().replace(b"\r\n", b"\n")
         if hashlib.sha256(table).hexdigest() != "d8fdb5f150fad9a2687f2362b5b0b37f3df3b5195fd7390acb7bb23f438a83c6":
             raise ValueError("Unexpected distance atlas data")
+        for name, payload in evidence_feeds(root, dataset, table):
+            _write_bytes(name, payload)
         template = (root / "site" / "explorer.html").read_text(encoding="utf-8")
         if template.count("@@INTERVALS@@") != 1:
             raise ValueError("Missing or repeated grid data marker")

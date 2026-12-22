@@ -138,3 +138,33 @@ body:has(#dx:not([hidden])) { background:#0c111b; }
   #dx nav { font-size:11px; gap:6px 9px; }
   #dx .dx-alphabets { gap:6px; }
 }
+
+#dx-open-proof { display:flex; justify-content:space-between; align-items:center; width:100%; margin:12px 0; background:#203759; color:#dceaff; border-color:#426698; font-weight:620; }
+#dx-open-proof:hover { background:#314d78; }
+#dx-readout { width:100%; text-align:left; border-radius:0; border-width:1px 0; }
+#dx-proof { padding:0; width:min(660px,94vw); max-height:88dvh; background:var(--panel); color:var(--text); border:1px solid #384966; border-radius:15px; box-shadow:0 20px 70px #0008; overflow:auto; }
+#dx-proof::backdrop { background:rgb(3 9 19 / .72); }
+#dx-proof header { background:var(--panel); position:sticky; top:0; padding:16px 22px; z-index:1; justify-content:space-between; }
+#dx-proof header span { color:var(--muted); font-size:12px; }
+#dx-proof h2 { margin-top:3px; font-size:20px; letter-spacing:-.02em; }
+#dx-evidence { padding:18px 22px; display:grid; gap:14px; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere; }
+#dx-evidence h3 { font-size:16px; color:var(--cyan); margin:0 0 9px; }
+#dx-evidence h4 { font-size:15px; margin:0; }
+#dx-evidence p { margin:6px 0; font-size:14px; line-height:1.55; color:#c3d0e3; }
+#dx-evidence details { margin:10px 0 0; border-top:1px solid var(--edge); padding:9px 0 0; color:#cfdef3; font-size:13px; }
+#dx-evidence details[open] > summary { margin-bottom:9px; }
+#dx-evidence summary { cursor:pointer; font-weight:550; }
+#dx-evidence summary:hover { color:white; }
+#dx-evidence pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#111d30; font-size:12px; padding:10px; max-height:225px; overflow:auto; }
+#dx-evidence .ev-bound { background:#0e1725; padding:16px; border:1px solid var(--edge); border-radius:10px; }
+#dx-evidence .ev-bound:nth-child(2) h3 { color:#a9c6ff; }
+#dx-evidence .ev-links { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:13px; }
+#dx-evidence details > .ev-node { padding:6px 0 10px; border-bottom:1px solid var(--edge); }
+#dx-evidence .ev-node details > .ev-node { border:0; }
+@media (max-width:570px) {
+  #dx-proof header { padding:12px; }
+  #dx-proof h2 { font-size:16px; }
+  #dx-evidence { padding:12px; gap:10px; }
+  #dx-evidence .ev-bound { padding:12px; }
+  #dx-readout { font-size:12px; }
+}

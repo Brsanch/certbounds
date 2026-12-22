@@ -4,7 +4,7 @@
       <path d="M1 1h8v8H1zm0 10h8v8H1zm0 10h8v8H1zm10 0h8v8h-8z"/><path fill="#82aaff" d="M11 11h8v8h-8zm10 10h8v8h-8z"/>
     </svg>CertBounds</h1>
     <nav aria-label="Bounds explorer">
-      <a href="atlas/">Version history</a><a href="#registry">Registry</a><a href="papers/">Papers</a>
+      <a href="atlas/">Version history</a><a href="papers/">Papers</a>
     </nav>
     <a class="dx-download" href="atlas/current.csv" download>↓ CSV</a>
   </header>
@@ -17,7 +17,7 @@
       <div><strong id="dx-exact"></strong>exact</div><div><strong id="dx-open"></strong>open</div>
     </div>
   </div>
-  <p class="dx-note">Latest machine-checked bounds for additive stabilizer codes. <a href="atlas/#verification">How verification works</a></p>
+  <p class="dx-note">Machine-checked bounds for additive stabilizer codes. Select a cell to see its evidence. <a href="atlas/#verification">How verification works</a></p>
   <section class="dx-alphabets" aria-label="Alphabet size">
     <b>q</b><div id="dx-qs"></div>
   </section>
@@ -45,8 +45,8 @@
         <span><i class="dx-e"></i>Exact</span><span><i class="dx-c"></i>Newly exact</span>
         <span><i class="dx-o"></i>Gap 1</span><span><i class="dx-w"></i>Gap 2+</span>
       </div>
-      <div id="dx-readout" aria-live="polite"></div>
-      <div id="dx-scroll" role="region" aria-label="Distance grid. Arrow keys move between cells." tabindex="0">
+      <button id="dx-readout" type="button" aria-haspopup="dialog" aria-live="polite"></button>
+      <div id="dx-scroll" role="region" aria-label="Distance grid. Arrow keys move between cells. Enter opens verification evidence." tabindex="0">
         <table aria-label="Minimum distance bounds by length and dimension" id="dx-grid"></table>
       </div>
     </section>
@@ -55,7 +55,8 @@
         <h3 id="dx-label"></h3>
         <div id="dx-distance"></div>
         <p id="dx-meaning"></p>
-        <div class="dx-links"><a id="dx-history">Version history ↗</a><a id="dx-record">Registry record ↗</a></div>
+        <button id="dx-open-proof" type="button" aria-haspopup="dialog">View evidence <span aria-hidden="true">→</span></button>
+        <div class="dx-links"><a id="dx-history">Version history ↗</a></div>
       </div>
       <div class="dx-coverage">
         <h3 id="dx-summary"></h3>
@@ -69,7 +70,14 @@
   <footer>
     <div><b>Reading the table</b> · n is length, k is the number of logical sites. One number means the endpoints agree. At k = 0, distance is minimum nonidentity stabilizer weight.</div>
     <div>Improved and newly exact cells are relative to the previous version. The bars below each alphabet show the share of exact distances.</div>
-    <a href="/results/three-site-repairs/">Three-site repairs</a> · <a href="/results/stabilizer-distance-atlas/">Distance atlas</a> · <a href="highlights/">Registry highlights</a>
+    <a href="/results/three-site-repairs/">Three-site repairs</a> · <a href="/results/stabilizer-distance-atlas/">Distance atlas</a> · <a href="highlights/">Certificate highlights</a>
   </footer>
+  <dialog id="dx-proof" aria-labelledby="dx-proof-label">
+    <header>
+      <div><span>Verification evidence</span><h2 id="dx-proof-label"></h2></div>
+      <button id="dx-close" type="button" autofocus>Close</button>
+    </header>
+    <div id="dx-evidence" aria-live="polite"></div>
+  </dialog>
   <script type="text/plain" id="dx-data">@@INTERVALS@@</script>
 </main>

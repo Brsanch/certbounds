@@ -414,6 +414,20 @@ def _read_cert_profile(
     return result
 
 
+def certificate_profile(root: Path, certificate: dict[str, Any]) -> ProfileSpec | None:
+    """Resolve a proof by artifact, even when one cell has several upper bounds."""
+    kind = certificate["certificate_kind"]
+    if kind == "class_nonexistence_lrat":
+        return _spec_for_profile(kind)
+    if kind == "lp_farkas_exact":
+        profile = _read_cert_profile(root, certificate["artifact_id"], {})
+        if not profile:
+            raise ValueError(f"Missing LP profile for {certificate['artifact_id']}")
+        if profile not in _BASELINE_LP_PROFILES:
+            return _spec_for_profile(profile)
+    return None
+
+
 def _is_direct_lower_witness(lower_entry: dict[str, Any]) -> bool:
     cert = lower_entry.get("certificate")
     if not isinstance(cert, dict):

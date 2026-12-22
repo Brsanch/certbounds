@@ -1,6 +1,6 @@
 # CertBounds — Machine-Checked Quantum Error-Correcting Code Bounds & Paper Claims
 
-> Public, CI-verified registry of [[n, k, d]]_q quantum error-correcting code bounds and identifier-indexed per-paper claim verifications. Only L2 (certificate-checked) and L3 (Lean 4 kernel-checked) entries count as official records.
+> Public, machine-checked table of [[n, k, d]]_q quantum error-correcting code bounds and identifier-indexed per-paper claim verifications. Only L2 (certificate-checked) and L3 (Lean 4 kernel-checked) entries count as official records.
 
 ## Machine-Readable Feeds (Do Not Scrape HTML)
 All paths are relative to https://brsanch.github.io/certbounds/
@@ -13,13 +13,13 @@ All paths are relative to https://brsanch.github.io/certbounds/
 - Grids /api/grid-q<q>.json and /api/records-q<q>.json for q in {2,3,4,5,7,8,9}
 - Current machine-checked bounds /atlas/current.csv (q,n,k,lower,upper). 20,656/34,020 exact. History /atlas/ and /atlas/intervals.csv.
 - Previous table (14,767 exact) /extended/?q=&range=&status=&source=&k=, /api/extended/summary.json, /api/extended/bounds.json (tables/extended/verify.sh).
-- Atlas computations reuse verified bounds and 205 verified purity records. Registry counts stay separate. Proofs doi:10.5281/zenodo.25509625 and doi:10.5281/zenodo.25509602.
+- Atlas computations reuse verified bounds and 205 verified purity records. L2/L3 counts stay separate. Proofs doi:10.5281/zenodo.25509625 and doi:10.5281/zenodo.25509602.
 - Paper scorecards /api/papers/<kind>/<id>.json
 - Discovery via /sitemap.xml and /robots.txt
 - JSON Schemas (Draft 2020-12, v1.2): /schemas/common.schema.json, /schemas/cell.schema.json, /schemas/claim.schema.json, /schemas/certificate.schema.json, /schemas/paper.schema.json
 
 ## Canonical URL Patterns & Structured Metadata
-- Current table / (18 alphabets, n<=60). Registry /#registry and /q<q>/ (q=2,3,4,5,7,8,9, n<=30).
+- Current table / (18 alphabets, n<=60). Select a cell or use /?q=5&n=28&k=19#evidence. Proofs /api/evidence/q<q>.json, raw inputs /api/evidence/inputs-q<q>.json (JSON strings preserve exact integers).
 - Individual cells (unpadded integers): /q<q>/n<n>/k<k>/ (e.g., /q4/n11/k3/; legacy /cells/q<q>-n<n>-k<k>/ keeps canonical pointing to it)
 - Highlights & paper scorecards: /highlights/, /papers/, /papers/<arxiv|doi>/<id>/
 - Every HTML page embeds schema.org JSON-LD (`Dataset` on grids, highlights, and cells; `ScholarlyArticle` + `Dataset` on paper scorecards).
