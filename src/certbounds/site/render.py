@@ -1001,31 +1001,11 @@ def render_robots_txt(config: SiteConfig) -> str:
     return f"User-agent: *\nAllow: /\n\nSitemap: {config.abs_url('sitemap.xml')}\n"
 
 
-def _wrap_page(
-    *,
-    title: str,
-    description: str,
-    canonical_url: str,
-    base: str,
-    body_html: str,
-    config: SiteConfig,
-    og_type: str = "website",
-    json_ld: Sequence[dict[str, Any]] = (),
-    data_q: int | None = None,
-    extra_scripts: Sequence[str] = (),
+def _page_metadata(
+    title: str, description: str, canonical_url: str, config: SiteConfig, og_type: str = "website"
 ) -> str:
-    q_attr = f' data-q="{_e(data_q)}"' if data_q is not None else ""
     og_image_url = config.og_image_url
-    ld_html = ("\n" + "\n".join(_serialize_json_ld(obj) for obj in json_ld)) if json_ld else ""
-    extra_script_html = "".join(
-        f'\n  <script src="{_e(src)}" defer></script>' for src in extra_scripts
-    )
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{_e(title)}</title>
+    return f"""  <title>{_e(title)}</title>
   <meta name="description" content="{_e(description)}">
   <link rel="canonical" href="{_e(canonical_url)}">
   <meta property="og:site_name" content="{_e(config.site_name)}">
@@ -1041,11 +1021,63 @@ def _wrap_page(
   <meta name="twitter:title" content="{_e(title)}">
   <meta name="twitter:description" content="{_e(description)}">
   <meta name="twitter:image" content="{_e(og_image_url)}">
-  <meta name="twitter:image:alt" content="{_e(config.og_image_alt)}">
-  <link rel="stylesheet" href="{_e(base)}assets/style.css">{ld_html}
+  <meta name="twitter:image:alt" content="{_e(config.og_image_alt)}">"""
+
+
+def atlas_metadata(config: SiteConfig) -> str:
+    title = "Stabilizer distance atlas · CertBounds"
+    description = (
+        "Compare 34,020 stabilizer code distance intervals across two archived tables and a "
+        "preprint atlas conditional on earlier bounds and purity assumptions."
+    )
+    url = config.abs_url("atlas/")
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": title,
+        "description": description,
+        "url": url,
+        "license": config.data_license_url,
+        "creator": _creator_json_ld(config),
+        "distribution": {
+            "@type": "DataDownload",
+            "contentUrl": config.abs_url("atlas/intervals.csv"),
+            "encodingFormat": "text/csv",
+        },
+    }
+    return _page_metadata(title, description, url, config) + "\n" + _serialize_json_ld(data)
+
+
+def _wrap_page(
+    *,
+    title: str,
+    description: str,
+    canonical_url: str,
+    base: str,
+    body_html: str,
+    config: SiteConfig,
+    og_type: str = "website",
+    json_ld: Sequence[dict[str, Any]] = (),
+    data_q: int | None = None,
+    extra_scripts: Sequence[str] = (),
+    explorer: str = "",
+) -> str:
+    q_attr = f' data-q="{_e(data_q)}"' if data_q is not None else ""
+    ld_html = ("\n" + "\n".join(_serialize_json_ld(obj) for obj in json_ld)) if json_ld else ""
+    explorer_style = '<link rel="stylesheet" href="assets/explorer.css">' if explorer else ""
+    extra_script_html = "".join(
+        f'\n  <script src="{_e(src)}" defer></script>' for src in extra_scripts
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+{_page_metadata(title, description, canonical_url, config, og_type)}
+  <link rel="stylesheet" href="{_e(base)}assets/style.css">{ld_html}{explorer_style}
 </head>
 <body data-base="{_e(base)}"{q_attr}>
-  <div class="page-shell">
+{explorer}  <div class="page-shell">
 {body_html}
   </div>
   <script src="{_e(base)}assets/app.js" defer></script>{extra_script_html}
@@ -1444,6 +1476,9 @@ def _render_home_extended_callout(extended_summary: dict[str, Any], *, base: str
       <div class="ext-callout-chips" aria-label="Quick-jump by alphabet">
         {chips}
       </div>
+      <p><a href="{_e(base)}#grid">Open the grid for all 18 alphabets</a> ·
+        <a href="{_e(base)}atlas/">Compare the two preprints</a> in the distance atlas.
+        Its results are separate from the registry counts.</p>
     </section>"""
 
 
@@ -1464,6 +1499,7 @@ def _render_q_extended_banner(extended_summary: dict[str, Any], *, q: int, base:
         f'<strong>{union_exact:,}/{total_cells:,}</strong> exact ({union_open:,} open) '
         f'&middot; <code>n &le; 30</code> tightened: <strong>+{lo_imp:,}</strong> <code>d_lower</code>, '
         f'<strong>+{hi_imp:,}</strong> <code>d_upper</code></span> '
+        f'<a href="{_e(base)}?q={_e(q)}">Full grid through length 60</a> '
         f'<a href="{_e(base)}extended/?q={_e(q)}">Browse q={_e(q)} in Extended Archive &rarr;</a>'
         f'</aside>'
     )
@@ -1476,6 +1512,7 @@ def render_grid_page(
     base: str,
     config: SiteConfig | None = None,
     is_home: bool = False,
+    explorer: str = "",
     has_extended: bool = False,
     extended_summary: dict[str, Any] | None = None,
 ) -> str:
@@ -1714,6 +1751,13 @@ def render_grid_page(
         is_home=is_home,
         highlights=home_highlights,
     )
+    # The Dataset describes only the registry feeds. Shared links open the wider comparison.
+    if explorer:
+        page_title = "CertBounds — Stabilizer code distances through length 60"
+        page_desc = (
+            "Compare 34,020 distance intervals across 18 alphabets in the extended archive "
+            "and conditional preprint atlas. The machine-checked registry covers lengths through 30."
+        )
     return _wrap_page(
         title=page_title,
         description=page_desc,
@@ -1724,6 +1768,8 @@ def render_grid_page(
         og_type="website",
         json_ld=(grid_ld,),
         data_q=q,
+        explorer=explorer,
+        extra_scripts=("assets/explorer.js",) if explorer else (),
     )
 
 

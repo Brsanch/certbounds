@@ -328,6 +328,9 @@ def render_extended_page(
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['propagation_edges']:,}</span><span class="ext-kpi-lbl">Propagation DAG edges</span></div>
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['conflicts']}</span><span class="ext-kpi-lbl">Conflicts</span></div>
       </div>
+      <p><a href="{_e(base)}?source=archive">Explore these intervals in the full grid</a>.</p>
+      <p>See the <a href="{_e(base)}atlas/">distance atlas</a> for a separate comparison of the two preprints.
+        The atlas uses additional mathematical premises. Its intervals are excluded from the union totals.</p>
       <p class="ext-meta">
         Sidecar manifest SHA-256: <code class="mono">{_e(summary['manifest_sha256'])}</code>
         &middot; Feeds: <a href="{_e(base)}api/extended/summary.json">api/extended/summary.json</a>

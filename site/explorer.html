@@ -1,0 +1,79 @@
+<main id="dx" hidden>
+  <header>
+    <h1><svg width="29" height="29" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
+      <path d="M1 1h8v8H1zm0 10h8v8H1zm0 10h8v8H1zm10 0h8v8h-8z"/><path fill="#82aaff" d="M11 11h8v8h-8zm10 10h8v8h-8z"/>
+    </svg>CertBounds</h1>
+    <nav aria-label="Bounds explorer">
+      <a href="#registry">Registry</a><a href="extended/">Extended archive</a><a href="atlas/">Compare updates</a><a href="papers/">Papers</a>
+    </nav>
+    <a class="dx-download" href="atlas/intervals.csv" download>↓ CSV</a>
+  </header>
+  <div class="dx-head">
+    <div>
+      <h2>Stabilizer code distances</h2>
+      <span>34,020 cells · 18 alphabets · lengths 1–60</span>
+    </div>
+    <div class="dx-totals">
+      <div><strong id="dx-exact"></strong>exact</div><div><strong id="dx-open"></strong>open</div>
+    </div>
+    <div class="dx-switch" aria-label="Distance source" role="group">
+      <button data-source="archive">Extended archive</button><button data-source="atlas">Preprint atlas</button>
+    </div>
+  </div>
+  <p class="dx-note" id="dx-note-atlas">The atlas assumes the starting bounds, 205 purity claims and the reductions in the <a href="/results/stabilizer-distance-atlas/">paper</a>. Its results are separate from registry certificates.</p>
+  <p class="dx-note" id="dx-note-archive" hidden>The extended archive combines registry records with supplementary bounds. Only the <a href="#registry">registry</a> identifies machine-checked sides.</p>
+  <section class="dx-alphabets" aria-label="Alphabet size">
+    <b>q</b><div id="dx-qs"></div>
+  </section>
+  <div class="dx-tools">
+    <div class="dx-switch" role="group" aria-label="Column axis">
+      <button data-axis="k">n × k</button><button data-axis="r" title="Redundancy r = n − k">n × (n − k)</button>
+    </div>
+    <select id="dx-filter" aria-label="Highlight cells">
+      <option value="all">All cells</option><option value="open">Open only</option><option value="exact">Exact only</option>
+      <option value="better">Improved</option><option value="closed">Newly exact</option>
+    </select>
+    <div class="dx-switch" role="group" aria-label="Grid size">
+      <button data-size="numbers">Distances</button><button data-size="fit">Fit all</button>
+    </div>
+    <form id="dx-jump">
+      <label>n <input id="dx-n" type="number" required min="1" max="60" aria-label="Length n"></label>
+      <label>k <input id="dx-k" type="number" required min="0" max="60" aria-label="Logical sites k"></label>
+      <button>Go</button>
+    </form>
+  </div>
+  <div class="dx-body">
+    <section class="dx-panel">
+      <div class="dx-key">
+        <b id="dx-count"></b>
+        <span><i class="dx-e"></i>Exact</span><span><i class="dx-c"></i>Newly exact</span>
+        <span><i class="dx-o"></i>Gap 1</span><span><i class="dx-w"></i>Gap 2+</span>
+      </div>
+      <div id="dx-readout" aria-live="polite"></div>
+      <div id="dx-scroll" role="region" aria-label="Distance grid. Arrow keys move between cells." tabindex="0">
+        <table aria-label="Minimum distance bounds by length and dimension" id="dx-grid"></table>
+      </div>
+    </section>
+    <aside>
+      <div id="dx-detail" aria-live="polite">
+        <h3 id="dx-label"></h3>
+        <div id="dx-distance"></div>
+        <dl><dt>Original table</dt><dd id="dx-original"></dd><dt>Extended archive</dt><dd id="dx-archive"></dd><dt>Preprint atlas</dt><dd id="dx-atlas"></dd></dl>
+        <div class="dx-links"><a id="dx-record">Registry record ↗</a><a id="dx-row">Archive column ↗</a></div>
+      </div>
+      <div class="dx-coverage">
+        <h3 id="dx-summary"></h3>
+        <div id="dx-bar"></div>
+        <p id="dx-percent"></p>
+        <canvas id="dx-map" width="366" height="360" aria-label="Overview of the selected alphabet. Select a location to jump."></canvas>
+        <p>Click the map to move around the grid. The outline shows the visible area.</p>
+      </div>
+    </aside>
+  </div>
+  <footer>
+    <div><b>Reading the table</b> · n is length, k is the number of logical sites. One number means the endpoints agree. At k = 0, distance is minimum nonidentity stabilizer weight.</div>
+    <div id="dx-baseline"></div>
+    <a href="/results/three-site-repairs/">Three-site repairs</a> · <a href="/results/stabilizer-distance-atlas/">Distance atlas</a> · <a href="highlights/">Registry highlights</a> · <a href="atlas/">Sources and changes</a>
+  </footer>
+  <script type="text/plain" id="dx-data">@@INTERVALS@@</script>
+</main>

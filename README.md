@@ -12,6 +12,12 @@ Machine-checked minimum distance bounds for `[[n, k, d]]_q` quantum codes — co
 
 **Status:** v1 (`schema_version: "1.2"`). Includes Draft 2020-12 JSON Schemas, cross-file semantic validator, venue-free and neutral-tone policy linter, small-`n` GF(`q`) stabilizer checker, pinned `qecc-dist-cnf-v1.2` and `graph_state_selfdual_v1` CNF emitters, `cake_lpr` UNSAT verification (with SHA-256-pinned GitHub Release asset support), exact rational LP Farkas dual checker, propagation checker, Lean 4 `QeccFarkas` axiom gate, Lean 4 quantum Singleton and constructive/replayed witness theorems with an L3 declaration comparator, full `q ∈ {2, 3, 4, 5, 7, 8, 9}` (`n ≤ 30`) cell coverage and per-paper claims, and deterministic static site generator.
 
+## Exploring the distance tables
+
+The [grid](https://brsanch.github.io/certbounds/) spans all 34,020 triples across 18 alphabets through length 60. Choose an alphabet, then use **Fit all** for the entire triangle or **Distances** for individual bounds. Select a cell to compare all three snapshots. The grid URL preserves your selection. Try [the length-28 construction](https://brsanch.github.io/certbounds/?q=5&n=28&k=19) and move up one row to see the change in distance.
+
+The **Extended archive** has 14,767 equal endpoints. The **Preprint atlas** has 20,656, conditional on the starting bounds, 205 purity inputs and the reductions in the paper. These comparisons leave the certified registry feeds unchanged. The [snapshot comparison](https://brsanch.github.io/certbounds/atlas/) includes a CSV download. See [three-site repairs](https://doi.org/10.5281/zenodo.25509602) and [the distance atlas](https://doi.org/10.5281/zenodo.25509625) for the arguments and verification archives.
+
 ## Verified Highlights (`q ∈ {2, 3, 4, 5, 7, 8, 9}`, `n ≤ 30`)
 
 See the live parameter index at <https://brsanch.github.io/certbounds/highlights/> (machine-readable feed at `/api/highlights.json`). All counts below are checked offline in CI; no claim of priority is made.

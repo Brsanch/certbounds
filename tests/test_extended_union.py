@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import importlib.util
 import json
 from pathlib import Path
@@ -147,6 +148,36 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
 
     bounds = json.loads((out_dir / "api" / "extended" / "bounds.json").read_text(encoding="utf-8"))
     assert len(bounds["cells"]) == 34020
+
+    comparison = (out_dir / "atlas" / "index.html").read_text(encoding="utf-8")
+    intervals = (out_dir / "atlas" / "intervals.csv").read_text(encoding="ascii")
+    assert intervals in comparison and "@@INTERVALS@@" not in comparison
+    home = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert intervals in home and "@@INTERVALS@@" not in home
+    assert 'id="dx-grid"' in home and 'id="qec-grid"' in home
+    assert "Stabilizer code distances through length 60" in home
+    assert "conditional preprint atlas" in home
+    for asset in ("assets/explorer.css", "assets/explorer.js"):
+        assert asset in home and (out_dir / asset).is_file()
+    assert 'href="#registry"' in home
+    assert 'href="atlas/intervals.csv"' in home
+    assert 'href="atlas/"' in (out_dir / "index.html").read_text(encoding="utf-8")
+    assert 'href="../atlas/"' in (out_dir / "extended" / "index.html").read_text(encoding="utf-8")
+    rows = list(csv.reader(intervals.splitlines()))[1:]
+    assert len(rows) == 34020
+    seen = set()
+    totals = [0] * 6
+    for row in rows:
+        q, n, k, a, b, c, d, e = map(int, row)
+        key = f"q{q}-n{n}-k{k}"
+        assert key not in seen
+        seen.add(key)
+        assert 1 <= a <= c <= d <= e <= b
+        # Revision c74fc860 is the second snapshot in the paper.
+        assert bounds["cells"][key][:2] == [c, b]
+        flags = (a == b, c == b, d == e, c > a, d > c or e < b, d > a or e < b)
+        totals = [x + y for x, y in zip(totals, flags)]
+    assert totals == [14754, 14767, 20656, 554, 14639, 14929]
     assert set(bounds["source_tags"]) == {"v1_core", "extended_tier1", "union"}
 
     # 1. Homepage above-the-fold Extended Archive callout with 18 quick-jump ?q= links.

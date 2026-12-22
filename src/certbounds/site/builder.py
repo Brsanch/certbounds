@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -42,6 +43,7 @@ from certbounds.site.data import (
 from certbounds.site.extended import build_extended_union, render_extended_page
 from certbounds.site.highlights import build_highlights_feed
 from certbounds.site.render import (
+    atlas_metadata,
     render_cell_page,
     render_grid_page,
     render_highlights_page,
@@ -64,6 +66,7 @@ _MANAGED_TOP_ENTRIES: tuple[str, ...] = (
     "q4",
     "cells",
     "extended",
+    "atlas",
     "highlights",
     "papers",
     "api",
@@ -328,7 +331,17 @@ def build_site(
     # 5. Emit HTML views and collect canonical public URLs for sitemap.xml
     sitemap_urls: list[str] = []
 
-    # Root index.html defaults to q=4 grid (active dimension in grid-view.svg)
+    # Keep the q=4 registry and its deep links as the no-script fallback.
+    explorer = ""
+    if extended_union is not None:
+        table = (root / "tables" / "atlas.csv").read_bytes().replace(b"\r\n", b"\n")
+        if hashlib.sha256(table).hexdigest() != "d8fdb5f150fad9a2687f2362b5b0b37f3df3b5195fd7390acb7bb23f438a83c6":
+            raise ValueError("Unexpected distance atlas data")
+        template = (root / "site" / "explorer.html").read_text(encoding="utf-8")
+        if template.count("@@INTERVALS@@") != 1:
+            raise ValueError("Missing or repeated grid data marker")
+        explorer = template.replace("@@INTERVALS@@", table.decode("ascii"))
+
     _write_text(
         "index.html",
         render_grid_page(
@@ -337,6 +350,7 @@ def build_site(
             base=_base_prefix("index.html"),
             config=site_config,
             is_home=True,
+            explorer=explorer,
             has_extended=has_extended,
             extended_summary=ext_summary_for_pages,
         ),
@@ -401,6 +415,15 @@ def build_site(
             ),
         )
         sitemap_urls.append(site_config.abs_url("extended/"))
+
+        # Historical comparison only. No atlas record enters the official feeds.
+        page = (root / "site" / "atlas.html").read_text(encoding="utf-8")
+        if page.count("@@INTERVALS@@") != 1 or page.count("@@METADATA@@") != 1:
+            raise ValueError("Missing or repeated atlas template marker")
+        page = page.replace("@@METADATA@@", atlas_metadata(site_config))
+        _write_text("atlas/index.html", page.replace("@@INTERVALS@@", table.decode("ascii")))
+        _write_bytes("atlas/intervals.csv", table)
+        sitemap_urls.append(site_config.abs_url("atlas/"))
 
     papers_idx_rel = "papers/index.html"
     _write_text(

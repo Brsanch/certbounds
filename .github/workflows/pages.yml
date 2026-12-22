@@ -15,16 +15,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  # An ineligible completion must not replace a pending deployment.
+  group: >-
+    ${{ (github.event_name == 'workflow_dispatch' ||
+    (github.event.workflow_run.conclusion == 'success' &&
+    github.event.workflow_run.event == 'push' &&
+    github.event.workflow_run.head_sha == github.sha)) && 'pages' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   build:
     name: Build site
+    # A slower verification of an earlier push must not republish an old grid.
     if: >-
       github.event.repository.private == false &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_sha == github.sha &&
         github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     # The public build also replays the finite geometry certificates.

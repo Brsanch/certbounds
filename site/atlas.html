@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+@@METADATA@@
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f1;color:#142f35;font:16px/1.5 system-ui,sans-serif}
+main,header{max-width:1090px;margin:auto;padding:0 4vw}
+header,nav,.filters,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-top:22px;padding-bottom:22px;border-bottom:1px solid #bdcbc6}
+a{color:#00655e;text-underline-offset:3px}
+header a{font-weight:650;text-decoration:none}
+h1{font:normal clamp(36px,5vw,58px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:30px 0 15px}
+p{max-width:80ch;margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:26px 0 18px;background:#426062;border-radius:12px;overflow:hidden}
+.cards div{color:white;background:#12383a;padding:20px}
+.cards div:last-child{background:#00655e}
+.cards strong{display:block;font:normal 36px/1.3 Georgia,serif}
+small,.filters,footer,header{font-size:14px}
+.filters{align-items:flex-end;justify-content:flex-start;margin:24px 0 8px}
+input,select,button{font:inherit;color:inherit;border:1px solid #8caaa2;border-radius:6px;background:white;padding:8px}
+input,select{display:block;height:39px;max-width:100%}
+input{width:92px}
+button{cursor:pointer}
+button:disabled{opacity:.42;cursor:default}
+button:hover:enabled{background:#deeee7}
+.grid{overflow:auto;border:1px solid #c4d0ca;border-radius:9px;background:white}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:15px}
+td,th{padding:9px 13px;border-bottom:1px solid #dae3dd}
+th{background:#e7eee8;font-weight:600}
+td:last-child,th:last-child{text-align:left}
+td:nth-child(6){font-weight:700}
+.new{color:#006157;background:#e0f4ea}
+footer{margin:14px 0 32px}
+details{margin:22px 0 48px}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:610px){.cards div{padding:9px;font-size:13px}.cards strong{font-size:22px}.cards small{font-size:12px}td,th{padding:8px}header{font-size:13px}.filters{gap:8px}}
+</style>
+<header><a href="../">CertBounds</a><nav><a href="../extended/">Extended archive</a><a href="intervals.csv" download>All intervals ↓ CSV</a></nav></header>
+<main>
+<h1>Stabilizer distance atlas</h1>
+<p>Compare 34,020 combinations of alphabet size <i>q</i>, length <i>n</i> and number of logical sites <i>k</i>. Each entry gives the range for the best achievable distance. A single number means the bounds agree.</p>
+<section class="cards" aria-label="Exact intervals per snapshot">
+<div>Original table<strong>14,754</strong><small>29357575</small></div>
+<div>First update<strong>14,767</strong><small>c74fc860</small></div>
+<div>Atlas<strong>20,656</strong><small>13,364 still open</small></div>
+</section>
+<p><strong>Preprint comparison.</strong> The atlas takes the starting bounds and 205 purity claims as premises. Its additional results are separate from the official registry. Read the <a href="/results/three-site-repairs/">three-site construction</a> and the <a href="/results/stabilizer-distance-atlas/">atlas proofs and verification details</a>.</p>
+<div class="filters">
+<label>Alphabet q<select id="q"><option value="">All</option></select></label>
+<label>Length n<input type="number" min="1" max="60" id="n" placeholder="1–60"></label>
+<label>Logical k<input type="number" min="0" max="60" id="k" placeholder="0–60"></label>
+<label>Show<select id="scope"><option value="delta">Improved since original</option><option value="all">All intervals</option><option value="first">First update</option><option value="later">Improved after first update</option><option value="closed">Newly exact since original</option><option value="open">Still open</option></select></label>
+<button id="reset">Reset</button><button id="example">Try q = 5, k = 19</button>
+</div>
+<p id="status" role="status"></p>
+<div class="grid" tabindex="0" role="region" aria-label="Scrollable comparison">
+<table aria-label="Intervals by snapshot"><thead><tr><th>q</th><th>n</th><th>k</th><th>Original</th><th>First update</th><th>Atlas</th><th>Change since original</th></tr></thead><tbody></tbody></table>
+</div>
+<noscript>Enable JavaScript to filter the table or use the CSV above.</noscript>
+<footer><span>Green cells became exact since the original table.</span><nav><button id="prev">← Previous</button><button id="next">Next →</button></nav></footer>
+<details><summary>Sources and counting conventions</summary>
+<p>The first two columns of bounds use CertBounds revisions <a href="https://github.com/Brsanch/certbounds/tree/29357575c1c7bf8fbddee6defcfd5e0a3acf5fb7">29357575</a> and <a href="https://github.com/Brsanch/certbounds/tree/c74fc860b2e0ade535879a6785fe5d4930f9e7f0">c74fc860</a>. Across the two updates, 554 and 14,639 intervals tighten. Since 264 change twice, the combined change affects 14,929 distinct intervals. Of these, 5,902 become exact.</p>
+<p>At k = 0 the distance is the smallest weight of a nonidentity stabilizer. All distances concern unassisted additive stabilizers. The CSV stores the first upper endpoint once because the first update changes only lower bounds. Data by Bryan Sanchez under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></details>
+</main>
+<script type="text/plain" id="data">@@INTERVALS@@</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const rows = byId("data").textContent.trim().split("\n").slice(1).map(line => line.split(",").map(Number));
+const fields = ["q","n","k"].map(byId);
+const mode = byId("scope");
+const format = x => x.toLocaleString("en-US");
+const interval = (l,h) => l === h ? l : l+"–"+h;
+for (const q of new Set(rows.map(r => r[0]))) fields[0].add(new Option(String(q),String(q)));
+const size = 20;
+let offset = 0;
+function display(start = 0) {
+    const chosen = rows.filter(row => {
+        if (!fields.every((f,i) => f.validity.valid && (!f.value || row[i] === Number(f.value)))) return false;
+        const [,,,a,b,c,d,e] = row;
+        switch (mode.value) {
+            case "all": return true;
+            case "delta": return d>a || e<b;
+            case "first": return c>a;
+            case "later": return d>c || e<b;
+            case "closed": return a<b && d===e;
+            case "open": return d<e;
+        }
+    });
+    offset = Math.max(0,Math.min(start,Math.floor((chosen.length-1)/size)*size));
+    const body = document.querySelector("tbody");
+    body.replaceChildren();
+    for (const [q,n,k,a,b,c,d,e] of chosen.slice(offset,offset+size)) {
+        const tr = body.insertRow();
+        const diff = [d>a && "Lower +"+(d-a), e<b && "Upper −"+(b-e)].filter(Boolean).join(", ");
+        for (const value of [q,n,k,interval(a,b),interval(c,b),interval(d,e),diff || "Unchanged"]) {
+            tr.insertCell().textContent = value;
+        }
+        const link = document.createElement("a");
+        link.href = "../?q="+q+"&n="+n+"&k="+k;
+        link.textContent = interval(d,e);
+        link.title = "Open this cell in the full grid";
+        tr.cells[5].replaceChildren(link);
+        if (d===e && a<b) tr.cells[5].className = "new";
+    }
+    const end = Math.min(offset+size,chosen.length);
+    byId("status").textContent = end ? format(offset+1)+"–"+format(end)+" of "+format(chosen.length)+" intervals" : "No matches. Check 0 ≤ k ≤ n or choose All intervals.";
+    byId("prev").disabled = !offset;
+    byId("next").disabled = end === chosen.length;
+}
+for (const f of [...fields, mode]) f.oninput = () => display();
+byId("reset").onclick = () => {fields.forEach(f => f.value=""); mode.value="delta"; display();};
+byId("example").onclick = () => {fields[0].value="5"; fields[1].value=""; fields[2].value="19"; mode.value="all"; display();};
+byId("prev").onclick = () => display(offset-size);
+byId("next").onclick = () => display(offset+size);
+display();
+</script>
+</html>
