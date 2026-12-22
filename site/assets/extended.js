@@ -8,13 +8,80 @@
   var qSelect = document.getElementById("ext-q-select");
   var nRangeSelect = document.getElementById("ext-n-range");
   var statusSelect = document.getElementById("ext-status-filter");
+  var sourceSelect = document.getElementById("ext-source-filter");
   var kInput = document.getElementById("ext-k-filter");
   var tbody = document.getElementById("ext-table-body");
   var statusText = document.getElementById("ext-status-text");
   var truncNote = document.getElementById("ext-trunc-note");
 
   var MAX_ROWS = 400;
+  var SOURCE_VALUES = Object.create(null);
+  SOURCE_VALUES.union = true;
+  SOURCE_VALUES.extended_tier1 = true;
+  SOURCE_VALUES.v1_core = true;
   var boundsData = null;
+
+  function hasOption(selectEl, value) {
+    if (!selectEl || value === null || value === "") return false;
+    for (var i = 0; i < selectEl.options.length; i += 1) {
+      if (selectEl.options[i].value === value) return true;
+    }
+    return false;
+  }
+
+  function applyQueryParams() {
+    var params = new URLSearchParams(window.location.search);
+    var qParam = params.get("q");
+    if (hasOption(qSelect, qParam)) {
+      qSelect.value = qParam;
+    }
+    var rangeParam = params.get("range");
+    if (hasOption(nRangeSelect, rangeParam)) {
+      nRangeSelect.value = rangeParam;
+    }
+    var statusParam = params.get("status");
+    var sourceParam = params.get("source");
+    if (hasOption(statusSelect, statusParam)) {
+      statusSelect.value = statusParam;
+    } else if (statusParam && SOURCE_VALUES[statusParam] && !sourceParam && hasOption(sourceSelect, statusParam)) {
+      sourceSelect.value = statusParam;
+    }
+    if (hasOption(sourceSelect, sourceParam)) {
+      sourceSelect.value = sourceParam;
+    }
+    var kParam = params.get("k");
+    if (kParam !== null && /^\d+$/.test(kParam)) {
+      var kNum = parseInt(kParam, 10);
+      var kMax = parseInt(kInput.getAttribute("max"), 10) || 60;
+      if (kNum >= 0 && kNum <= kMax) {
+        kInput.value = String(kNum);
+      }
+    }
+  }
+
+  function syncUrlFromControls() {
+    if (!window.history || typeof window.history.replaceState !== "function") return;
+    var params = new URLSearchParams();
+    if (qSelect.value && qSelect.value !== "4") params.set("q", qSelect.value);
+    if (nRangeSelect.value && nRangeSelect.value !== "1-60") params.set("range", nRangeSelect.value);
+    if (statusSelect.value && statusSelect.value !== "all") params.set("status", statusSelect.value);
+    if (sourceSelect && sourceSelect.value && sourceSelect.value !== "all") params.set("source", sourceSelect.value);
+    var kRaw = kInput.value.trim();
+    if (kRaw !== "" && /^\d+$/.test(kRaw)) {
+      var kNum = parseInt(kRaw, 10);
+      var kMax = parseInt(kInput.getAttribute("max"), 10) || 60;
+      if (kNum >= 0 && kNum <= kMax) {
+        params.set("k", String(kNum));
+      }
+    }
+    var qs = params.toString();
+    var nextUrl = window.location.pathname + (qs ? "?" + qs : "") + (window.location.hash || "");
+    try {
+      window.history.replaceState(null, "", nextUrl);
+    } catch (_err) {
+      // Ignore History API restrictions on sandboxed/file origins or rate limits.
+    }
+  }
 
   function parseRange(val) {
     var parts = (val || "1-60").split("-");
@@ -28,6 +95,7 @@
     var nMin = nr[0];
     var nMax = nr[1];
     var status = statusSelect.value;
+    var source = sourceSelect ? sourceSelect.value : "all";
     var kRaw = kInput.value.trim();
     var kFilter = kRaw === "" ? null : parseInt(kRaw, 10);
 
@@ -50,9 +118,8 @@
 
         if (status === "exact" && !isExact) continue;
         if (status === "open" && isExact) continue;
-        if ((status === "union" || status === "extended_tier1" || status === "v1_core") && tag !== status) {
-          continue;
-        }
+        if (SOURCE_VALUES[status] && tag !== status) continue;
+        if (SOURCE_VALUES[source] && tag !== source) continue;
 
         totalMatched += 1;
         if (rows.length < MAX_ROWS) {
@@ -121,10 +188,17 @@
     }
   }
 
-  qSelect.addEventListener("change", render);
-  nRangeSelect.addEventListener("change", render);
-  statusSelect.addEventListener("change", render);
-  kInput.addEventListener("input", render);
+  function onFilterChange() {
+    render();
+    syncUrlFromControls();
+  }
+
+  applyQueryParams();
+  qSelect.addEventListener("change", onFilterChange);
+  nRangeSelect.addEventListener("change", onFilterChange);
+  statusSelect.addEventListener("change", onFilterChange);
+  if (sourceSelect) sourceSelect.addEventListener("change", onFilterChange);
+  kInput.addEventListener("input", onFilterChange);
 
   fetch(base + "api/extended/bounds.json")
     .then(function (resp) {
