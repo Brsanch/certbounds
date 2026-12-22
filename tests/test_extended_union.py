@@ -156,15 +156,25 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     assert intervals in home and "@@INTERVALS@@" not in home
     assert 'id="dx-grid"' in home and 'id="qec-grid"' in home
     assert "Stabilizer code distances through length 60" in home
-    assert "conditional preprint atlas" in home
+    assert "Latest machine-checked bounds" in home
+    assert "data-source=" not in home and "Preprint atlas" not in home
+    assert "Version history" in comparison and "How verification works" in comparison
+    assert 'href="../extended/"' in comparison
+    assert 'id="dx-history"' in home
+    assert "205 purity records" in comparison
+    assert "purity claims" not in home + comparison
     for asset in ("assets/explorer.css", "assets/explorer.js"):
         assert asset in home and (out_dir / asset).is_file()
     assert 'href="#registry"' in home
-    assert 'href="atlas/intervals.csv"' in home
+    assert 'href="atlas/current.csv"' in home
     assert 'href="atlas/"' in (out_dir / "index.html").read_text(encoding="utf-8")
     assert 'href="../atlas/"' in (out_dir / "extended" / "index.html").read_text(encoding="utf-8")
     rows = list(csv.reader(intervals.splitlines()))[1:]
     assert len(rows) == 34020
+    current = (out_dir / "atlas" / "current.csv").read_text(encoding="ascii")
+    header, *entries = csv.reader(current.splitlines())
+    assert header == ["q", "n", "k", "lower", "upper"]
+    assert entries == [row[:3] + row[-2:] for row in rows]
     seen = set()
     totals = [0] * 6
     for row in rows:
@@ -180,27 +190,18 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     assert totals == [14754, 14767, 20656, 554, 14639, 14929]
     assert set(bounds["source_tags"]) == {"v1_core", "extended_tier1", "union"}
 
-    # 1. Homepage above-the-fold Extended Archive callout with 18 quick-jump ?q= links.
-    home_html = (out_dir / "index.html").read_text(encoding="utf-8")
-    assert 'class="ext-callout"' in home_html
-    assert home_html.index('class="ext-callout"') < home_html.index('<table id="qec-grid"')
-    assert 'href="extended/"' in home_html
-    assert "14,767" in home_html
-    assert "+165" in home_html
-    for q in summary["qs"]:
-        assert f'href="extended/?q={q}"' in home_html
-
-    # 2. Per-alphabet /q<q>/ compact banner linking to ../extended/?q=<q>.
+    # Registry views send users to current bounds. Older snapshots live in history.
+    assert 'href="#grid"' in home
+    assert 'href="extended/' not in home
     for q in V1_Q_VALUES:
         q_html = (out_dir / f"q{q}" / "index.html").read_text(encoding="utf-8")
-        q_row = summary["by_q"][str(q)]
         assert 'class="ext-q-banner"' in q_html
-        assert f'href="../extended/?q={q}"' in q_html
-        assert f'{q_row["union_exact"]:,}/{q_row["total_cells"]:,}' in q_html
-        assert f'+{q_row["lower_improved_over_v1"]:,}' in q_html
+        assert f'href="../?q={q}"' in q_html
+        assert 'href="../atlas/"' in q_html
 
-    # 3. /extended/ view: clean nav, separate status/source filters, zero Deferred tooltips, zero https:// in <main>.
+    # /extended/ view: clean nav, separate status/source filters, zero Deferred tooltips, zero https:// in <main>.
     ext_html = (out_dir / "extended" / "index.html").read_text(encoding="utf-8")
+    assert "Previous table" in ext_html
     assert "34,020" in ext_html
     assert "14,767" in ext_html
     assert "extended.js" in ext_html
@@ -215,7 +216,7 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
         assert f'href="?q={q}"' in ext_html
     assert "https://" not in ext_html.split("<main", 1)[1].split("</main>", 1)[0]
 
-    # 4. extended.js deep-link support without innerHTML.
+    # extended.js deep-link support without innerHTML.
     ext_js = (out_dir / "assets" / "extended.js").read_text(encoding="utf-8")
     assert "URLSearchParams" in ext_js
     assert "history.replaceState" in ext_js

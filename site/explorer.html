@@ -4,9 +4,9 @@
       <path d="M1 1h8v8H1zm0 10h8v8H1zm0 10h8v8H1zm10 0h8v8h-8z"/><path fill="#82aaff" d="M11 11h8v8h-8zm10 10h8v8h-8z"/>
     </svg>CertBounds</h1>
     <nav aria-label="Bounds explorer">
-      <a href="#registry">Registry</a><a href="extended/">Extended archive</a><a href="atlas/">Compare updates</a><a href="papers/">Papers</a>
+      <a href="atlas/">Version history</a><a href="#registry">Registry</a><a href="papers/">Papers</a>
     </nav>
-    <a class="dx-download" href="atlas/intervals.csv" download>↓ CSV</a>
+    <a class="dx-download" href="atlas/current.csv" download>↓ CSV</a>
   </header>
   <div class="dx-head">
     <div>
@@ -16,12 +16,8 @@
     <div class="dx-totals">
       <div><strong id="dx-exact"></strong>exact</div><div><strong id="dx-open"></strong>open</div>
     </div>
-    <div class="dx-switch" aria-label="Distance source" role="group">
-      <button data-source="archive">Extended archive</button><button data-source="atlas">Preprint atlas</button>
-    </div>
   </div>
-  <p class="dx-note" id="dx-note-atlas">The atlas assumes the starting bounds, 205 purity claims and the reductions in the <a href="/results/stabilizer-distance-atlas/">paper</a>. Its results are separate from registry certificates.</p>
-  <p class="dx-note" id="dx-note-archive" hidden>The extended archive combines registry records with supplementary bounds. Only the <a href="#registry">registry</a> identifies machine-checked sides.</p>
+  <p class="dx-note">Latest machine-checked bounds for additive stabilizer codes. <a href="atlas/#verification">How verification works</a></p>
   <section class="dx-alphabets" aria-label="Alphabet size">
     <b>q</b><div id="dx-qs"></div>
   </section>
@@ -58,8 +54,8 @@
       <div id="dx-detail" aria-live="polite">
         <h3 id="dx-label"></h3>
         <div id="dx-distance"></div>
-        <dl><dt>Original table</dt><dd id="dx-original"></dd><dt>Extended archive</dt><dd id="dx-archive"></dd><dt>Preprint atlas</dt><dd id="dx-atlas"></dd></dl>
-        <div class="dx-links"><a id="dx-record">Registry record ↗</a><a id="dx-row">Archive column ↗</a></div>
+        <p id="dx-meaning"></p>
+        <div class="dx-links"><a id="dx-history">Version history ↗</a><a id="dx-record">Registry record ↗</a></div>
       </div>
       <div class="dx-coverage">
         <h3 id="dx-summary"></h3>
@@ -72,8 +68,8 @@
   </div>
   <footer>
     <div><b>Reading the table</b> · n is length, k is the number of logical sites. One number means the endpoints agree. At k = 0, distance is minimum nonidentity stabilizer weight.</div>
-    <div id="dx-baseline"></div>
-    <a href="/results/three-site-repairs/">Three-site repairs</a> · <a href="/results/stabilizer-distance-atlas/">Distance atlas</a> · <a href="highlights/">Registry highlights</a> · <a href="atlas/">Sources and changes</a>
+    <div>Improved and newly exact cells are relative to the previous version. The bars below each alphabet show the share of exact distances.</div>
+    <a href="/results/three-site-repairs/">Three-site repairs</a> · <a href="/results/stabilizer-distance-atlas/">Distance atlas</a> · <a href="highlights/">Registry highlights</a>
   </footer>
   <script type="text/plain" id="dx-data">@@INTERVALS@@</script>
 </main>

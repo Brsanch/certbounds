@@ -423,6 +423,12 @@ def build_site(
         page = page.replace("@@METADATA@@", atlas_metadata(site_config))
         _write_text("atlas/index.html", page.replace("@@INTERVALS@@", table.decode("ascii")))
         _write_bytes("atlas/intervals.csv", table)
+        # The pinned comparison contains only integers and unquoted ASCII headers.
+        current = [b"q,n,k,lower,upper"]
+        for line in table.splitlines()[1:]:
+            q, n, k, _, _, _, lower, upper = line.split(b",")
+            current.append(b",".join((q, n, k, lower, upper)))
+        _write_bytes("atlas/current.csv", b"\n".join(current) + b"\n")
         sitemap_urls.append(site_config.abs_url("atlas/"))
 
     papers_idx_rel = "papers/index.html"

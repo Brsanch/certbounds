@@ -37,26 +37,31 @@ details{margin:22px 0 48px}
 summary{cursor:pointer;font-weight:600}
 @media(max-width:610px){.cards div{padding:9px;font-size:13px}.cards strong{font-size:22px}.cards small{font-size:12px}td,th{padding:8px}header{font-size:13px}.filters{gap:8px}}
 </style>
-<header><a href="../">CertBounds</a><nav><a href="../extended/">Extended archive</a><a href="intervals.csv" download>All intervals ↓ CSV</a></nav></header>
+<header><a href="../">CertBounds</a><nav><a href="../">Current table</a><a href="intervals.csv" download>All versions ↓ CSV</a></nav></header>
 <main>
-<h1>Stabilizer distance atlas</h1>
-<p>Compare 34,020 combinations of alphabet size <i>q</i>, length <i>n</i> and number of logical sites <i>k</i>. Each entry gives the range for the best achievable distance. A single number means the bounds agree.</p>
-<section class="cards" aria-label="Exact intervals per snapshot">
-<div>Original table<strong>14,754</strong><small>29357575</small></div>
-<div>First update<strong>14,767</strong><small>c74fc860</small></div>
-<div>Atlas<strong>20,656</strong><small>13,364 still open</small></div>
+<h1>Version history</h1>
+<p>Compare the best known distance bounds for the same 34,020 parameter combinations across three versions. The counts below show where the lower and upper bounds agree.</p>
+<section class="cards" aria-label="Exact distances per version">
+<div>Original<strong>14,754</strong><small>29357575</small></div>
+<div>Previous<strong>14,767</strong><small>c74fc860</small></div>
+<div>Current<strong>20,656</strong><small>13,364 still open</small></div>
 </section>
-<p><strong>Preprint comparison.</strong> The atlas takes the starting bounds and 205 purity claims as premises. Its additional results are separate from the official registry. Read the <a href="/results/three-site-repairs/">three-site construction</a> and the <a href="/results/stabilizer-distance-atlas/">atlas proofs and verification details</a>.</p>
+<p>The current version tightens 14,639 intervals and determines 5,889 more distances exactly. <a href="../extended/">Browse the previous table (Extended archive)</a>.</p>
+<details id="verification"><summary>How verification works</summary>
+<p>The registry and archive verifiers checked the earlier bounds and all 205 purity records used in the update. Purity means that every nonidentity stabilizer has weight at least the stated distance.</p>
+<p>The <a href="/results/stabilizer-distance-atlas/">atlas verifier</a> uses those checked inputs, tests 2,837 constructions and reconstructs both bounds for all 34,020 entries. The <a href="/results/three-site-repairs/">three-site construction</a> has its own verifier. The papers explain why the finite checks establish the bounds.</p>
+<p>The <a href="../#registry">registry</a> lists individual certificates (L2) and Lean proofs (L3). Its counts cover only the bounds registered at those levels.</p>
+</details>
 <div class="filters">
 <label>Alphabet q<select id="q"><option value="">All</option></select></label>
 <label>Length n<input type="number" min="1" max="60" id="n" placeholder="1–60"></label>
 <label>Logical k<input type="number" min="0" max="60" id="k" placeholder="0–60"></label>
-<label>Show<select id="scope"><option value="delta">Improved since original</option><option value="all">All intervals</option><option value="first">First update</option><option value="later">Improved after first update</option><option value="closed">Newly exact since original</option><option value="open">Still open</option></select></label>
+<label>Show<select id="scope"><option value="delta">Improved since original</option><option value="all">All intervals</option><option value="first">Previous</option><option value="later">Improved since previous</option><option value="closed">Newly exact since original</option><option value="open">Still open</option></select></label>
 <button id="reset">Reset</button><button id="example">Try q = 5, k = 19</button>
 </div>
 <p id="status" role="status"></p>
 <div class="grid" tabindex="0" role="region" aria-label="Scrollable comparison">
-<table aria-label="Intervals by snapshot"><thead><tr><th>q</th><th>n</th><th>k</th><th>Original</th><th>First update</th><th>Atlas</th><th>Change since original</th></tr></thead><tbody></tbody></table>
+<table aria-label="Intervals by snapshot"><thead><tr><th>q</th><th>n</th><th>k</th><th>Original</th><th>Previous</th><th>Current</th><th>Change since original</th></tr></thead><tbody></tbody></table>
 </div>
 <noscript>Enable JavaScript to filter the table or use the CSV above.</noscript>
 <footer><span>Green cells became exact since the original table.</span><nav><button id="prev">← Previous</button><button id="next">Next →</button></nav></footer>
@@ -74,9 +79,28 @@ const mode = byId("scope");
 const format = x => x.toLocaleString("en-US");
 const interval = (l,h) => l === h ? l : l+"–"+h;
 for (const q of new Set(rows.map(r => r[0]))) fields[0].add(new Option(String(q),String(q)));
+const params = new URLSearchParams(location.search);
+for (const field of fields) {
+    const raw = params.get(field.id);
+    if (/^\d+$/.test(raw) && Number(raw) <= 60) field.value = String(Number(raw));
+}
+if (Array.from(mode.options).some(o => o.value === params.get("scope"))) mode.value = params.get("scope");
+else if (fields.some(f => f.value)) mode.value = "all";
+function showVerification() {
+    if (location.hash === "#verification") byId("verification").open = true;
+}
+window.addEventListener("hashchange",showVerification);
+showVerification();
 const size = 20;
 let offset = 0;
 function display(start = 0) {
+    const url = new URL(location.href);
+    for (const f of fields) {
+        if (f.value) url.searchParams.set(f.id, f.value);
+        else url.searchParams.delete(f.id);
+    }
+    url.searchParams.set("scope",mode.value);
+    try { history.replaceState(null,"",url); } catch { /* Local copies may disallow URL changes. */ }
     const chosen = rows.filter(row => {
         if (!fields.every((f,i) => f.validity.valid && (!f.value || row[i] === Number(f.value)))) return false;
         const [,,,a,b,c,d,e] = row;
@@ -111,7 +135,11 @@ function display(start = 0) {
     byId("next").disabled = end === chosen.length;
 }
 for (const f of [...fields, mode]) f.oninput = () => display();
-byId("reset").onclick = () => {fields.forEach(f => f.value=""); mode.value="delta"; display();};
+byId("reset").onclick = () => {
+    fields.forEach(f => f.value="");
+    mode.value="delta";
+    display();
+};
 byId("example").onclick = () => {fields[0].value="5"; fields[1].value=""; fields[2].value="19"; mode.value="all"; display();};
 byId("prev").onclick = () => display(offset-size);
 byId("next").onclick = () => display(offset+size);

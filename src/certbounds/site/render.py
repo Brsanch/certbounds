@@ -219,7 +219,7 @@ def _render_nav_chrome(
     extended_link = ""
     if has_extended:
         ext_cls = "seg-item seg-active" if active_nav == "extended" else "seg-item"
-        extended_link = f'\n      <a class="{ext_cls}" href="{_e(base)}extended/index.html">Extended</a>'
+        extended_link = f'\n      <a class="{ext_cls}" href="{_e(base)}atlas/">Version history</a>'
 
     return f"""  <header class="site-header">
     <div class="brand-block">
@@ -255,8 +255,8 @@ def _render_footer(*, base: str, active_q: int | None, has_extended: bool = Fals
     extended_links = ""
     if has_extended:
         extended_links = (
-            f'\n      <a href="{_e(base)}extended/index.html">extended</a>'
-            f'\n      <a href="{_e(base)}api/extended/summary.json">api/extended/summary.json</a>'
+            f'\n      <a href="{_e(base)}atlas/">version history</a>'
+            f'\n      <a href="{_e(base)}api/extended/summary.json">previous version (JSON)</a>'
         )
     return f"""  <footer class="site-footer">
     <div>
@@ -1025,10 +1025,10 @@ def _page_metadata(
 
 
 def atlas_metadata(config: SiteConfig) -> str:
-    title = "Stabilizer distance atlas · CertBounds"
+    title = "Version history · CertBounds"
     description = (
-        "Compare 34,020 stabilizer code distance intervals across two archived tables and a "
-        "preprint atlas conditional on earlier bounds and purity assumptions."
+        "Compare the original, previous and current machine-checked bounds for 34,020 "
+        "stabilizer code parameters and trace changes to individual distances."
     )
     url = config.abs_url("atlas/")
     data = {
@@ -1442,65 +1442,13 @@ def _grid_bound_html(bound: BestBound | None) -> str:
     return _e(bound.value) + (f'<sup>{marker}</sup>' if marker else "")
 
 
-def _render_home_extended_callout(extended_summary: dict[str, Any], *, base: str) -> str:
-    """Render an above-the-fold neutral Extended Archive summary card on the homepage."""
-    qs = [int(qv) for qv in extended_summary["qs"]]
-    max_n = int(extended_summary["max_n"])
-    total_cells = int(extended_summary["total_cells"])
-    union_exact = int(extended_summary["all_union_exact"])
-    union_open = int(extended_summary["all_union_open"])
-    n30_union_exact = int(extended_summary["n_le_30_union_exact"])
-    n30_v1_exact = int(extended_summary["n_le_30_v1_exact"])
-    n30_delta = n30_union_exact - n30_v1_exact
-    n30_lo = int(extended_summary["n_le_30_lower_improved"])
-    n30_hi = int(extended_summary["n_le_30_upper_improved"])
-    conflicts = int(extended_summary["conflicts"])
-    chips = "".join(
-        f'<a class="ext-q-chip" href="{_e(base)}extended/?q={qv}">q={qv}</a>'
-        for qv in qs
-    )
-    return f"""    <section class="ext-callout" aria-label="Extended Bounds Archive summary">
-      <div class="ext-callout-head">
-        <div>
-          <strong class="ext-callout-title">Extended Archive (<code>q = {qs[0]}..{qs[-1]}</code>, <code>n = 1..{max_n}</code>)</strong>
-          <span class="ext-callout-stats">
-            {len(qs)} prime powers &middot; <strong>{total_cells:,}</strong> cells &middot;
-            <strong>{union_exact:,}</strong> exact union ({union_open:,} open) &middot;
-            <strong>+{n30_delta:,}</strong> newly closed at <code>n &le; 30</code>
-            ({n30_lo:,} <code>d_lower</code>, {n30_hi:,} <code>d_upper</code> tightened) &middot;
-            <strong>{conflicts}</strong> conflicts
-          </span>
-        </div>
-        <a class="pill pill-pri" href="{_e(base)}extended/">Open Extended Archive &rarr;</a>
-      </div>
-      <div class="ext-callout-chips" aria-label="Quick-jump by alphabet">
-        {chips}
-      </div>
-      <p><a href="{_e(base)}#grid">Open the grid for all 18 alphabets</a> ·
-        <a href="{_e(base)}atlas/">Compare the two preprints</a> in the distance atlas.
-        Its results are separate from the registry counts.</p>
-    </section>"""
-
-
-def _render_q_extended_banner(extended_summary: dict[str, Any], *, q: int, base: str) -> str:
-    """Render a compact 1-line neutral Extended Archive note on /q<q>/ pages."""
-    q_row = (extended_summary.get("by_q") or {}).get(str(q))
-    if not isinstance(q_row, dict):
-        return ""
-    max_n = int(extended_summary["max_n"])
-    total_cells = int(q_row["total_cells"])
-    union_exact = int(q_row["union_exact"])
-    union_open = int(q_row["union_open"])
-    lo_imp = int(q_row["lower_improved_over_v1"])
-    hi_imp = int(q_row["upper_improved_over_v1"])
+def _render_registry_banner(*, base: str, q: int | None) -> str:
+    """Keep the registry accessible alongside the current distance table."""
+    target = f"?q={q}" if q is not None else "#grid"
     return (
-        f'    <aside class="ext-q-banner" aria-label="Extended archive summary for q={_e(q)}">'
-        f'<span>Extended <code>n &le; {max_n}</code> union for <code>q={_e(q)}</code>: '
-        f'<strong>{union_exact:,}/{total_cells:,}</strong> exact ({union_open:,} open) '
-        f'&middot; <code>n &le; 30</code> tightened: <strong>+{lo_imp:,}</strong> <code>d_lower</code>, '
-        f'<strong>+{hi_imp:,}</strong> <code>d_upper</code></span> '
-        f'<a href="{_e(base)}?q={_e(q)}">Full grid through length 60</a> '
-        f'<a href="{_e(base)}extended/?q={_e(q)}">Browse q={_e(q)} in Extended Archive &rarr;</a>'
+        f'    <aside class="ext-q-banner" aria-label="Registry coverage">'
+        f'<span>The registry lists L2 certificates and L3 Lean proofs through length 30.</span> '
+        f'<a href="{_e(base)}{target}">Current bounds through length 60 &rarr;</a>'
         f'</aside>'
     )
 
@@ -1671,12 +1619,7 @@ def render_grid_page(
     )
     extended_callout_html = ""
     if extended_summary is not None:
-        if is_home:
-            extended_callout_html = _render_home_extended_callout(extended_summary, base=base) + "\n"
-        else:
-            q_banner = _render_q_extended_banner(extended_summary, q=q, base=base)
-            if q_banner:
-                extended_callout_html = q_banner + "\n"
+        extended_callout_html = _render_registry_banner(base=base, q=None if is_home else q) + "\n"
 
     body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=q, has_extended=has_extended)}
 
@@ -1751,12 +1694,12 @@ def render_grid_page(
         is_home=is_home,
         highlights=home_highlights,
     )
-    # The Dataset describes only the registry feeds. Shared links open the wider comparison.
+    # The Dataset describes only the registry feeds. Shared links open the current distance table.
     if explorer:
         page_title = "CertBounds — Stabilizer code distances through length 60"
         page_desc = (
-            "Compare 34,020 distance intervals across 18 alphabets in the extended archive "
-            "and conditional preprint atlas. The machine-checked registry covers lengths through 30."
+            "Explore the latest machine-checked bounds for 34,020 stabilizer code parameters "
+            "across 18 alphabets through length 60, including 20,656 exact distances."
         )
     return _wrap_page(
         title=page_title,

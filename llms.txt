@@ -11,14 +11,15 @@ All paths are relative to https://brsanch.github.io/certbounds/
 - Literature queue at /api/literature-cited-claims.json
 - UTF-8 tables /api/cells.csv (3,465 slots, status and best bounds) and /api/claims.csv (paper claims)
 - Grids /api/grid-q<q>.json and /api/records-q<q>.json for q in {2,3,4,5,7,8,9}
-- Extended monotone union (18 prime powers q in {2..32}, n<=60, 34,020 cells, 14,767 exact, 0 conflicts): /extended/ (supports ?q=&range=&status=&source=&k=), /api/extended/summary.json, /api/extended/bounds.json (sidecar tables/extended/verify.sh)
-- Preprint comparison at /atlas/intervals.csv across 34,020 triples. The 20,656 equal endpoints assume earlier intervals, 205 purity inputs and the paper's reductions. These results are separate from certification counts. See doi:10.5281/zenodo.25509625 and doi:10.5281/zenodo.25509602.
+- Current machine-checked bounds /atlas/current.csv (q,n,k,lower,upper). 20,656/34,020 exact. History /atlas/ and /atlas/intervals.csv.
+- Previous table (14,767 exact) /extended/?q=&range=&status=&source=&k=, /api/extended/summary.json, /api/extended/bounds.json (tables/extended/verify.sh).
+- Atlas computations reuse verified bounds and 205 verified purity records. Registry counts stay separate. Proofs doi:10.5281/zenodo.25509625 and doi:10.5281/zenodo.25509602.
 - Paper scorecards /api/papers/<kind>/<id>.json
 - Discovery via /sitemap.xml and /robots.txt
 - JSON Schemas (Draft 2020-12, v1.2): /schemas/common.schema.json, /schemas/cell.schema.json, /schemas/claim.schema.json, /schemas/certificate.schema.json, /schemas/paper.schema.json
 
 ## Canonical URL Patterns & Structured Metadata
-- Dimension grids: /q<q>/ (covers q in {2, 3, 4, 5, 7, 8, 9}, n <= 30; / defaults to q=4)
+- Current table / (18 alphabets, n<=60). Registry /#registry and /q<q>/ (q=2,3,4,5,7,8,9, n<=30).
 - Individual cells (unpadded integers): /q<q>/n<n>/k<k>/ (e.g., /q4/n11/k3/; legacy /cells/q<q>-n<n>-k<k>/ keeps canonical pointing to it)
 - Highlights & paper scorecards: /highlights/, /papers/, /papers/<arxiv|doi>/<id>/
 - Every HTML page embeds schema.org JSON-LD (`Dataset` on grids, highlights, and cells; `ScholarlyArticle` + `Dataset` on paper scorecards).

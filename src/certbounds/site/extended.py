@@ -237,9 +237,9 @@ def render_extended_page(
     max_n = int(summary["max_n"])
     q_list_str = ", ".join(str(q) for q in qs)
     canonical_url = config.abs_url("extended/")
-    title = f"CertBounds — Extended Bounds Union (q in {{{qs[0]}..{qs[-1]}}}, n <= {max_n})"
+    title = f"CertBounds — Previous table (q in {{{qs[0]}..{qs[-1]}}}, n <= {max_n})"
     description = (
-        f"Monotone union of v1.2 machine-checked CertBounds records and the standalone "
+        f"Previous version combining v1.2 machine-checked CertBounds records and the standalone "
         f"tables/extended/ archive across {len(qs)} prime-power alphabets (q in {{{q_list_str}}}, "
         f"n <= {max_n}; {summary['total_cells']:,} cells, {summary['all_union_exact']:,} exact, "
         f"0 conflicts)."
@@ -271,7 +271,7 @@ def render_extended_page(
             "@context": "https://schema.org",
             "@type": "Dataset",
             "@id": canonical_url,
-            "name": "CertBounds Extended Monotone Union Table",
+            "name": "CertBounds previous table (Extended archive)",
             "description": description,
             "url": canonical_url,
             "version": SCHEMA_VERSION,
@@ -311,12 +311,11 @@ def render_extended_page(
     body = f"""{nav_html}
   <main class="ext-main" data-ext-base="{_e(base)}">
     <section class="ext-hero">
-      <h2>Extended Bounds Union (<code>q &isin; {{{_e(qs[0])}..{_e(qs[-1])}}}</code>, <code>n &le; {_e(max_n)}</code>)</h2>
+      <h2>Previous table · Extended archive</h2>
       <p class="ext-lead">
-        Monotone interval union (<code>max(d_lower)</code>, <code>min(d_upper)</code>) combining
-        the v1.2 registry (<code>cells/</code>, <code>q &isin; {{2,3,4,5,7,8,9}}</code>, <code>n &le; 30</code>)
-        with the standalone raw-matrix and exact-&#x211A; Farkas sidecar archive
-        <code>tables/extended/</code>. Native v1.2 records remain unchanged.
+        This snapshot combines the registry and the standalone archive.
+        <a href="{_e(base)}">Open the current table</a> or
+        <a href="{_e(base)}atlas/">compare versions</a>.
       </p>
       <div class="ext-kpi-grid" role="region" aria-label="Extended union summary metrics">
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['total_cells']:,}</span><span class="ext-kpi-lbl">Total cells ({len(qs)} alphabets, n=1..{max_n})</span></div>
@@ -328,9 +327,6 @@ def render_extended_page(
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['propagation_edges']:,}</span><span class="ext-kpi-lbl">Propagation DAG edges</span></div>
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['conflicts']}</span><span class="ext-kpi-lbl">Conflicts</span></div>
       </div>
-      <p><a href="{_e(base)}?source=archive">Explore these intervals in the full grid</a>.</p>
-      <p>See the <a href="{_e(base)}atlas/">distance atlas</a> for a separate comparison of the two preprints.
-        The atlas uses additional mathematical premises. Its intervals are excluded from the union totals.</p>
       <p class="ext-meta">
         Sidecar manifest SHA-256: <code class="mono">{_e(summary['manifest_sha256'])}</code>
         &middot; Feeds: <a href="{_e(base)}api/extended/summary.json">api/extended/summary.json</a>

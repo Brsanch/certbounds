@@ -8,11 +8,11 @@
   const distance = (lo, hi) => lo === hi ? String(lo) : lo + "–" + hi;
   const groups = new Map();
   for (const line of el("data").textContent.trim().split("\n").slice(1)) {
-    const [q,n,k,a,b,c,d,e] = line.split(",").map(Number);
+    const [q,n,k,,b,c,d,e] = line.split(",").map(Number);
     if (!groups.has(q)) groups.set(q, []);
     const rows = groups.get(q);
     if (!rows[n]) rows[n] = [];
-    rows[n][k] = {n,k,original:[a,b], archive:[c,b], atlas:[d,e]};
+    rows[n][k] = {n,k,previous:[c,b], current:[d,e]};
   }
   const params = new URLSearchParams(location.search);
   const initial = (name, fallback) => /^\d+$/.test(params.get(name)) ? Number(params.get(name)) : fallback;
@@ -20,14 +20,12 @@
   let n = Math.min(60, Math.max(1, initial("n",28)));
   let k = Math.min(n, initial("k",19));
   const state = {
-    source:params.get("source") === "archive" ? "archive" : "atlas",
     axis:params.get("axis") === "r" ? "r" : "k",
     size:params.get("size") === "fit" ? "fit" : "numbers",
   };
   const filter = el("filter");
   if (Array.from(filter.options).some(opt => opt.value === params.get("filter"))) filter.value = params.get("filter");
   const column = (row, value) => state.axis === "r" ? row-value : value;
-  const isAtlas = () => state.source === "atlas";
   const pct = (part, total) => (part * 100 / total).toFixed(1) + "%";
   const mark = (node, selected) => node.setAttribute("aria-pressed", String(selected));
   const brush = document.createElement("canvas");
@@ -44,7 +42,7 @@
     let exact = 0, total = 0;
     for (const [alphabet, rows] of groups) {
       const items = rows.flat();
-      const count = items.filter(c => c[state.source][0] === c[state.source][1]).length;
+      const count = items.filter(c => c.current[0] === c.current[1]).length;
       exact += count;
       total += items.length;
       const ratio = pct(count,items.length);
@@ -69,10 +67,6 @@
     }
     el("exact").textContent = fmt(exact);
     el("open").textContent = fmt(total-exact);
-    el("note-atlas").hidden = !isAtlas();
-    el("note-archive").hidden = isAtlas();
-    el("baseline").textContent = "Changes and newly exact cells are measured against the " +
-      (isAtlas() ? "extended archive." : "original table.") + " The bars below each alphabet show its exact share.";
   }
 
   function drawMap() {
@@ -100,15 +94,18 @@
     const c = groups.get(q)[n][k];
     const label = "q = " + q + "   ·   n = " + n + "   ·   k = " + k;
     el("label").textContent = label;
-    el("readout").textContent = label + "  ·  d = " + distance(...c[state.source]);
-    el("distance").textContent = "d = " + distance(...c[state.source]);
-    for (const key of ["original","archive","atlas"]) el(key).textContent = distance(...c[key]);
+    el("readout").textContent = label + "  ·  d = " + distance(...c.current);
+    el("distance").textContent = "d = " + distance(...c.current);
+    const [lo,hi] = c.current;
+    el("meaning").textContent = lo === hi
+      ? "Exact distance. The lower and upper bounds agree."
+      : "The best distance is at least "+lo+" and at most "+hi+".";
+    el("history").href = "atlas/?q="+q+"&n="+n+"&k="+k;
     el("n").value = n;
     el("k").value = k;
     el("k").setCustomValidity("");
     el("record").hidden = n>30 || ![2,3,4,5,7,8,9].includes(q);
     el("record").href = "q"+q+"/n"+n+"/k"+k+"/";
-    el("row").href = "extended/?q="+q+"&k="+k;
     if (center && state.size !== "fit") {
       scroller.scrollTop = selected.offsetTop - scroller.clientHeight / 2;
       scroller.scrollLeft = selected.offsetLeft - scroller.clientWidth / 2;
@@ -116,6 +113,7 @@
     drawMap();
     if (root.hidden) return;
     const url = new URL(location.href);
+    url.searchParams.delete("source");
     for (const [key,value] of Object.entries({q,n,k,...state,filter:filter.value})) url.searchParams.set(key,value);
     try { history.replaceState(null,"",url); } catch { /* Local copies may disallow URL changes. */ }
   }
@@ -149,8 +147,8 @@
       for (let j=0;j<=i;j++) {
         const logical = column(i,j);
         const c = groups.get(q)[i][logical];
-        const [lo,hi] = c[state.source];
-        const [a,b] = isAtlas() ? c.archive : c.original;
+        const [lo,hi] = c.current;
+        const [a,b] = c.previous;
         const exact = lo===hi;
         const better = lo>a || hi<b;
         const closed = exact && better;
@@ -210,6 +208,16 @@
   function route() {
     root.hidden = Boolean(location.hash && location.hash!=="#grid");
     if (!root.hidden) render();
+  }
+  // Old archive bookmarks open the same selection in version history.
+  if (params.get("source") === "archive" && (!location.hash || location.hash === "#grid")) {
+    const historyParams = new URLSearchParams();
+    for (const key of ["q","n","k"]) {
+      if (params.has(key)) historyParams.set(key, String({q,n,k}[key]));
+    }
+    historyParams.set("scope","all");
+    location.replace("atlas/?" + historyParams);
+    return;
   }
   window.addEventListener("hashchange",route);
   route();
