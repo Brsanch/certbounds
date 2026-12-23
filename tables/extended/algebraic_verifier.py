@@ -2,7 +2,7 @@
 """Standalone pure-Python-stdlib fail-closed verifier for algebraic quantum stabilizer witnesses.
 
 Zero external packages, zero local imports, zero trust in witness discovery.
-Supports seventeen textbook-sound additive-stabilizer algebraic families plus
+Supports eighteen textbook-sound additive-stabilizer algebraic families plus
 Hartmann-Tzeng / BCH, Roos, van Lint-Wilson shifting decision-tree, and Feng-Rao
 order bounds:
 
@@ -10,64 +10,70 @@ order bounds:
        Symmetric or asymmetric CSS cyclic codes over F_q (gcd(n_cyc, p) == 1) with
        Hartmann-Tzeng / BCH, Roos, or van Lint-Wilson bounds, plus exact binary
        overall-parity extension (q == 2, 0 not in Z_1, 0 not in Z_2).
-  2. ``hermitian_constacyclic_bch``:
+  2. ``css_constacyclic_bch``:
+       Symmetric or asymmetric CSS lambda-constacyclic codes over F_q of length
+       n_cyc (gcd(n_cyc, p) == 1, twist order r | (q - 1), Z_1 subset {z == 1 mod r},
+       Z_2 subset {z == -1 mod r}, Z_1 cap (-Z_2) == empty) with HT / BCH, Roos,
+       or VLW bounds.
+  3. ``hermitian_constacyclic_bch``:
        Hermitian dual-containing lambda-constacyclic codes over F_{q^2} of length n
        (gcd(n, p) == 1, twist order r | (q + 1)) with HT / BCH, Roos, or VLW bounds.
-  3. ``steane_enlargement_cyclic``:
+  4. ``steane_enlargement_cyclic``:
        Hamada (2008) / Steane (1999) exact q-ary Steane enlargement from nested cyclic
        codes C_2^perp <= C_2 < C_1 (Z_1 < Z_2, |Z_2| - |Z_1| >= 2, Z_2 cap (-Z_2) == empty)
        with HT / BCH, Roos, or VLW bounds and exact factor ceil(((q + 1) / q) * d_1).
-  4. ``reed_muller_css``:
+  5. ``reed_muller_css``:
        Symmetric or asymmetric q-ary Generalized Quantum Reed-Muller CSS codes
        QRM_q(r1, r2, s) of length n = q^s with exact dimension and Kasami-Lin-Peterson
        minimum distance.
-  5. ``hermitian_curve_ag``:
+  6. ``hermitian_curve_ag``:
        One-point Hermitian curve AG codes over F_{q^2} (y^q + y = x^{q+1}, genus
        g = q(q - 1)/2) in ``full_unweighted`` and ``weighted_points`` submodes with
        exact Feng-Rao order bound (>= Goppa bound).
-  6. ``quantum_mds_grs``:
+  7. ``quantum_mds_grs``:
        Pure Quantum MDS Generalized Reed-Solomon codes (euclidean_affine,
        euclidean_projective_odd, hermitian_full, hermitian_norm_cosets,
-       hermitian_weighted, and parity_d2).
-  7. ``elliptic_curve_ag``:
+       hermitian_weighted, frobenius_pfaffian for composite q = p^m, and parity_d2).
+  8. ``elliptic_curve_ag``:
        One-point weighted elliptic curve AG codes over F_{q^2} (genus g = 1, exact
        smooth Weierstrass discriminant Delta != 0, Goppa distance d >= t, pure).
-  8. ``punctured_hermitian_bch``:
+  9. ``punctured_hermitian_bch``:
        Quantum Puncture Code (Rains 1999 Thm 20) applied to Hermitian constacyclic
        codes over F_{q^2}, verified via exact F_q puncture-code root vanishing over
        splitting field F_{q^s} (zero distance loss, pure).
-  9. ``punctured_css_bch``:
+ 10. ``punctured_css_bch``:
        Quantum Puncture Code applied to CSS cyclic codes (and characteristic-2
        punctured Steane enlargement) over F_q, verified via exact F_q root vanishing.
- 10. ``catalytic_cx``:
+ 11. ``catalytic_cx``:
        Symplectic Catalytic Construction X (Lisonek-Singh 2014 / Brun-Devetak-Hsieh)
        on Hermitian constacyclic or CSS cyclic codes with self-contained auxiliary
        quantum code (identity, embedded depth-1 algebraic witness with optional pure
        puncture/shorten, or direct sum of algebraic witnesses).
- 11. ``plotkin_nested_cyclic``:
+ 12. ``plotkin_nested_cyclic``:
        Twisted Hermitian (u | alpha*u + v) Plotkin doubling (alpha^{q+1} = -1, works
        for ALL prime powers q) on nested constacyclic codes C_1^{perp_H} <= C_2 <= C_1.
- 12. ``qr_extended_selfdual``:
+ 13. ``qr_extended_selfdual``:
        Exact binary doubly-even extended Quadratic Residue codes (n_0 = 7 mod 8 prime)
        and F_4 Hermitian self-dual extended QR codes (n_0 = 5 mod 8 prime, -2Q = N) via
        Gleason-Prange PSL_2(n_0) transitivity + square-root bound.
- 13. ``one_point_ag``:
+ 14. ``one_point_ag``:
        Smooth Artin-Schreier (L(y) = f(x)) and Kummer (y^a = f(x)) one-point AG codes
-       over F_{q^2} with exact smoothness (squarefree f), weighted Hermitian
-       orthogonality, and exact Feng-Rao order bound.
- 14. ``extended_qr_self_dual``:
+       with exact smoothness (squarefree f), weighted Hermitian orthogonality over
+       F_{q^2} or weighted Euclidean CSS orthogonality over F_q (``kummer_css``,
+       ``artin_schreier_css``), and exact Feng-Rao order bound.
+ 15. ``extended_qr_self_dual``:
        General-q extended Quadratic Residue self-dual codes (k == 0, pure == True):
        arbitrary prime-power q Hermitian ((-q/ell) == -1), binary doubly-even CSS
        (ell == 7 mod 8), and ternary self-dual CSS (ell == 11 mod 12), with optional
        cyclic HT / Roos / VLW lift, Gleason-Prange +1, and exact weight divisibility.
- 15. ``construction_x_cyclic``:
+ 16. ``construction_x_cyclic``:
        Quantum Construction X and orthogonal-split 2-auxiliary Construction X3 on
        Hermitian constacyclic and CSS cyclic codes with inline verified auxiliary
        codes (depth <= 2) and exact degenerate purity tracking.
- 16. ``plotkin_cyclic``:
+ 17. ``plotkin_cyclic``:
        Quantum Plotkin doubling ((u | u + v) in char 2, (u + v | u - v) in odd char)
        for both Hermitian constacyclic and CSS cyclic codes.
- 17. ``gen_concat_cyclic``:
+ 18. ``gen_concat_cyclic``:
        Two-level generalized quantum concatenation on nested Hermitian constacyclic
        or CSS cyclic inner chains Q_0 > Q_1 with inline verified outer codes and
        exact degenerate purity tracking.
@@ -87,6 +93,7 @@ from typing import Any
 
 ALGEBRAIC_KINDS: frozenset[str] = frozenset({
     "css_cyclic_bch",
+    "css_constacyclic_bch",
     "hermitian_constacyclic_bch",
     "steane_enlargement_cyclic",
     "reed_muller_css",
@@ -128,6 +135,11 @@ CSS_CYCLIC_KEYS: frozenset[str] = frozenset({
     "n_cyc", "extended", "Z_1", "Z_2", "ht1", "ht2",
 })
 
+CSS_CONSTACYCLIC_KEYS: frozenset[str] = frozenset({
+    "id", "kind", "q", "p", "m", "n", "k", "d", "pure",
+    "r", "Z_1", "Z_2", "ht1", "ht2",
+})
+
 HERMITIAN_CONSTACYCLIC_KEYS: frozenset[str] = frozenset({
     "id", "kind", "q", "p", "m", "n", "k", "d", "pure",
     "r", "Z", "ht",
@@ -166,6 +178,11 @@ QMDS_COSET_KEYS: frozenset[str] = frozenset({
 QMDS_WEIGHTED_KEYS: frozenset[str] = frozenset({
     "id", "kind", "submode", "q", "p", "m", "n", "k", "d", "pure",
     "r", "mod_poly", "pts", "w",
+})
+
+QMDS_FROB_PFAFFIAN_KEYS: frozenset[str] = frozenset({
+    "id", "kind", "submode", "q", "p", "m", "n", "k", "d", "pure",
+    "t", "mod_poly", "pts", "c",
 })
 
 ELLIPTIC_CURVE_KEYS: frozenset[str] = frozenset({
@@ -1974,6 +1991,128 @@ def verify_quantum_mds_grs(rec: Any, *, _allow_embedded_id: bool = False) -> dic
             "derived": {"submode": submode, "r": r, "d_mds": r + 1, "pure_certified": True},
         }
 
+    if submode == "frobenius_pfaffian":
+        # Frobenius-Pfaffian rank-1 p-Galois self-orthogonal GRS over F_{q^2} (m >= 2):
+        # On each site j with multiplier c_j in F_{q^2}^*, the F_p-alternating form
+        #   B_{c_j}(x, y) = Tr_{F_{q^2}/F_p}(c_j * (x*y^p - x^p*y))
+        # has exact F_p-rank 2*m (symplectically isometric to one q-ary qudit).
+        # Vanishing of sum_j c_j * x_j^{a + p*b} = 0 for all 0 <= a, b < t implies the
+        # t-dim F_{q^2}-GRS code C is isotropic under sum_j B_{c_j}; MDS surjectivity
+        # on any <= t sites forces every nonzero v in C^{perp_B} to have qudit weight >= t + 1.
+        wid, q, p, m, n, k, d, pure = _validate_header(
+            rec, "quantum_mds_grs", QMDS_FROB_PFAFFIAN_KEYS, allow_embedded_id=_allow_embedded_id
+        )
+        if m < 2:
+            raise ValueError(f"{wid}: frobenius_pfaffian requires composite q = p^m with m >= 2, got m={m}")
+        if q > MAX_WEIGHTED_AG_Q:
+            raise ValueError(f"{wid}: frobenius_pfaffian supports q <= {MAX_WEIGHTED_AG_Q}, got q={q}")
+        t = _require_int(rec["t"], f"{wid}.t")
+        if t < 1 or 2 * t > n:
+            raise ValueError(f"{wid}: invalid t={t} for n={n} (require 1 <= t <= n//2)")
+        if k != n - 2 * t:
+            raise ValueError(f"{wid}: k={k} != n - 2*t = {n - 2 * t}")
+        if d > t + 1:
+            raise ValueError(f"{wid}: claimed d={d} exceeds QMDS distance t+1={t + 1}")
+        if n > q * q + 1:
+            raise ValueError(f"{wid}: P^1(F_{q * q}) has at most {q * q + 1} points, got n={n}")
+
+        mod_poly = _validate_mod_poly(rec["mod_poly"], p, 2 * m, f"{wid}.mod_poly")
+        F2 = _get_field_ext(p, mod_poly)
+        Fp = _get_field_ext(p, (0, 1))
+        Q = F2.size
+
+        pts_raw = rec["pts"]
+        c_raw = rec["c"]
+        if not isinstance(pts_raw, list) or len(pts_raw) != n:
+            raise ValueError(f"{wid}: pts must be a list of length {n}")
+        if not isinstance(c_raw, list) or len(c_raw) != n:
+            raise ValueError(f"{wid}: c must be a list of length {n}")
+
+        pts_parsed: list[int | str] = []
+        seen_pts: set[int | str] = set()
+        for idx, pt in enumerate(pts_raw):
+            if pt == "inf":
+                if "inf" in seen_pts:
+                    raise ValueError(f"{wid}: duplicate point 'inf'")
+                seen_pts.add("inf")
+                pts_parsed.append("inf")
+            else:
+                x = _require_int(pt, f"{wid}.pts[{idx}]")
+                if not (0 <= x < Q):
+                    raise ValueError(f"{wid}: pts[{idx}]={x} out of range [0, {Q})")
+                if x in seen_pts:
+                    raise ValueError(f"{wid}: duplicate point {x}")
+                seen_pts.add(x)
+                pts_parsed.append(x)
+
+        c_vec: list[int] = []
+        for idx, ci_raw in enumerate(c_raw):
+            ci = _require_int(ci_raw, f"{wid}.c[{idx}]")
+            if not (1 <= ci < Q):
+                raise ValueError(f"{wid}: c[{idx}]={ci} out of range [1, {Q - 1}]")
+            c_vec.append(ci)
+
+        two_m = 2 * m
+        basis = [p ** j for j in range(two_m)]
+        xp = [F2.pow(bv, p) for bv in basis]
+        diff = [
+            [F2.sub(F2.mul(basis[i], xp[j]), F2.mul(xp[i], basis[j])) for j in range(two_m)]
+            for i in range(two_m)
+        ]
+
+        def trace_fp(z: int) -> int:
+            acc = 0
+            cur = z
+            for _ in range(two_m):
+                acc = F2.add(acc, cur)
+                cur = F2.pow(cur, p)
+            if not (0 <= acc < p):
+                raise ValueError(f"{wid}: internal trace error (got {acc} not in F_{p})")
+            return acc
+
+        checked_c: set[int] = set()
+        for idx, ci in enumerate(c_vec):
+            if ci in checked_c:
+                continue
+            checked_c.add(ci)
+            gram = [
+                [trace_fp(F2.mul(ci, diff[i][j])) for j in range(two_m)]
+                for i in range(two_m)
+            ]
+            rk = Fp.rank(gram)
+            if rk != two_m:
+                raise ValueError(
+                    f"{wid}: site {idx} multiplier c={ci} has degenerate F_{p} Frobenius-Pfaffian "
+                    f"rank {rk} != {two_m}"
+                )
+
+        exps = sorted({a + p * b for a in range(t) for b in range(t)})
+        inf_exp = (p + 1) * (t - 1)
+        for mom in exps:
+            acc = 0
+            for pt, ci in zip(pts_parsed, c_vec):
+                if pt == "inf":
+                    pw = 1 if mom == inf_exp else 0
+                else:
+                    pw = F2.pow(pt, mom)
+                term = F2.mul(ci, pw)
+                if term:
+                    acc = F2.add(acc, term)
+            if acc != 0:
+                raise ValueError(
+                    f"{wid}: Frobenius-Pfaffian moment {mom} failed (sum={acc} != 0 in F_{Q})"
+                )
+
+        return {
+            "id": wid,
+            "kind": "quantum_mds_grs",
+            "q": q, "p": p, "m": m, "n": n, "k": k, "d": d, "pure": pure,
+            "derived": {
+                "submode": submode, "t": t, "d_mds": t + 1, "pure_to": t + 1,
+                "pure_certified": True,
+            },
+        }
+
     raise ValueError(f"quantum_mds_grs: unsupported submode {submode!r}")
 
 
@@ -2638,21 +2777,30 @@ def verify_qr_extended_selfdual(rec: Any, *, _allow_embedded_id: bool = False) -
 # ---------------------------------------------------------------------------
 
 def verify_one_point_ag(rec: Any, *, _allow_embedded_id: bool = False) -> dict[str, Any]:
-    """Verify a smooth Artin-Schreier or Kummer one-point AG stabilizer witness over F_{q^2}."""
+    """Verify a smooth Artin-Schreier or Kummer one-point AG stabilizer witness.
+
+    Supports both Hermitian self-orthogonal codes over F_{q^2} (``artin_schreier``, ``kummer``)
+    and weighted Euclidean CSS self-orthogonal codes over F_q (``artin_schreier_css``, ``kummer_css``),
+    both certified by exact smoothness, exact matrix rank, exact orthogonality, and exact Feng-Rao
+    order bound.
+    """
     if not isinstance(rec, dict):
         raise ValueError("one_point_ag: witness must be a JSON object")
     submode = rec.get("submode")
-    if submode == "artin_schreier":
+    is_css = submode in ("artin_schreier_css", "kummer_css")
+    is_as = submode in ("artin_schreier", "artin_schreier_css")
+    if is_as:
         wid, q, p, m, n, k, d, pure = _validate_header(
             rec, "one_point_ag", ONE_POINT_AG_AS_KEYS, allow_embedded_id=_allow_embedded_id
         )
-    elif submode == "kummer":
+    elif submode in ("kummer", "kummer_css"):
         wid, q, p, m, n, k, d, pure = _validate_header(
             rec, "one_point_ag", ONE_POINT_AG_KUMMER_KEYS, allow_embedded_id=_allow_embedded_id
         )
     else:
         raise ValueError(
-            f"one_point_ag: unsupported submode {submode!r}; expected 'artin_schreier' or 'kummer'"
+            f"one_point_ag: unsupported submode {submode!r}; expected "
+            f"'artin_schreier', 'kummer', 'artin_schreier_css', or 'kummer_css'"
         )
 
     if q > MAX_WEIGHTED_AG_Q:
@@ -2677,9 +2825,10 @@ def verify_one_point_ag(rec: Any, *, _allow_embedded_id: bool = False) -> dict[s
     if not isinstance(w_raw, list) or len(w_raw) != n:
         raise ValueError(f"{wid}: w must be a list of length {n}")
 
-    mod_poly = _validate_mod_poly(rec["mod_poly"], p, 2 * m, f"{wid}.mod_poly")
-    F2 = _get_field_ext(p, mod_poly)
-    Q = F2.size
+    mod_deg = m if is_css else (2 * m)
+    mod_poly = _validate_mod_poly(rec["mod_poly"], p, mod_deg, f"{wid}.mod_poly")
+    F_curve = _get_field_ext(p, mod_poly)
+    Q = F_curve.size
 
     raw_f = rec["f_coeffs"]
     if not isinstance(raw_f, list) or len(raw_f) < 3 or len(raw_f) - 1 > MAX_AG_CURVE_B:
@@ -2691,7 +2840,7 @@ def verify_one_point_ag(rec: Any, *, _allow_embedded_id: bool = False) -> dict[s
         raise ValueError(f"{wid}: f_coeffs entries must lie in [0, {Q - 1}] with nonzero leading term")
     b = len(f_coeffs) - 1
 
-    if submode == "artin_schreier":
+    if is_as:
         raw_L = rec["L_coeffs"]
         if not isinstance(raw_L, list) or len(raw_L) < 2:
             raise ValueError(f"{wid}: L_coeffs must have length e + 1 >= 2")
@@ -2716,9 +2865,9 @@ def verify_one_point_ag(rec: Any, *, _allow_embedded_id: bool = False) -> dict[s
             yp = y_val
             for l_idx, c_l in enumerate(L_coeffs):
                 if c_l:
-                    acc = F2.add(acc, F2.mul(c_l, yp))
+                    acc = F_curve.add(acc, F_curve.mul(c_l, yp))
                 if l_idx + 1 < len(L_coeffs):
-                    yp = F2.pow(yp, p)
+                    yp = F_curve.pow(yp, p)
             return acc
     else:
         a = _require_int(rec["a"], f"{wid}.a")
@@ -2728,11 +2877,11 @@ def verify_one_point_ag(rec: Any, *, _allow_embedded_id: bool = False) -> dict[s
             raise ValueError(f"{wid}: Kummer separability requires p={p} not dividing a={a}")
         if math.gcd(a, b) != 1:
             raise ValueError(f"{wid}: Kummer single place at infinity requires gcd(a={a}, b={b}) == 1")
-        if not F2.poly_is_squarefree(f_coeffs):
+        if not F_curve.poly_is_squarefree(f_coeffs):
             raise ValueError(f"{wid}: Kummer smoothness requires f(x) to be squarefree (gcd(f, f') == 1)")
 
         def eval_lhs(y_val: int) -> int:
-            return F2.pow(y_val, a)
+            return F_curve.pow(y_val, a)
 
     if n > a * Q:
         raise ValueError(
@@ -2763,11 +2912,40 @@ def verify_one_point_ag(rec: Any, *, _allow_embedded_id: bool = False) -> dict[s
         if (x, y) in seen_pts:
             raise ValueError(f"{wid}: duplicate point {[x, y]} at pts[{idx}]")
         seen_pts.add((x, y))
-        if eval_lhs(y) != F2.poly_eval(f_coeffs, x):
+        if eval_lhs(y) != F_curve.poly_eval(f_coeffs, x):
             raise ValueError(f"{wid}: pts[{idx}]={[x, y]} does not satisfy curve equation")
         pt_tuples.append((x, y))
 
-    _verify_weighted_ag_matrix_and_orthogonality(wid, F2, q, n, t, basis_mons, pt_tuples, rec["w"])
+    if is_css:
+        w_vec: list[int] = []
+        for idx, wi_raw in enumerate(w_raw):
+            wi = _require_int(wi_raw, f"{wid}.w[{idx}]")
+            if not (1 <= wi < Q):
+                raise ValueError(f"{wid}: w[{idx}]={wi} out of range [1, {Q - 1}]")
+            w_vec.append(wi)
+        H = [
+            [F_curve.mul(F_curve.pow(x, i), F_curve.pow(y, j)) for x, y in pt_tuples]
+            for (_, i, j) in basis_mons
+        ]
+        rk = F_curve.rank(H)
+        if rk != t:
+            raise ValueError(f"{wid}: rank(H)={rk} != t={t} over F_{Q}")
+        for a_idx in range(t):
+            ha = H[a_idx]
+            for b_idx in range(a_idx, t):
+                hb = H[b_idx]
+                acc = 0
+                for j_idx in range(n):
+                    term = F_curve.mul(w_vec[j_idx], F_curve.mul(ha[j_idx], hb[j_idx]))
+                    if term:
+                        acc = F_curve.add(acc, term)
+                if acc != 0:
+                    raise ValueError(
+                        f"{wid}: weighted Euclidean CSS orthogonality failed at rows "
+                        f"({a_idx}, {b_idx}) (inner_product={acc})"
+                    )
+    else:
+        _verify_weighted_ag_matrix_and_orthogonality(wid, F_curve, q, n, t, basis_mons, pt_tuples, rec["w"])
 
     return {
         "id": wid,
@@ -3460,6 +3638,70 @@ def verify_gen_concat_cyclic(
 
 
 # ---------------------------------------------------------------------------
+# Kind 18: css_constacyclic_bch (lambda- and lambda^{-1}-constacyclic CSS over F_q)
+# ---------------------------------------------------------------------------
+
+def verify_css_constacyclic_bch(rec: Any, *, _allow_embedded_id: bool = False) -> dict[str, Any]:
+    """Verify a CSS constacyclic BCH/HT/Roos/VLW stabilizer witness over F_q.
+
+    C_1 is lambda-constacyclic (ord(lambda) = r | (q - 1), Z_1 subset {z == 1 mod r}),
+    C_2 is lambda^{-1}-constacyclic (Z_2 subset {z == -1 mod r}). Then C_2^perp is
+    lambda-constacyclic with defining set {z == 1 mod r} \\ (-Z_2), so C_2^perp <= C_1
+    iff Z_1 cap (-Z_2) == empty. Reversing coordinates maps C_2 isometrically to the
+    lambda-constacyclic code with defining set -Z_2, so ht2 certifies d(C_2) on -Z_2.
+    """
+    wid, q, p, m, n, k, d, pure = _validate_header(
+        rec, "css_constacyclic_bch", CSS_CONSTACYCLIC_KEYS, allow_embedded_id=_allow_embedded_id
+    )
+    r = _require_int(rec["r"], f"{wid}.r")
+    if n < 2 or math.gcd(n, p) != 1:
+        raise ValueError(f"{wid}: require n >= 2 and gcd(n={n}, p={p}) == 1")
+    if r < 1 or (q - 1) % r != 0:
+        raise ValueError(f"{wid}: twist order r={r} must be >= 1 and divide q - 1 = {q - 1}")
+
+    n_mod = r * n
+    Z_1 = _validate_defining_set(
+        rec["Z_1"], f"{wid}.Z_1", modulus=n_mod, mult=q,
+        allow_empty=False, residue_mod=(r, 1 % r),
+    )
+    Z_2 = _validate_defining_set(
+        rec["Z_2"], f"{wid}.Z_2", modulus=n_mod, mult=q,
+        allow_empty=False, residue_mod=(r, (-1) % r),
+    )
+    neg_Z2 = {(-z) % n_mod for z in Z_2}
+    overlap = sorted(Z_1 & neg_Z2)
+    if overlap:
+        raise ValueError(
+            f"{wid}: CSS constacyclic dual containment Z_1 cap (-Z_2) == empty violated at {overlap[:5]}"
+        )
+
+    expected_k = n - len(Z_1) - len(Z_2)
+    if expected_k < 0 or k != expected_k:
+        raise ValueError(
+            f"{wid}: k={k} != n - |Z_1| - |Z_2| = {expected_k}"
+        )
+
+    d1_lb = _verify_ht_cert(rec["ht1"], f"{wid}.ht1", zeros=Z_1, n_len=n, step=r, mult=q)
+    d2_lb = _verify_ht_cert(rec["ht2"], f"{wid}.ht2", zeros=neg_Z2, n_len=n, step=r, mult=q)
+    d_bound = min(d1_lb, d2_lb)
+    if d > d_bound:
+        raise ValueError(
+            f"{wid}: claimed d={d} exceeds verified constacyclic CSS bound "
+            f"min(d1={d1_lb}, d2={d2_lb})={d_bound}"
+        )
+
+    return {
+        "id": wid,
+        "kind": "css_constacyclic_bch",
+        "q": q, "p": p, "m": m, "n": n, "k": k, "d": d, "pure": pure,
+        "derived": {
+            "r": r, "n_mod": n_mod, "d1_lb": d1_lb, "d2_lb": d2_lb,
+            "d_bound": d_bound, "pure_to": d_bound, "pure_certified": True,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
 # Unified dispatch & JSONL verification
 # ---------------------------------------------------------------------------
 
@@ -3475,6 +3717,8 @@ def _verify_algebraic_record_internal(
     kind = rec.get("kind")
     if kind == "css_cyclic_bch":
         return verify_css_cyclic_bch(rec, _allow_embedded_id=allow_embedded_id)
+    if kind == "css_constacyclic_bch":
+        return verify_css_constacyclic_bch(rec, _allow_embedded_id=allow_embedded_id)
     if kind == "hermitian_constacyclic_bch":
         return verify_hermitian_constacyclic_bch(rec, _allow_embedded_id=allow_embedded_id)
     if kind == "steane_enlargement_cyclic":

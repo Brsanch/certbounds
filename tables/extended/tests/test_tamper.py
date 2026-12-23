@@ -1323,6 +1323,186 @@ class TamperTests(unittest.TestCase):
                     {(q, n, k): (1, v._quantum_singleton(n, k)) for q, mn in ((2, 20), (4, 5)) for n in range(1, mn + 1) for k in range(n + 1)},
                 )
 
+    def test_21_css_general_p_bz_and_verified_automorphisms(self) -> None:
+        # 1. Exact CSS decoupling equivalence vs symplectic-gauge-scrambled non-CSS copies
+        #    across pure, degenerate, k=0, k>=1, binary and non-binary codes.
+        #    A. [[7, 1, 3]]_2 pure CSS (and its degenerate lengthened [[8, 1, 3]]_2).
+        for base in (_css_713_block(), _lengthen_with_ancilla_z(_css_713_block())):
+            r_css = self._verify_lower(base)
+            r_gau = self._verify_lower(_apply_random_symp_gauge(base, seed=2101))
+            self.assertEqual(r_css["is_pure"], base["pure"])
+            self.assertEqual(r_gau["is_pure"], base["pure"])
+            bad = copy.deepcopy(base)
+            bad["d"] = 4
+            with self.assertRaisesRegex(ValueError, "FAIL stage=dist"):
+                self._verify_lower(bad)
+
+        #    B. Non-binary p=3 CSS [[9, 1, 3]]_3? Use Shor-like / ternary Golay-subcode or
+        #       self-dual CSS [[4, 0, 3]]_3 (tetracode [4, 2, 3]_3: H_X = H_Z = [[1,1,1,0],[0,1,2,1]]).
+        tetra = [[1, 1, 1, 0], [0, 1, 2, 1]]
+        z4 = [0, 0, 0, 0]
+        rec_t4 = {
+            "id": "w-0001", "q": 3, "p": 3, "m": 1, "n": 4, "k": 0, "d": 3, "pure": True,
+            "H_X": [list(r) for r in tetra] + [list(z4) for _ in range(2)],
+            "H_Z": [list(z4) for _ in range(2)] + [list(r) for r in tetra],
+        }
+        self.assertTrue(self._verify_lower(rec_t4)["is_pure"])
+        self.assertTrue(self._verify_lower(_apply_random_symp_gauge(rec_t4, seed=2102))["is_pure"])
+        # Direct raw C++ test at d=4 (exceeds Quantum Singleton 3, accepted by raw checker up to n+1).
+        t4_lines = ["BLOCK_SYMP t_t4_bad 3 1 4 0 4 10.0"] + [
+            " ".join(str(x) for x in rec_t4["H_X"][i] + rec_t4["H_Z"][i]) for i in range(4)
+        ]
+        pr_t4 = _run_raw_cpp("\n".join(t4_lines) + "\n")
+        self.assertIn("FAIL stage=self_dual", pr_t4.stdout)
+
+        #    C. Non-binary p=3 general-p multi-IS BZ test: [[12, 0, 6]]_3 extended ternary Golay CSS
+        #       ([12, 6, 6]_3 Euclidean self-dual: H_X = H_Z = [I_6 | P_6] where P_6 is Paley circulant).
+        paley_rows = [
+            [0, 1, 1, 1, 1, 1],
+            [1, 0, 1, 2, 2, 1],
+            [1, 1, 0, 1, 2, 2],
+            [1, 2, 1, 0, 1, 2],
+            [1, 2, 2, 1, 0, 1],
+            [1, 1, 2, 2, 1, 0],
+        ]
+        golay3 = [[1 if i == j else 0 for j in range(6)] + paley_rows[i] for i in range(6)]
+        z12 = [0] * 12
+        rec_g12 = {
+            "id": "w-0001", "q": 3, "p": 3, "m": 1, "n": 12, "k": 0, "d": 6, "pure": True,
+            "H_X": [list(r) for r in golay3] + [list(z12) for _ in range(6)],
+            "H_Z": [list(z12) for _ in range(6)] + [list(r) for r in golay3],
+        }
+        res_g12 = self._verify_lower(rec_g12)
+        self.assertTrue(res_g12["is_pure"])
+        # Gauge-scrambled non-CSS [[12, 0, 6]]_3 forces non-CSS p=3 BZ or subsets!
+        rec_g12_gau = _apply_random_symp_gauge(rec_g12, seed=2103)
+        res_g12_gau = self._verify_lower(rec_g12_gau)
+        self.assertTrue(res_g12_gau["is_pure"])
+        rec_g12_bad = copy.deepcopy(rec_g12)
+        rec_g12_bad["d"] = 7
+        with self.assertRaisesRegex(ValueError, "FAIL stage=self_dual"):
+            self._verify_lower(rec_g12_bad)
+
+        #    D. Non-binary p=5 CSS self-dual [[12, 0, 6]]_5? Use [[6, 0, 4]]_5 ([6, 3, 4]_5 self-dual:
+        #       G = [I_3 | A] with A^T A = -I_3 = 4 I_3 mod 5: A = [[0,2,2],[2,0,2],[2,2,0]] -> A^2 = [[3,4,4],...],
+        #       use [[2, 1, 1], [1, 2, 4], [1, 4, 2]]? Check: 4+1+1=6=1, 2+2+4=8; use cyclic [[0,1,2],[2,0,1],[1,2,0]]?
+        #       Actually [[2, 0, 0]]? Use exact [[6, 0, 4]]_5: rows [1,0,0, 1,2,2], [0,1,0, 2,4,1], [0,0,1, 2,1,4]:
+        #       dot(r0,r0)=1+1+4+4=10=0; dot(r1,r1)=1+4+16+1=22!=0 -> use 1+4+1+4=10! [1,0,0, 2,2,1], [0,1,0, 2,3,4], [0,0,1, 4,2,3]?
+        #       dot(r0,r0)=1+4+4+1=0, dot(r1,r1)=1+4+9+16=30=0, dot(r2,r2)=1+16+4+9=30=0,
+        #       dot(r0,r1)=4+6+4=14!=0 -> flip signs: r0=[1,0,0, 1,2,2], r1=[0,1,0, 2,1,3], r2=[0,0,1, 2,3,1]:
+        #       dot(r0,r0)=1+1+4+4=0, dot(r1,r1)=1+4+1+9=15=0, dot(r2,r2)=1+4+9+1=15=0,
+        #       dot(r0,r1)=2+2+6=10=0, dot(r0,r2)=2+6+2=10=0, dot(r1,r2)=4+3+3=10=0! EXACT!)
+        s6_p5 = [
+            [1, 0, 0, 1, 2, 2],
+            [0, 1, 0, 2, 1, 3],
+            [0, 0, 1, 2, 3, 1],
+        ]
+        z6 = [0] * 6
+        rec_p5 = {
+            "id": "w-0001", "q": 5, "p": 5, "m": 1, "n": 6, "k": 0, "d": 4, "pure": True,
+            "H_X": [list(r) for r in s6_p5] + [list(z6) for _ in range(3)],
+            "H_Z": [list(z6) for _ in range(3)] + [list(r) for r in s6_p5],
+        }
+        self.assertTrue(self._verify_lower(rec_p5)["is_pure"])
+        self.assertTrue(self._verify_lower(_apply_random_symp_gauge(rec_p5, seed=2104))["is_pure"])
+        p5_lines = ["BLOCK_SYMP t_p5_bad 5 1 6 0 5 10.0"] + [
+            " ".join(str(x) for x in rec_p5["H_X"][i] + rec_p5["H_Z"][i]) for i in range(6)
+        ]
+        pr_p5 = _run_raw_cpp("\n".join(p5_lines) + "\n")
+        self.assertIn("FAIL stage=self_dual", pr_p5.stdout)
+
+        # 2. BLOCK_SYMP_AUTO positive PERM & MONO tests + fail-closed adversarial tampers!
+        #    [[5, 1, 3]]_2 has exact cyclic shift PERM [1, 2, 3, 4, 0] and exact symplectic MONO
+        #    (cyclic shift + Hadamard [[0,1],[1,0]] on every qubit? Wait: [[5,1,3]] is cyclic in XZZXI,
+        #    not Hadamard-invariant; use cyclic shift + identity L_s = [[1,0],[0,1]], AND on [[7,1,3]]_2
+        #    CSS self-dual, global Hadamard L_s = [[0,1],[1,0]] on all 7 qubits IS a true MONO automorphism!)
+        w5 = _five_qubit_513_block()
+        w5_rows = [" ".join(str(x) for x in w5["H_X"][i] + w5["H_Z"][i]) for i in range(4)]
+
+        # 2a. Valid PERM cyclic shift on [[5, 1, 3]]_2 -> PASS at d=3, FAIL at d=4.
+        pr_ok = _run_raw_cpp("\n".join([
+            "BLOCK_SYMP_AUTO t_perm_ok 2 1 5 1 3 10.0 1",
+            *w5_rows,
+            "PERM 1 2 3 4 0",
+        ]) + "\n")
+        self.assertEqual(pr_ok.returncode, 0, pr_ok.stdout + pr_ok.stderr)
+        self.assertIn("PASS ", pr_ok.stdout)
+        self.assertIn("is_pure=1", pr_ok.stdout)
+
+        pr_fail_d = _run_raw_cpp("\n".join([
+            "BLOCK_SYMP_AUTO t_perm_d4 2 1 5 1 4 10.0 1",
+            *w5_rows,
+            "PERM 1 2 3 4 0",
+        ]) + "\n")
+        self.assertEqual(pr_fail_d.returncode, 0, pr_fail_d.stdout + pr_fail_d.stderr)
+        self.assertIn("FAIL stage=dist", pr_fail_d.stdout)
+
+        # 2b. Valid MONO global Hadamard on [[7, 1, 3]]_2 CSS self-dual code (swaps X <-> Z on all 7 sites).
+        w7 = _css_713_block()
+        w7_rows = [" ".join(str(x) for x in w7["H_X"][i] + w7["H_Z"][i]) for i in range(6)]
+        had7 = " ".join(["0 1 1 0"] * 7)
+        pr_mono_ok = _run_raw_cpp("\n".join([
+            "BLOCK_SYMP_AUTO t_mono_ok 2 1 7 1 3 10.0 1",
+            *w7_rows,
+            f"MONO 0 1 2 3 4 5 6 {had7}",
+        ]) + "\n")
+        self.assertEqual(pr_mono_ok.returncode, 0, pr_mono_ok.stdout + pr_mono_ok.stderr)
+        self.assertIn("PASS ", pr_mono_ok.stdout)
+        self.assertIn("is_pure=1", pr_mono_ok.stdout)
+
+        # 2c. Valid PERM on degenerate [[6, 1, 3]]_2 (cyclic shift on sites 1..5 fixing ancilla 0).
+        w6d = _degenerate_613_block()
+        w6d_rows = [" ".join(str(x) for x in w6d["H_X"][i] + w6d["H_Z"][i]) for i in range(5)]
+        pr_deg = _run_raw_cpp("\n".join([
+            "BLOCK_SYMP_AUTO t_deg_auto 2 1 6 1 3 10.0 1",
+            *w6d_rows,
+            "PERM 0 2 3 4 5 1",
+        ]) + "\n")
+        self.assertEqual(pr_deg.returncode, 0, pr_deg.stdout + pr_deg.stderr)
+        self.assertIn("PASS ", pr_deg.stdout)
+        self.assertIn("is_pure=0", pr_deg.stdout)
+
+        # 2d. Adversarial tampers on BLOCK_SYMP_AUTO MUST FAIL CLOSED with stage=automorphism!
+        #     (i) Non-bijective permutation (duplicate target 0).
+        pr_dup = _run_raw_cpp("\n".join([
+            "BLOCK_SYMP_AUTO t_bad_dup 2 1 5 1 3 10.0 1",
+            *w5_rows,
+            "PERM 0 0 2 3 4",
+        ]) + "\n")
+        self.assertIn("FAIL stage=automorphism", pr_dup.stdout)
+
+        #     (ii) Valid bijection that is NOT an automorphism of [[5, 1, 3]]_2 (swap 0 and 1).
+        pr_notaut = _run_raw_cpp("\n".join([
+            "BLOCK_SYMP_AUTO t_bad_perm 2 1 5 1 3 10.0 1",
+            *w5_rows,
+            "PERM 1 0 2 3 4",
+        ]) + "\n")
+        self.assertIn("FAIL stage=automorphism", pr_notaut.stdout)
+
+        #     (iii) MONO with non-symplectic local matrix [[1, 0], [0, 0]] (singular).
+        bad_local = "1 0 0 0 " + " ".join(["0 1 1 0"] * 6)
+        pr_nonsymp = _run_raw_cpp("\n".join([
+            "BLOCK_SYMP_AUTO t_bad_symp 2 1 7 1 3 10.0 1",
+            *w7_rows,
+            f"MONO 0 1 2 3 4 5 6 {bad_local}",
+        ]) + "\n")
+        self.assertIn("FAIL stage=automorphism", pr_nonsymp.stdout)
+
+        #     (iv) MONO with symplectic local matrices that do NOT preserve rowspace(G)
+        #          (Hadamard on qubit 0 only, identity on qubits 1..6 of [[7, 1, 3]]_2).
+        bad_mono = "0 1 1 0 " + " ".join(["1 0 0 1"] * 6)
+        pr_badmono = _run_raw_cpp("\n".join([
+            "BLOCK_SYMP_AUTO t_bad_mono 2 1 7 1 3 10.0 1",
+            *w7_rows,
+            f"MONO 0 1 2 3 4 5 6 {bad_mono}",
+        ]) + "\n")
+        self.assertIn("FAIL stage=automorphism", pr_badmono.stdout)
+
+        #     (v) Negative / excessive n_gens rejected at parse stage.
+        pr_ng = _run_raw_cpp("BLOCK_SYMP_AUTO t_bad_ng 2 1 5 1 3 10.0 -1\n")
+        self.assertEqual(pr_ng.returncode, 2)
+        self.assertIn("FAIL stage=parse", pr_ng.stdout)
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()

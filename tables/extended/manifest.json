@@ -1,16 +1,16 @@
 {
   "files": {
-    "README.md": "e95b37e6452f9b86e0cf5550f396ec4e68d1dffd491734741652e2b4efb35048",
-    "algebraic_verifier.py": "dcc6489a7ce308ac6f939260c44791cab624c9dbad6a3eed26cf9bb97cfc2098",
-    "data/algebraic_witnesses.jsonl": "3115c7f6a3be7ef1491cfa6692823cfa527ed02f7b3fc82641ca9e9711063a9c",
-    "data/bounds_table.json": "3dc8d88040c9aaed5b523f419a91a5246701c147dd1bc66918149d9e5ede3ce2",
-    "data/lower_witnesses.jsonl": "b446b39e6d54fc07085ecbcf0c707d439b17099f3a0d1d8f317eca4c7a83bd30",
-    "data/propagation_dag.jsonl": "0b149b2ce9bd86d7b3e0ba33a542983507ab4b4f2a43f15e123548ea193655af",
+    "README.md": "11f65501e4d580236d1091165bef9c290aa889c63f2726a64ccb1c000eab1d0c",
+    "algebraic_verifier.py": "489fb0fa2ac5f4fa65cb4d5e341cc945883ec5b6090bcbc580521c66a128da61",
+    "data/algebraic_witnesses.jsonl": "a30eb1cc08f8218c0657cb180566052ae6a79941bedafbbc35dc74c10f5e6619",
+    "data/bounds_table.json": "3b7c6ebf35cca963bc38728d34df2fcdfdfebed974d2ed8f989ffe4b3d014734",
+    "data/lower_witnesses.jsonl": "7dd74e998061bb51efbe3628cc519efb71c7ccb4ccf2c2ea8143bd406b2bc425",
+    "data/propagation_dag.jsonl": "b45b4de25556d0573b582a39f7b0473d6a2c0b7e5e8876bf6b8dd3eb346b101b",
     "data/upper_certificates.jsonl.gz": "c731e4fa6cd48e428f475e88fbd2d0f924fed8a809378645ea96fd78a9f8d25f",
-    "distance_checker.cpp": "2f6b93df6598dd544d1f003c4ac2a271e3e541714919e4c5302e8cb88202a9aa",
-    "tests/test_algebraic_verifier.py": "85d5a3dc29feb45b747b1dce7c843845c631fc64e0107b14ae51907966c89409",
+    "distance_checker.cpp": "596b610bccb54978606632b595c05841b7f65241bd429d05e7e5dd8f02ada03a",
+    "tests/test_algebraic_verifier.py": "497ff6f3117ed0049ed8fa11e9b8340bbeb734b0aeb0512596ed3e77b221c872",
     "tests/test_algebraic_verifier_v2.py": "5112b0d883314ff733c4135a26c139dd16e39a7bbbe967fbb5dd57e648569ee9",
-    "tests/test_tamper.py": "661a5bd684e5af197903d4d0c05ff6b2db4cfc5d5b61b2256b6ee843e0091fe4",
+    "tests/test_tamper.py": "b739b9541ce18176038f363fdfc8951799155bbb741522c8aa475f6827e20b86",
     "verify.py": "cb362e72aafc9e4fdd57288c086e69750df096a33e95c4434df8a888c81d886c",
     "verify.sh": "183cd22d597366ae0081beebbbffb012b18d949a36c3fea81060e6d9f7387d26"
   }

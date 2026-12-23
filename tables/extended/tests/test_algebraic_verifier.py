@@ -2462,6 +2462,217 @@ class TestReviewHardeningRegressions(unittest.TestCase):
                 "pts": [], "w": [],
             })
 
+    def test_29_frobenius_pfaffian_css_ag_and_constacyclic_css(self) -> None:
+        """Positive, tamper-resistance, and C++ ground-truth tests for Phase 2 M3 families."""
+        # 1. quantum_mds_grs submode='frobenius_pfaffian':
+        #    (a) q=4 (p=2, m=2) over F_16 = F_2[x]/(x^4 + x + 1): [[16, 6, 6]]_4 and [[17, 5, 7]]_4!
+        #        c = alpha (= 2) has ord 15 -> 2^5 != 1 -> exact F_2 Frobenius-Pfaffian rank == 4.
+        w_fp16 = {
+            "id": "a-9930", "kind": "quantum_mds_grs", "submode": "frobenius_pfaffian",
+            "q": 4, "p": 2, "m": 2, "n": 16, "k": 6, "d": 6, "pure": True,
+            "t": 5, "mod_poly": [1, 1, 0, 0, 1],
+            "pts": list(range(16)), "c": [2] * 16,
+        }
+        res_fp16 = av.verify_algebraic_record(w_fp16)
+        self.assertEqual(res_fp16["derived"]["d_mds"], 6)
+        self.assertTrue(res_fp16["derived"]["pure_certified"])
+
+        w_fp17 = {
+            "id": "a-9931", "kind": "quantum_mds_grs", "submode": "frobenius_pfaffian",
+            "q": 4, "p": 2, "m": 2, "n": 17, "k": 5, "d": 7, "pure": True,
+            "t": 6, "mod_poly": [1, 1, 0, 0, 1],
+            "pts": list(range(16)) + ["inf"], "c": [2] * 17,
+        }
+        self.assertEqual(av.verify_algebraic_record(w_fp17)["derived"]["d_mds"], 7)
+
+        #    (b) q=8 (p=2, m=3) over F_64 = F_2[x]/(x^6 + x + 1): [[65, 21, 23]]_8 pure QMDS!
+        w_fp65 = {
+            "id": "a-9932", "kind": "quantum_mds_grs", "submode": "frobenius_pfaffian",
+            "q": 8, "p": 2, "m": 3, "n": 65, "k": 21, "d": 23, "pure": True,
+            "t": 22, "mod_poly": [1, 1, 0, 0, 0, 0, 1],
+            "pts": list(range(64)) + ["inf"], "c": [2] * 65,
+        }
+        self.assertEqual(av.verify_algebraic_record(w_fp65)["derived"]["d_mds"], 23)
+
+        #    (c) Tamper checks on frobenius_pfaffian:
+        #        - Degenerate multiplier c = 1 (1^5 == 1 in F_16 -> rank 2 != 4) MUST fail!
+        w_fp_bad_c = copy.deepcopy(w_fp16)
+        w_fp_bad_c["c"] = [1] * 16
+        with self.assertRaisesRegex(ValueError, "degenerate F_2 Frobenius-Pfaffian rank"):
+            av.verify_algebraic_record(w_fp_bad_c)
+        #        - Non-vanishing moment (t=6 on n=16 without inf: sum x^15 = 1 != 0) MUST fail!
+        w_fp_bad_mom = copy.deepcopy(w_fp16)
+        w_fp_bad_mom.update({"t": 6, "k": 4, "d": 7})
+        with self.assertRaisesRegex(ValueError, "Frobenius-Pfaffian moment 15 failed"):
+            av.verify_algebraic_record(w_fp_bad_mom)
+        #        - Prime q (m == 1) MUST fail!
+        with self.assertRaisesRegex(ValueError, "m >= 2"):
+            av.verify_algebraic_record({
+                "id": "a-9933", "kind": "quantum_mds_grs", "submode": "frobenius_pfaffian",
+                "q": 3, "p": 3, "m": 1, "n": 4, "k": 2, "d": 2, "pure": True,
+                "t": 1, "mod_poly": [1, 0, 1], "pts": [0, 1, 2, 3], "c": [1, 1, 1, 1],
+            })
+
+        # 2. one_point_ag Euclidean CSS submodes ('kummer_css' and 'artin_schreier_css'):
+        #    (a) kummer_css over F_7 (p=7, m=1, mod_poly=[0, 1]): elliptic y^2 = x^3 + 2 (a=2, b=3, g=1).
+        #        Points over F_7: x=0: y^2=2 -> y=3,4; x=3: y^2=29=1 -> y=1,6; x=5: y^2=127=1 -> y=1,6;
+        #        x=6: y^2=218=1 -> y=1,6 (8 affine points!).
+        #        With t=3 (basis {1, x, y}, m_deg=3, d_FR=3): sum_{P} w_P f_a(P) f_b(P) == 0 over F_7!
+        #        Using equal weights w_P = 1 on all 8 points:
+        #        x values are {0, 3, 5, 6} (2 pts each, +-y).
+        #        sum 1 = 8 = 1 != 0; use weights on x in {0, 3, 5, 6}: w(x,y)=w_x (same for +-y):
+        #        then sum w y = 0, sum w x y = 0 automatically! Remaining eqs:
+        #        sum w_x = 0, sum w_x x = 0, sum w_x x^2 = 0, sum w_x y^2 = sum w_x (x^3 + 2) = 0 ->
+        #        4 linear eqs in 4 weights? Notice x^3 = 1 for x in {3,5,6} and 0 for x=0!
+        #        Solve on {0,3,5,6} for w_x: w0 + w3 + w5 + w6 = 0; 3w3 + 5w5 + 6w6 = 0;
+        #        2w3 + 4w5 + w6 = 0 -> unique up to scale: w3=1, w5=2, w6=4 ->
+        #        sum x = 3+10+24=37=2!=0 -> Lagrange weights 1/prod(x_i-x_j) on {0,3,5,6}:
+        #        for 0: 1/(-3*-5*-6)=1/(-90)=1/1=1;
+        #        for 3: 1/(3*-2*-3)=1/18=1/4=2;
+        #        for 5: 1/(5*2*-1)=1/(-10)=1/4=2;
+        #        for 6: 1/(6*3*1)=1/18=1/4=2!
+        #        Check: sum w = 1+2+2+2=7=0! sum wx = 0+6+10+12=28=0! sum wx^2 = 0+18+50+72=140=0!
+        #        AND sum w y^2 = sum w(x^3+2) = 1*2 + 2*3 + 2*3 + 2*3 = 20 = 6 != 0 ->
+        #        so for t=2 (basis {1, x}, m_deg=2, d_FR=2): sum w = 0, sum wx = 0, sum wx^2 = 0 ALL HOLD!
+        #        Check [[8, 4, 2]]_7 pure (or t=3 on 10 pts of y^2 = x^3 + x + 1 over F_7? Even simpler:
+        #        for y^2 = x^3 + 2 on 8 pts, t=2 has m_deg=2, d_FR=2, k=4 -> [[8, 4, 2]]_7 pure!).
+        pts_k7 = [[0, 3], [0, 4], [3, 1], [3, 6], [5, 1], [5, 6], [6, 1], [6, 6]]
+        w_k7 = [1, 1, 2, 2, 2, 2, 2, 2]
+        w_ag_kcss = {
+            "id": "a-9934", "kind": "one_point_ag", "submode": "kummer_css",
+            "q": 7, "p": 7, "m": 1, "n": 8, "k": 4, "d": 2, "pure": True,
+            "t": 2, "mod_poly": [0, 1], "a": 2, "f_coeffs": [2, 0, 0, 1],
+            "pts": pts_k7, "w": w_k7,
+        }
+        self.assertEqual(av.verify_algebraic_record(w_ag_kcss)["derived"]["d_fr"], 2)
+
+        #    (b) artin_schreier_css over F_4 (p=2, m=2, mod_poly=[1, 1, 1]): Hermitian curve y^2 + y = x^3
+        #        has 8 affine points over F_4, g=1, unweighted w=[1]*8, t=3 (basis {1, x, y}, m_deg=3, d_FR=3)!
+        #        Wait: check sum_{8 pts} x^i y^j: x in {0,1,2,3}, x^3=0 for x=0 and x^3=1 for x in {1,2,3}.
+        #        For x=0: y in {0,1}; for x in {1,2,3}: y in {2,3}.
+        #        sum 1=0, sum x=0, sum y=0+1+3*(2+3)=1+3=0, sum x^2=0, sum xy=(1+2+3)*(2+3)=0,
+        #        sum y^2 = (0+1) + 3*(3+2) = 1 + 3 = 0! ALL 6 INNER PRODUCTS VANISH -> [[8, 2, 3]]_4 PURE!!
+        pts_as4 = [[0, 0], [0, 1], [1, 2], [1, 3], [2, 2], [2, 3], [3, 2], [3, 3]]
+        w_ag_ascss = {
+            "id": "a-9935", "kind": "one_point_ag", "submode": "artin_schreier_css",
+            "q": 4, "p": 2, "m": 2, "n": 8, "k": 2, "d": 3, "pure": True,
+            "t": 3, "mod_poly": [1, 1, 1], "L_coeffs": [1, 1], "f_coeffs": [0, 0, 0, 1],
+            "pts": pts_as4, "w": [1] * 8,
+        }
+        self.assertEqual(av.verify_algebraic_record(w_ag_ascss)["derived"]["d_fr"], 3)
+
+        #    (c) Tamper checks on CSS one_point_ag:
+        w_ag_bad_w = copy.deepcopy(w_ag_ascss)
+        w_ag_bad_w["w"] = [2] + [1] * 7
+        with self.assertRaisesRegex(ValueError, "weighted Euclidean CSS orthogonality failed"):
+            av.verify_algebraic_record(w_ag_bad_w)
+        w_ag_bad_sq = copy.deepcopy(w_ag_kcss)
+        w_ag_bad_sq["f_coeffs"] = [0, 0, 0, 1]  # x^3 is not squarefree!
+        with self.assertRaisesRegex(ValueError, "squarefree"):
+            av.verify_algebraic_record(w_ag_bad_sq)
+
+        # 3. css_constacyclic_bch (Kind 18):
+        #    q=3, n=4, r=2 (negacyclic over F_3: n_mod = 8, odd residues {1, 3, 5, 7}, mult=3):
+        #    3-cosets of odd mod 8: {1, 3} and {5, 7}. Notice -{1, 3} = {7, 5}!
+        #    Take Z_1 = {1, 3} (size 2, HT delta=3 -> d1=3!) and Z_2 = {1, 3} (so -Z_2 = {5, 7}, disjoint from Z_1!):
+        #    k = 4 - 2 - 2 = 0, d = 3 -> [[4, 0, 3]]_3 pure (tetracode CSS!!)!
+        w_cc3 = {
+            "id": "a-9936", "kind": "css_constacyclic_bch",
+            "q": 3, "p": 3, "m": 1, "n": 4, "k": 0, "d": 3, "pure": True,
+            "r": 2, "Z_1": [1, 3], "Z_2": [1, 3],
+            "ht1": {"z0": 1, "c1": 1, "c2": 1, "delta": 3, "s": 0},
+            "ht2": {"z0": 5, "c1": 1, "c2": 1, "delta": 3, "s": 0},
+        }
+        self.assertEqual(av.verify_algebraic_record(w_cc3)["derived"]["d_bound"], 3)
+
+        #    Tamper checks on css_constacyclic_bch:
+        #    - Overlap Z_1 cap (-Z_2) != empty (Z_1={1,3}, Z_2={5,7} -> -Z_2={1,3} overlaps!) MUST fail!
+        w_cc3_ov = copy.deepcopy(w_cc3)
+        w_cc3_ov["Z_2"] = [5, 7]
+        w_cc3_ov["ht2"] = {"z0": 1, "c1": 1, "c2": 1, "delta": 3, "s": 0}
+        with self.assertRaisesRegex(ValueError, "dual containment"):
+            av.verify_algebraic_record(w_cc3_ov)
+        #    - Twist r not dividing q - 1 (r=3 for q=3) MUST fail!
+        w_cc3_r = copy.deepcopy(w_cc3)
+        w_cc3_r["r"] = 3
+        with self.assertRaisesRegex(ValueError, "divide q - 1"):
+            av.verify_algebraic_record(w_cc3_r)
+
+        # 4. Direct C++ distance_checker ground-truth cross-checks for frobenius_pfaffian [[16, 6, 6]]_4
+        #    and artin_schreier_css [[8, 2, 3]]_4!
+        cpp_src = BUNDLE_ROOT / "distance_checker.cpp"
+        if cpp_src.is_file():
+            with tempfile.TemporaryDirectory() as td:
+                checker = str(Path(td) / "distance_checker")
+                subprocess.run(
+                    ["c++", "-O3", "-std=c++17", "-Wall", "-Wextra", "-Werror", str(cpp_src), "-o", checker],
+                    check=True, capture_output=True, text=True,
+                )
+
+                def _check_cpp(p: int, m: int, n: int, k: int, d_claim: int, exp_pure: bool, hx: list[list[int]], hz: list[list[int]]) -> None:
+                    lines = [f"BLOCK_SYMP w-9999 {p} {m} {n} {k} {d_claim} 30.000"]
+                    for a_row, b_row in zip(hx, hz):
+                        lines.append(" ".join(str(x) for x in a_row + b_row))
+                    pr = subprocess.run([checker], input="\n".join(lines) + "\n", text=True, capture_output=True, check=False)
+                    self.assertEqual(pr.returncode, 0, pr.stdout + pr.stderr)
+                    self.assertIn(f"PASS ", pr.stdout, pr.stdout)
+                    self.assertIn(f"is_pure={1 if exp_pure else 0}", pr.stdout, pr.stdout)
+
+                # 4a. artin_schreier_css [[8, 2, 3]]_4 over F_4 (p=2, m=2):
+                #     Basis {1, x, y} on 8 points -> 3 rows over F_4 -> 6 F_2 rows for H_X and 6 for H_Z
+                #     using trace-dual F_2 basis (1, w) of F_4 where Tr(a*b) = [[0,1],[1,1]]? Use self-dual
+                #     F_2 basis of F_4: {w, w^2} satisfies Tr(w*w)=1, Tr(w*w^2)=0, Tr(w^2*w^2)=1!
+                F4 = av._get_field_ext(2, (1, 1, 1))
+                # In F_4 = {0, 1, 2=w, 3=w^2}, decompose z = c0*2 + c1*3 -> c0 = (z>>1)^(z&1)...
+                # Wait: 0=(0,0), 1=2+3=(1,1), 2=(1,0), 3=(0,1)! Check Tr: Tr(1)=0, Tr(2)=1, Tr(3)=1.
+                sd4 = {0: (0, 0), 1: (1, 1), 2: (1, 0), 3: (0, 1)}
+                H_as4_f4 = [
+                    [1 for _ in pts_as4],
+                    [x for x, _ in pts_as4],
+                    [y for _, y in pts_as4],
+                ]
+                hx_as4: list[list[int]] = []
+                for row in H_as4_f4:
+                    for sc in (1, 2):
+                        bits: list[int] = []
+                        for val in row:
+                            bits.extend(sd4[F4.mul(sc, val)])
+                        hx_as4.append(bits)
+                z16 = [0] * 16
+                _check_cpp(2, 2, 8, 2, 3, True, hx_as4 + [z16] * 6, [z16] * 6 + hx_as4)
+
+                # 4b. frobenius_pfaffian [[16, 12, 3]]_4 (t=2 on F_16, c=2, pure QMDS) via exact Darboux
+                #     symplectic basis of B_2(x, y) = Tr_{F_16/F_2}(2*(x*y^2 + x^2*y))!
+                F16 = av._get_field_ext(2, (1, 1, 0, 0, 1))
+
+                def tr16(z: int) -> int:
+                    acc, cur = 0, z
+                    for _ in range(4):
+                        acc = F16.add(acc, cur)
+                        cur = F16.pow(cur, 2)
+                    return acc
+
+                def b2(u: int, v: int) -> int:
+                    return tr16(F16.mul(2, F16.add(F16.mul(u, F16.pow(v, 2)), F16.mul(F16.pow(u, 2), v))))
+
+                # Build exact Darboux basis (e0, f0, e1, f1) of (F_16, b2)
+                e0 = 1
+                f0 = next(x for x in range(1, 16) if b2(e0, x) == 1)
+                orth = [x for x in range(1, 16) if b2(e0, x) == 0 and b2(f0, x) == 0]
+                e1 = orth[0]
+                f1 = next(x for x in orth if b2(e1, x) == 1)
+                hx_fp, hz_fp = [], []
+                for row in ([1] * 16, list(range(16))):
+                    for sc in (1, 2, 4, 8):
+                        rx, rz = [], []
+                        for val in row:
+                            sv = F16.mul(sc, val)
+                            rx.extend([b2(sv, f0), b2(sv, f1)])
+                            rz.extend([b2(e0, sv), b2(e1, sv)])
+                        hx_fp.append(rx)
+                        hz_fp.append(rz)
+                _check_cpp(2, 2, 16, 12, 3, True, hx_fp, hz_fp)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
