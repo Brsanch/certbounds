@@ -49,17 +49,19 @@ jobs:
             tables/extended/distance_checker.cpp \
             -o "$RUNNER_TEMP/distance_checker"
 
-      - name: Run tamper-resistance, gauge-invariance, and shard unit tests
+      - name: Run tamper-resistance, gauge-invariance, algebraic, and shard unit tests
         run: |
           python3 -B tables/extended/tests/test_tamper.py \
             --bundle-dir tables/extended \
             --checker "$RUNNER_TEMP/distance_checker"
+          python3 -B tables/extended/tests/test_algebraic_verifier.py
 
-      - name: Verify manifest, lower schema/IDs/count, exact-Q Farkas certs, DAG & fixpoint replay
+      - name: Verify manifest, lower schema/IDs/count, algebraic seeds, exact-Q Farkas certs, DAG & fixpoint replay
         run: |
           python3 -B tables/extended/verify.py \
             --bundle-dir tables/extended \
-            --skip-lower
+            --skip-lower \
+            --jobs 2
 
       - name: Run monotone union tests against v1.2 cells/
         run: pytest -q tests/test_extended_union.py

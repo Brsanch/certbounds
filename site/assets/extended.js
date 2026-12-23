@@ -19,7 +19,8 @@
   SOURCE_VALUES.union = true;
   SOURCE_VALUES.extended_tier1 = true;
   SOURCE_VALUES.v1_core = true;
-  var boundsData = null;
+  var cacheByQ = Object.create(null);
+  var activeFetchToken = 0;
 
   function hasOption(selectEl, value) {
     if (!selectEl || value === null || value === "") return false;
@@ -63,7 +64,7 @@
     if (!window.history || typeof window.history.replaceState !== "function") return;
     var params = new URLSearchParams();
     if (qSelect.value && qSelect.value !== "4") params.set("q", qSelect.value);
-    if (nRangeSelect.value && nRangeSelect.value !== "1-60") params.set("range", nRangeSelect.value);
+    if (nRangeSelect.value && nRangeSelect.value !== "all") params.set("range", nRangeSelect.value);
     if (statusSelect.value && statusSelect.value !== "all") params.set("status", statusSelect.value);
     if (sourceSelect && sourceSelect.value && sourceSelect.value !== "all") params.set("source", sourceSelect.value);
     var kRaw = kInput.value.trim();
@@ -83,15 +84,23 @@
     }
   }
 
-  function parseRange(val) {
-    var parts = (val || "1-60").split("-");
-    return [parseInt(parts[0], 10) || 1, parseInt(parts[1], 10) || 60];
+  function parseRange(val, qMaxN) {
+    if (!val || val === "all") {
+      return [1, qMaxN];
+    }
+    var parts = val.split("-");
+    var lo = parseInt(parts[0], 10) || 1;
+    var hi = parseInt(parts[1], 10) || qMaxN;
+    if (hi > qMaxN) hi = qMaxN;
+    return [lo, hi];
   }
 
   function render() {
-    if (!boundsData) return;
     var q = parseInt(qSelect.value, 10);
-    var nr = parseRange(nRangeSelect.value);
+    var qData = cacheByQ[String(q)];
+    if (!qData) return;
+    var qMaxN = parseInt(qData.max_n, 10) || 60;
+    var nr = parseRange(nRangeSelect.value, qMaxN);
     var nMin = nr[0];
     var nMax = nr[1];
     var status = statusSelect.value;
@@ -99,7 +108,7 @@
     var kRaw = kInput.value.trim();
     var kFilter = kRaw === "" ? null : parseInt(kRaw, 10);
 
-    var cells = boundsData.cells;
+    var cells = qData.cells;
     var rows = [];
     var totalMatched = 0;
 
@@ -188,9 +197,51 @@
     }
   }
 
+  function showPlaceholderRow(msg) {
+    tbody.textContent = "";
+    var trMsg = document.createElement("tr");
+    var tdMsg = document.createElement("td");
+    tdMsg.colSpan = 8;
+    tdMsg.className = "ext-empty";
+    tdMsg.textContent = msg;
+    trMsg.appendChild(tdMsg);
+    tbody.appendChild(trMsg);
+    truncNote.hidden = true;
+    truncNote.textContent = "";
+  }
+
+  function loadAndRender() {
+    activeFetchToken += 1;
+    var token = activeFetchToken;
+    var qKey = String(parseInt(qSelect.value, 10));
+    if (cacheByQ[qKey]) {
+      render();
+      return;
+    }
+    showPlaceholderRow("Loading q = " + qKey + " bounds feed\u2026");
+    statusText.textContent = "Loading q = " + qKey + " bounds feed\u2026";
+    fetch(base + "api/extended/q" + qKey + ".json")
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        return resp.json();
+      })
+      .then(function (data) {
+        cacheByQ[qKey] = data;
+        if (token === activeFetchToken && String(parseInt(qSelect.value, 10)) === qKey) {
+          render();
+        }
+      })
+      .catch(function (err) {
+        if (token === activeFetchToken && String(parseInt(qSelect.value, 10)) === qKey) {
+          showPlaceholderRow("Failed to load q = " + qKey + " bounds feed.");
+          statusText.textContent = "Failed to load extended bounds feed (" + err.message + ").";
+        }
+      });
+  }
+
   function onFilterChange() {
-    render();
     syncUrlFromControls();
+    loadAndRender();
   }
 
   applyQueryParams();
@@ -200,16 +251,5 @@
   if (sourceSelect) sourceSelect.addEventListener("change", onFilterChange);
   kInput.addEventListener("input", onFilterChange);
 
-  fetch(base + "api/extended/bounds.json")
-    .then(function (resp) {
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      return resp.json();
-    })
-    .then(function (data) {
-      boundsData = data;
-      render();
-    })
-    .catch(function (err) {
-      statusText.textContent = "Failed to load extended bounds feed (" + err.message + ").";
-    });
+  loadAndRender();
 })();

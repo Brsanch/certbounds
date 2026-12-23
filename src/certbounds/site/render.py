@@ -1452,7 +1452,7 @@ def _render_q_extended_banner(extended_summary: dict[str, Any], *, q: int, base:
     q_row = (extended_summary.get("by_q") or {}).get(str(q))
     if not isinstance(q_row, dict):
         return ""
-    max_n = int(extended_summary["max_n"])
+    max_n = int(q_row.get("max_n", extended_summary["max_n"]))
     total_cells = int(q_row["total_cells"])
     union_exact = int(q_row["union_exact"])
     union_open = int(q_row["union_open"])

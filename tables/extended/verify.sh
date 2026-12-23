@@ -27,6 +27,7 @@ CXX="${CXX:-c++}"
 
 if [[ "$WITH_TESTS" -eq 1 ]]; then
     python3 -B "$ROOT/tests/test_tamper.py" --bundle-dir "$ROOT" --checker "$TMPDIR_BUILD/distance_checker"
+    python3 -B "$ROOT/tests/test_algebraic_verifier.py"
 fi
 
 if [[ ${#PASS_ARGS[@]} -gt 0 ]]; then

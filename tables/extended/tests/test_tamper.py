@@ -18,6 +18,8 @@ import sys
 import tempfile
 import unittest
 
+sys.dont_write_bytecode = True
+
 TESTS_DIR = Path(__file__).resolve().parent
 BUNDLE_ROOT = TESTS_DIR.parent
 sys.path.insert(0, str(BUNDLE_ROOT))
@@ -161,10 +163,11 @@ def _lengthen_with_ancilla_z(rec: dict) -> dict:
 
 
 def _sample_real_farkas(bundle_dir: Path) -> dict | None:
-    up = bundle_dir / "data" / "upper_certificates.jsonl"
-    if not up.is_file():
+    try:
+        up = v._resolve_upper_path(bundle_dir)
+    except ValueError:
         return None
-    for line in up.read_text(encoding="utf-8").splitlines():
+    for line in v._read_text_or_gzip(up).splitlines():
         if line.strip():
             rec = json.loads(line)
             if rec["k"] >= 1:
@@ -277,7 +280,14 @@ def _resign_manifest(bdir: Path) -> None:
     (bdir / "manifest.json").write_text(json.dumps({"files": files}), encoding="utf-8")
 
 
-def _make_mini_bundle(tmp: Path, lower_recs: list[dict], upper_recs: list[dict], dag_edges: list[dict], qs: list[int], max_n: int) -> Path:
+def _make_mini_bundle(
+    tmp: Path,
+    lower_recs: list[dict],
+    upper_recs: list[dict],
+    dag_edges: list[dict],
+    qs: list[int],
+    max_n: int | dict[int, int],
+) -> Path:
     bdir = tmp / "mini_bundle"
     (bdir / "data").mkdir(parents=True)
     (bdir / "data" / "lower_witnesses.jsonl").write_text(
@@ -289,16 +299,23 @@ def _make_mini_bundle(tmp: Path, lower_recs: list[dict], upper_recs: list[dict],
     (bdir / "data" / "propagation_dag.jsonl").write_text(
         "".join(json.dumps(e) + "\n" for e in dag_edges), encoding="utf-8"
     )
+    max_n_by_q = {q: max_n[q] for q in qs} if isinstance(max_n, dict) else {q: max_n for q in qs}
     lo_all, hi_all = v.replay_textbook_grid(
-        qs, max_n,
+        qs, max_n_by_q,
         [{"q": r["q"], "n": r["n"], "k": r["k"], "d": r["d"], "pure": r["pure"]} for r in lower_recs],
         [{"q": r["q"], "n": r["n"], "k": r["k"], "d_hi": r["d"] - 1} for r in upper_recs],
     )
-    cells = {f"q{q}-n{n}-k{k}": [lo_all[(q, n, k)], hi_all[(q, n, k)]] for q in qs for n in range(1, max_n + 1) for k in range(0, n + 1)}
+    cells = {
+        f"q{q}-n{n}-k{k}": [lo_all[(q, n, k)], hi_all[(q, n, k)]]
+        for q in qs
+        for n in range(1, max_n_by_q[q] + 1)
+        for k in range(0, n + 1)
+    }
     exact = sum(1 for lo, hi in cells.values() if lo == hi)
     summary = {
         "qs": qs,
-        "max_n": max_n,
+        "max_n": max(max_n_by_q.values()),
+        "max_n_by_q": {str(q): max_n_by_q[q] for q in qs},
         "total_cells": len(cells),
         "exact_cells": exact,
         "open_cells": len(cells) - exact,
@@ -642,7 +659,7 @@ class TamperTests(unittest.TestCase):
             )
             # Direct unit check for k == 0 puncturing with pt < d (since k == 0 seeds always have pt == d).
             with self.assertRaisesRegex(ValueError, "requires pure premise"):
-                v._apply_lower_rule("puncturing", 2, 6, [(6, 0, 3, 1)], (5, 0))
+                v._apply_lower_rule("puncturing", 2, 6, [(2, 6, 0, 3, 1)], (5, 0))
             run_bad(
                 {"id": "e-00001", "dir": "lower", "q": 2, "n": 8, "k": 2, "cell": "q2-n8-k2", "rule": "direct_sum", "value": 3, "pure_to": 3, "parents": ["w-0001", "w-0002"]},
                 {
@@ -984,6 +1001,217 @@ class TamperTests(unittest.TestCase):
             lp.write_text(orig_lp_text + orig_lp_text, encoding="utf-8")
             _resign_manifest(bdir)
             with self.assertRaisesRegex(ValueError, "Duplicate lower witness id"):
+                v.verify_bundle(bdir, None, 1, 10.0, skip_lower=True)
+
+    def test_18_per_q_max_n_concatenation_symbol_split_and_recurrences(self) -> None:
+        # 1. Recurrences for _krawtchouk_q2 and _shadow_tilde_q match exact binomial sums.
+        import math as _m
+
+        for q in (2, 3, 4, 5, 8, 9):
+            for n in (1, 5, 12):
+                K = v._krawtchouk_q2(q, n)
+                S = v._shadow_tilde_q(q, n)
+                qm1, qp1 = q - 1, q + 1
+                q2m1 = q * q - 1
+                for j in range(n + 1):
+                    for r in range(n + 1):
+                        k_ref = sum(
+                            (-1 if (b & 1) else 1) * _m.comb(r, b) * _m.comb(n - r, j - b) * (q2m1 ** (j - b))
+                            for b in range(max(0, j - (n - r)), min(r, j) + 1)
+                        )
+                        s_ref = sum(
+                            (-1 if (b & 1) else 1) * _m.comb(r, b) * _m.comb(n - r, j - b)
+                            * (qm1 ** ((n - r) - (j - b))) * (qp1 ** (j - b))
+                            for b in range(max(0, j - (n - r)), min(r, j) + 1)
+                        )
+                        self.assertEqual(K[j][r], k_ref)
+                        self.assertEqual(S[j][r], s_ref)
+
+        # 2. Concatenation: [[5,1,3]]_2 + [[5,1,3]]_2 -> [[25,1,9]]_2 with exact pure_to=3 (NOT 9!).
+        d_new, pt_new = v._apply_lower_rule(
+            "concatenation", 2, 25, [(2, 5, 1, 3, 3), (2, 5, 1, 3, 3)], (25, 1)
+        )
+        self.assertEqual((d_new, pt_new), (9, 3))
+        # Cross-q concatenation: [[4,2,2]]_2 + [[5,1,3]]_4 -> [[20,2,6]]_2 with pure_to=min(2, 2*3)=2.
+        d_cq, pt_cq = v._apply_lower_rule(
+            "concatenation", 2, 25, [(2, 4, 2, 2, 2), (4, 5, 1, 3, 3)], (20, 2)
+        )
+        self.assertEqual((d_cq, pt_cq), (6, 2))
+        # Reject wrong outer alphabet (q_out != q^k_in).
+        with self.assertRaisesRegex(ValueError, "outer alphabet"):
+            v._apply_lower_rule("concatenation", 2, 25, [(2, 4, 2, 2, 2), (2, 5, 1, 3, 3)], (20, 2))
+        # Reject k_out == 0 (self-dual outer breaks d_in * d_out).
+        with self.assertRaisesRegex(ValueError, "outer invalid"):
+            v._apply_lower_rule("concatenation", 2, 30, [(2, 5, 1, 3, 3), (2, 6, 0, 4, 4)], (30, 0))
+
+        # 3. symbol_split: [[2,0,2]]_4 -> [[4,0,2]]_2 with pure_to=2.
+        ds, pts = v._apply_lower_rule("symbol_split", 2, 10, [(4, 2, 0, 2, 2)], (4, 0))
+        self.assertEqual((ds, pts), (2, 2))
+        # Reject mismatched alphabet q_out != q^r.
+        with self.assertRaisesRegex(ValueError, "symbol_split precondition"):
+            v._apply_lower_rule("symbol_split", 2, 10, [(3, 2, 0, 2, 2)], (4, 0))
+
+        # 4. Per-q max_n_by_q mismatch and non-canonical leading-zero cell IDs rejected.
+        with tempfile.TemporaryDirectory() as td:
+            bdir = _make_mini_bundle(Path(td), [_css_713_block()], [], _css_713_valid_dag(), [2], {2: 7})
+            bt_path = bdir / "data" / "bounds_table.json"
+            orig_bt = bt_path.read_text(encoding="utf-8")
+            bad_bt = json.loads(orig_bt)
+            bad_bt["summary"]["max_n"] = 8
+            bt_path.write_text(json.dumps(bad_bt), encoding="utf-8")
+            _resign_manifest(bdir)
+            with self.assertRaisesRegex(ValueError, "max_n"):
+                v.verify_bundle(bdir, None, 1, 10.0, skip_lower=True)
+
+            # Non-canonical leading-zero alias q02-n1-k0 rejected.
+            bad_alias = json.loads(orig_bt)
+            bad_alias["cells"]["q02-n1-k0"] = bad_alias["cells"].pop("q2-n1-k0")
+            bt_path.write_text(json.dumps(bad_alias), encoding="utf-8")
+            _resign_manifest(bdir)
+            with self.assertRaisesRegex(ValueError, "Non-canonical cell id"):
+                v.verify_bundle(bdir, None, 1, 10.0, skip_lower=True)
+
+        # 5. Multi-alphabet ([2, 4], max_n_by_q={2: 12, 4: 4}) DAG + fixpoint replay for
+        #    both symbol_split and concatenation, plus tamper checks on parent order & purity.
+        with tempfile.TemporaryDirectory() as td:
+            # Seed w-0001 = [[2, 0, 2]]_4 (pure), w-0002 = [[5, 1, 3]]_2 (pure).
+            # In {2: 10, 4: 2}, symbol_split maps [[2, 0, 2]]_4 -> [[4, 0, 2]]_2 (pure_to=2).
+            # In {2: 25, 4: 2}, concatenation maps [[5, 1, 3]]_2 + [[5, 1, 3]]_2 -> [[25, 1, 9]]_2 (pure_to=3).
+            w_q4 = _q4_pure_202_block()
+            w_q4["id"] = "w-0001"
+            w_q2 = _five_qubit_513_block()
+            w_q2["id"] = "w-0002"
+            lo_all, _ = v.replay_textbook_grid(
+                [2, 4], {2: 25, 4: 2},
+                [{"q": 4, "n": 2, "k": 0, "d": 2, "pure": True}, {"q": 2, "n": 5, "k": 1, "d": 3, "pure": True}],
+                [],
+            )
+            self.assertGreaterEqual(lo_all[(2, 4, 0)], 2)
+            self.assertGreaterEqual(lo_all[(2, 25, 1)], 9)
+
+            # Tampered DAG: inflated pure_to=9 on concatenation [[5,1,3]]_2 + [[5,1,3]]_2 -> [[25,1,9]]_2
+            p_dag = Path(td) / "bad_concat_dag.jsonl"
+            p_dag.write_text(json.dumps({
+                "id": "e-00001", "dir": "lower", "q": 2, "n": 25, "k": 1,
+                "cell": "q2-n25-k1", "rule": "concatenation", "value": 9, "pure_to": 9,
+                "parents": ["w-0002", "w-0002"],
+            }) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "yields"):
+                v.verify_dag(
+                    p_dag, [2, 4], {2: 25, 4: 2},
+                    {"w-0002": {"q": 2, "n": 5, "k": 1, "d": 3, "pure": True}}, {},
+                    {(q, n, k): (1, v._quantum_singleton(n, k)) for q, mn in ((2, 25), (4, 2)) for n in range(1, mn + 1) for k in range(n + 1)},
+                )
+
+            # Tampered DAG: swapped parent order [outer_q4, inner_q2] on cross-q concatenation rejected.
+            p_swap = Path(td) / "swap_concat_dag.jsonl"
+            p_swap.write_text(json.dumps({
+                "id": "e-00001", "dir": "lower", "q": 2, "n": 20, "k": 2,
+                "cell": "q2-n20-k2", "rule": "concatenation", "value": 6, "pure_to": 2,
+                "parents": ["w-0003", "w-0004"],
+            }) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "inner alphabet"):
+                v.verify_dag(
+                    p_swap, [2, 4], {2: 20, 4: 5},
+                    {
+                        "w-0003": {"q": 4, "n": 5, "k": 1, "d": 3, "pure": True},
+                        "w-0004": {"q": 2, "n": 4, "k": 2, "d": 2, "pure": True},
+                    }, {},
+                    {(q, n, k): (1, v._quantum_singleton(n, k)) for q, mn in ((2, 20), (4, 5)) for n in range(1, mn + 1) for k in range(n + 1)},
+                )
+
+    def test_19_algebraic_witnesses_and_gzip_upper_certificates(self) -> None:
+        import gzip as _gzip
+
+        alg_steane_713 = {
+            "id": "a-0001",
+            "kind": "css_cyclic_bch",
+            "q": 2,
+            "p": 2,
+            "m": 1,
+            "n": 7,
+            "k": 1,
+            "d": 3,
+            "pure": True,
+            "n_cyc": 7,
+            "extended": False,
+            "Z_1": [1, 2, 4],
+            "Z_2": [1, 2, 4],
+            "ht1": {"z0": 1, "c1": 1, "c2": 1, "delta": 3, "s": 0},
+            "ht2": {"z0": 1, "c1": 1, "c2": 1, "delta": 3, "s": 0},
+        }
+        # DAG driven purely from algebraic seed a-0001 (same Steane [[7,1,3]]_2 closure as _css_713_valid_dag).
+        alg_dag = []
+        for edge in _css_713_valid_dag():
+            e2 = dict(edge)
+            e2["parents"] = ["a-0001" if p == "w-0001" else p for p in edge["parents"]]
+            alg_dag.append(e2)
+
+        with tempfile.TemporaryDirectory() as td:
+            bdir = _make_mini_bundle(Path(td), [], [_sample_tiny_farkas_k1()], alg_dag, [2], 7)
+            # Replace upper_certificates.jsonl with deterministic gzipped upper_certificates.jsonl.gz.
+            up_plain = bdir / "data" / "upper_certificates.jsonl"
+            up_gz = bdir / "data" / "upper_certificates.jsonl.gz"
+            with up_gz.open("wb") as raw_f, _gzip.GzipFile(filename="", mode="wb", fileobj=raw_f, mtime=0) as gz:
+                gz.write(up_plain.read_bytes())
+            up_plain.unlink()
+
+            # Write algebraic_witnesses.jsonl and update bounds_table.json summary + cells from replay.
+            alg_path = bdir / "data" / "algebraic_witnesses.jsonl"
+            alg_path.write_text(json.dumps(alg_steane_713) + "\n", encoding="utf-8")
+            lo_all, hi_all = v.replay_textbook_grid(
+                [2], 7, [alg_steane_713], [v.verify_farkas_record(_sample_tiny_farkas_k1())]
+            )
+            cells = {f"q2-n{n}-k{k}": [lo_all[(2, n, k)], hi_all[(2, n, k)]] for n in range(1, 8) for k in range(n + 1)}
+            exact_c = sum(1 for a, b in cells.values() if a == b)
+            bt = {
+                "summary": {
+                    "qs": [2],
+                    "max_n": 7,
+                    "max_n_by_q": {"2": 7},
+                    "total_cells": len(cells),
+                    "exact_cells": exact_c,
+                    "open_cells": len(cells) - exact_c,
+                    "conflicts": 0,
+                    "lower_witnesses": 0,
+                    "algebraic_witnesses": 1,
+                    "upper_certificates": 1,
+                    "propagation_edges": len(alg_dag),
+                },
+                "cells": cells,
+            }
+            bt_path = bdir / "data" / "bounds_table.json"
+            bt_path.write_text(json.dumps(bt), encoding="utf-8")
+            _resign_manifest(bdir)
+
+            # 1. Clean verification passes with gzipped upper certs + algebraic witness.
+            res = v.verify_bundle(bdir, None, 1, 10.0, skip_lower=True)
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["algebraic_witnesses"], 1)
+            self.assertEqual(res["upper_certificates"], 1)
+
+            # 2. Tampering algebraic witness d (3 -> 4) rejected even with re-signed manifest.
+            bad_alg = dict(alg_steane_713)
+            bad_alg["d"] = 4
+            alg_path.write_text(json.dumps(bad_alg) + "\n", encoding="utf-8")
+            _resign_manifest(bdir)
+            with self.assertRaises(ValueError):
+                v.verify_bundle(bdir, None, 1, 10.0, skip_lower=True)
+            alg_path.write_text(json.dumps(alg_steane_713) + "\n", encoding="utf-8")
+
+            # 3. Missing/wrong summary.algebraic_witnesses rejected.
+            bad_bt = json.loads(json.dumps(bt))
+            bad_bt["summary"]["algebraic_witnesses"] = 2
+            bt_path.write_text(json.dumps(bad_bt), encoding="utf-8")
+            _resign_manifest(bdir)
+            with self.assertRaisesRegex(ValueError, "algebraic_witnesses"):
+                v.verify_bundle(bdir, None, 1, 10.0, skip_lower=True)
+            bt_path.write_text(json.dumps(bt), encoding="utf-8")
+
+            # 4. Ambiguous dual upper files (.jsonl AND .jsonl.gz) rejected fail-closed.
+            up_plain.write_text(json.dumps(_sample_tiny_farkas_k1()) + "\n", encoding="utf-8")
+            _resign_manifest(bdir)
+            with self.assertRaisesRegex(ValueError, "Ambiguous upper certificates"):
                 v.verify_bundle(bdir, None, 1, 10.0, skip_lower=True)
 
 

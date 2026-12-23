@@ -7,7 +7,7 @@
 // Row format is explicit block form H = [H_X | H_Z] over F_p, where qudit i
 // (0 <= i < n) occupies columns [i*m, (i+1)*m) of H_X and columns [i*m, (i+1)*m)
 // of H_Z. Exact checks performed from raw H only:
-//   1. p prime (2 <= p <= 251), q = p^m, 1 <= n <= 64, 2*m*n <= 1024,
+//   1. p prime (2 <= p <= 251), q = p^m, 1 <= n <= 256, 2*m*n <= 1024,
 //      0 <= k <= n, 1 <= d_target <= n + 1, entries strictly in [0, p).
 //   2. Full F_p row rank: rank(H) == r = m*(n - k).
 //   3. Symplectic isotropy: H_X * H_Z^T - H_Z * H_X^T == 0 (mod p).
@@ -36,7 +36,7 @@
 
 namespace {
 
-constexpr int MAX_N = 64;
+constexpr int MAX_N = 256;
 constexpr int MAX_P = 251;
 constexpr int MAX_FP_COLS = 1024;
 constexpr int MAX_FP_WORDS = (MAX_FP_COLS + 63) / 64;

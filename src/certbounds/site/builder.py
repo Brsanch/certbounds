@@ -39,7 +39,11 @@ from certbounds.site.data import (
     cell_pretty_url_path,
     load_site_dataset,
 )
-from certbounds.site.extended import build_extended_union, render_extended_page
+from certbounds.site.extended import (
+    build_extended_union,
+    render_extended_page,
+    split_extended_bounds_by_q,
+)
 from certbounds.site.highlights import build_highlights_feed
 from certbounds.site.render import (
     render_cell_page,
@@ -324,6 +328,11 @@ def build_site(
             "api/extended/bounds.json",
             (json.dumps(ext_bounds, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
         )
+        for q_val, q_feed in split_extended_bounds_by_q(ext_bounds).items():
+            _write_bytes(
+                f"api/extended/q{q_val}.json",
+                (json.dumps(q_feed, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
+            )
 
     # 5. Emit HTML views and collect canonical public URLs for sitemap.xml
     sitemap_urls: list[str] = []

@@ -1,13 +1,16 @@
 {
   "files": {
-    "README.md": "669702811d6198376c72ff1e4fd270e12e844443f43cf56be26dd12d7aaf510b",
-    "data/bounds_table.json": "c85136afd06ddacfc19a76df6d0dccdc6255f576b118ac0e655db7c6c372ea09",
-    "data/lower_witnesses.jsonl": "9287da54ec660ec32eccbd4b92eee7aba009fb604c9fc7bd01bc1c9676e97a53",
-    "data/propagation_dag.jsonl": "b39f4a40b322021a58a4e47d7890be4434e243b22848c48c64ddc45a2ff8569e",
-    "data/upper_certificates.jsonl": "a037eaaa59dfd863f8e8d3a1055b6644a15c56f9dbe458e590d3352fb7869311",
-    "distance_checker.cpp": "cc47cb080779eb71f5118922bb0274b43271bb284abb6b2ffd79d9cac1d3403e",
-    "tests/test_tamper.py": "145457f164312ad06eb8839a711480cba5c74c5bf347e519598638016aec632b",
-    "verify.py": "27ee4495e58644a5c1b4b77f2bc156f4e695aa9d9b73867e039ad8d12cb2364f",
-    "verify.sh": "2b195f923730e25e5779cab61b609c49b6bc2fab5c9e88fde221d7ad118c6963"
+    "README.md": "9f469731674565b2276c7a933393bd03fa3d17632328d5be3efb0839e993c6dc",
+    "algebraic_verifier.py": "30c9d85254fbf192af5321a658b2c77920c7cf1ef53361b9e3f5952574ce2639",
+    "data/algebraic_witnesses.jsonl": "67aede13f9ff420ca357c7469a5d8a1c5a37246319fba8d1a9f3655fe9f2f663",
+    "data/bounds_table.json": "4823801f29ec3361f99177aaede1c963ebdaf2c0aa6deb6d923b639b688aed0f",
+    "data/lower_witnesses.jsonl": "4c4ce2fe7d81a000421bb602e8512e4238392a61c18121e78843283773acea6d",
+    "data/propagation_dag.jsonl": "067591a528c2ca2e6e6313c7d84b7003cbb57536902decaa13a08581778974c1",
+    "data/upper_certificates.jsonl.gz": "c5bea9fc89d3b9ef7e1d121cc316442c1a0cc18795d65b23966596715f8c7d79",
+    "distance_checker.cpp": "2f6b93df6598dd544d1f003c4ac2a271e3e541714919e4c5302e8cb88202a9aa",
+    "tests/test_algebraic_verifier.py": "9c3cff15d97da79865eee341a690c3f3b54afa2bc9fab662ec837aa23486f1bf",
+    "tests/test_tamper.py": "9bec84112ac8b72b7279c90ebd7b2daacc8ea818d698c64433c20dc68ac0d518",
+    "verify.py": "318d7226c5bcdeb6c116e95d362e04f3e4519b6e63b3f6268ff3f3ed6b8a9ed4",
+    "verify.sh": "6eb46e09a81592a2d078d9d81c39b86dd65d68c9b0b49db61c4cd7cab8e8b80c"
   }
 }

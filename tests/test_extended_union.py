@@ -36,7 +36,7 @@ def _load_extended_verify_module() -> Any:
 def test_extended_manifest_integrity() -> None:
     ext_verify = _load_extended_verify_module()
     hashed_count = ext_verify.verify_manifest(EXTENDED_DIR)
-    assert hashed_count == 9
+    assert hashed_count == 12
 
 
 def test_extended_monotone_union_zero_conflicts_and_zero_regressions() -> None:
@@ -49,14 +49,19 @@ def test_extended_monotone_union_zero_conflicts_and_zero_regressions() -> None:
 
     expected_qs = [2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 17, 19, 23, 25, 27, 29, 31, 32]
     assert ext_summary["qs"] == expected_qs
-    assert ext_summary["max_n"] == 60
-    assert ext_summary["total_cells"] == 34020
+    assert ext_summary["max_n"] == 256
+    assert ext_summary["max_n_by_q"]["2"] == 256
+    assert ext_summary["max_n_by_q"]["3"] == 100
+    assert ext_summary["max_n_by_q"]["9"] == 100
+    assert ext_summary["max_n_by_q"]["11"] == 60
+    assert ext_summary["total_cells"] == 84842
     assert ext_summary["conflicts"] == 0
-    assert ext_summary["lower_witnesses"] == 1446
-    assert ext_summary["upper_certificates"] == 1318
-    assert ext_summary["propagation_edges"] == 33750
-    assert ext_summary["exact_cells"] == 13643
-    assert len(ext_cells) == 34020
+    assert ext_summary["lower_witnesses"] == 1878
+    assert ext_summary["algebraic_witnesses"] == 450
+    assert ext_summary["upper_certificates"] == 17688
+    assert ext_summary["propagation_edges"] == 110229
+    assert ext_summary["exact_cells"] == 17601
+    assert len(ext_cells) == 84842
 
     # Every extended cell must satisfy e_lo <= e_hi.
     for cid, (e_lo, e_hi) in ext_cells.items():
@@ -88,23 +93,25 @@ def test_extended_monotone_union_zero_conflicts_and_zero_regressions() -> None:
             improved_hi += 1
 
     assert n_le_30_v1_exact == 2174
-    assert n_le_30_union_exact == 2339
-    assert improved_lo == 534
+    assert n_le_30_union_exact == 2340
+    assert improved_lo == 538
     assert improved_hi == 0
 
     union_pair = build_extended_union(REPO_ROOT, dataset)
     assert union_pair is not None
     summary_feed, bounds_feed = union_pair
-    assert summary_feed["total_cells"] == 34020
-    assert summary_feed["extended_standalone_exact"] == 13643
-    assert summary_feed["all_union_exact"] == 14767
-    assert summary_feed["n_le_30_union_exact"] == 2339
-    assert summary_feed["n_le_30_lower_improved"] == 534
+    assert summary_feed["total_cells"] == 84842
+    assert summary_feed["extended_standalone_exact"] == 17601
+    assert summary_feed["all_union_exact"] == 17667
+    assert summary_feed["n_le_30_union_exact"] == 2340
+    assert summary_feed["n_le_30_lower_improved"] == 538
     assert summary_feed["n_le_30_upper_improved"] == 0
+    assert summary_feed["algebraic_witnesses"] == 450
     assert summary_feed["n_31_60_cells"] == 9765
+    assert summary_feed["n_gt_60_cells"] == 50822
     assert summary_feed["q_ge_11_cells"] == 20790
     assert summary_feed["conflicts"] == 0
-    assert len(bounds_feed["cells"]) == 34020
+    assert len(bounds_feed["cells"]) == 84842
 
 
 def test_extended_witness_8way_shard_partition_exact_and_disjoint() -> None:
@@ -119,7 +126,7 @@ def test_extended_witness_8way_shard_partition_exact_and_disjoint() -> None:
         assert rec["id"] not in seen_ids
         seen_ids.add(rec["id"])
         meta.append({"id": rec["id"], "q": rec["q"], "m": rec["m"], "n": rec["n"], "d": rec["d"]})
-    assert len(meta) == 1446
+    assert len(meta) == 1878
     # Retired Wave 1 IDs must never be reused.
     for retired_id in ("w-0078", "w-0293", "w-0298", "w-0577", "w-0598"):
         assert retired_id not in seen_ids
@@ -129,7 +136,7 @@ def test_extended_witness_8way_shard_partition_exact_and_disjoint() -> None:
     covered = [idx for bucket in buckets for idx in bucket]
     assert sorted(covered) == list(range(len(meta)))
     assert len(covered) == len(set(covered))
-    assert sorted(len(bucket) for bucket in buckets) == [180, 180, 181, 181, 181, 181, 181, 181]
+    assert sorted(len(bucket) for bucket in buckets) == [234, 234, 235, 235, 235, 235, 235, 235]
 
 
 def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
@@ -138,24 +145,41 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     assert (out_dir / "extended" / "index.html").is_file()
     assert (out_dir / "api" / "extended" / "summary.json").is_file()
     assert (out_dir / "api" / "extended" / "bounds.json").is_file()
+    assert (out_dir / "api" / "extended" / "q2.json").is_file()
     assert (out_dir / "assets" / "extended.js").is_file()
 
     summary = json.loads((out_dir / "api" / "extended" / "summary.json").read_text(encoding="utf-8"))
-    assert summary["total_cells"] == 34020
-    assert summary["all_union_exact"] == 14767
+    assert summary["total_cells"] == 84842
+    assert summary["all_union_exact"] == 17667
     assert summary["conflicts"] == 0
 
     bounds = json.loads((out_dir / "api" / "extended" / "bounds.json").read_text(encoding="utf-8"))
-    assert len(bounds["cells"]) == 34020
+    assert len(bounds["cells"]) == 84842
     assert set(bounds["source_tags"]) == {"v1_core", "extended_tier1", "union"}
+
+    # Verify exact partitioning across ALL 18 per-q feeds.
+    partition_cells: dict[str, Any] = {}
+    for q in summary["qs"]:
+        qf_path = out_dir / "api" / "extended" / f"q{q}.json"
+        assert qf_path.is_file(), f"Missing per-q feed {qf_path}"
+        q_feed = json.loads(qf_path.read_text(encoding="utf-8"))
+        q_max_n = int(summary["max_n_by_q"][str(q)])
+        assert q_feed["q"] == q
+        assert q_feed["max_n"] == q_max_n
+        assert len(q_feed["cells"]) == q_max_n * (q_max_n + 3) // 2
+        for cid, val in q_feed["cells"].items():
+            assert cid not in partition_cells
+            assert bounds["cells"][cid] == val
+            partition_cells[cid] = val
+    assert len(partition_cells) == len(bounds["cells"]) == 84842
 
     # 1. Homepage above-the-fold Extended Archive callout with 18 quick-jump ?q= links.
     home_html = (out_dir / "index.html").read_text(encoding="utf-8")
     assert 'class="ext-callout"' in home_html
     assert home_html.index('class="ext-callout"') < home_html.index('<table id="qec-grid"')
     assert 'href="extended/"' in home_html
-    assert "14,767" in home_html
-    assert "+165" in home_html
+    assert "17,667" in home_html
+    assert "+166" in home_html
     for q in summary["qs"]:
         assert f'href="extended/?q={q}"' in home_html
 
@@ -170,8 +194,8 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
 
     # 3. /extended/ view: clean nav, separate status/source filters, zero Deferred tooltips, zero https:// in <main>.
     ext_html = (out_dir / "extended" / "index.html").read_text(encoding="utf-8")
-    assert "34,020" in ext_html
-    assert "14,767" in ext_html
+    assert "84,842" in ext_html
+    assert "17,667" in ext_html
     assert "extended.js" in ext_html
     assert 'id="ext-status-filter"' in ext_html
     assert 'id="ext-source-filter"' in ext_html
@@ -184,12 +208,15 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
         assert f'href="?q={q}"' in ext_html
     assert "https://" not in ext_html.split("<main", 1)[1].split("</main>", 1)[0]
 
-    # 4. extended.js deep-link support without innerHTML.
+    # 4. extended.js deep-link support without innerHTML, stale-row clearing, and fetch-token guards.
     ext_js = (out_dir / "assets" / "extended.js").read_text(encoding="utf-8")
     assert "URLSearchParams" in ext_js
     assert "history.replaceState" in ext_js
     assert "ext-source-filter" in ext_js
+    assert "showPlaceholderRow" in ext_js
+    assert "activeFetchToken" in ext_js
     assert "innerHTML" not in ext_js
+    assert 'value="1-60"' in ext_html
 
 
 def test_load_extended_table_verifies_manifest_digest(tmp_path: Path) -> None:

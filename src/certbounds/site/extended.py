@@ -78,11 +78,17 @@ def build_extended_union(
     ext_cells = table_obj["cells"]
     qs = [int(q) for q in ext_summary["qs"]]
     max_n = int(ext_summary["max_n"])
+    raw_max_n_by_q = ext_summary.get("max_n_by_q")
+    if isinstance(raw_max_n_by_q, dict):
+        max_n_by_q = {q: int(raw_max_n_by_q[str(q)]) for q in qs}
+    else:
+        max_n_by_q = {q: max_n for q in qs}
 
     union_cells: dict[str, list[Any]] = {}
     by_q: dict[str, dict[str, int]] = {}
     for q in qs:
         by_q[str(q)] = {
+            "max_n": max_n_by_q[q],
             "total_cells": 0,
             "union_exact": 0,
             "union_open": 0,
@@ -105,12 +111,15 @@ def build_extended_union(
     n_le_30_upper_improved = 0
     n_31_60_cells = 0
     n_31_60_exact = 0
+    n_gt_60_cells = 0
+    n_gt_60_exact = 0
     q_ge_11_cells = 0
     q_ge_11_exact = 0
 
     for q in qs:
         q_stats = by_q[str(q)]
-        for n in range(1, max_n + 1):
+        q_max_n = max_n_by_q[q]
+        for n in range(1, q_max_n + 1):
             for k in range(0, n + 1):
                 cid = f"q{q}-n{n}-k{k}"
                 if cid not in ext_cells:
@@ -175,25 +184,31 @@ def build_extended_union(
                     n_le_30_cells += 1
                     if is_ex:
                         n_le_30_union_exact += 1
-                elif n > 30 and q <= 9:
+                elif 31 <= n <= 60 and q <= 9:
                     n_31_60_cells += 1
                     if is_ex:
                         n_31_60_exact += 1
+                elif n > 60 and q <= 9:
+                    n_gt_60_cells += 1
+                    if is_ex:
+                        n_gt_60_exact += 1
                 elif q >= 11:
                     q_ge_11_cells += 1
                     if is_ex:
                         q_ge_11_exact += 1
 
-    expected_total = len(qs) * max_n * (max_n + 3) // 2
+    expected_total = sum(m * (m + 3) // 2 for m in max_n_by_q.values())
     if len(union_cells) != expected_total:
         raise ValueError(
             f"Extended union cell count mismatch: got {len(union_cells)}, expected {expected_total}"
         )
 
+    max_n_by_q_str = {str(q): max_n_by_q[q] for q in qs}
     summary_feed: dict[str, Any] = {
         "schema": EXTENDED_UNION_SCHEMA,
         "qs": qs,
         "max_n": max_n,
+        "max_n_by_q": max_n_by_q_str,
         "total_cells": len(union_cells),
         "extended_standalone_exact": ext_exact,
         "extended_standalone_open": len(union_cells) - ext_exact,
@@ -206,9 +221,12 @@ def build_extended_union(
         "n_le_30_upper_improved": n_le_30_upper_improved,
         "n_31_60_cells": n_31_60_cells,
         "n_31_60_exact": n_31_60_exact,
+        "n_gt_60_cells": n_gt_60_cells,
+        "n_gt_60_exact": n_gt_60_exact,
         "q_ge_11_cells": q_ge_11_cells,
         "q_ge_11_exact": q_ge_11_exact,
         "lower_witnesses": int(ext_summary["lower_witnesses"]),
+        "algebraic_witnesses": int(ext_summary.get("algebraic_witnesses", 0)),
         "upper_certificates": int(ext_summary["upper_certificates"]),
         "propagation_edges": int(ext_summary["propagation_edges"]),
         "conflicts": 0,
@@ -219,10 +237,34 @@ def build_extended_union(
         "schema": EXTENDED_UNION_SCHEMA,
         "qs": qs,
         "max_n": max_n,
+        "max_n_by_q": max_n_by_q_str,
         "source_tags": list(EXTENDED_SOURCE_TAGS),
         "cells": union_cells,
     }
     return summary_feed, bounds_feed
+
+
+def split_extended_bounds_by_q(bounds_feed: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    """Split extended union bounds into per-alphabet JSON feeds for fast browser loading."""
+    qs = [int(q) for q in bounds_feed["qs"]]
+    max_n_by_q = {int(k): int(v) for k, v in bounds_feed["max_n_by_q"].items()}
+    all_cells = bounds_feed["cells"]
+    out: dict[int, dict[str, Any]] = {}
+    for q in qs:
+        q_max_n = max_n_by_q[q]
+        q_cells = {
+            f"q{q}-n{n}-k{k}": all_cells[f"q{q}-n{n}-k{k}"]
+            for n in range(1, q_max_n + 1)
+            for k in range(0, n + 1)
+        }
+        out[q] = {
+            "schema": bounds_feed["schema"],
+            "q": q,
+            "max_n": q_max_n,
+            "source_tags": bounds_feed["source_tags"],
+            "cells": q_cells,
+        }
+    return out
 
 
 def render_extended_page(
@@ -245,16 +287,22 @@ def render_extended_page(
         f"0 conflicts)."
     )
 
+    max_n_by_q = {
+        int(k): int(v)
+        for k, v in (summary.get("max_n_by_q") or {str(q): max_n for q in qs}).items()
+    }
     q_options = "\n".join(
-        f'          <option value="{q}"{" selected" if q == 4 else ""}>q = {q}</option>'
+        f'          <option value="{q}"{" selected" if q == 4 else ""}>q = {q} (n &le; {max_n_by_q[q]})</option>'
         for q in qs
     )
     by_q_rows = []
     for q in qs:
         qs_row = summary["by_q"][str(q)]
+        q_max_n = int(qs_row.get("max_n", max_n_by_q[q]))
         by_q_rows.append(
             f"          <tr>"
             f'<td class="mono"><a href="?q={q}">{q}</a></td>'
+            f'<td class="mono">{q_max_n}</td>'
             f'<td class="mono">{qs_row["total_cells"]:,}</td>'
             f'<td class="mono">{qs_row["union_exact"]:,}</td>'
             f'<td class="mono">{qs_row["union_open"]:,}</td>'
@@ -315,7 +363,7 @@ def render_extended_page(
       <p class="ext-lead">
         Monotone interval union (<code>max(d_lower)</code>, <code>min(d_upper)</code>) combining
         the v1.2 registry (<code>cells/</code>, <code>q &isin; {{2,3,4,5,7,8,9}}</code>, <code>n &le; 30</code>)
-        with the standalone raw-matrix and exact-&#x211A; Farkas sidecar archive
+        with the standalone raw-matrix, algebraic-witness, and exact-&#x211A; Farkas sidecar archive
         <code>tables/extended/</code>. Native v1.2 records remain unchanged.
       </p>
       <div class="ext-kpi-grid" role="region" aria-label="Extended union summary metrics">
@@ -323,7 +371,7 @@ def render_extended_page(
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['all_union_exact']:,}</span><span class="ext-kpi-lbl">Union exact cells ({summary['all_union_open']:,} open)</span></div>
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['n_le_30_union_exact']:,}</span><span class="ext-kpi-lbl">n&le;30 exact (v1.2: {summary['n_le_30_v1_exact']:,}, +{exact_delta:,})</span></div>
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['n_le_30_lower_improved']:,}</span><span class="ext-kpi-lbl">n&le;30 d_lower tightened ({summary['n_le_30_upper_improved']:,} d_upper)</span></div>
-        <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['lower_witnesses']:,}</span><span class="ext-kpi-lbl">Raw F_p lower witnesses</span></div>
+        <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['lower_witnesses']:,} + {summary.get('algebraic_witnesses', 0):,}</span><span class="ext-kpi-lbl">Raw F_p + algebraic lower witnesses</span></div>
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['upper_certificates']:,}</span><span class="ext-kpi-lbl">Exact-&#x211A; Farkas upper duals</span></div>
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['propagation_edges']:,}</span><span class="ext-kpi-lbl">Propagation DAG edges</span></div>
         <div class="ext-kpi"><span class="ext-kpi-val mono">{summary['conflicts']}</span><span class="ext-kpi-lbl">Conflicts</span></div>
@@ -346,8 +394,11 @@ def render_extended_page(
         <span>Length range <code>n</code></span>
         <select id="ext-n-range">
           <option value="1-30">1 &ndash; 30 (v1.2 range)</option>
-          <option value="31-60">31 &ndash; 60 (extended)</option>
-          <option value="1-60" selected>1 &ndash; 60 (all)</option>
+          <option value="31-60">31 &ndash; 60</option>
+          <option value="1-60">1 &ndash; 60</option>
+          <option value="61-100">61 &ndash; 100</option>
+          <option value="101-256">101 &ndash; 256 (q = 2)</option>
+          <option value="all" selected>1 &ndash; max n (all)</option>
         </select>
       </label>
       <label class="ext-field">
@@ -411,7 +462,8 @@ def render_extended_page(
           <thead>
             <tr>
               <th>q</th>
-              <th>Cells (n=1..{max_n})</th>
+              <th>Max n</th>
+              <th>Cells</th>
               <th>Union exact</th>
               <th>Union open</th>
               <th>v1.2 exact (n&le;30)</th>
