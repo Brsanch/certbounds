@@ -11,7 +11,7 @@ All paths are relative to https://brsanch.github.io/certbounds/
 - Literature queue at /api/literature-cited-claims.json
 - UTF-8 tables /api/cells.csv (3,465 slots, status and best bounds) and /api/claims.csv (paper claims)
 - Grids /api/grid-q<q>.json and /api/records-q<q>.json for q in {2,3,4,5,7,8,9}
-- Extended monotone union (18 prime powers q in {2..32}, q=2: n<=256, q in {3..9}: n<=100, q in {11..32}: n<=60; 84,842 cells, 17,667 exact, 0 conflicts): /extended/ (supports ?q=&range=&status=&source=&k=), /api/extended/summary.json, /api/extended/bounds.json, /api/extended/q<q>.json (sidecar tables/extended/verify.sh)
+- Extended monotone union (18 prime powers q in {2..32}, q=2: n<=256, q in {3..9}: n<=100, q in {11..32}: n<=60; 84,842 cells, 20,834 exact, 0 conflicts): /extended/ (supports ?q=&range=&status=&source=&k=), /api/extended/summary.json, /api/extended/bounds.json, /api/extended/q<q>.json (sidecar tables/extended/verify.sh)
 - Paper scorecards /api/papers/<kind>/<id>.json
 - Discovery via /sitemap.xml and /robots.txt
 - JSON Schemas (Draft 2020-12, v1.2): /schemas/common.schema.json, /schemas/cell.schema.json, /schemas/claim.schema.json, /schemas/certificate.schema.json, /schemas/paper.schema.json

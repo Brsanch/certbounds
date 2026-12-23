@@ -1,16 +1,17 @@
 {
   "files": {
-    "README.md": "9f469731674565b2276c7a933393bd03fa3d17632328d5be3efb0839e993c6dc",
-    "algebraic_verifier.py": "30c9d85254fbf192af5321a658b2c77920c7cf1ef53361b9e3f5952574ce2639",
-    "data/algebraic_witnesses.jsonl": "67aede13f9ff420ca357c7469a5d8a1c5a37246319fba8d1a9f3655fe9f2f663",
-    "data/bounds_table.json": "4823801f29ec3361f99177aaede1c963ebdaf2c0aa6deb6d923b639b688aed0f",
-    "data/lower_witnesses.jsonl": "4c4ce2fe7d81a000421bb602e8512e4238392a61c18121e78843283773acea6d",
-    "data/propagation_dag.jsonl": "067591a528c2ca2e6e6313c7d84b7003cbb57536902decaa13a08581778974c1",
+    "README.md": "87cb5c99a16157a852090eee987f249c889d3ccd1ec725b9b2c921d5e6666810",
+    "algebraic_verifier.py": "99eff8eef1b13f32106667345331983bfd6ea0de7c01277ce2504ad4c7c9e236",
+    "data/algebraic_witnesses.jsonl": "13c7cb14db104090d126db0a5bc0dd1596b8426f89e24b0a60d2ada1dad649b1",
+    "data/bounds_table.json": "81b54981b4b5fb3cda89c0a3bd55ee76c935c98ac750ab49b86285afe176ccd7",
+    "data/lower_witnesses.jsonl": "b446b39e6d54fc07085ecbcf0c707d439b17099f3a0d1d8f317eca4c7a83bd30",
+    "data/propagation_dag.jsonl": "5c74d1f2139a817cac4f4a0d6387c936414942fd44ff484e79f66f1a42891580",
     "data/upper_certificates.jsonl.gz": "c5bea9fc89d3b9ef7e1d121cc316442c1a0cc18795d65b23966596715f8c7d79",
     "distance_checker.cpp": "2f6b93df6598dd544d1f003c4ac2a271e3e541714919e4c5302e8cb88202a9aa",
     "tests/test_algebraic_verifier.py": "9c3cff15d97da79865eee341a690c3f3b54afa2bc9fab662ec837aa23486f1bf",
+    "tests/test_algebraic_verifier_v2.py": "5112b0d883314ff733c4135a26c139dd16e39a7bbbe967fbb5dd57e648569ee9",
     "tests/test_tamper.py": "9bec84112ac8b72b7279c90ebd7b2daacc8ea818d698c64433c20dc68ac0d518",
-    "verify.py": "318d7226c5bcdeb6c116e95d362e04f3e4519b6e63b3f6268ff3f3ed6b8a9ed4",
-    "verify.sh": "6eb46e09a81592a2d078d9d81c39b86dd65d68c9b0b49db61c4cd7cab8e8b80c"
+    "verify.py": "cd7de245806a87094b52103cdd98fc0ef71c4e39101de460108620cd9e46375a",
+    "verify.sh": "183cd22d597366ae0081beebbbffb012b18d949a36c3fea81060e6d9f7387d26"
   }
 }

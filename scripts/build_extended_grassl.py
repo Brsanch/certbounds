@@ -1170,7 +1170,7 @@ def build_full_dag_and_table(
                 return True
             if k >= 1 and k + 1 <= n:
                 for dh, pth, _ in frontiers[(n, k + 1)]:
-                    if dh >= d and pth >= pt and (pt < d or pth >= dh):
+                    if dh >= d and pth >= pt and (pt < d or (dh == d and pth >= dh)):
                         return True
             return False
 

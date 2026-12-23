@@ -827,7 +827,7 @@ def replay_textbook_grid(
                 return True
             if k >= 1 and k + 1 <= n:
                 for dh, pth in frontiers[(n, k + 1)]:
-                    if dh >= d and pth >= pt and (pt < d or pth >= dh):
+                    if dh >= d and pth >= pt and (pt < d or (dh == d and pth >= dh)):
                         return True
             return False
 

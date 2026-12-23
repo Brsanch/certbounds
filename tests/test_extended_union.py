@@ -36,7 +36,7 @@ def _load_extended_verify_module() -> Any:
 def test_extended_manifest_integrity() -> None:
     ext_verify = _load_extended_verify_module()
     hashed_count = ext_verify.verify_manifest(EXTENDED_DIR)
-    assert hashed_count == 12
+    assert hashed_count == 13
 
 
 def test_extended_monotone_union_zero_conflicts_and_zero_regressions() -> None:
@@ -56,11 +56,11 @@ def test_extended_monotone_union_zero_conflicts_and_zero_regressions() -> None:
     assert ext_summary["max_n_by_q"]["11"] == 60
     assert ext_summary["total_cells"] == 84842
     assert ext_summary["conflicts"] == 0
-    assert ext_summary["lower_witnesses"] == 1878
-    assert ext_summary["algebraic_witnesses"] == 450
+    assert ext_summary["lower_witnesses"] == 2040
+    assert ext_summary["algebraic_witnesses"] == 4825
     assert ext_summary["upper_certificates"] == 17688
-    assert ext_summary["propagation_edges"] == 110229
-    assert ext_summary["exact_cells"] == 17601
+    assert ext_summary["propagation_edges"] == 106325
+    assert ext_summary["exact_cells"] == 20768
     assert len(ext_cells) == 84842
 
     # Every extended cell must satisfy e_lo <= e_hi.
@@ -94,19 +94,19 @@ def test_extended_monotone_union_zero_conflicts_and_zero_regressions() -> None:
 
     assert n_le_30_v1_exact == 2174
     assert n_le_30_union_exact == 2340
-    assert improved_lo == 538
+    assert improved_lo == 539
     assert improved_hi == 0
 
     union_pair = build_extended_union(REPO_ROOT, dataset)
     assert union_pair is not None
     summary_feed, bounds_feed = union_pair
     assert summary_feed["total_cells"] == 84842
-    assert summary_feed["extended_standalone_exact"] == 17601
-    assert summary_feed["all_union_exact"] == 17667
+    assert summary_feed["extended_standalone_exact"] == 20768
+    assert summary_feed["all_union_exact"] == 20834
     assert summary_feed["n_le_30_union_exact"] == 2340
-    assert summary_feed["n_le_30_lower_improved"] == 538
+    assert summary_feed["n_le_30_lower_improved"] == 539
     assert summary_feed["n_le_30_upper_improved"] == 0
-    assert summary_feed["algebraic_witnesses"] == 450
+    assert summary_feed["algebraic_witnesses"] == 4825
     assert summary_feed["n_31_60_cells"] == 9765
     assert summary_feed["n_gt_60_cells"] == 50822
     assert summary_feed["q_ge_11_cells"] == 20790
@@ -126,7 +126,7 @@ def test_extended_witness_8way_shard_partition_exact_and_disjoint() -> None:
         assert rec["id"] not in seen_ids
         seen_ids.add(rec["id"])
         meta.append({"id": rec["id"], "q": rec["q"], "m": rec["m"], "n": rec["n"], "d": rec["d"]})
-    assert len(meta) == 1878
+    assert len(meta) == 2040
     # Retired Wave 1 IDs must never be reused.
     for retired_id in ("w-0078", "w-0293", "w-0298", "w-0577", "w-0598"):
         assert retired_id not in seen_ids
@@ -136,7 +136,7 @@ def test_extended_witness_8way_shard_partition_exact_and_disjoint() -> None:
     covered = [idx for bucket in buckets for idx in bucket]
     assert sorted(covered) == list(range(len(meta)))
     assert len(covered) == len(set(covered))
-    assert sorted(len(bucket) for bucket in buckets) == [234, 234, 235, 235, 235, 235, 235, 235]
+    assert sorted(len(bucket) for bucket in buckets) == [255, 255, 255, 255, 255, 255, 255, 255]
 
 
 def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
@@ -150,7 +150,7 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
 
     summary = json.loads((out_dir / "api" / "extended" / "summary.json").read_text(encoding="utf-8"))
     assert summary["total_cells"] == 84842
-    assert summary["all_union_exact"] == 17667
+    assert summary["all_union_exact"] == 20834
     assert summary["conflicts"] == 0
 
     bounds = json.loads((out_dir / "api" / "extended" / "bounds.json").read_text(encoding="utf-8"))
@@ -178,7 +178,7 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     assert 'class="ext-callout"' in home_html
     assert home_html.index('class="ext-callout"') < home_html.index('<table id="qec-grid"')
     assert 'href="extended/"' in home_html
-    assert "17,667" in home_html
+    assert "20,834" in home_html
     assert "+166" in home_html
     for q in summary["qs"]:
         assert f'href="extended/?q={q}"' in home_html
@@ -195,7 +195,7 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     # 3. /extended/ view: clean nav, separate status/source filters, zero Deferred tooltips, zero https:// in <main>.
     ext_html = (out_dir / "extended" / "index.html").read_text(encoding="utf-8")
     assert "84,842" in ext_html
-    assert "17,667" in ext_html
+    assert "20,834" in ext_html
     assert "extended.js" in ext_html
     assert 'id="ext-status-filter"' in ext_html
     assert 'id="ext-source-filter"' in ext_html

@@ -55,6 +55,7 @@ jobs:
             --bundle-dir tables/extended \
             --checker "$RUNNER_TEMP/distance_checker"
           python3 -B tables/extended/tests/test_algebraic_verifier.py
+          CERTBOUNDS_CHECKER="$RUNNER_TEMP/distance_checker" python3 -B tables/extended/tests/test_algebraic_verifier_v2.py
 
       - name: Verify manifest, lower schema/IDs/count, algebraic seeds, exact-Q Farkas certs, DAG & fixpoint replay
         run: |

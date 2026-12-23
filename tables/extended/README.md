@@ -4,7 +4,7 @@ This self-contained archive provides independently verifiable lower and upper bo
 
 Every bound in `data/bounds_table.json` is established directly from:
 1. **Raw additive stabilizer check matrices** over $\mathbb{F}_p$ (`q = p^m`), verified directly for full row rank, symplectic isotropy, minimum distance, and exact purity without construction assumptions;
-2. **Self-contained algebraic stabilizer witnesses** (`data/algebraic_witnesses.jsonl`), independently verified in pure Python stdlib by `algebraic_verifier.py` across five textbook families (CSS cyclic/BCH, Hermitian constacyclic BCH/HT, Steane enlargement, generalized quantum Reed--Muller CSS, and one-point Hermitian curve AG codes);
+2. **Self-contained algebraic stabilizer witnesses** (`data/algebraic_witnesses.jsonl`), independently verified in pure Python stdlib by `algebraic_verifier.py` across twelve textbook families (CSS cyclic/BCH, Hermitian constacyclic BCH/HT/Roos, Steane enlargement, generalized quantum Reed--Muller CSS, one-point Hermitian and genus-1 elliptic curve AG codes, quantum MDS GRS, Rains punctured Hermitian/CSS BCH, symplectic catalytic Construction X, twisted Hermitian Plotkin, and extended quadratic-residue self-dual codes);
 3. **Exact rational linear-programming Farkas dual certificates** over $\mathbb{Q}$ (`fractions.Fraction`, stored deterministically in `data/upper_certificates.jsonl.gz`) for the 1997--1999 Shor--Laflamme MacWilliams and Rains shadow inequalities (strictly general-quantum: `pure=false` for all $k \ge 1$, `pure=true` for all $k = 0$);
 4. **Textbook quantum stabilizer propagation** (seven additive lower rules including `symbol_split` and quantum `concatenation`, plus three universal upper contrapositives) replayed from base bounds and verified seeds.
 
@@ -18,7 +18,7 @@ From inside this directory:
 ./verify.sh --jobs 4 --with-tests
 ```
 
-`verify.sh` compiles `distance_checker.cpp` with `-O3 -std=c++17 -Wall -Wextra -Werror` into a temporary build directory (removed automatically on exit), runs both tamper-resistance test suites (`tests/test_tamper.py` and `tests/test_algebraic_verifier.py`), and then runs `python3 -B verify.py` to check:
+`verify.sh` compiles `distance_checker.cpp` with `-O3 -std=c++17 -Wall -Wextra -Werror` into a temporary build directory (removed automatically on exit), runs all tamper-resistance test suites (`tests/test_tamper.py`, `tests/test_algebraic_verifier.py`, and `tests/test_algebraic_verifier_v2.py`), and then runs `python3 -B verify.py` to check:
 1. SHA-256 digests in `manifest.json` for every file in the bundle (rejecting modified files, missing files, extra unhashed files, and symlinks);
 2. Every raw lower-bound witness in `data/lower_witnesses.jsonl` (strict JSON schema, independent Python checks of $\mathbb{F}_p$ symplectic isotropy and row rank, and exact C++17 minimum-distance and purity verification) plus every algebraic witness in `data/algebraic_witnesses.jsonl` (exact pure-stdlib verification via `algebraic_verifier.py`);
 3. Every upper-bound certificate in `data/upper_certificates.jsonl.gz` (strict schema rejecting floats and booleans, exact rational domain soundness, dual nonnegativity, exact column feasibility $c_r \ge 0$, and strict right-hand side $< 0$);
@@ -26,7 +26,7 @@ From inside this directory:
 
 Options passed to `./verify.sh` are forwarded to `verify.py`:
 - Default (`./verify.sh --jobs N`): runs all 4 stages across 100% of witnesses, certificates, DAG edges, and cells.
-- `--with-tests`: runs `tests/test_tamper.py` and `tests/test_algebraic_verifier.py` before bundle verification.
+- `--with-tests`: runs `tests/test_tamper.py`, `tests/test_algebraic_verifier.py`, and `tests/test_algebraic_verifier_v2.py` before bundle verification.
 - `--skip-lower`: checks `manifest.json`, lower witness schema/IDs/count, all algebraic witnesses in `data/algebraic_witnesses.jsonl`, all `upper_certificates.jsonl.gz` in exact $\mathbb{Q}$, `propagation_dag.jsonl`, and fixpoint replay vs `bounds_table.json` (omitting only raw-matrix Python algebra and C++ distance/purity checks).
 - `--only-lower [--shard i/N]`: checks `manifest.json` plus full Python isotropy/rank and C++ distance/purity checks for all lower witnesses or for deterministic snake-draft shard `i` of `N` (`1 <= i <= N`).
 - `--timeout-sec S`: per-witness C++ checker timeout in seconds.
@@ -38,29 +38,30 @@ Options passed to `./verify.sh` are forwarded to `verify.py`:
 | Prime-power alphabets `q` | `18` (`2..32`) |
 | Block-length range `n` | `q=2: 1..256`; `q in {3..9}: 1..100`; `q in {11..32}: 1..60` (`0 <= k <= n`) |
 | Total `(q, n, k)` cells | `84,842` |
-| Exact cells (`d_lo == d_hi`) | `17,601` |
-| Open cells (`d_lo < d_hi`) | `67,241` |
+| Exact cells (`d_lo == d_hi`) | `20,768` |
+| Open cells (`d_lo < d_hi`) | `64,074` |
 | Conflicts (`d_lo > d_hi`) | `0` |
-| Lower-bound raw matrix witnesses (`data/lower_witnesses.jsonl`) | `1,878` |
-| — pure (`k >= 1`) / degenerate (`k >= 1`) / self-dual (`k == 0`) | `1,591` / `17` / `270` |
-| Lower-bound algebraic witnesses (`data/algebraic_witnesses.jsonl`) | `450` |
+| Lower-bound raw matrix witnesses (`data/lower_witnesses.jsonl`) | `2,040` |
+| — pure (`k >= 1`) / degenerate (`k >= 1`) / self-dual (`k == 0`) | `1,749` / `17` / `274` |
+| Lower-bound algebraic witnesses (`data/algebraic_witnesses.jsonl`) | `4,825` |
 | Upper-bound exact-$\mathbb{Q}$ Farkas certificates (`data/upper_certificates.jsonl.gz`) | `17,688` |
-| Topological propagation edges (`data/propagation_dag.jsonl`) | `110,229` |
+| Topological propagation edges (`data/propagation_dag.jsonl`) | `106,325` |
 
 ## File Layout
 
 | Path | Description |
 |---|---|
 | `distance_checker.cpp` | Single-file C++17 (standard library only) raw $\mathbb{F}_p$-symplectic distance and purity verifier |
-| `algebraic_verifier.py` | Single-file Python 3 (standard library only) fail-closed verifier for the five algebraic stabilizer families |
+| `algebraic_verifier.py` | Single-file Python 3 (standard library only) fail-closed verifier for the twelve algebraic stabilizer families |
 | `verify.py` | Single-file Python 3 (standard library only) manifest, schema, isotropy/rank, algebraic, exact-$\mathbb{Q}$ Farkas, DAG, and fixpoint verifier (with `--skip-lower`, `--only-lower`, and `--shard i/N`) |
 | `verify.sh` | One-command build-and-verify entrypoint (builds into a temporary directory) |
 | `tests/test_tamper.py` | Standalone tamper-resistance, gauge-invariance, algebraic, gzip, and sharding unit test suite (`19` test methods) |
-| `tests/test_algebraic_verifier.py` | Standalone positive & adversarial tamper test suite for `algebraic_verifier.py` (`16` test methods) |
-| `data/lower_witnesses.jsonl` | Explicit block-form check matrices `[H_X | H_Z]` with stable anonymous IDs (`1,878` active in `w-0001..w-1883`; `5` retired IDs omitted) |
-| `data/algebraic_witnesses.jsonl` | Self-contained algebraic stabilizer witnesses (`a-0001..a-0450`) verified by `algebraic_verifier.py` |
+| `tests/test_algebraic_verifier.py` | Standalone positive & adversarial tamper test suite for core algebraic families (`16` test methods) |
+| `tests/test_algebraic_verifier_v2.py` | Positive, adversarial tamper, C++ small-matrix cross-check, and full-seed suite for v2 algebraic families (`11` test methods) |
+| `data/lower_witnesses.jsonl` | Explicit block-form check matrices `[H_X | H_Z]` with stable anonymous IDs (`2,040` active in `w-0001..w-2045`; `5` retired IDs omitted) |
+| `data/algebraic_witnesses.jsonl` | Self-contained algebraic stabilizer witnesses (`a-0001..a-4825`) verified by `algebraic_verifier.py` |
 | `data/upper_certificates.jsonl.gz` | Deterministic gzip-compressed exact-$\mathbb{Q}$ Shor--Laflamme + Rains shadow duals (`u-0001..u-17688`, lossless Pareto-pruned) |
-| `data/propagation_dag.jsonl` | Topologically ordered derivation edges `e-00001..e-110229` |
+| `data/propagation_dag.jsonl` | Topologically ordered derivation edges `e-00001..e-106325` |
 | `data/bounds_table.json` | Summary metadata (`max_n_by_q`) and `[d_lo, d_hi]` interval for all `84,842` cells |
 | `manifest.json` | SHA-256 checksum index of every other file in the bundle |
 
@@ -74,7 +75,7 @@ Each line encodes a general additive stabilizer code over $\mathbb{F}_p$ with `q
 - **Full rank:** $\operatorname{rank}_{\mathbb{F}_p}(H) = r = m(n - k)$.
 - **Distance & purity:** Let $S = \operatorname{rowspace}_{\mathbb{F}_p}(H)$ and $N(S) = \{v \in \mathbb{F}_p^{2nm} : v \text{ commutes with } S\}$. For $k \ge 1$, the code satisfies $d \ge d_{\text{target}}$ iff every vector in $N(S) \setminus S$ has qudit Hamming weight $\ge d_{\text{target}}$; for $k = 0$ (self-dual, $S = N(S)$), every nonzero vector in $S$ must have qudit Hamming weight $\ge d_{\text{target}}$. The flag `pure=true` holds iff no nonzero vector in $S$ has qudit Hamming weight $< d_{\text{target}}$.
 
-Wave 1--2 matrices (`w-0001..w-1451`) are stored in canonical reduced row-echelon form (RREF) over $\mathbb{F}_p$ after coordinate permutation and per-qudit local symplectic basis transformations; `w-1452..w-1883` store explicit block-form check matrices `[H_X | H_Z]` (including `n > 60` anchors and Lab imports). All `1,878` active matrices are verified directly from raw entries for isotropy, full rank, minimum distance, and exact purity.
+Wave 1--2 matrices (`w-0001..w-1451`) are stored in canonical reduced row-echelon form (RREF) over $\mathbb{F}_p$ after coordinate permutation and per-qudit local symplectic basis transformations; `w-1452..w-2045` store explicit block-form check matrices `[H_X | H_Z]` (including `n > 60` anchors, Lab imports, and binary symplectic subset-deletion/cap/graph-state codes). All `2,040` active matrices are verified directly from raw entries for isotropy, full rank, minimum distance, and exact purity.
 
 `distance_checker.cpp` verifies distance and purity directly from raw $H$ using three exact algorithms selected strictly for speed:
 - **Mode A (`gray`):** projective enumeration of $N(S)$ (bit-packed for $p = 2$);
@@ -83,12 +84,19 @@ Wave 1--2 matrices (`w-0001..w-1451`) are stored in canonical reduced row-echelo
 
 ### 1b. Algebraic Lower-Bound Witnesses (`data/algebraic_witnesses.jsonl`)
 
-Each line encodes a compact self-contained parameter witness (`a-0001..a-0450`) verified fail-closed in pure Python 3 standard library by `algebraic_verifier.py` across five textbook additive-stabilizer families:
-1. `css_cyclic_bch`: symmetric or asymmetric CSS cyclic codes over $\mathbb{F}_q$ ($\gcd(n_{\text{cyc}}, p) = 1$) with Hartmann--Tzeng/BCH distance certificates and optional binary overall-parity extension;
-2. `hermitian_constacyclic_bch`: Hermitian dual-containing $\lambda$-constacyclic codes over $\mathbb{F}_{q^2}$ with twist order $r \mid (q + 1)$ and Hartmann--Tzeng/BCH bounds;
+Each line encodes a compact self-contained parameter witness (`a-0001..a-4825`) verified fail-closed in pure Python 3 standard library by `algebraic_verifier.py` across twelve textbook additive-stabilizer families:
+1. `css_cyclic_bch`: symmetric or asymmetric CSS cyclic codes over $\mathbb{F}_q$ ($\gcd(n_{\text{cyc}}, p) = 1$) with Hartmann--Tzeng/Roos/BCH distance certificates and optional binary overall-parity extension;
+2. `hermitian_constacyclic_bch`: Hermitian dual-containing $\lambda$-constacyclic codes over $\mathbb{F}_{q^2}$ with twist order $r \mid (q + 1)$ and Hartmann--Tzeng/Roos/BCH bounds;
 3. `steane_enlargement_cyclic`: exact $q$-ary Steane enlargement from nested cyclic codes $C_2^\perp \subseteq C_2 \subsetneq C_1$ with $\lceil ((q + 1) / q) d_1 \rceil$ distance bound;
 4. `reed_muller_css`: symmetric or asymmetric $q$-ary generalized quantum Reed--Muller CSS codes with exact dimension and Kasami--Lin--Peterson minimum distance;
-5. `hermitian_curve_ag`: one-point Hermitian curve AG codes over $\mathbb{F}_{q^2}$ (`full_unweighted` with sharp $m_{\deg} \le q^2 - 2$, or `weighted_points` with Rabin irreducibility and explicit weighted Hermitian orthogonality).
+5. `hermitian_curve_ag`: one-point Hermitian curve AG codes over $\mathbb{F}_{q^2}$ (`full_unweighted` with sharp $m_{\deg} \le q^2 - 2$, or `weighted_points` with Rabin irreducibility and explicit weighted Hermitian orthogonality);
+6. `quantum_mds_grs`: Euclidean/Hermitian quantum MDS generalized Reed--Solomon and parity $d=2$ codes;
+7. `elliptic_curve_ag`: genus-1 elliptic curve AG codes over $\mathbb{F}_{q^2}$ with exact Tate discriminant $\Delta \ne 0$, weighted Hermitian orthogonality, and Goppa bound $d \ge t$;
+8. `punctured_hermitian_bch`: Rains (1999) Theorem 20 quantum puncture codes on Hermitian constacyclic BCH/HT/Roos parents with exact $\mathbb{F}_q$ root-vanishing over splitting field $\mathbb{F}_{q^s}$;
+9. `punctured_css_bch`: CSS puncture codes and characteristic-2 punctured Steane enlargement with exact support-rank verification;
+10. `catalytic_cx`: symplectic catalytic Construction X on Hermitian constacyclic and CSS cyclic codes with self-contained embedded auxiliary witnesses;
+11. `plotkin_nested_cyclic`: twisted Hermitian $(u \mid \alpha u + v)$ Plotkin construction ($\alpha^{q+1} = -1$) for all prime powers $q$;
+12. `qr_extended_selfdual`: extended quadratic-residue self-dual codes (`binary_ext_qr` for $n_0 \equiv 7 \pmod 8$, `f4_hermitian_ext_qr` for $n_0 \equiv 5 \pmod 8$) via Gleason--Prange $PSL_2(n_0)$ transitivity and the square-root bound.
 
 ### 2. Upper-Bound Certificates (`data/upper_certificates.jsonl.gz`)
 
@@ -122,7 +130,7 @@ No pure-QMDS shortening contrapositive and no classical shortening rule are used
 
 To verify every claim in this archive, a reader trusts only:
 1. A standard C++17 compiler, standard Python 3 interpreter, and OS kernel/filesystem;
-2. The soundness of the short, self-contained checkers `distance_checker.cpp` (exact raw $\mathbb{F}_p$ linear algebra, isotropy, rank, and exhaustive distance/purity search), `algebraic_verifier.py` (exact pure-stdlib verification of the five algebraic stabilizer families), and `verify.py` (SHA-256 manifest verification, independent isotropy/rank checks, algebraic dispatch, exact-$\mathbb{Q}$ Shor--Laflamme/Rains Farkas verification, DAG checking, and fixpoint propagation replay);
-3. The textbook quantum stabilizer theorems underlying the five algebraic stabilizer constructions, the MacWilliams/Rains shadow LP inequalities, and the ten additive propagation rules (seven lower, three upper) listed above.
+2. The soundness of the short, self-contained checkers `distance_checker.cpp` (exact raw $\mathbb{F}_p$ linear algebra, isotropy, rank, and exhaustive distance/purity search), `algebraic_verifier.py` (exact pure-stdlib verification of the twelve algebraic stabilizer families), and `verify.py` (SHA-256 manifest verification, independent isotropy/rank checks, algebraic dispatch, exact-$\mathbb{Q}$ Shor--Laflamme/Rains Farkas verification, DAG checking, and fixpoint propagation replay);
+3. The textbook quantum stabilizer theorems underlying the twelve algebraic stabilizer constructions, the MacWilliams/Rains shadow LP inequalities, and the ten additive propagation rules (seven lower, three upper) listed above.
 
 The bundle makes **no** trust assumptions about how the matrices or dual vectors were originally discovered, contains no machine-checked Lean/Coq proof of the C++ or Python checker source itself, and relies on exact arbitrary-precision integers/rationals in Python and overflow-bounded integer arithmetic in C++.
