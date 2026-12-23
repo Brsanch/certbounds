@@ -236,3 +236,72 @@ def test_recovery_rejects_corrupted_or_missing_backup_before_mutating_live(tmp_p
     journal_path.write_text(saved_journal, encoding="utf-8")
     assert builder._recover_interrupted_publish(bdir) is True
     builder.ext_verify.verify_bundle(bdir, checker_bin, 1, 10.0, skip_lower=False)
+
+
+def test_prune_dominated_upper_certificates_is_lossless() -> None:
+    builder = _load_module("build_extended_grassl_t6", REPO_ROOT / "scripts" / "build_extended_grassl.py")
+    # Strictly sub-Singleton upper certs for q=2 (prime, max_n=20) so every domination
+    # test genuinely exercises upper propagation rules rather than Singleton:
+    # - u-0001 at (14, 2) d=5 (u=4 < Singleton=7): irredundant -> KEPT
+    # - u-0002 at (13, 2) d=5 (u=4 < Singleton=6): dominated by lengthening_upper from (14,2)<=4 -> PRUNED
+    # - u-0003 at (14, 3) d=5 (u=4 < Singleton=6): dominated by subcode_upper from (14,2)<=4 -> PRUNED
+    # - u-0004 at (15, 2) d=6 (u=5 < Singleton=7): dominated by puncturing_upper from (14,2)<=4 -> PRUNED
+    # - u-0005 at (12, 0) d=5 (u=4 < Singleton=7): irredundant (k=0 has no upper predecessors) -> KEPT
+    # - u-0006 at (12, 0) d=6 (u=5 < Singleton=7): looser duplicate at (12,0) -> PRUNED
+    # - u-0007 at (14, 2) d=6 (u=5 < Singleton=7): looser duplicate at (14,2) -> PRUNED
+    # Plus composite q=4 (max_n=16): puncturing_upper is FORBIDDEN for composite q!
+    # - u-0008 at (14, 2) d=5 (u=4 < Singleton=7): irredundant -> KEPT
+    # - u-0009 at (15, 2) d=6 (u=5 < Singleton=7): NOT dominated at composite q=4 -> MUST BE KEPT!
+    certs = [
+        {"id": "u-0001", "q": 2, "n": 14, "k": 2, "d": 5},
+        {"id": "u-0002", "q": 2, "n": 13, "k": 2, "d": 5},
+        {"id": "u-0003", "q": 2, "n": 14, "k": 3, "d": 5},
+        {"id": "u-0004", "q": 2, "n": 15, "k": 2, "d": 6},
+        {"id": "u-0005", "q": 2, "n": 12, "k": 0, "d": 5},
+        {"id": "u-0006", "q": 2, "n": 12, "k": 0, "d": 6},
+        {"id": "u-0007", "q": 2, "n": 14, "k": 2, "d": 6},
+        {"id": "u-0008", "q": 4, "n": 14, "k": 2, "d": 5},
+        {"id": "u-0009", "q": 4, "n": 15, "k": 2, "d": 6},
+    ]
+    kept, pruned = builder.prune_dominated_upper_certificates([2, 4], {2: 20, 4: 16}, certs)
+    assert pruned == 5
+    assert [c["id"] for c in kept] == ["u-0001", "u-0005", "u-0008", "u-0009"]
+
+
+def test_recovery_rejects_backup_dir_aliasing_live_bundle(tmp_path: Path) -> None:
+    builder = _load_module("build_extended_grassl_t9", REPO_ROOT / "scripts" / "build_extended_grassl.py")
+    bdir, _, _, _, _ = _make_tiny_bundle(tmp_path, builder)
+    _, journal_path = builder._journal_paths(bdir)
+    manifest_sha = hashlib.sha256((bdir / "manifest.json").read_bytes()).hexdigest()
+    journal_path.write_text(
+        json.dumps({
+            "relpaths": ["manifest.json"],
+            "prev_manifest_sha256": manifest_sha,
+            "backup_dir": bdir.name,
+        }) + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="backup_dir must start with"):
+        builder._recover_interrupted_publish(bdir)
+    # Live bundle must remain completely intact!
+    assert (bdir / "manifest.json").is_file()
+    assert (bdir / "data" / "bounds_table.json").is_file()
+
+
+def test_publish_rejects_divergent_verifier_sources(tmp_path: Path, checker_bin: str) -> None:
+    builder = _load_module("build_extended_grassl_t8", REPO_ROOT / "scripts" / "build_extended_grassl.py")
+    bdir, lowers, uppers, dag_edges, table_out = _make_tiny_bundle(tmp_path, builder)
+    for vrel in ("verify.py", "algebraic_verifier.py", "distance_checker.cpp"):
+        (bdir / vrel).write_bytes((EXTENDED_DIR / vrel).read_bytes())
+    # Tamper verify.py in target bundle and re-sign manifest.
+    (bdir / "verify.py").write_text("# stale verifier\n", encoding="utf-8")
+    builder._write_manifest(bdir)
+    init_sha = hashlib.sha256((bdir / "manifest.json").read_bytes()).hexdigest()
+
+    with pytest.raises(ValueError, match="diverges from checkout verifier"):
+        builder._publish_staged_bundle(
+            bdir, lowers, uppers, dag_edges, table_out,
+            expected_manifest_sha256=init_sha,
+            checker_bin=checker_bin,
+            workers=1,
+        )

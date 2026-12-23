@@ -11,7 +11,7 @@ Zero external packages, zero local imports, zero hidden assumptions:
   3. Verifies every upper-bound certificate in data/upper_certificates.jsonl
      using exact fractions.Fraction arithmetic (1997-1999 Shor-Laflamme + Rains shadow).
   4. Verifies data/propagation_dag.jsonl (acyclic, well-founded, all rule preconditions
-     checked strictly) and independently replays the 7 textbook additive lower rules +
+     checked strictly) and independently replays the 8 textbook additive lower rules +
      3 upper contrapositives from base bounds and verified seeds, confirming exact match with data/bounds_table.json
      and zero conflicts.
 """
@@ -78,6 +78,7 @@ LOWER_RULES = frozenset({
     "direct_sum",
     "symbol_split",
     "concatenation",
+    "gen_concat",
 })
 UPPER_RULES = frozenset({"lengthening_upper", "subcode_upper", "puncturing_upper"})
 
@@ -614,6 +615,50 @@ def _apply_lower_rule(
 ) -> tuple[int, float | int]:
     is_p = _is_prime(q)
     nt, kt = target
+    if rule == "gen_concat":
+        if len(parents) not in (2, 3):
+            raise ValueError(
+                "gen_concat requires 2 parents [inner, outer_1] or 3 parents [inner, outer_1, outer_2]"
+            )
+        q_in, n_0, k_1, d_1, _pt_1 = parents[0]
+        if q_in != q:
+            raise ValueError(f"gen_concat inner alphabet q={q_in} != target q={q}")
+        if n_0 < 2 or not (1 <= k_1 < n_0) or d_1 < 2:
+            raise ValueError(f"gen_concat inner invalid: {(q_in, n_0, k_1, d_1)}")
+        r_1 = n_0 - k_1
+        r_2 = k_1
+        q_o1, n_out, k_o1, d_o1, pt_o1 = parents[1]
+        if q_o1 != q ** r_1:
+            raise ValueError(f"gen_concat outer_1 alphabet q={q_o1} != {q}^{r_1}")
+        if n_out < 2 or not (0 <= k_o1 <= n_out) or d_o1 < 2 or pt_o1 < 2 or not isinstance(pt_o1, int):
+            raise ValueError(f"gen_concat outer_1 invalid: {(q_o1, n_out, k_o1, d_o1, pt_o1)}")
+        if len(parents) == 2:
+            k_o2, d_o2, pt_o2 = n_out, 1, math.inf
+        else:
+            q_o2, n_o2, k_o2, d_o2, pt_o2 = parents[2]
+            if q_o2 != q ** r_2:
+                raise ValueError(f"gen_concat outer_2 alphabet q={q_o2} != {q}^{r_2}")
+            if n_o2 != n_out or not (0 <= k_o2 <= n_out) or d_o2 < 2:
+                raise ValueError(f"gen_concat outer_2 invalid: {(q_o2, n_o2, k_o2, d_o2)}")
+        if n_0 * n_out != nt or r_1 * k_o1 + r_2 * k_o2 != kt or nt > max_n:
+            raise ValueError(
+                f"gen_concat parameter mismatch: inner={(n_0, k_1)} outer=({n_out}, {k_o1}, {k_o2}) != {(nt, kt)}"
+            )
+        terms: list[float | int] = [pt_o1]
+        if k_o1 >= 1:
+            terms.append(d_o1)
+        if len(parents) == 2 or k_o2 >= 1:
+            terms.append(d_1 * d_o2)
+        elif k_o1 == 0:
+            terms.append(d_1 * pt_o2)
+        d_new_raw = min(terms)
+        assert isinstance(d_new_raw, int)
+        d_new = d_new_raw
+        if d_new < 2 or d_new > _quantum_singleton(nt, kt):
+            raise ValueError(f"gen_concat invalid distance {d_new} for ({nt}, {kt})")
+        pt_new = pt_o1 if len(parents) == 2 else (pt_o1 if pt_o1 < d_1 * pt_o2 else d_1 * pt_o2)
+        return d_new, pt_new
+
     if rule == "concatenation":
         if len(parents) != 2:
             raise ValueError("concatenation requires exactly 2 parents [inner, outer]")
@@ -966,6 +1011,90 @@ def replay_textbook_grid(
                                             if add_cand((nt, k_out), nd, npt):
                                                 pending.add((nt, k_out))
                                                 pending_sums.add((nt, k_out))
+
+                # 2-level generalized concatenation: inner Q_1 = [[n_0, k_1, d_1]]_q (r_1 = n_0 - k_1,
+                # r_2 = k_1) with outer_1 over q^{r_1} and optional outer_2 over q^{r_2} (2-parent
+                # trivial Register B requires only q^{r_1} in qs; 3-parent also requires q^{r_2} in qs).
+                outer_by_r = {1: q, **outer_by_k}
+                gc_inners: list[tuple[int, int, int, int, int | None]] = []
+                for n_0 in range(2, q_max_n // 2 + 1):
+                    for r_1, q_1 in outer_by_r.items():
+                        k_1 = n_0 - r_1
+                        if k_1 < 1:
+                            continue
+                        d_1 = best_d[(n_0, k_1)]
+                        if d_1 >= 2:
+                            gc_inners.append((n_0, k_1, r_1, q_1, outer_by_r.get(k_1)))
+
+                if gc_inners:
+                    active_set = set(active_keys)
+                    for n_0, k_1, r_1, q_1, q_2 in gc_inners:
+                        d_1 = best_d[(n_0, k_1)]
+                        inner_changed = (n_0, k_1) in active_set
+                        f1 = frontiers if q_1 == q else frontiers_by_q[q_1]
+                        o1_max_n = min(max_n_by_q[q_1], q_max_n // n_0)
+                        if inner_changed:
+                            n_outs: list[int] | range = range(2, o1_max_n + 1)
+                        else:
+                            cand_ns: set[int] = set()
+                            if q_1 == q or q_2 == q:
+                                for an, _ak in active_keys:
+                                    if 2 <= an <= o1_max_n:
+                                        cand_ns.add(an)
+                            n_outs = sorted(cand_ns)
+                        f2 = None if q_2 is None else (frontiers if q_2 == q else frontiers_by_q[q_2])
+                        o2_max_n = 0 if q_2 is None else min(max_n_by_q[q_2], q_max_n // n_0)
+                        for n_out in n_outs:
+                            nt = n_0 * n_out
+                            o1_list: list[tuple[int, int, int]] = []
+                            for k_o1 in range(0, n_out + 1):
+                                if q_1 == q and best_d[(n_out, k_o1)] < 2:
+                                    continue
+                                for d_o1, pt_o1 in f1[(n_out, k_o1)]:
+                                    if d_o1 >= 2 and isinstance(pt_o1, int) and pt_o1 >= 2:
+                                        o1_list.append((k_o1, d_o1, pt_o1))
+                            if not o1_list:
+                                continue
+                            # 2-parent mode: trivial Register B (O_2 = [[n_out, n_out, 1]])
+                            for k_o1, d_o1, pt_o1 in o1_list:
+                                kt = r_1 * k_o1 + k_1 * n_out
+                                nd = min(pt_o1, d_1) if k_o1 == 0 else min(d_o1, pt_o1, d_1)
+                                if nd <= cov_pure[(nt, kt)] or nd > ds_table[nt][kt]:
+                                    continue
+                                if add_cand((nt, kt), nd, pt_o1):
+                                    pending.add((nt, kt))
+                                    pending_sums.add((nt, kt))
+                            # 3-parent mode: non-trivial Register B (O_2 with d_o2 >= 2)
+                            if f2 is None or n_out > o2_max_n:
+                                continue
+                            o2_list: list[tuple[int, int, float | int]] = []
+                            for k_o2 in range(0, n_out + 1):
+                                if q_2 == q and best_d[(n_out, k_o2)] < 2:
+                                    continue
+                                for d_o2, pt_o2 in f2[(n_out, k_o2)]:
+                                    if d_o2 >= 2:
+                                        o2_list.append((k_o2, d_o2, pt_o2))
+                            if not o2_list:
+                                continue
+                            for k_o1, d_o1, pt_o1 in o1_list:
+                                base_k = r_1 * k_o1
+                                base_d1 = pt_o1 if k_o1 == 0 else (d_o1 if d_o1 < pt_o1 else pt_o1)
+                                for k_o2, d_o2, pt_o2 in o2_list:
+                                    kt = base_k + k_1 * k_o2
+                                    if k_o2 >= 1:
+                                        d2_t = d_1 * d_o2
+                                        nd = base_d1 if base_d1 < d2_t else d2_t
+                                    elif k_o1 == 0:
+                                        d2_t = d_1 * pt_o2
+                                        nd = base_d1 if base_d1 < d2_t else d2_t
+                                    else:
+                                        nd = base_d1
+                                    if nd <= cov_pure[(nt, kt)] or nd > ds_table[nt][kt]:
+                                        continue
+                                    npt = pt_o1 if pt_o1 < d_1 * pt_o2 else d_1 * pt_o2
+                                    if add_cand((nt, kt), nd, npt):
+                                        pending.add((nt, kt))
+                                        pending_sums.add((nt, kt))
 
         frontiers_by_q[q] = frontiers
         lo_by_q[q] = best_d

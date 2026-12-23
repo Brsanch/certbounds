@@ -4,9 +4,9 @@ This self-contained archive provides independently verifiable lower and upper bo
 
 Every bound in `data/bounds_table.json` is established directly from:
 1. **Raw additive stabilizer check matrices** over $\mathbb{F}_p$ (`q = p^m`), verified directly for full row rank, symplectic isotropy, minimum distance, and exact purity without construction assumptions;
-2. **Self-contained algebraic stabilizer witnesses** (`data/algebraic_witnesses.jsonl`), independently verified in pure Python stdlib by `algebraic_verifier.py` across twelve textbook families (CSS cyclic/BCH, Hermitian constacyclic BCH/HT/Roos, Steane enlargement, generalized quantum Reed--Muller CSS, one-point Hermitian and genus-1 elliptic curve AG codes, quantum MDS GRS, Rains punctured Hermitian/CSS BCH, symplectic catalytic Construction X, twisted Hermitian Plotkin, and extended quadratic-residue self-dual codes);
+2. **Self-contained algebraic stabilizer witnesses** (`data/algebraic_witnesses.jsonl`), independently verified in pure Python stdlib by `algebraic_verifier.py` across seventeen textbook families (CSS cyclic/BCH, Hermitian constacyclic BCH/HT/Roos/VLW, Steane enlargement, generalized quantum Reed--Muller CSS, one-point Hermitian with Feng--Rao order bound, genus-1 elliptic and smooth Artin--Schreier/Kummer one-point AG codes, quantum MDS GRS, Rains punctured Hermitian/CSS BCH, symplectic catalytic Construction X and orthogonal-split Construction X3, twisted Hermitian and CSS Plotkin, general-$q$ extended quadratic-residue self-dual codes, and two-level generalized quantum concatenation);
 3. **Exact rational linear-programming Farkas dual certificates** over $\mathbb{Q}$ (`fractions.Fraction`, stored deterministically in `data/upper_certificates.jsonl.gz`) for the 1997--1999 Shor--Laflamme MacWilliams and Rains shadow inequalities (strictly general-quantum: `pure=false` for all $k \ge 1$, `pure=true` for all $k = 0$);
-4. **Textbook quantum stabilizer propagation** (seven additive lower rules including `symbol_split` and quantum `concatenation`, plus three universal upper contrapositives) replayed from base bounds and verified seeds.
+4. **Textbook quantum stabilizer propagation** (eight additive lower rules including `symbol_split`, quantum `concatenation`, and two-level generalized concatenation `gen_concat`, plus three universal upper contrapositives) replayed from base bounds and verified seeds.
 
 No external Python packages, solvers, or proprietary constructions are required for verification.
 
@@ -43,25 +43,25 @@ Options passed to `./verify.sh` are forwarded to `verify.py`:
 | Conflicts (`d_lo > d_hi`) | `0` |
 | Lower-bound raw matrix witnesses (`data/lower_witnesses.jsonl`) | `2,040` |
 | — pure (`k >= 1`) / degenerate (`k >= 1`) / self-dual (`k == 0`) | `1,749` / `17` / `274` |
-| Lower-bound algebraic witnesses (`data/algebraic_witnesses.jsonl`) | `4,825` |
-| Upper-bound exact-$\mathbb{Q}$ Farkas certificates (`data/upper_certificates.jsonl.gz`) | `17,688` |
-| Topological propagation edges (`data/propagation_dag.jsonl`) | `106,325` |
+| Lower-bound algebraic witnesses (`data/algebraic_witnesses.jsonl`) | `4,826` |
+| Upper-bound exact-$\mathbb{Q}$ Farkas certificates (`data/upper_certificates.jsonl.gz`) | `17,733` |
+| Topological propagation edges (`data/propagation_dag.jsonl`) | `106,195` |
 
 ## File Layout
 
 | Path | Description |
 |---|---|
 | `distance_checker.cpp` | Single-file C++17 (standard library only) raw $\mathbb{F}_p$-symplectic distance and purity verifier |
-| `algebraic_verifier.py` | Single-file Python 3 (standard library only) fail-closed verifier for the twelve algebraic stabilizer families |
+| `algebraic_verifier.py` | Single-file Python 3 (standard library only) fail-closed verifier for the seventeen algebraic stabilizer families |
 | `verify.py` | Single-file Python 3 (standard library only) manifest, schema, isotropy/rank, algebraic, exact-$\mathbb{Q}$ Farkas, DAG, and fixpoint verifier (with `--skip-lower`, `--only-lower`, and `--shard i/N`) |
 | `verify.sh` | One-command build-and-verify entrypoint (builds into a temporary directory) |
-| `tests/test_tamper.py` | Standalone tamper-resistance, gauge-invariance, algebraic, gzip, and sharding unit test suite (`19` test methods) |
-| `tests/test_algebraic_verifier.py` | Standalone positive & adversarial tamper test suite for core algebraic families (`16` test methods) |
+| `tests/test_tamper.py` | Standalone tamper-resistance, gauge-invariance, algebraic, gzip, `gen_concat`, and sharding unit test suite (`20` test methods) |
+| `tests/test_algebraic_verifier.py` | Standalone positive, adversarial tamper, and C++ ground-truth test suite for core and phase-2 algebraic families (`28` test methods) |
 | `tests/test_algebraic_verifier_v2.py` | Positive, adversarial tamper, C++ small-matrix cross-check, and full-seed suite for v2 algebraic families (`11` test methods) |
 | `data/lower_witnesses.jsonl` | Explicit block-form check matrices `[H_X | H_Z]` with stable anonymous IDs (`2,040` active in `w-0001..w-2045`; `5` retired IDs omitted) |
-| `data/algebraic_witnesses.jsonl` | Self-contained algebraic stabilizer witnesses (`a-0001..a-4825`) verified by `algebraic_verifier.py` |
-| `data/upper_certificates.jsonl.gz` | Deterministic gzip-compressed exact-$\mathbb{Q}$ Shor--Laflamme + Rains shadow duals (`u-0001..u-17688`, lossless Pareto-pruned) |
-| `data/propagation_dag.jsonl` | Topologically ordered derivation edges `e-00001..e-106325` |
+| `data/algebraic_witnesses.jsonl` | Self-contained algebraic stabilizer witnesses (`a-0001..a-4826`) verified by `algebraic_verifier.py` |
+| `data/upper_certificates.jsonl.gz` | Deterministic gzip-compressed exact-$\mathbb{Q}$ Shor--Laflamme + Rains shadow duals (`17,733` active certificates, lossless Pareto-pruned) |
+| `data/propagation_dag.jsonl` | Topologically ordered derivation edges `e-00001..e-106195` |
 | `data/bounds_table.json` | Summary metadata (`max_n_by_q`) and `[d_lo, d_hi]` interval for all `84,842` cells |
 | `manifest.json` | SHA-256 checksum index of every other file in the bundle |
 
@@ -84,19 +84,24 @@ Wave 1--2 matrices (`w-0001..w-1451`) are stored in canonical reduced row-echelo
 
 ### 1b. Algebraic Lower-Bound Witnesses (`data/algebraic_witnesses.jsonl`)
 
-Each line encodes a compact self-contained parameter witness (`a-0001..a-4825`) verified fail-closed in pure Python 3 standard library by `algebraic_verifier.py` across twelve textbook additive-stabilizer families:
-1. `css_cyclic_bch`: symmetric or asymmetric CSS cyclic codes over $\mathbb{F}_q$ ($\gcd(n_{\text{cyc}}, p) = 1$) with Hartmann--Tzeng/Roos/BCH distance certificates and optional binary overall-parity extension;
-2. `hermitian_constacyclic_bch`: Hermitian dual-containing $\lambda$-constacyclic codes over $\mathbb{F}_{q^2}$ with twist order $r \mid (q + 1)$ and Hartmann--Tzeng/Roos/BCH bounds;
+Each line encodes a compact self-contained parameter witness (`a-0001..a-4826`) verified fail-closed in pure Python 3 standard library by `algebraic_verifier.py` across seventeen textbook additive-stabilizer families:
+1. `css_cyclic_bch`: symmetric or asymmetric CSS cyclic codes over $\mathbb{F}_q$ ($\gcd(n_{\text{cyc}}, p) = 1$) with Hartmann--Tzeng/Roos/van Lint--Wilson shifting decision-tree/BCH distance certificates and optional binary overall-parity extension;
+2. `hermitian_constacyclic_bch`: Hermitian dual-containing $\lambda$-constacyclic codes over $\mathbb{F}_{q^2}$ with twist order $r \mid (q + 1)$ and Hartmann--Tzeng/Roos/van Lint--Wilson/BCH bounds;
 3. `steane_enlargement_cyclic`: exact $q$-ary Steane enlargement from nested cyclic codes $C_2^\perp \subseteq C_2 \subsetneq C_1$ with $\lceil ((q + 1) / q) d_1 \rceil$ distance bound;
 4. `reed_muller_css`: symmetric or asymmetric $q$-ary generalized quantum Reed--Muller CSS codes with exact dimension and Kasami--Lin--Peterson minimum distance;
-5. `hermitian_curve_ag`: one-point Hermitian curve AG codes over $\mathbb{F}_{q^2}$ (`full_unweighted` with sharp $m_{\deg} \le q^2 - 2$, or `weighted_points` with Rabin irreducibility and explicit weighted Hermitian orthogonality);
+5. `hermitian_curve_ag`: one-point Hermitian curve AG codes over $\mathbb{F}_{q^2}$ (`full_unweighted` with sharp $m_{\deg} \le q^2 - 2$, or `weighted_points` with Rabin irreducibility and explicit weighted Hermitian orthogonality) with exact Feng--Rao order bound;
 6. `quantum_mds_grs`: Euclidean/Hermitian quantum MDS generalized Reed--Solomon and parity $d=2$ codes;
 7. `elliptic_curve_ag`: genus-1 elliptic curve AG codes over $\mathbb{F}_{q^2}$ with exact Tate discriminant $\Delta \ne 0$, weighted Hermitian orthogonality, and Goppa bound $d \ge t$;
-8. `punctured_hermitian_bch`: Rains (1999) Theorem 20 quantum puncture codes on Hermitian constacyclic BCH/HT/Roos parents with exact $\mathbb{F}_q$ root-vanishing over splitting field $\mathbb{F}_{q^s}$;
+8. `punctured_hermitian_bch`: Rains (1999) Theorem 20 quantum puncture codes on Hermitian constacyclic BCH/HT/Roos/VLW parents with exact $\mathbb{F}_q$ root-vanishing over splitting field $\mathbb{F}_{q^s}$;
 9. `punctured_css_bch`: CSS puncture codes and characteristic-2 punctured Steane enlargement with exact support-rank verification;
 10. `catalytic_cx`: symplectic catalytic Construction X on Hermitian constacyclic and CSS cyclic codes with self-contained embedded auxiliary witnesses;
 11. `plotkin_nested_cyclic`: twisted Hermitian $(u \mid \alpha u + v)$ Plotkin construction ($\alpha^{q+1} = -1$) for all prime powers $q$;
-12. `qr_extended_selfdual`: extended quadratic-residue self-dual codes (`binary_ext_qr` for $n_0 \equiv 7 \pmod 8$, `f4_hermitian_ext_qr` for $n_0 \equiv 5 \pmod 8$) via Gleason--Prange $PSL_2(n_0)$ transitivity and the square-root bound.
+12. `qr_extended_selfdual`: extended quadratic-residue self-dual codes (`binary_ext_qr` for $n_0 \equiv 7 \pmod 8$, `f4_hermitian_ext_qr` for $n_0 \equiv 5 \pmod 8$) via Gleason--Prange $PSL_2(n_0)$ transitivity and the square-root bound;
+13. `one_point_ag`: smooth Artin--Schreier ($L(y) = f(x)$) and Kummer ($y^a = f(x)$, squarefree $f$) one-point AG codes over $\mathbb{F}_{q^2}$ with weighted Hermitian orthogonality and exact Feng--Rao order bound;
+14. `extended_qr_self_dual`: general-$q$ extended quadratic-residue self-dual codes (`hermitian` with Legendre symbol $(-q/\ell) = -1$, `css_binary_doubly_even` for $\ell \equiv 7 \pmod 8$, `css_ternary_self_dual` for $\ell \equiv 11 \pmod{12}$) with optional cyclic HT/Roos/VLW lift, Gleason--Prange $+1$, and exact weight divisibility;
+15. `construction_x_cyclic`: Quantum Construction X and orthogonal-split two-auxiliary Construction X3 on Hermitian constacyclic and CSS cyclic codes with inline verified auxiliary codes and exact degenerate purity tracking;
+16. `plotkin_cyclic`: Quantum Plotkin doubling ($(u \mid u+v)$ in characteristic $2$, $(u+v \mid u-v)$ in odd characteristic) on Hermitian constacyclic and CSS cyclic codes;
+17. `gen_concat_cyclic`: two-level generalized quantum concatenation on nested Hermitian constacyclic or CSS cyclic inner chains $Q_0 \supset Q_1$ with inline verified outer codes and exact degenerate purity tracking.
 
 ### 2. Upper-Bound Certificates (`data/upper_certificates.jsonl.gz`)
 
@@ -111,7 +116,7 @@ Each line encodes an exact rational Farkas dual vector proving non-existence of 
 
 Starting from textbook base bounds ($d_{\text{lo}}(q, n, k) = 1$ with `pure_to = inf` at $k = n$ else `1`; $d_{\text{hi}}(q, n, k) = \lfloor (n - k) / 2 \rfloor + 1$, the quantum Singleton bound) and the verified seeds above, only the following sound additive-stabilizer rules are allowed:
 
-- **Lower rules (7):**
+- **Lower rules (8):**
   1. `lengthening`: $(n, k, d) \to (n + 1, k, d)$ for $k \ge 1$, $n + 1 \le \max_n(q)$, yielding `pure_to = 1`.
   2. `subcode`: $(n, k, d) \to (n, k - 1, d)$ with `pure_to = min(pt, d)` for $k \ge 2$; for $k = 1 \to 0$, requires `pt >= d`, yielding `pure_to = d`.
   3. `puncturing`: $(n, k, d) \to (n - 1, k, d - 1)$ for $n \ge 2, d \ge 2, k \le n - 1$, yielding `pure_to = max(1, pt - 1)`; requires `pt >= d` when $k = 0$, and requires either $q$ prime or `pt >= 2` when $k \ge 1$.
@@ -119,6 +124,7 @@ Starting from textbook base bounds ($d_{\text{lo}}(q, n, k) = 1$ with `pure_to =
   5. `direct_sum`: $(n_1, k_1, d_1, pt_1) + (n_2, k_2, d_2, pt_2) \to (n_1 + n_2, k_1 + k_2, \min(d_1, d_2))$ for $n_1 + n_2 \le \max_n(q)$, yielding `pure_to = min(pt_1, pt_2)`.
   6. `symbol_split`: $(N, K, D, pt)_{q^r} \to (rN, rK, D, pt)_q$ for $r \ge 2$, $rN \le \max_n(q)$, $D \ge 2$ (re-grouping each $q^r$-qudit into $r$ $q$-qudits preserves $\mathbb{F}_p$-symplectic isotropy, rank, and $\operatorname{wt}_q \ge \operatorname{wt}_{q^r}$, including $K = 0$).
   7. `concatenation`: inner $(n_{\text{in}}, k_{\text{in}}, d_{\text{in}}, pt_{\text{in}})_q$ + outer $(N, K, D, pt_{\text{out}})_{q^{k_{\text{in}}}} \to (n_{\text{in}} N, k_{\text{in}} K, d_{\text{in}} D)_q$ for $n_{\text{in}}, N \ge 2$, $k_{\text{in}}, K \ge 1$, $d_{\text{in}}, D \ge 2$, $n_{\text{in}} N \le \max_n(q)$, yielding `pure_to = min(pt_in, d_in * pt_out)`.
+  8. `gen_concat`: inner $(n_1, k_1, d_1, pt_1)_q$ ($n_1 \ge 2, 1 \le k_1 < n_1, d_1 \ge 2$, nested inside trivial $Q_0 = [[n_1, n_1, 1]]_q$) + outer $O_1 = (N, K_1, D_1, pt_{o1})_{q^{n_1 - k_1}}$ ($N \ge 2, D_1 \ge 2, pt_{o1} \ge 2$) + optional outer $O_2 = (N, K_2, D_2, pt_{o2})_{q^{k_1}}$ (omitted in 2-parent mode when Register B uses trivial $[[N, N, 1]]_{q^{k_1}}$, i.e., $K_2 = N, D_2 = 1, pt_{o2} = \infty$) $\to (n_1 N, (n_1 - k_1) K_1 + k_1 K_2, d_{\text{new}})_q$ with `pure_to = min(pt_o1, d_1 * pt_o2)` and exact distance bound $d_{\text{new}} = \min(T)$ where $T$ contains $pt_{o1}$, plus $D_1$ if $K_1 \ge 1$, plus $d_1 D_2$ if 2-parent mode or $K_2 \ge 1$, plus $d_1 pt_{o2}$ if $K_1 = K_2 = 0$.
 - **Upper contrapositives (3):**
   1. `lengthening_upper`: $(n, k, \le u) \to (n - 1, k, \le u)$ for $k \ge 1, n - 1 \ge \max(1, k)$.
   2. `subcode_upper`: $(n, k, \le u) \to (n, k + 1, \le u)$ for $k \ge 1, k + 1 \le n$.
@@ -130,7 +136,7 @@ No pure-QMDS shortening contrapositive and no classical shortening rule are used
 
 To verify every claim in this archive, a reader trusts only:
 1. A standard C++17 compiler, standard Python 3 interpreter, and OS kernel/filesystem;
-2. The soundness of the short, self-contained checkers `distance_checker.cpp` (exact raw $\mathbb{F}_p$ linear algebra, isotropy, rank, and exhaustive distance/purity search), `algebraic_verifier.py` (exact pure-stdlib verification of the twelve algebraic stabilizer families), and `verify.py` (SHA-256 manifest verification, independent isotropy/rank checks, algebraic dispatch, exact-$\mathbb{Q}$ Shor--Laflamme/Rains Farkas verification, DAG checking, and fixpoint propagation replay);
-3. The textbook quantum stabilizer theorems underlying the twelve algebraic stabilizer constructions, the MacWilliams/Rains shadow LP inequalities, and the ten additive propagation rules (seven lower, three upper) listed above.
+2. The soundness of the short, self-contained checkers `distance_checker.cpp` (exact raw $\mathbb{F}_p$ linear algebra, isotropy, rank, and exhaustive distance/purity search), `algebraic_verifier.py` (exact pure-stdlib verification of the seventeen algebraic stabilizer families), and `verify.py` (SHA-256 manifest verification, independent isotropy/rank checks, algebraic dispatch, exact-$\mathbb{Q}$ Shor--Laflamme/Rains Farkas verification, DAG checking, and fixpoint propagation replay);
+3. The textbook quantum stabilizer theorems underlying the seventeen algebraic stabilizer constructions, the MacWilliams/Rains shadow LP inequalities, and the eleven additive propagation rules (eight lower, three upper) listed above.
 
 The bundle makes **no** trust assumptions about how the matrices or dual vectors were originally discovered, contains no machine-checked Lean/Coq proof of the C++ or Python checker source itself, and relies on exact arbitrary-precision integers/rationals in Python and overflow-bounded integer arithmetic in C++.

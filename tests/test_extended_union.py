@@ -57,9 +57,9 @@ def test_extended_monotone_union_zero_conflicts_and_zero_regressions() -> None:
     assert ext_summary["total_cells"] == 84842
     assert ext_summary["conflicts"] == 0
     assert ext_summary["lower_witnesses"] == 2040
-    assert ext_summary["algebraic_witnesses"] == 4825
-    assert ext_summary["upper_certificates"] == 17688
-    assert ext_summary["propagation_edges"] == 106325
+    assert ext_summary["algebraic_witnesses"] == 4826
+    assert ext_summary["upper_certificates"] == 17733
+    assert ext_summary["propagation_edges"] == 106195
     assert ext_summary["exact_cells"] == 20768
     assert len(ext_cells) == 84842
 
@@ -106,7 +106,7 @@ def test_extended_monotone_union_zero_conflicts_and_zero_regressions() -> None:
     assert summary_feed["n_le_30_union_exact"] == 2340
     assert summary_feed["n_le_30_lower_improved"] == 539
     assert summary_feed["n_le_30_upper_improved"] == 0
-    assert summary_feed["algebraic_witnesses"] == 4825
+    assert summary_feed["algebraic_witnesses"] == 4826
     assert summary_feed["n_31_60_cells"] == 9765
     assert summary_feed["n_gt_60_cells"] == 50822
     assert summary_feed["q_ge_11_cells"] == 20790

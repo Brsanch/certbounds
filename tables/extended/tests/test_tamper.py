@@ -1214,6 +1214,115 @@ class TamperTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Ambiguous upper certificates"):
                 v.verify_bundle(bdir, None, 1, 10.0, skip_lower=True)
 
+    def test_20_gen_concat_dag_and_tampers(self) -> None:
+        # 1. Exact 2-parent gen_concat: [[5, 1, 3]]_2 + [[5, 1, 3]]_16 -> [[25, 9, 3]]_2 (pure_to=3)
+        d_new, pt_new = v._apply_lower_rule(
+            "gen_concat", 2, 30,
+            [(2, 5, 1, 3, 3), (16, 5, 1, 3, 3)],
+            (25, 9),
+        )
+        self.assertEqual((d_new, pt_new), (3, 3))
+
+        # 2. Exact 3-parent gen_concat: [[4, 2, 2]]_2 + [[5, 1, 3]]_4 + [[5, 3, 2]]_4 -> [[20, 8, 3]]_2 (pure_to=3)
+        d_new3, pt_new3 = v._apply_lower_rule(
+            "gen_concat", 2, 30,
+            [(2, 4, 2, 2, 2), (4, 5, 1, 3, 3), (4, 5, 3, 2, 2)],
+            (20, 8),
+        )
+        self.assertEqual((d_new3, pt_new3), (3, 3))
+
+        # 3. Degenerate outer_2 (pt_o2 = 1 < d_o2 = 2) with K_2 >= 1 yields pure_to = min(3, 2*1) = 2 < d = 3!
+        d_deg, pt_deg = v._apply_lower_rule(
+            "gen_concat", 2, 30,
+            [(2, 4, 2, 2, 2), (4, 5, 1, 3, 3), (4, 5, 3, 2, 1)],
+            (20, 8),
+        )
+        self.assertEqual((d_deg, pt_deg), (3, 2))
+
+        # 4. Replay parity on multi-alphabet grid [2, 4, 16]:
+        #    [[5, 1, 3]]_2 + [[5, 1, 3]]_16 -> [[25, 9, 3]]_2;
+        #    [[4, 2, 2]]_2 + [[5, 1, 3]]_4 + [[5, 3, 2]]_4 -> [[20, 8, 3]]_2!
+        lo_all, _ = v.replay_textbook_grid(
+            [2, 4, 16], {2: 25, 4: 5, 16: 5},
+            [
+                {"q": 2, "n": 5, "k": 1, "d": 3, "pure": True},
+                {"q": 2, "n": 4, "k": 2, "d": 2, "pure": True},
+                {"q": 16, "n": 5, "k": 1, "d": 3, "pure": True},
+                {"q": 4, "n": 5, "k": 1, "d": 3, "pure": True},
+                {"q": 4, "n": 5, "k": 3, "d": 2, "pure": True},
+            ],
+            [],
+        )
+        self.assertGreaterEqual(lo_all[(2, 25, 9)], 3)
+        self.assertGreaterEqual(lo_all[(2, 20, 8)], 3)
+
+        # 4b. 2-parent gen_concat when q^{k_1} is NOT in qs (e.g. qs=[2, 4], inner [[6,4,2]]_2,
+        #     r_1=2 -> q^{r_1}=4 in qs, while q^{k_1}=16 is absent): both rule and replay must yield [[18,14,2]]_2.
+        d_2p_no_q2, pt_2p_no_q2 = v._apply_lower_rule(
+            "gen_concat", 2, 18,
+            [(2, 6, 4, 2, 2), (4, 3, 1, 2, 2)],
+            (18, 14),
+        )
+        self.assertEqual((d_2p_no_q2, pt_2p_no_q2), (2, 2))
+        lo_2p, _ = v.replay_textbook_grid(
+            [2, 4], {2: 18, 4: 3},
+            [
+                {"q": 2, "n": 6, "k": 4, "d": 2, "pure": True},
+                {"q": 4, "n": 3, "k": 1, "d": 2, "pure": True},
+            ],
+            [],
+        )
+        self.assertGreaterEqual(lo_2p[(2, 18, 14)], 2)
+
+        # 5. Adversarial tampers:
+        # A. Degenerate outer_1 (pt_o1 == 1) MUST be rejected!
+        with self.assertRaisesRegex(ValueError, "outer_1 invalid"):
+            v._apply_lower_rule(
+                "gen_concat", 2, 30,
+                [(2, 4, 2, 2, 2), (4, 5, 1, 3, 1), (4, 5, 3, 2, 2)],
+                (20, 8),
+            )
+        # B. Wrong outer_1 alphabet (q_o1=8 instead of 2^(5-1)=16) rejected!
+        with self.assertRaisesRegex(ValueError, "outer_1 alphabet"):
+            v._apply_lower_rule(
+                "gen_concat", 2, 30,
+                [(2, 5, 1, 3, 3), (8, 5, 1, 3, 3)],
+                (25, 9),
+            )
+        # C. Mismatched outer_2 length rejected!
+        with self.assertRaisesRegex(ValueError, "outer_2 invalid"):
+            v._apply_lower_rule(
+                "gen_concat", 2, 30,
+                [(2, 4, 2, 2, 2), (4, 5, 1, 3, 3), (4, 4, 2, 2, 2)],
+                (20, 6),
+            )
+        # D. Wrong k_target rejected!
+        with self.assertRaisesRegex(ValueError, "parameter mismatch"):
+            v._apply_lower_rule(
+                "gen_concat", 2, 30,
+                [(2, 5, 1, 3, 3), (16, 5, 1, 3, 3)],
+                (25, 10),
+            )
+        # E. Inflated pure_to in DAG rejected!
+        with tempfile.TemporaryDirectory() as td:
+            p_dag = Path(td) / "bad_gc_dag.jsonl"
+            p_dag.write_text(json.dumps({
+                "id": "e-00001", "dir": "lower", "q": 2, "n": 20, "k": 8,
+                "cell": "q2-n20-k8", "rule": "gen_concat", "value": 3, "pure_to": 3,
+                "parents": ["w-0001", "w-0002", "w-0003"],
+            }) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "yields"):
+                v.verify_dag(
+                    p_dag, [2, 4], {2: 20, 4: 5},
+                    {
+                        "w-0001": {"q": 2, "n": 4, "k": 2, "d": 2, "pure": True},
+                        "w-0002": {"q": 4, "n": 5, "k": 1, "d": 3, "pure": True},
+                        "w-0003": {"q": 4, "n": 5, "k": 3, "d": 2, "pure": False},
+                    },
+                    {},
+                    {(q, n, k): (1, v._quantum_singleton(n, k)) for q, mn in ((2, 20), (4, 5)) for n in range(1, mn + 1) for k in range(n + 1)},
+                )
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()

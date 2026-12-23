@@ -809,8 +809,6 @@ def solve_farkas_dual_exact(
 
         h.run()
         status = h.getModelStatus()
-        if status == highspy.HighsModelStatus.kInfeasible:
-            return None
         if status != highspy.HighsModelStatus.kOptimal:
             continue
 
@@ -1003,26 +1001,27 @@ def _sweep_upper_frontier_for_q(args: tuple[int, int, list[dict[str, Any]], floa
             if not improved_row:
                 break
 
-        # Self-dual k = 0 (n <= 100 for speed)
-        if n <= 100:
-            cur_u = uppers[(n, 0)]
-            if cur_u > 2:
-                cert_top = solve_farkas_dual_exact(q, n, 0, cur_u, time_limit=lp_timeout)
-                if cert_top is not None:
-                    best_cert = cert_top
-                    lo_d, hi_d = 2, cur_u
-                    while lo_d < hi_d:
-                        mid = (lo_d + hi_d) // 2
-                        cmid = solve_farkas_dual_exact(q, n, 0, mid, time_limit=lp_timeout)
-                        if cmid is not None:
-                            best_cert = cmid
-                            hi_d = mid
-                        else:
-                            lo_d = mid + 1
-                    new_u = best_cert["d"] - 1
-                    if new_u < uppers[(n, 0)]:
-                        uppers[(n, 0)] = new_u
-                        new_certs.append(best_cert)
+    # Self-dual k = 0 across ALL n in [min_n, q_max_n] independently of stride_gt_100
+    # (upper propagation excludes k=0, so skipped lengths cannot be recovered from neighbors).
+    for n in range(q_max_n, min_n - 1, -1):
+        cur_u = uppers[(n, 0)]
+        if cur_u > 2:
+            cert_top = solve_farkas_dual_exact(q, n, 0, cur_u, time_limit=lp_timeout)
+            if cert_top is not None:
+                best_cert = cert_top
+                lo_d, hi_d = 2, cur_u
+                while lo_d < hi_d:
+                    mid = (lo_d + hi_d) // 2
+                    cmid = solve_farkas_dual_exact(q, n, 0, mid, time_limit=lp_timeout)
+                    if cmid is not None:
+                        best_cert = cmid
+                        hi_d = mid
+                    else:
+                        lo_d = mid + 1
+                new_u = best_cert["d"] - 1
+                if new_u < uppers[(n, 0)]:
+                    uppers[(n, 0)] = new_u
+                    new_certs.append(best_cert)
 
     # Deduplicate & keep only non-dominated new certs at each (n, k)
     best_by_nk: dict[tuple[int, int], dict[str, Any]] = {}
@@ -1036,6 +1035,102 @@ def _sweep_upper_frontier_for_q(args: tuple[int, int, list[dict[str, Any]], floa
         flush=True,
     )
     return kept
+
+
+def prune_dominated_upper_certificates(
+    qs: list[int],
+    max_n_by_q: dict[int, int],
+    upper_records: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], int]:
+    """Losslessly prune upper certificates implied by Singleton or strictly dominating neighbors.
+
+    Because every upper propagation rule strictly increases the lexicographic potential
+    (u, -n, k) (lengthening_upper decreases n; subcode_upper increases k; puncturing_upper
+    increases u by +1), the upper propagation graph is strictly acyclic. Removing any
+    certificate whose bound u = d - 1 is >= Singleton or already implied by an immediate
+    predecessor in the converged upper grid is guaranteed lossless (re-verified by exact
+    replay).
+    """
+    by_q: dict[int, list[dict[str, Any]]] = {q: [] for q in qs}
+    for rec in upper_records:
+        if rec["q"] not in by_q:
+            raise ValueError(f"Upper certificate {rec.get('id')} has unknown q={rec['q']}")
+        by_q[rec["q"]].append(rec)
+
+    def _compute_hi_grid(q: int, q_max_n: int, recs: list[dict[str, Any]]) -> dict[tuple[int, int], int]:
+        is_p = ext_verify._is_prime(q)
+        hi: dict[tuple[int, int], int] = {
+            (n, k): ext_verify._quantum_singleton(n, k)
+            for n in range(1, q_max_n + 1)
+            for k in range(0, n + 1)
+        }
+        pend: set[tuple[int, int]] = set()
+        for r in recs:
+            key = (r["n"], r["k"])
+            u = r["d"] - 1
+            if u < hi[key]:
+                hi[key] = u
+                pend.add(key)
+        while pend:
+            snap = [(key, hi[key]) for key in pend]
+            pend.clear()
+            for (n, k), u in snap:
+                if k >= 1 and n - 1 >= max(1, k) and u < hi[(n - 1, k)]:
+                    hi[(n - 1, k)] = u
+                    pend.add((n - 1, k))
+                if k >= 1 and k + 1 <= n and u < hi[(n, k + 1)]:
+                    hi[(n, k + 1)] = u
+                    pend.add((n, k + 1))
+                if k >= 1 and n + 1 <= q_max_n and is_p and u + 1 < hi[(n + 1, k)]:
+                    hi[(n + 1, k)] = u + 1
+                    pend.add((n + 1, k))
+        return hi
+
+    kept_all: list[dict[str, Any]] = []
+    for q in qs:
+        q_max_n = max_n_by_q[q]
+        is_p = ext_verify._is_prime(q)
+        recs_q = by_q[q]
+        if not recs_q:
+            continue
+        hi_orig = _compute_hi_grid(q, q_max_n, recs_q)
+        # Keep only the tightest certificate per (n, k) (ties broken deterministically by id).
+        best_nk: dict[tuple[int, int], dict[str, Any]] = {}
+        for r in recs_q:
+            key = (r["n"], r["k"])
+            prev = best_nk.get(key)
+            if prev is None or (r["d"], r["id"]) < (prev["d"], prev["id"]):
+                best_nk[key] = r
+
+        kept_q: list[dict[str, Any]] = []
+        for (n, k), r in sorted(best_nk.items()):
+            u = r["d"] - 1
+            if u >= ext_verify._quantum_singleton(n, k):
+                continue
+            if u > hi_orig[(n, k)]:
+                continue
+            # Check immediate acyclic predecessors with strictly smaller (u, -n, k).
+            implied = False
+            if k >= 1 and n + 1 <= q_max_n and hi_orig[(n + 1, k)] <= u:
+                implied = True
+            elif k >= 2 and hi_orig[(n, k - 1)] <= u:
+                implied = True
+            elif is_p and k >= 1 and n - 1 >= k and hi_orig[(n - 1, k)] + 1 <= u:
+                implied = True
+            if not implied:
+                kept_q.append(r)
+
+        # Defense-in-depth: confirm exact bit-for-bit preservation of hi grid.
+        hi_pruned = _compute_hi_grid(q, q_max_n, kept_q)
+        if hi_pruned != hi_orig:
+            raise AssertionError(f"Upper certificate pruning altered hi grid for q={q}")
+        kept_all.extend(kept_q)
+
+    # Preserve original deterministic ordering (by id numeric order or original appearance).
+    kept_ids = {r["id"] for r in kept_all}
+    ordered_kept = [r for r in upper_records if r["id"] in kept_ids]
+    pruned_count = len(upper_records) - len(ordered_kept)
+    return ordered_kept, pruned_count
 
 
 # =============================================================================
@@ -1308,6 +1403,97 @@ def build_full_dag_and_table(
                                             if add_cand((nt, k_out), nd, npt, "concatenation", [r_in, r_out]):
                                                 pending.add((nt, k_out))
                                                 pending_sums.add((nt, k_out))
+
+                # 2-level generalized concatenation (exact parity with verify.py:
+                # 2-parent mode needs only q^{r_1} in qs; 3-parent also needs q^{k_1} in qs).
+                outer_by_r = {1: q, **outer_by_k}
+                gc_inners: list[tuple[int, int, int, int, int | None, str]] = []
+                for n_0 in range(2, q_max_n // 2 + 1):
+                    for r_1, q_1 in outer_by_r.items():
+                        k_1 = n_0 - r_1
+                        if k_1 < 1:
+                            continue
+                        d_1 = best_d[(n_0, k_1)]
+                        if d_1 >= 2:
+                            r_in_best = ""
+                            for dd, _ppt, r_ref in frontiers[(n_0, k_1)]:
+                                if dd == d_1 and r_ref:
+                                    r_in_best = r_ref
+                                    break
+                            if r_in_best:
+                                gc_inners.append(
+                                    (n_0, k_1, r_1, q_1, outer_by_r.get(k_1), r_in_best)
+                                )
+
+                if gc_inners:
+                    active_set = set(active_keys)
+                    for n_0, k_1, r_1, q_1, q_2, r_in_best in gc_inners:
+                        d_1 = best_d[(n_0, k_1)]
+                        inner_changed = (n_0, k_1) in active_set
+                        f1 = frontiers if q_1 == q else frontiers_by_q[q_1]
+                        o1_max_n = min(max_n_by_q[q_1], q_max_n // n_0)
+                        if inner_changed:
+                            n_outs: list[int] | range = range(2, o1_max_n + 1)
+                        else:
+                            cand_ns: set[int] = set()
+                            if q_1 == q or q_2 == q:
+                                for an, _ak in active_keys:
+                                    if 2 <= an <= o1_max_n:
+                                        cand_ns.add(an)
+                            n_outs = sorted(cand_ns)
+                        f2 = None if q_2 is None else (frontiers if q_2 == q else frontiers_by_q[q_2])
+                        o2_max_n = 0 if q_2 is None else min(max_n_by_q[q_2], q_max_n // n_0)
+                        for n_out in n_outs:
+                            nt = n_0 * n_out
+                            o1_list: list[tuple[int, int, int, str]] = []
+                            for k_o1 in range(0, n_out + 1):
+                                if q_1 == q and best_d[(n_out, k_o1)] < 2:
+                                    continue
+                                for d_o1, pt_o1, r_o1 in f1[(n_out, k_o1)]:
+                                    if d_o1 >= 2 and isinstance(pt_o1, int) and pt_o1 >= 2 and r_o1:
+                                        o1_list.append((k_o1, d_o1, pt_o1, r_o1))
+                            if not o1_list:
+                                continue
+                            # 2-parent mode: trivial Register B (O_2 = [[n_out, n_out, 1]])
+                            for k_o1, d_o1, pt_o1, r_o1 in o1_list:
+                                kt = r_1 * k_o1 + k_1 * n_out
+                                nd = min(pt_o1, d_1) if k_o1 == 0 else min(d_o1, pt_o1, d_1)
+                                if nd <= cov_pure[(nt, kt)] or nd > ds_table[nt][kt]:
+                                    continue
+                                if add_cand((nt, kt), nd, pt_o1, "gen_concat", [r_in_best, r_o1]):
+                                    pending.add((nt, kt))
+                                    pending_sums.add((nt, kt))
+                            # 3-parent mode: non-trivial Register B (O_2 with d_o2 >= 2)
+                            if f2 is None or n_out > o2_max_n:
+                                continue
+                            o2_list: list[tuple[int, int, float | int, str]] = []
+                            for k_o2 in range(0, n_out + 1):
+                                if q_2 == q and best_d[(n_out, k_o2)] < 2:
+                                    continue
+                                for d_o2, pt_o2, r_o2 in f2[(n_out, k_o2)]:
+                                    if d_o2 >= 2 and r_o2:
+                                        o2_list.append((k_o2, d_o2, pt_o2, r_o2))
+                            if not o2_list:
+                                continue
+                            for k_o1, d_o1, pt_o1, r_o1 in o1_list:
+                                base_k = r_1 * k_o1
+                                base_d1 = pt_o1 if k_o1 == 0 else (d_o1 if d_o1 < pt_o1 else pt_o1)
+                                for k_o2, d_o2, pt_o2, r_o2 in o2_list:
+                                    kt = base_k + k_1 * k_o2
+                                    if k_o2 >= 1:
+                                        d2_t = d_1 * d_o2
+                                        nd = base_d1 if base_d1 < d2_t else d2_t
+                                    elif k_o1 == 0:
+                                        d2_t = d_1 * pt_o2
+                                        nd = base_d1 if base_d1 < d2_t else d2_t
+                                    else:
+                                        nd = base_d1
+                                    if nd <= cov_pure[(nt, kt)] or nd > ds_table[nt][kt]:
+                                        continue
+                                    npt = pt_o1 if pt_o1 < d_1 * pt_o2 else d_1 * pt_o2
+                                    if add_cand((nt, kt), nd, npt, "gen_concat", [r_in_best, r_o1, r_o2]):
+                                        pending.add((nt, kt))
+                                        pending_sums.add((nt, kt))
 
         frontiers_by_q[q] = frontiers
         lo_by_q[q] = best_d
@@ -1588,9 +1774,16 @@ def _recover_interrupted_publish(bundle_dir: Path) -> bool:
         raise ValueError("Publish journal missing valid prev_manifest_sha256")
     if not isinstance(backup_name, str) or "/" in backup_name or backup_name in ("", ".", ".."):
         raise ValueError(f"Publish journal has invalid backup_dir: {backup_name!r}")
+    expected_bak_prefix = f".{bundle_dir.name}.publish.bak-"
+    if not backup_name.startswith(expected_bak_prefix):
+        raise ValueError(
+            f"Publish journal backup_dir must start with {expected_bak_prefix!r}: {backup_name!r}"
+        )
 
     backup_root = bundle_dir.parent / backup_name
     _assert_owned_regular_dir(backup_root, bundle_dir.parent)
+    if backup_root.resolve() == bundle_dir.resolve():
+        raise ValueError(f"Publish journal backup_dir must not alias live bundle: {backup_root}")
 
     # Verify backup manifest digest, intermediate subdirs, and every backed-up file digest BEFORE restoring.
     bak_manifest_p = backup_root / "manifest.json"
@@ -1684,6 +1877,23 @@ def _publish_staged_bundle(
     all_publish_relpaths = (*data_relpaths, "manifest.json")
 
     _assert_clean_bundle_tree(bundle_dir)
+    # Fail closed if a standalone archive's verifier sources diverge from the checkout verifier
+    # being used to validate the staged generation.
+    verifier_relpaths = ("verify.py", "algebraic_verifier.py", "distance_checker.cpp")
+    has_any_verifier = any((bundle_dir / vrel).exists() for vrel in verifier_relpaths)
+    if has_any_verifier:
+        for vrel in verifier_relpaths:
+            src_v = EXTENDED_DIR / vrel
+            dst_v = bundle_dir / vrel
+            if not dst_v.is_file():
+                raise ValueError(
+                    f"Standalone bundle missing required verifier source {vrel} matching checkout"
+                )
+            if ext_verify._sha256_file(dst_v) != ext_verify._sha256_file(src_v):
+                raise ValueError(
+                    f"Bundle verifier source {vrel} SHA-256 diverges from checkout verifier; "
+                    f"update verifier sources before publishing"
+                )
     current_manifest_sha = hashlib.sha256((bundle_dir / "manifest.json").read_bytes()).hexdigest()
     if current_manifest_sha != expected_manifest_sha256:
         raise ValueError(
@@ -1733,7 +1943,8 @@ def _publish_staged_bundle(
         _fsync_dir(stage_dir)
 
         # Full end-to-end verification of the complete staged bundle (manifest + all lower
-        # algebra/C++ distance/purity checks + all exact-Q Farkas duals + DAG + replay).
+        # algebra/C++ distance/purity checks + all algebraic witnesses + all exact-Q Farkas
+        # duals + DAG + fixpoint replay).
         ext_verify.verify_bundle(stage_dir, checker_bin, workers, 120.0, skip_lower=False)
 
         # Persist durable tx-specific backup + fsynced recovery journal BEFORE touching any live file.
@@ -1809,6 +2020,8 @@ def main() -> int:
     ap.add_argument("--stride-gt-100", type=int, default=4)
     ap.add_argument("--skip-lp-sweep", action="store_true")
     ap.add_argument("--skip-new-lowers", action="store_true")
+    ap.add_argument("--merge-upper-certs", type=Path, default=None)
+    ap.add_argument("--prune-uppers", action="store_true")
     args = ap.parse_args()
 
     bundle_dir = _resolve_non_symlink_bundle_dir(args.bundle_dir)
@@ -1929,6 +2142,34 @@ def main() -> int:
                         existing_upper_keys.add(ukey)
                         added_u += 1
                     print(f"Accepted & exact-Q verified {added_u} new Farkas upper certificates (total={len(uppers)})", flush=True)
+
+                # 3b. Merge externally generated Farkas upper certs (each verified fail-closed).
+                if args.merge_upper_certs is not None:
+                    merged_u = 0
+                    for line in args.merge_upper_certs.read_text(encoding="utf-8").splitlines():
+                        if not line.strip():
+                            continue
+                        raw_u = ext_verify._load_strict_json(line)
+                        if not isinstance(raw_u, dict):
+                            raise ValueError("External upper certificate must be a JSON object")
+                        cand = {k: v for k, v in raw_u.items() if k != "id"}
+                        # Validate fail-closed BEFORE deduplicating so malformed imports are rejected.
+                        probe_rec = {"id": f"u-{max_uid_num + 1:04d}", **cand}
+                        ext_verify.verify_farkas_record(probe_rec)
+                        ukey = (probe_rec["q"], probe_rec["n"], probe_rec["k"], probe_rec["d"])
+                        if ukey in existing_upper_keys:
+                            continue
+                        max_uid_num += 1
+                        uppers.append(probe_rec)
+                        existing_upper_keys.add(ukey)
+                        merged_u += 1
+                    print(f"Merged & exact-Q verified {merged_u} external Farkas upper certs (total={len(uppers)})", flush=True)
+
+                # 3c. Lossless Pareto pruning of propagation-dominated upper certificates.
+                if args.prune_uppers or args.merge_upper_certs is not None or not args.skip_lp_sweep:
+                    uppers, pruned_u = prune_dominated_upper_certificates(qs, max_n_by_q, uppers)
+                    if pruned_u:
+                        print(f"Losslessly pruned {pruned_u} dominated upper certificates (kept={len(uppers)})", flush=True)
 
                 # 4. Build topological propagation DAG and bounds_table.json.
                 t0 = time.monotonic()
