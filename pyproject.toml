@@ -29,6 +29,11 @@ dependencies = [
 dev = [
   "pytest",
 ]
+lp-gen = [
+  "numpy>=1.26",
+  "highspy>=1.7",
+  "python-flint>=0.6",
+]
 
 [project.scripts]
 certbounds-check = "certbounds.cli:main"

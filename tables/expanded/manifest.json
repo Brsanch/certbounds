@@ -1,0 +1,17 @@
+{
+  "files": {
+    "README.md": "64372e8b0b1b0ef768303fdd4519794c8c53df3a6443b312d22bf42bc7dc25e0",
+    "algebraic_verifier.py": "103110ceac6b262e1b23ef9b57ecdfed6a7f6b44cf381b9867339c7fd8f230c7",
+    "data/algebraic_witnesses.jsonl": "13c7cb14db104090d126db0a5bc0dd1596b8426f89e24b0a60d2ada1dad649b1",
+    "data/bounds_table.json": "81b54981b4b5fb3cda89c0a3bd55ee76c935c98ac750ab49b86285afe176ccd7",
+    "data/lower_witnesses.jsonl": "b446b39e6d54fc07085ecbcf0c707d439b17099f3a0d1d8f317eca4c7a83bd30",
+    "data/propagation_dag.jsonl": "5c74d1f2139a817cac4f4a0d6387c936414942fd44ff484e79f66f1a42891580",
+    "data/upper_certificates.jsonl.gz": "c5bea9fc89d3b9ef7e1d121cc316442c1a0cc18795d65b23966596715f8c7d79",
+    "distance_checker.cpp": "2f6b93df6598dd544d1f003c4ac2a271e3e541714919e4c5302e8cb88202a9aa",
+    "tests/test_algebraic_verifier.py": "c49d10e8668112b9f50ba89a88239bd7d855ab99e64b64bdb08fc8dd11c4c3dc",
+    "tests/test_algebraic_verifier_v2.py": "e0fe332cc599a8dc5b1e6014938417f5197b433606e5af42474c2e4a0406ae45",
+    "tests/test_tamper.py": "9bec84112ac8b72b7279c90ebd7b2daacc8ea818d698c64433c20dc68ac0d518",
+    "verify.py": "cd7de245806a87094b52103cdd98fc0ef71c4e39101de460108620cd9e46375a",
+    "verify.sh": "183cd22d597366ae0081beebbbffb012b18d949a36c3fea81060e6d9f7387d26"
+  }
+}

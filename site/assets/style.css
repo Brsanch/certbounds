@@ -1557,10 +1557,17 @@ a.param-chip:hover {
   border-color: var(--lumi-pos);
 }
 
-.ext-tag-extended_tier1 {
+.ext-tag-extended_tier1,
+.ext-tag-expanded_tier1 {
   background: var(--lumi-accent-bg);
   color: var(--lumi-primary);
   border-color: var(--lumi-primary);
+}
+
+.ext-tag-atlas {
+  background: var(--lumi-container);
+  color: var(--lumi-ink);
+  border-color: var(--lumi-hairline);
 }
 
 .ext-table-wrap {

@@ -12,6 +12,7 @@ All paths are relative to https://brsanch.github.io/certbounds/
 - UTF-8 tables /api/cells.csv (3,465 slots, status and best bounds) and /api/claims.csv (paper claims)
 - Grids /api/grid-q<q>.json and /api/records-q<q>.json for q in {2,3,4,5,7,8,9}
 - Current machine-checked bounds /atlas/current.csv (q,n,k,lower,upper). 20,656/34,020 exact. History /atlas/ and /atlas/intervals.csv.
+- Expanded union (18 alphabets, n<=256; 24,844/84,842 exact): /expanded/, /api/expanded/{summary,bounds,q<q>}.json (tables/expanded/verify.sh).
 - Previous table (14,767 exact) /extended/?q=&range=&status=&source=&k=, /api/extended/summary.json, /api/extended/bounds.json (tables/extended/verify.sh).
 - Atlas computations reuse verified bounds and 205 verified purity records. L2/L3 counts stay separate. Proofs doi:10.5281/zenodo.25509625 and doi:10.5281/zenodo.25509602.
 - Paper scorecards /api/papers/<kind>/<id>.json

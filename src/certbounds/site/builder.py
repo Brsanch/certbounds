@@ -41,6 +41,11 @@ from certbounds.site.data import (
     load_site_dataset,
 )
 from certbounds.site.evidence import evidence_feeds
+from certbounds.site.expanded import (
+    build_expanded_union,
+    render_expanded_page,
+    split_expanded_bounds_by_q,
+)
 from certbounds.site.extended import build_extended_union, render_extended_page
 from certbounds.site.highlights import build_highlights_feed
 from certbounds.site.render import (
@@ -67,6 +72,7 @@ _MANAGED_TOP_ENTRIES: tuple[str, ...] = (
     "q4",
     "cells",
     "extended",
+    "expanded",
     "atlas",
     "highlights",
     "papers",
@@ -329,6 +335,21 @@ def build_site(
             (json.dumps(ext_bounds, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
         )
 
+    expanded_union = build_expanded_union(root, dataset)
+    has_expanded = expanded_union is not None
+    if expanded_union is not None:
+        exp_summary, exp_bounds = expanded_union
+        _write_bytes("api/expanded/summary.json", _dump_json_bytes(exp_summary))
+        _write_bytes(
+            "api/expanded/bounds.json",
+            (json.dumps(exp_bounds, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
+        )
+        for q_val, q_feed in split_expanded_bounds_by_q(exp_bounds).items():
+            _write_bytes(
+                f"api/expanded/q{q_val}.json",
+                (json.dumps(q_feed, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
+            )
+
     # 5. Emit HTML views and collect canonical public URLs for sitemap.xml
     sitemap_urls: list[str] = []
 
@@ -341,9 +362,19 @@ def build_site(
         for name, payload in evidence_feeds(root, dataset, table):
             _write_bytes(name, payload)
         template = (root / "site" / "explorer.html").read_text(encoding="utf-8")
-        if template.count("@@INTERVALS@@") != 1:
+        if (
+            template.count("@@INTERVALS@@") != 1
+            or template.count("@@EXPANDED_NAV@@") != 1
+            or template.count("@@EXPANDED_FOOTER@@") != 1
+        ):
             raise ValueError("Missing or repeated grid data marker")
-        explorer = template.replace("@@INTERVALS@@", table.decode("ascii"))
+        expanded_nav = '<a href="expanded/">Expanded (n&le;256)</a>' if has_expanded else ""
+        expanded_footer = ' · <a href="expanded/">Expanded archive (n&le;256)</a>' if has_expanded else ""
+        explorer = (
+            template.replace("@@INTERVALS@@", table.decode("ascii"))
+            .replace("@@EXPANDED_NAV@@", expanded_nav)
+            .replace("@@EXPANDED_FOOTER@@", expanded_footer)
+        )
 
     _write_text(
         "index.html",
@@ -355,6 +386,7 @@ def build_site(
             is_home=True,
             explorer=explorer,
             has_extended=has_extended,
+            has_expanded=has_expanded,
             extended_summary=ext_summary_for_pages,
         ),
     )
@@ -371,6 +403,7 @@ def build_site(
                 config=site_config,
                 is_home=False,
                 has_extended=has_extended,
+                has_expanded=has_expanded,
                 extended_summary=ext_summary_for_pages,
             ),
         )
@@ -384,6 +417,7 @@ def build_site(
                 dataset, summary, base=_base_prefix(pretty_rel), config=site_config,
                 proof_doc=proof_docs.get(cell_id),
                 has_extended=has_extended,
+                has_expanded=has_expanded,
             ),
         )
         sitemap_urls.append(site_config.abs_url(cell_pretty_url_path(summary.q, summary.n, summary.k)))
@@ -396,6 +430,7 @@ def build_site(
                 dataset, summary, base=_base_prefix(legacy_rel), config=site_config,
                 proof_doc=proof_docs.get(cell_id),
                 has_extended=has_extended,
+                has_expanded=has_expanded,
             ),
         )
 
@@ -403,10 +438,29 @@ def build_site(
     _write_text(
         highlights_rel,
         render_highlights_page(
-            dataset, base=_base_prefix(highlights_rel), config=site_config, has_extended=has_extended
+            dataset,
+            base=_base_prefix(highlights_rel),
+            config=site_config,
+            has_extended=has_extended,
+            has_expanded=has_expanded,
         ),
     )
     sitemap_urls.append(site_config.abs_url("highlights/"))
+
+    if expanded_union is not None:
+        exp_summary, _ = expanded_union
+        exp_rel = "expanded/index.html"
+        _write_text(
+            exp_rel,
+            render_expanded_page(
+                exp_summary,
+                dataset=dataset,
+                base=_base_prefix(exp_rel),
+                config=site_config,
+                has_extended=has_extended,
+            ),
+        )
+        sitemap_urls.append(site_config.abs_url("expanded/"))
 
     if extended_union is not None:
         ext_summary, _ = extended_union
@@ -438,7 +492,11 @@ def build_site(
     _write_text(
         papers_idx_rel,
         render_papers_index_page(
-            dataset, base=_base_prefix(papers_idx_rel), config=site_config, has_extended=has_extended
+            dataset,
+            base=_base_prefix(papers_idx_rel),
+            config=site_config,
+            has_extended=has_extended,
+            has_expanded=has_expanded,
         ),
     )
     sitemap_urls.append(site_config.abs_url("papers/"))
@@ -448,7 +506,12 @@ def build_site(
         _write_text(
             rel,
             render_paper_scorecard_page(
-                dataset, paper, base=_base_prefix(rel), config=site_config, has_extended=has_extended
+                dataset,
+                paper,
+                base=_base_prefix(rel),
+                config=site_config,
+                has_extended=has_extended,
+                has_expanded=has_expanded,
             ),
         )
         sitemap_urls.append(site_config.abs_url(f"papers/{paper.paper_key}/"))
