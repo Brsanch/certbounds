@@ -958,20 +958,20 @@ static inline void run_gray_code(
     }
 }
 
-static inline void add_f9_planes_u32(
-    uint32_t& x0, uint32_t& x1, uint32_t& x2, uint32_t& x3,
-    uint32_t y0, uint32_t y1, uint32_t y2, uint32_t y3
+static inline void add_f9_planes_u64(
+    uint64_t& x0, uint64_t& x1, uint64_t& x2, uint64_t& x3,
+    uint64_t y0, uint64_t y1, uint64_t y2, uint64_t y3
 ) {
-    uint32_t a0 = x0 ^ y0;
-    uint32_t b0 = x1 ^ y1;
-    uint32_t z0 = (a0 & ~b0) | (x1 & y1);
-    uint32_t z1 = (b0 & ~a0) | (x0 & y0);
+    uint64_t a0 = x0 ^ y0;
+    uint64_t b0 = x1 ^ y1;
+    uint64_t z0 = (a0 & ~b0) | (x1 & y1);
+    uint64_t z1 = (b0 & ~a0) | (x0 & y0);
     x0 = z0;
     x1 = z1;
-    uint32_t a1 = x2 ^ y2;
-    uint32_t b1 = x3 ^ y3;
-    uint32_t z2 = (a1 & ~b1) | (x3 & y3);
-    uint32_t z3 = (b1 & ~a1) | (x2 & y2);
+    uint64_t a1 = x2 ^ y2;
+    uint64_t b1 = x3 ^ y3;
+    uint64_t z2 = (a1 & ~b1) | (x3 & y3);
+    uint64_t z3 = (b1 & ~a1) | (x2 & y2);
     x2 = z2;
     x3 = z3;
 }
@@ -1217,10 +1217,10 @@ static void check_systematic_block(
     std::vector<std::array<uint64_t, 4>> q4_lo1(k_rows, {0, 0, 0, 0});
     std::vector<std::array<uint64_t, 4>> q4_hi1(k_rows, {0, 0, 0, 0});
 #if W17_HAS_NEON
-    std::vector<std::array<std::array<uint32_t, 4>, 9>> q9_planes;
+    std::vector<std::array<std::array<uint64_t, 4>, 9>> q9_planes;
     std::vector<std::array<std::array<uint32_t, 4>, 16>> q16_planes;
     std::vector<std::array<std::array<uint32_t, 6>, 64>> q64_planes;
-    if (Q == 9 && r_cols <= 32) {
+    if (Q == 9 && r_cols <= 64) {
         q9_planes.assign(k_rows, {});
     }
     if (Q == 16 && r_cols <= 32) {
@@ -1274,10 +1274,10 @@ static void check_systematic_block(
                         if (mv & 2U) q4_hi1[r][a] |= (1ULL << jb);
                     }
 #if W17_HAS_NEON
-                } else if (Q == 9 && r_cols <= 32) {
+                } else if (Q == 9 && r_cols <= 64) {
                     int t0 = mv % 3;
                     int t1 = mv / 3;
-                    uint32_t bit = 1U << j;
+                    uint64_t bit = 1ULL << j;
                     if (t0 == 1) q9_planes[r][a][0] |= bit;
                     else if (t0 == 2) q9_planes[r][a][1] |= bit;
                     if (t1 == 1) q9_planes[r][a][2] |= bit;
@@ -1882,8 +1882,8 @@ static void check_systematic_block(
                     }
                 }
 
-                // --- Fast Path 2: Q == 9 (F_9) ARM64 NEON 4-Plane Bit-Sliced Gray-Code (r_cols <= 32) ---
-                if (reserved_whole && !force_scalar && Q == 9 && r_cols <= 32 && w_eff >= 3) {
+                // --- Fast Path 2: Q == 9 (F_9) ARM64 NEON 4-Plane Bit-Sliced Gray-Code (r_cols <= 64) ---
+                if (reserved_whole && !force_scalar && Q == 9 && r_cols <= 64 && w_eff >= 3) {
                     const int outer_k = w_eff - 3;
                     const int rA = sub[w_eff - 2];
                     const int rB = sub[w_eff - 1];
@@ -1897,14 +1897,25 @@ static void check_systematic_block(
                     const bool use_prefix16_q9 =
                         (r_cols <= 16) ||
                         (need_other <= 9 && __builtin_popcount(static_cast<unsigned>(nz16_q9)) >= 15);
+                    uint32_t nz32_q9 = 0;
+                    if (!use_prefix16_q9 && r_cols > 32 && need_other <= 20) {
+                        for (int s = 0; s < w_eff; ++s) {
+                            const auto& p1 = q9_planes[sub[s]][1];
+                            nz32_q9 |= static_cast<uint32_t>(p1[0] | p1[1] | p1[2] | p1[3]);
+                        }
+                    }
+                    const bool use_prefix32_q9 =
+                        !use_prefix16_q9 &&
+                        ((r_cols <= 32) ||
+                         (need_other <= 20 && __builtin_popcount(nz32_q9) >= 30));
                     if (use_prefix16_q9) {
                         const bool use_t3 = (w_eff >= 5);
                         const int ok9 = use_t3 ? (w_eff - 4) : outer_k;
                         const int t_cnt = use_t3 ? 512 : 64;
                         alignas(64) uint16_t t0[512], t1[512], t2[512], t3[512];
-                        alignas(64) uint32_t t0_f[512], t1_f[512], t2_f[512], t3_f[512];
+                        alignas(64) uint64_t t0_f[512], t1_f[512], t2_f[512], t3_f[512];
                         int idx = 0;
-                        auto store_q9 = [&](uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3) {
+                        auto store_q9 = [&](uint64_t s0, uint64_t s1, uint64_t s2, uint64_t s3) {
                             // Negate F_9 trit pairs: swap (s0,s1) and (s2,s3)
                             t0[idx] = static_cast<uint16_t>(s1);
                             t1[idx] = static_cast<uint16_t>(s0);
@@ -1921,12 +1932,12 @@ static void check_systematic_block(
                                 const auto& pa = q9_planes[r0t][a];
                                 for (int b = 1; b <= 8; ++b) {
                                     const auto& pb = q9_planes[r1t][b];
-                                    uint32_t ab0 = pa[0], ab1 = pa[1], ab2 = pa[2], ab3 = pa[3];
-                                    add_f9_planes_u32(ab0, ab1, ab2, ab3, pb[0], pb[1], pb[2], pb[3]);
+                                    uint64_t ab0 = pa[0], ab1 = pa[1], ab2 = pa[2], ab3 = pa[3];
+                                    add_f9_planes_u64(ab0, ab1, ab2, ab3, pb[0], pb[1], pb[2], pb[3]);
                                     for (int c = 1; c <= 8; ++c) {
                                         const auto& pc = q9_planes[r2t][c];
-                                        uint32_t s0 = ab0, s1 = ab1, s2 = ab2, s3 = ab3;
-                                        add_f9_planes_u32(s0, s1, s2, s3, pc[0], pc[1], pc[2], pc[3]);
+                                        uint64_t s0 = ab0, s1 = ab1, s2 = ab2, s3 = ab3;
+                                        add_f9_planes_u64(s0, s1, s2, s3, pc[0], pc[1], pc[2], pc[3]);
                                         store_q9(s0, s1, s2, s3);
                                     }
                                 }
@@ -1936,17 +1947,17 @@ static void check_systematic_block(
                                 const auto& pa = q9_planes[rA][a];
                                 for (int b = 1; b <= 8; ++b) {
                                     const auto& pb = q9_planes[rB][b];
-                                    uint32_t s0 = pa[0], s1 = pa[1], s2 = pa[2], s3 = pa[3];
-                                    add_f9_planes_u32(s0, s1, s2, s3, pb[0], pb[1], pb[2], pb[3]);
+                                    uint64_t s0 = pa[0], s1 = pa[1], s2 = pa[2], s3 = pa[3];
+                                    add_f9_planes_u64(s0, s1, s2, s3, pb[0], pb[1], pb[2], pb[3]);
                                     store_q9(s0, s1, s2, s3);
                                 }
                             }
                         }
-                        uint32_t u0 = q9_planes[sub[0]][1][0], u1 = q9_planes[sub[0]][1][1];
-                        uint32_t u2 = q9_planes[sub[0]][1][2], u3 = q9_planes[sub[0]][1][3];
+                        uint64_t u0 = q9_planes[sub[0]][1][0], u1 = q9_planes[sub[0]][1][1];
+                        uint64_t u2 = q9_planes[sub[0]][1][2], u3 = q9_planes[sub[0]][1][3];
                         for (int oi = 0; oi < ok9; ++oi) {
                             const auto& po = q9_planes[sub[oi + 1]][1];
-                            add_f9_planes_u32(u0, u1, u2, u3, po[0], po[1], po[2], po[3]);
+                            add_f9_planes_u64(u0, u1, u2, u3, po[0], po[1], po[2], po[3]);
                         }
                         run_gray_code(
                             ok9, 8, stop_flag,
@@ -1980,7 +1991,7 @@ static void check_systematic_block(
                                             (u0l ^ t0[i]) | (u1l ^ t1[i]) | (u2l ^ t2[i]) | (u3l ^ t3[i])
                                         );
                                         if (__builtin_expect(__builtin_popcount(static_cast<unsigned>(m16)) < need_other, 0)) {
-                                            int wt = __builtin_popcount(
+                                            int wt = __builtin_popcountll(
                                                 (u0 ^ t0_f[i]) | (u1 ^ t1_f[i]) | (u2 ^ t2_f[i]) | (u3 ^ t3_f[i])
                                             );
                                             if (wt < mn_full) mn_full = wt;
@@ -1996,36 +2007,69 @@ static void check_systematic_block(
                             [&](int gi, int old_a, int new_a) {
                                 uint8_t da = F.sub[new_a][old_a];
                                 const auto& pd = q9_planes[sub[gi + 1]][da];
-                                add_f9_planes_u32(u0, u1, u2, u3, pd[0], pd[1], pd[2], pd[3]);
+                                add_f9_planes_u64(u0, u1, u2, u3, pd[0], pd[1], pd[2], pd[3]);
                             }
                         );
                         return;
-                    } else {
-                        alignas(64) uint32_t t0[64], t1[64], t2[64], t3[64];
+                    } else if (use_prefix32_q9) {
+                        const bool use_t3 = (w_eff >= 6);
+                        const int ok9 = use_t3 ? (w_eff - 4) : outer_k;
+                        const int t_cnt = use_t3 ? 512 : 64;
+                        alignas(64) uint32_t t0[512], t1[512], t2[512], t3[512];
+                        alignas(64) uint64_t t0_f[512], t1_f[512], t2_f[512], t3_f[512];
                         int idx = 0;
-                        for (int a = 1; a <= 8; ++a) {
-                            const auto& pa = q9_planes[rA][a];
-                            for (int b = 1; b <= 8; ++b) {
-                                const auto& pb = q9_planes[rB][b];
-                                uint32_t s0 = pa[0], s1 = pa[1], s2 = pa[2], s3 = pa[3];
-                                add_f9_planes_u32(s0, s1, s2, s3, pb[0], pb[1], pb[2], pb[3]);
-                                t0[idx] = s1; t1[idx] = s0; t2[idx] = s3; t3[idx] = s2;
-                                ++idx;
+                        auto store_q9_32 = [&](uint64_t s0, uint64_t s1, uint64_t s2, uint64_t s3) {
+                            t0[idx] = static_cast<uint32_t>(s1);
+                            t1[idx] = static_cast<uint32_t>(s0);
+                            t2[idx] = static_cast<uint32_t>(s3);
+                            t3[idx] = static_cast<uint32_t>(s2);
+                            if (r_cols > 32) {
+                                t0_f[idx] = s1; t1_f[idx] = s0; t2_f[idx] = s3; t3_f[idx] = s2;
+                            }
+                            ++idx;
+                        };
+                        if (use_t3) {
+                            const int r0t = sub[w_eff - 3], r1t = sub[w_eff - 2], r2t = sub[w_eff - 1];
+                            for (int a = 1; a <= 8; ++a) {
+                                const auto& pa = q9_planes[r0t][a];
+                                for (int b = 1; b <= 8; ++b) {
+                                    const auto& pb = q9_planes[r1t][b];
+                                    uint64_t ab0 = pa[0], ab1 = pa[1], ab2 = pa[2], ab3 = pa[3];
+                                    add_f9_planes_u64(ab0, ab1, ab2, ab3, pb[0], pb[1], pb[2], pb[3]);
+                                    for (int c = 1; c <= 8; ++c) {
+                                        const auto& pc = q9_planes[r2t][c];
+                                        uint64_t s0 = ab0, s1 = ab1, s2 = ab2, s3 = ab3;
+                                        add_f9_planes_u64(s0, s1, s2, s3, pc[0], pc[1], pc[2], pc[3]);
+                                        store_q9_32(s0, s1, s2, s3);
+                                    }
+                                }
+                            }
+                        } else {
+                            for (int a = 1; a <= 8; ++a) {
+                                const auto& pa = q9_planes[rA][a];
+                                for (int b = 1; b <= 8; ++b) {
+                                    const auto& pb = q9_planes[rB][b];
+                                    uint64_t s0 = pa[0], s1 = pa[1], s2 = pa[2], s3 = pa[3];
+                                    add_f9_planes_u64(s0, s1, s2, s3, pb[0], pb[1], pb[2], pb[3]);
+                                    store_q9_32(s0, s1, s2, s3);
+                                }
                             }
                         }
-                        uint32_t u0 = q9_planes[sub[0]][1][0], u1 = q9_planes[sub[0]][1][1];
-                        uint32_t u2 = q9_planes[sub[0]][1][2], u3 = q9_planes[sub[0]][1][3];
-                        for (int oi = 0; oi < outer_k; ++oi) {
+                        uint64_t u0 = q9_planes[sub[0]][1][0], u1 = q9_planes[sub[0]][1][1];
+                        uint64_t u2 = q9_planes[sub[0]][1][2], u3 = q9_planes[sub[0]][1][3];
+                        for (int oi = 0; oi < ok9; ++oi) {
                             const auto& po = q9_planes[sub[oi + 1]][1];
-                            add_f9_planes_u32(u0, u1, u2, u3, po[0], po[1], po[2], po[3]);
+                            add_f9_planes_u64(u0, u1, u2, u3, po[0], po[1], po[2], po[3]);
                         }
                         run_gray_code(
-                            outer_k, 8, stop_flag,
+                            ok9, 8, stop_flag,
                             [&]() {
-                                uint32x4_t vu0 = vdupq_n_u32(u0), vu1 = vdupq_n_u32(u1);
-                                uint32x4_t vu2 = vdupq_n_u32(u2), vu3 = vdupq_n_u32(u3);
+                                const uint32_t u0l = static_cast<uint32_t>(u0), u1l = static_cast<uint32_t>(u1);
+                                const uint32_t u2l = static_cast<uint32_t>(u2), u3l = static_cast<uint32_t>(u3);
+                                uint32x4_t vu0 = vdupq_n_u32(u0l), vu1 = vdupq_n_u32(u1l);
+                                uint32x4_t vu2 = vdupq_n_u32(u2l), vu3 = vdupq_n_u32(u3l);
                                 uint8x16_t vmin = vdupq_n_u8(255);
-                                for (int blk = 0; blk < 64; blk += 16) {
+                                for (int blk = 0; blk < t_cnt; blk += 16) {
                                     auto mk = [&](int off) -> uint32x4_t {
                                         return vorrq_u32(
                                             vorrq_u32(veorq_u32(vu0, vld1q_u32(t0 + off)), veorq_u32(vu1, vld1q_u32(t1 + off))),
@@ -2033,6 +2077,77 @@ static void check_systematic_block(
                                         );
                                     };
                                     vmin = vminq_u8(vmin, neon_popcnt16_u32(mk(blk), mk(blk + 4), mk(blk + 8), mk(blk + 12)));
+                                }
+                                int mn = static_cast<int>(vminvq_u8(vmin));
+                                l_ops += static_cast<uint64_t>(t_cnt);
+                                if (__builtin_expect(mn < need_other, 0)) {
+                                    if (r_cols <= 32) {
+                                        record_low_wt(mn);
+                                        return;
+                                    }
+                                    int mn_full = 255;
+                                    for (int i = 0; i < t_cnt; ++i) {
+                                        uint32_t m32 = (u0l ^ t0[i]) | (u1l ^ t1[i]) | (u2l ^ t2[i]) | (u3l ^ t3[i]);
+                                        if (__builtin_expect(__builtin_popcount(m32) < need_other, 0)) {
+                                            int wt = __builtin_popcountll(
+                                                (u0 ^ t0_f[i]) | (u1 ^ t1_f[i]) | (u2 ^ t2_f[i]) | (u3 ^ t3_f[i])
+                                            );
+                                            if (wt < mn_full) mn_full = wt;
+                                        }
+                                    }
+                                    if (__builtin_expect(mn_full < need_other, 0)) {
+                                        record_low_wt(mn_full);
+                                        return;
+                                    }
+                                }
+                                if (__builtin_expect(l_ops >= kTickFlush, 0)) check_tick();
+                            },
+                            [&](int gi, int old_a, int new_a) {
+                                uint8_t da = F.sub[new_a][old_a];
+                                const auto& pd = q9_planes[sub[gi + 1]][da];
+                                add_f9_planes_u64(u0, u1, u2, u3, pd[0], pd[1], pd[2], pd[3]);
+                            }
+                        );
+                        return;
+                    } else {
+                        alignas(64) uint64_t t0[64], t1[64], t2[64], t3[64];
+                        int idx = 0;
+                        for (int a = 1; a <= 8; ++a) {
+                            const auto& pa = q9_planes[rA][a];
+                            for (int b = 1; b <= 8; ++b) {
+                                const auto& pb = q9_planes[rB][b];
+                                uint64_t s0 = pa[0], s1 = pa[1], s2 = pa[2], s3 = pa[3];
+                                add_f9_planes_u64(s0, s1, s2, s3, pb[0], pb[1], pb[2], pb[3]);
+                                t0[idx] = s1; t1[idx] = s0; t2[idx] = s3; t3[idx] = s2;
+                                ++idx;
+                            }
+                        }
+                        uint64_t u0 = q9_planes[sub[0]][1][0], u1 = q9_planes[sub[0]][1][1];
+                        uint64_t u2 = q9_planes[sub[0]][1][2], u3 = q9_planes[sub[0]][1][3];
+                        for (int oi = 0; oi < outer_k; ++oi) {
+                            const auto& po = q9_planes[sub[oi + 1]][1];
+                            add_f9_planes_u64(u0, u1, u2, u3, po[0], po[1], po[2], po[3]);
+                        }
+                        run_gray_code(
+                            outer_k, 8, stop_flag,
+                            [&]() {
+                                uint64x2_t vu0 = vdupq_n_u64(u0), vu1 = vdupq_n_u64(u1);
+                                uint64x2_t vu2 = vdupq_n_u64(u2), vu3 = vdupq_n_u64(u3);
+                                uint8x16_t vmin = vdupq_n_u8(255);
+                                for (int blk = 0; blk < 64; blk += 16) {
+                                    auto mk = [&](int off) -> uint64x2_t {
+                                        return vorrq_u64(
+                                            vorrq_u64(veorq_u64(vu0, vld1q_u64(t0 + off)), veorq_u64(vu1, vld1q_u64(t1 + off))),
+                                            vorrq_u64(veorq_u64(vu2, vld1q_u64(t2 + off)), veorq_u64(vu3, vld1q_u64(t3 + off)))
+                                        );
+                                    };
+                                    vmin = vminq_u8(
+                                        vmin,
+                                        neon_popcnt16_u64(
+                                            mk(blk), mk(blk + 2), mk(blk + 4), mk(blk + 6),
+                                            mk(blk + 8), mk(blk + 10), mk(blk + 12), mk(blk + 14)
+                                        )
+                                    );
                                 }
                                 int mn = static_cast<int>(vminvq_u8(vmin));
                                 l_ops += 64ULL;
@@ -2045,7 +2160,7 @@ static void check_systematic_block(
                             [&](int gi, int old_a, int new_a) {
                                 uint8_t da = F.sub[new_a][old_a];
                                 const auto& pd = q9_planes[sub[gi + 1]][da];
-                                add_f9_planes_u32(u0, u1, u2, u3, pd[0], pd[1], pd[2], pd[3]);
+                                add_f9_planes_u64(u0, u1, u2, u3, pd[0], pd[1], pd[2], pd[3]);
                             }
                         );
                         return;

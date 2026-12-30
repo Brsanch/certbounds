@@ -232,6 +232,107 @@ class HorizonMutations(unittest.TestCase):
                 orbit.verify_piece(w, 3, 3)
         self.assertFalse(ids)
 
+    def test_q9_wide_rcols_neon_matches_scalar(self):
+        # 1) Real archive q=3 witnesses with r_cols > 32 exercising both the
+        #    16-bit prefix (need_other <= 9) and 32-bit prefix (10 <= need_other <= 20,
+        #    both t_cnt=64 and t_cnt=512) ARM64 NEON branches against --force-scalar.
+        targets = {}
+        for _, row in records("native"):
+            wid = row[-1].get("id")
+            if wid in ("w28_gpu_012_q3_n68_k0_d20", "w31_gpu_offensive_002_q3_n76_k0_d22"):
+                targets[wid] = deepcopy(row[-1])
+        self.assertEqual(len(targets), 2)
+
+        w68 = deepcopy(targets["w28_gpu_012_q3_n68_k0_d20"])
+        w68["d"] = w68["pure_to"] = 10
+        self.assertEqual(
+            orbit.verify_witness(w68, threads=1, force_cpu=True)["ops"],
+            orbit.verify_witness(w68, threads=1, force_scalar=True)["ops"],
+        )
+
+        w76 = deepcopy(targets["w31_gpu_offensive_002_q3_n76_k0_d22"])
+        w76["d"] = w76["pure_to"] = 14
+        self.assertEqual(
+            orbit.verify_witness(w76, threads=1, force_cpu=True)["ops"],
+            orbit.verify_witness(w76, threads=1, force_scalar=True)["ops"],
+        )
+        w76_d16 = deepcopy(targets["w31_gpu_offensive_002_q3_n76_k0_d22"])
+        w76_d16["d"] = w76_d16["pure_to"] = 16
+        self.assertEqual(
+            orbit.verify_piece(w76_d16, 0, 8, threads=1)["claim"]["ops"],
+            orbit.verify_piece(w76_d16, 0, 8, threads=1, force_scalar=True)["claim"]["ops"],
+        )
+
+        # 2) Exact 64-bit Q=9 path, upper-bit soundness (r_cols=64, bit 63 = 1ULL << 63),
+        #    and w=4 low-weight rejections inside all three Fast Path 2 sub-branches:
+        #    use_prefix16_q9 (p16=1), use_prefix32_q9 (p32=1), and exact 64-bit else.
+        def kron(a, b):
+            return [[(x * y) % 3 for x in ra for y in rb] for ra in a for rb in b]
+
+        h4 = [[1, 1, 1, 1], [1, 2, 1, 2], [1, 1, 2, 2], [1, 2, 2, 1]]
+        h16 = kron(h4, h4)
+        h64_mat = kron(h16, h4)
+        # Reversed columns place the weight-16 block support onto the upper bits including bit 63.
+        a64_h = [list(reversed([4 if x == 1 else 8 for x in row])) for row in h64_mat]
+        h_full64 = [[1 if j == i else 0 for j in range(64)] + a64_h[i] for i in range(64)]
+        cert_h64 = {
+            "schema": "w17_sym_bz_v1", "id": "test_q9_h64", "kind": "hermitian_orbit_bz",
+            "q": 3, "p": 3, "m": 1, "n": 128, "k": 0, "d": 21, "pure_to": 21,
+            "mode": "pure", "family": "fq2_hermitian",
+            "payload": {"H": h_full64, "mod_poly": [1, 0, 1], "info_sets": [list(range(64))],
+                        "cover_gens": [], "stab_gens": [[]]},
+        }
+        # d=21: w=1(65), w=2(34), w=3(>=35) pass; w=4 (need_other=17 <= 20, use_prefix32_q9) rejects wt=20.
+        # d=26: w=1..3 pass; w=4 (need_other=22 > 20, exact 64-bit else) rejects wt=20.
+        for d_bad in (21, 26):
+            c_bad = deepcopy(cert_h64)
+            c_bad["d"] = c_bad["pure_to"] = d_bad
+            for force_scalar in (False, True):
+                with self.assertRaisesRegex(ValueError, "FAIL LOW_WEIGHT wt=20"):
+                    orbit.verify_witness(c_bad, threads=1, force_cpu=not force_scalar, force_scalar=force_scalar)
+
+        # 4x[32,16,8]_9 at r_cols=64: w=1(17), w=2(10), w=3(>=11) pass; w=4 (need_other=5 <= 9,
+        # use_prefix16_q9 with r_cols=64 > 16) rejects wt=8.
+        a16 = [[4 if x == 1 else 8 for x in row] for row in h16]
+        a_4x16 = [[0] * 64 for _ in range(64)]
+        for blk in range(4):
+            for r in range(16):
+                for c in range(16):
+                    a_4x16[16 * blk + r][16 * blk + c] = a16[r][c]
+        h_4x16 = [[1 if j == i else 0 for j in range(64)] + a_4x16[i] for i in range(64)]
+        perm_4x16 = [((i + 16) % 64) for i in range(64)] + [64 + ((i + 16) % 64) for i in range(64)]
+        cert_4x16 = {
+            "schema": "w17_sym_bz_v1", "id": "test_q9_4x16", "kind": "hermitian_orbit_bz",
+            "q": 3, "p": 3, "m": 1, "n": 128, "k": 0, "d": 9, "pure_to": 9,
+            "mode": "pure", "family": "fq2_hermitian",
+            "payload": {"H": h_4x16, "mod_poly": [1, 0, 1], "info_sets": [list(range(64))],
+                        "cover_gens": [], "stab_gens": [[{"perm": perm_4x16, "scale": [1] * 128, "frob_exp": 0}]]},
+        }
+        for force_scalar in (False, True):
+            with self.assertRaisesRegex(ValueError, "FAIL LOW_WEIGHT wt=8"):
+                orbit.verify_witness(cert_4x16, threads=1, force_cpu=not force_scalar, force_scalar=force_scalar)
+
+        # Passing r_cols=64 boundary test (bit 63 active, exact 64-bit else path at w_eff=3).
+        m4_rot = [[4, 4, 4, 4], [8, 4, 8, 4], [4, 8, 8, 4], [8, 8, 4, 4]]
+        a_blk = [[0] * 64 for _ in range(64)]
+        for blk in range(16):
+            for r in range(4):
+                for c in range(4):
+                    a_blk[4 * blk + r][4 * blk + c] = m4_rot[r][c]
+        h_blk = [[1 if j == i else 0 for j in range(64)] + a_blk[i] for i in range(64)]
+        perm_blk = [((i + 4) % 64) for i in range(64)] + [64 + ((i + 4) % 64) for i in range(64)]
+        cert_r64_pass = {
+            "schema": "w17_sym_bz_v1", "id": "test_q9_r64_pass", "kind": "hermitian_orbit_bz",
+            "q": 3, "p": 3, "m": 1, "n": 128, "k": 0, "d": 4, "pure_to": 4,
+            "mode": "pure", "family": "fq2_hermitian",
+            "payload": {"H": h_blk, "mod_poly": [1, 0, 1], "info_sets": [list(range(64))],
+                        "cover_gens": [], "stab_gens": [[{"perm": perm_blk, "scale": [1] * 128, "frob_exp": 0}]]},
+        }
+        self.assertEqual(
+            orbit.verify_witness(cert_r64_pass, threads=1, force_cpu=True)["ops"],
+            orbit.verify_witness(cert_r64_pass, threads=1, force_scalar=True)["ops"],
+        )
+
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as scratch:
