@@ -29,3 +29,14 @@ keywords:
   - minimum distance bounds
   - Lean
   - SAT/LRAT
+references:
+  - type: software
+    title: "Shadow packing and quotient hyperplanes for additive quantum stabilizer codes"
+    authors:
+      - family-names: "Sanchez"
+        given-names: "Bryan"
+        orcid: "https://orcid.org/0009-0000-6080-5407"
+    version: "1.1.0"
+    doi: 10.5281/zenodo.25784456
+    repository-code: "https://github.com/Brsanch/shadow-quotient-quantum-bounds"
+    commit: "baad3fa96df8f5355d745755c40f69fcd256d2df"

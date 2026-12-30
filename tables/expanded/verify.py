@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Standalone pure-stdlib verifier for the minimal quantum code bounds bundle.
+"""Standalone pure-stdlib verifier for the expanded quantum code bounds bundle.
 
-Zero external packages, zero local imports, zero hidden assumptions:
+Uses only the included proof modules, Python stdlib and local C++17 compilers.
   1. Verifies manifest.json SHA-256 digests and rejects unhashed/extra files or symlinks.
   2. Verifies every lower-bound witness in data/lower_witnesses.jsonl:
        - Strict JSON schema and canonical anonymous IDs
@@ -11,9 +11,9 @@ Zero external packages, zero local imports, zero hidden assumptions:
   3. Verifies every upper-bound certificate in data/upper_certificates.jsonl
      using exact fractions.Fraction arithmetic (1997-1999 Shor-Laflamme + Rains shadow).
   4. Verifies data/propagation_dag.jsonl (acyclic, well-founded, all rule preconditions
-     checked strictly) and independently replays the 7 textbook additive lower rules +
-     3 upper contrapositives from base bounds and verified seeds, confirming exact match with data/bounds_table.json
-     and zero conflicts.
+     checked strictly) and independently replays the 8 textbook additive lower rules +
+     3 upper contrapositives from base bounds and verified seeds, confirming the seed archive.
+  5. Replays the full horizon, including all native, algebraic and published shadow proofs.
 """
 
 from __future__ import annotations
@@ -34,6 +34,7 @@ import stat
 import subprocess
 import sys
 import time
+import tempfile
 from typing import Any
 
 sys.dont_write_bytecode = True
@@ -78,6 +79,7 @@ LOWER_RULES = frozenset({
     "direct_sum",
     "symbol_split",
     "concatenation",
+    "gen_concat",
 })
 UPPER_RULES = frozenset({"lengthening_upper", "subcode_upper", "puncturing_upper"})
 
@@ -189,6 +191,8 @@ def verify_manifest(bundle_dir: Path) -> int:
                 raise ValueError(f"Symlink file forbidden in bundle: {rel}")
             if not stat.S_ISREG(fst.st_mode):
                 raise ValueError(f"Non-regular file forbidden in bundle: {rel}")
+            if fst.st_size >= 45_000_000:
+                raise ValueError(f"Bundle file too large: {rel}")
             if rel == "manifest.json":
                 continue
             actual_files.add(rel)
@@ -614,6 +618,50 @@ def _apply_lower_rule(
 ) -> tuple[int, float | int]:
     is_p = _is_prime(q)
     nt, kt = target
+    if rule == "gen_concat":
+        if len(parents) not in (2, 3):
+            raise ValueError(
+                "gen_concat requires 2 parents [inner, outer_1] or 3 parents [inner, outer_1, outer_2]"
+            )
+        q_in, n_0, k_1, d_1, _pt_1 = parents[0]
+        if q_in != q:
+            raise ValueError(f"gen_concat inner alphabet q={q_in} != target q={q}")
+        if n_0 < 2 or not (1 <= k_1 < n_0) or d_1 < 2:
+            raise ValueError(f"gen_concat inner invalid: {(q_in, n_0, k_1, d_1)}")
+        r_1 = n_0 - k_1
+        r_2 = k_1
+        q_o1, n_out, k_o1, d_o1, pt_o1 = parents[1]
+        if q_o1 != q ** r_1:
+            raise ValueError(f"gen_concat outer_1 alphabet q={q_o1} != {q}^{r_1}")
+        if n_out < 2 or not (0 <= k_o1 <= n_out) or d_o1 < 2 or pt_o1 < 2 or not isinstance(pt_o1, int):
+            raise ValueError(f"gen_concat outer_1 invalid: {(q_o1, n_out, k_o1, d_o1, pt_o1)}")
+        if len(parents) == 2:
+            k_o2, d_o2, pt_o2 = n_out, 1, math.inf
+        else:
+            q_o2, n_o2, k_o2, d_o2, pt_o2 = parents[2]
+            if q_o2 != q ** r_2:
+                raise ValueError(f"gen_concat outer_2 alphabet q={q_o2} != {q}^{r_2}")
+            if n_o2 != n_out or not (0 <= k_o2 <= n_out) or d_o2 < 2:
+                raise ValueError(f"gen_concat outer_2 invalid: {(q_o2, n_o2, k_o2, d_o2)}")
+        if n_0 * n_out != nt or r_1 * k_o1 + r_2 * k_o2 != kt or nt > max_n:
+            raise ValueError(
+                f"gen_concat parameter mismatch: inner={(n_0, k_1)} outer=({n_out}, {k_o1}, {k_o2}) != {(nt, kt)}"
+            )
+        terms: list[float | int] = [pt_o1]
+        if k_o1 >= 1:
+            terms.append(d_o1)
+        if len(parents) == 2 or k_o2 >= 1:
+            terms.append(d_1 * d_o2)
+        elif k_o1 == 0:
+            terms.append(d_1 * pt_o2)
+        d_new_raw = min(terms)
+        assert isinstance(d_new_raw, int)
+        d_new = d_new_raw
+        if d_new < 2 or d_new > _quantum_singleton(nt, kt):
+            raise ValueError(f"gen_concat invalid distance {d_new} for ({nt}, {kt})")
+        pt_new = pt_o1 if len(parents) == 2 else (pt_o1 if pt_o1 < d_1 * pt_o2 else d_1 * pt_o2)
+        return d_new, pt_new
+
     if rule == "concatenation":
         if len(parents) != 2:
             raise ValueError("concatenation requires exactly 2 parents [inner, outer]")
@@ -967,6 +1015,90 @@ def replay_textbook_grid(
                                                 pending.add((nt, k_out))
                                                 pending_sums.add((nt, k_out))
 
+                # 2-level generalized concatenation: inner Q_1 = [[n_0, k_1, d_1]]_q (r_1 = n_0 - k_1,
+                # r_2 = k_1) with outer_1 over q^{r_1} and optional outer_2 over q^{r_2} (2-parent
+                # trivial Register B requires only q^{r_1} in qs; 3-parent also requires q^{r_2} in qs).
+                outer_by_r = {1: q, **outer_by_k}
+                gc_inners: list[tuple[int, int, int, int, int | None]] = []
+                for n_0 in range(2, q_max_n // 2 + 1):
+                    for r_1, q_1 in outer_by_r.items():
+                        k_1 = n_0 - r_1
+                        if k_1 < 1:
+                            continue
+                        d_1 = best_d[(n_0, k_1)]
+                        if d_1 >= 2:
+                            gc_inners.append((n_0, k_1, r_1, q_1, outer_by_r.get(k_1)))
+
+                if gc_inners:
+                    active_set = set(active_keys)
+                    for n_0, k_1, r_1, q_1, q_2 in gc_inners:
+                        d_1 = best_d[(n_0, k_1)]
+                        inner_changed = (n_0, k_1) in active_set
+                        f1 = frontiers if q_1 == q else frontiers_by_q[q_1]
+                        o1_max_n = min(max_n_by_q[q_1], q_max_n // n_0)
+                        if inner_changed:
+                            n_outs: list[int] | range = range(2, o1_max_n + 1)
+                        else:
+                            cand_ns: set[int] = set()
+                            if q_1 == q or q_2 == q:
+                                for an, _ak in active_keys:
+                                    if 2 <= an <= o1_max_n:
+                                        cand_ns.add(an)
+                            n_outs = sorted(cand_ns)
+                        f2 = None if q_2 is None else (frontiers if q_2 == q else frontiers_by_q[q_2])
+                        o2_max_n = 0 if q_2 is None else min(max_n_by_q[q_2], q_max_n // n_0)
+                        for n_out in n_outs:
+                            nt = n_0 * n_out
+                            o1_list: list[tuple[int, int, int]] = []
+                            for k_o1 in range(0, n_out + 1):
+                                if q_1 == q and best_d[(n_out, k_o1)] < 2:
+                                    continue
+                                for d_o1, pt_o1 in f1[(n_out, k_o1)]:
+                                    if d_o1 >= 2 and isinstance(pt_o1, int) and pt_o1 >= 2:
+                                        o1_list.append((k_o1, d_o1, pt_o1))
+                            if not o1_list:
+                                continue
+                            # 2-parent mode: trivial Register B (O_2 = [[n_out, n_out, 1]])
+                            for k_o1, d_o1, pt_o1 in o1_list:
+                                kt = r_1 * k_o1 + k_1 * n_out
+                                nd = min(pt_o1, d_1) if k_o1 == 0 else min(d_o1, pt_o1, d_1)
+                                if nd <= cov_pure[(nt, kt)] or nd > ds_table[nt][kt]:
+                                    continue
+                                if add_cand((nt, kt), nd, pt_o1):
+                                    pending.add((nt, kt))
+                                    pending_sums.add((nt, kt))
+                            # 3-parent mode: non-trivial Register B (O_2 with d_o2 >= 2)
+                            if f2 is None or n_out > o2_max_n:
+                                continue
+                            o2_list: list[tuple[int, int, float | int]] = []
+                            for k_o2 in range(0, n_out + 1):
+                                if q_2 == q and best_d[(n_out, k_o2)] < 2:
+                                    continue
+                                for d_o2, pt_o2 in f2[(n_out, k_o2)]:
+                                    if d_o2 >= 2:
+                                        o2_list.append((k_o2, d_o2, pt_o2))
+                            if not o2_list:
+                                continue
+                            for k_o1, d_o1, pt_o1 in o1_list:
+                                base_k = r_1 * k_o1
+                                base_d1 = pt_o1 if k_o1 == 0 else (d_o1 if d_o1 < pt_o1 else pt_o1)
+                                for k_o2, d_o2, pt_o2 in o2_list:
+                                    kt = base_k + k_1 * k_o2
+                                    if k_o2 >= 1:
+                                        d2_t = d_1 * d_o2
+                                        nd = base_d1 if base_d1 < d2_t else d2_t
+                                    elif k_o1 == 0:
+                                        d2_t = d_1 * pt_o2
+                                        nd = base_d1 if base_d1 < d2_t else d2_t
+                                    else:
+                                        nd = base_d1
+                                    if nd <= cov_pure[(nt, kt)] or nd > ds_table[nt][kt]:
+                                        continue
+                                    npt = pt_o1 if pt_o1 < d_1 * pt_o2 else d_1 * pt_o2
+                                    if add_cand((nt, kt), nd, npt):
+                                        pending.add((nt, kt))
+                                        pending_sums.add((nt, kt))
+
         frontiers_by_q[q] = frontiers
         lo_by_q[q] = best_d
 
@@ -1254,7 +1386,7 @@ def _run_cpp_lower_checks(
     return cpp_results
 
 
-def verify_bundle(
+def _verify_seed(
     bundle_dir: Path,
     checker_bin: str | None,
     jobs: int,
@@ -1320,7 +1452,7 @@ def verify_bundle(
             f"{len(checked_records)}/{total_lower_count} witnesses, max_checker={max_w_sec:.2f}s ({t_lower:.2f}s)",
             flush=True,
         )
-        print(f"LOWER VERIFICATION OK ({shard_label}) in {t_total:.2f}s", flush=True)
+        print(f"PARTIAL seed distance verification ({shard_label}) in {t_total:.2f}s", flush=True)
         return {
             "ok": True,
             "mode": "only_lower",
@@ -1410,7 +1542,8 @@ def verify_bundle(
 
     # 4. Propagation DAG + independent fixpoint replay + bounds_table.json comparison.
     t0 = time.monotonic()
-    bounds_obj = _load_strict_json((bundle_dir / "data" / "bounds_table.json").read_text(encoding="utf-8"))
+    table = "seed_bounds_table.json" if (bundle_dir / "horizon").is_dir() else "bounds_table.json"
+    bounds_obj = _load_strict_json((bundle_dir / "data" / table).read_text(encoding="utf-8"))
     if not isinstance(bounds_obj, dict) or set(bounds_obj.keys()) != {"summary", "cells"}:
         raise ValueError("bounds_table.json must have exact keys {'summary', 'cells'}")
     summary = bounds_obj["summary"]
@@ -1522,7 +1655,7 @@ def verify_bundle(
         f"{conflicts} conflicts ({t_prop:.2f}s)",
         flush=True,
     )
-    status = "VERIFICATION OK (skip-lower)" if skip_lower else "VERIFICATION OK"
+    status = "PARTIAL seed replay" if skip_lower else "Seed replay complete"
     print(f"{status} in {t_total:.2f}s", flush=True)
     return {
         "ok": True,
@@ -1541,9 +1674,90 @@ def verify_bundle(
     }
 
 
+def require_metal_lease() -> None:
+    from horizon.checks.verify_w17_sym_bz import _reslock_blocks_gpu
+    if _reslock_blocks_gpu():
+        raise ValueError("--metal requires an active GPU lease (RESLOCK_HELD with gpu:1). "
+                         "Omit --metal for full CPU verification.")
+
+
+def _confirm_generation(bundle_dir: Path, digest: str) -> None:
+    verify_manifest(bundle_dir)
+    if _sha256_file(bundle_dir / "manifest.json") != digest:
+        raise ValueError("Archive manifest changed during verification")
+
+
+def verify_bundle(
+    bundle_dir: Path,
+    checker_bin: str | None,
+    jobs: int,
+    timeout_sec: float,
+    *,
+    skip_lower: bool = False,
+    only_lower: bool = False,
+    shard: tuple[int, int] | None = None,
+    native_shard: int | None = None,
+    metal: bool = False,
+) -> dict[str, Any]:
+    """Full proof by default. Partial modes are disjoint obligations in CI."""
+    t0 = time.monotonic()
+    root = Path(__file__).resolve().parent
+    canonical = bundle_dir.resolve() == root
+    horizon = canonical or (bundle_dir / "horizon").exists() or (bundle_dir / "data/seed_bounds_table.json").exists()
+    if horizon and (not canonical or not (root / "horizon").is_dir()
+                    or not (root / "data/seed_bounds_table.json").is_file()):
+        raise ValueError("Run the complete horizon verifier from the bundle being checked")
+    if metal and (not horizon or skip_lower or only_lower or native_shard is not None):
+        raise ValueError("Metal acceleration is for complete local replay only")
+    if type(jobs) is not int or jobs < 1:
+        raise ValueError("--jobs must be a positive integer")
+    if metal:
+        require_metal_lease()
+    manifest = bundle_dir / "manifest.json"
+    if manifest.is_symlink() or not manifest.is_file():
+        raise ValueError("manifest.json must be a regular file")
+    digest = _sha256_file(manifest)
+    if native_shard is not None:
+        if not horizon or skip_lower or only_lower or shard is not None:
+            raise ValueError("native shard requires a standalone partial invocation")
+        verify_manifest(bundle_dir)
+        result = {"ok": True, "mode": "partial_native", "shard": native_shard}
+    else:
+        result = _verify_seed(bundle_dir, checker_bin, jobs, timeout_sec,
+                              skip_lower=skip_lower, only_lower=only_lower, shard=shard)
+        if only_lower or not horizon:
+            _confirm_generation(bundle_dir, digest)
+            return result
+    # Keep the actual native premises alive until the last distance check.
+    from horizon.native import catalogue, verify_native
+    tasks = catalogue()
+    if native_shard is None:
+        from horizon.pipeline import verify_horizon
+        result.update(verify_horizon(tasks))
+        if skip_lower:
+            _confirm_generation(bundle_dir, digest)
+            print("PARTIAL structural verification. Requires every seed and native shard.", flush=True)
+            return result
+    old = os.environ.get("CERTBOUNDS_NATIVE_CACHE")
+    try:
+        with tempfile.TemporaryDirectory(prefix="expanded-native-") as cache:
+            os.environ["CERTBOUNDS_NATIVE_CACHE"] = cache
+            verify_native(tasks, min(jobs, 6), metal=metal, shard=native_shard)
+    finally:
+        if old is None:
+            os.environ.pop("CERTBOUNDS_NATIVE_CACHE", None)
+        else:
+            os.environ["CERTBOUNDS_NATIVE_CACHE"] = old
+    _confirm_generation(bundle_dir, digest)
+    result["wall_sec"] = round(time.monotonic() - t0, 4)
+    if native_shard is None:
+        print(f"VERIFICATION OK in {result['wall_sec']:.2f}s", flush=True)
+    return result
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="Verify minimal quantum code bounds bundle.",
+        description="Verify expanded quantum code bounds bundle.",
         allow_abbrev=False,
     )
     ap.add_argument("--bundle-dir", type=Path, default=Path(__file__).resolve().parent)
@@ -1551,6 +1765,8 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout-sec", type=float, default=120.0)
     ap.add_argument("--skip-lower", action="store_true")
+    ap.add_argument("--native-shard", type=int)
+    ap.add_argument("--metal", action="store_true")
     ap.add_argument("--only-lower", action="store_true")
     ap.add_argument("--shard", type=str, default=None)
     ap.add_argument("--verify-matrix-json", type=Path, default=None)
@@ -1569,7 +1785,7 @@ def main() -> int:
                 "--verify-matrix-json, --verify-farkas-json, and --verify-algebraic-json are mutually exclusive"
             )
         single_mode = any(single_flags)
-        if single_mode and (args.skip_lower or args.only_lower or args.shard is not None):
+        if single_mode and (args.native_shard is not None or args.metal or args.skip_lower or args.only_lower or args.shard is not None):
             raise ValueError("--skip-lower/--only-lower/--shard cannot be combined with single-record flags")
         if args.verify_matrix_json is not None:
             if not args.checker:
@@ -1592,7 +1808,7 @@ def main() -> int:
         shard_tuple = parse_shard_spec(args.shard) if args.shard is not None else None
         if shard_tuple is not None and not args.only_lower:
             raise ValueError("--shard requires --only-lower")
-        if not args.skip_lower and not args.checker:
+        if not args.skip_lower and args.native_shard is None and not args.checker:
             raise ValueError("--checker is required unless --skip-lower is set")
         verify_bundle(
             args.bundle_dir.resolve(),
@@ -1602,6 +1818,8 @@ def main() -> int:
             skip_lower=args.skip_lower,
             only_lower=args.only_lower,
             shard=shard_tuple,
+            native_shard=args.native_shard,
+            metal=args.metal,
         )
         return 0
     except Exception as exc:

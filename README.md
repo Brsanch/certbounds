@@ -20,6 +20,26 @@ The [current table](https://brsanch.github.io/certbounds/atlas/current.csv) give
 
 The [evidence panel for the length-28 example](https://brsanch.github.io/certbounds/?q=5&n=28&k=19#evidence) pairs the distance-five construction with its Lean upper bound. The evidence files at `/api/evidence/q<q>.json` map `n-k` keys to proof identifiers for each side and include their parent nodes. Files at `/api/evidence/inputs-q<q>.json` store the raw inputs as JSON strings to preserve exact integers.
 
+## Expanded bounds through length 256
+
+The [standalone archive](tables/expanded/) gives matching lower and upper bounds in **47,692** of 169,672 cells. The site's `/expanded/` view takes the largest lower bound and smallest upper bound across this archive, `tables/atlas.csv` and the core `cells/` records. This gives **48,264 exact cells**, 121,408 open intervals and zero conflicts. The earlier atlas, core records and `tables/extended/` remain separate.
+
+| Alphabet q | Maximum length n | Cells per alphabet |
+| --- | ---: | ---: |
+| 2 | 256 | 33,152 |
+| 3, 4, 5 | 160 | 13,040 |
+| 7, 8, 9, 11 | 130 | 8,645 |
+| 13 | 180 | 16,470 |
+| 16, 17, 19, 23, 25, 27, 29, 31, 32 | 100 | 5,150 |
+
+For example, the quotient hyperplane proof excludes distance 4 or higher at `q3-n90-k82`. The supplied matrix attains 3. Open `/expanded/?q=3&n=90&k=82#evidence` in the generated site or read `/api/expanded/paper/q3-n90-k82.json`. The latter includes the certificate and matrix. In these files the certificate's `d` is the first excluded distance and the matrix's `d` is the attained distance.
+
+The 82 upper bounds and 32 attaining matrices come from Bryan Sanchez, *Shadow packing and quotient hyperplanes for additive quantum stabilizer codes*, [DOI 10.5281/zenodo.25784456](https://doi.org/10.5281/zenodo.25784456), [shadow-quotient-quantum-bounds v1.1.0](https://github.com/Brsanch/shadow-quotient-quantum-bounds/tree/baad3fa96df8f5355d745755c40f69fcd256d2df). The six files for these bounds and matrices are unchanged from v1.0.0. The 714 feasible relaxations added in v1.1.0 do not establish code existence or change an endpoint. The [archived v1.0.0 verifier](tables/expanded/horizon/shadow/verify.py) checks the proofs independently of the historical comparison values.
+
+The site emits `/api/expanded/summary.json`, `/api/expanded/bounds.json` and one feed per alphabet, such as `/api/expanded/q13.json`. Each cell retains the form `[lower, upper, source]`. For q = 2 and 3 the separate `paper_bounds` index maps published cases to their batch, upper bound, match flag and line in the comparison CSV. The source tag describes the interval's origin. An exact interval has equal endpoints.
+
+To check the complete standalone archive offline, run `tables/expanded/verify.sh --with-tests` from the repository root. Read the [archive instructions](tables/expanded/README.md) for the inputs and replay stages.
+
 ## Verified Highlights (`q ∈ {2, 3, 4, 5, 7, 8, 9}`, `n ≤ 30`)
 
 See the live parameter index at <https://brsanch.github.io/certbounds/highlights/> (machine-readable feed at `/api/highlights.json`). All counts below are checked offline in CI; no claim of priority is made.
@@ -49,7 +69,6 @@ CertBounds separates literature claims (cited to their original papers) from CI-
 - **Per-paper claims** (`claims/<arxiv|doi>/<id>/...yaml`). Atomic claims from preprints and papers, keyed strictly by persistent identifier (`arXiv`, `DOI`, or repository commit). Each carries a status of `literature-cited`, `reproduced`, `certified`, or `could-not-reproduce`, along with verification records and neutral, evidence-anchored disputes.
 - **Content-addressed certificates** (`certificates/sha256/..` plus SHA-256-pinned GitHub Release `.lrat.zst` assets for oversized proofs), checked in CI by deterministic, fail-closed verifiers.
 - **Extended bounds sidecar (`tables/extended/`).** A standalone, independently verifiable archive covering `18` prime-power alphabets (`q ∈ {2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 17, 19, 23, 25, 27, 29, 31, 32}`) and `1 ≤ n ≤ 60` (`34,020` cells, `1,446` canonical-RREF raw $\mathbb{F}_p$-symplectic check-matrix witnesses, `1,318` exact-$\mathbb{Q}$ Shor–Laflamme + Rains shadow Farkas dual certificates, `33,750` topological propagation edges, `0` conflicts). Native `cells/`, `certificates/`, `claims/`, and `lean/` stay untouched; the static site preserves the previous monotone interval union (`max(d_lower)`, `min(d_upper)`) at `/extended/` and `/api/extended/{summary,bounds}.json` (`14,767` exact across all `34,020` cells; `2,339` exact at `n ≤ 30`, tightening `534` `d_lower` bounds over `v1.2` with `0` conflicts and `0` regressions). Verify offline with `tables/extended/verify.sh --jobs 4 --with-tests` (also run in `.github/workflows/verify-extended.yml` with an 8-way sharded matrix).
-- **Expanded bounds sidecar (`tables/expanded/`).** An independent, self-contained archive expanding verified stabilizer bounds across `18` prime-power alphabets (`q = 2: 1 ≤ n ≤ 256`; `q ∈ {3, 4, 5, 7, 8, 9}: 1 ≤ n ≤ 100`; `q ∈ {11..32}: 1 ≤ n ≤ 60`; `84,842` cells, `2,040` raw $\mathbb{F}_p$-symplectic check-matrix witnesses, `4,825` pure-stdlib verified algebraic stabilizer witnesses across twelve textbook families, `17,688` exact-$\mathbb{Q}$ Shor–Laflamme + Rains shadow Farkas duals in `upper_certificates.jsonl.gz`, `106,325` topological propagation edges including `symbol_split` and quantum `concatenation`, `20,768` standalone exact, `0` conflicts). Native `cells/`, `tables/extended/`, and the pinned `n ≤ 60` `tables/atlas/` evidence graph remain untouched; the static site publishes the 3-way monotone union (`cells/` + `tables/atlas.csv` + `tables/expanded/`) at `/expanded/` and `/api/expanded/{summary,bounds,q<q>}.json` (`24,844` exact across `84,842` cells, `0` conflicts, `0` regressions). Verify offline with `tables/expanded/verify.sh --jobs 4 --with-tests` (also run in `.github/workflows/verify-expanded.yml` with an 8-way sharded matrix).
 
 Run `.venv/bin/python scripts/certify_finite_exclusions.py` to reproduce the 16 upper bounds from seven or eleven ternary checks and binary cubic signs. Each L2 proof combines a finite exclusion at the first forbidden distance with an exact integer LP dual for larger distances. The ternary checks require C++17. The seven-check replay uses unsigned 128-bit integers and can take tens of minutes. Set `CERTBOUNDS_RANK7_WORKERS=2` to run the two disjoint seed classes concurrently. These bounds cover unassisted additive stabilizers including degenerate codes. Earlier bounds retain their original scope in cell history.
 
@@ -74,7 +93,7 @@ tests/        mutant suite, schema/semantic tests, release-asset tests, and poli
 docs/design/  v1.2 design/math specification, agent protocol & policy linter spec, and milestone notes
 docs/mockups/ UI wireframes (grid, cell drawer, paper-claims scorecard)
 tables/extended/ standalone raw-matrix + exact-Q Farkas extended archive (18 alphabets, n <= 60)
-tables/expanded/ standalone expanded bounds archive (18 alphabets, q=2: n <= 256, q in {3..9}: n <= 100, q in {11..32}: n <= 60)
+tables/expanded/ standalone expanded bounds archive (18 prime powers, 169,672 cells through n = 256)
 ```
 
 ## Milestones Implemented
@@ -164,6 +183,7 @@ this repository.
 
 When you use the data, cite CertBounds (see [CITATION.cff](CITATION.cff)) and
 the original papers identified on each cell or claim.
+The [AI disclosure log](AI_DISCLOSURE.md) records the tools used and their roles.
 
 ## Citation policy
 

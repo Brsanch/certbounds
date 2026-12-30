@@ -43,6 +43,7 @@ from certbounds.site.data import (
 from certbounds.site.evidence import evidence_feeds
 from certbounds.site.expanded import (
     build_expanded_union,
+    expanded_paper_feeds,
     render_expanded_page,
     split_expanded_bounds_by_q,
 )
@@ -344,6 +345,8 @@ def build_site(
             "api/expanded/bounds.json",
             (json.dumps(exp_bounds, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
         )
+        for name, proof in expanded_paper_feeds(root, exp_bounds):
+            _write_bytes(name, _dump_json_bytes(proof))
         for q_val, q_feed in split_expanded_bounds_by_q(exp_bounds).items():
             _write_bytes(
                 f"api/expanded/q{q_val}.json",
@@ -366,14 +369,23 @@ def build_site(
             template.count("@@INTERVALS@@") != 1
             or template.count("@@EXPANDED_NAV@@") != 1
             or template.count("@@EXPANDED_FOOTER@@") != 1
+            or template.count("@@EXPANDED_NOTE@@") != 1
         ):
             raise ValueError("Missing or repeated grid data marker")
-        expanded_nav = '<a href="expanded/">Expanded (n&le;256)</a>' if has_expanded else ""
-        expanded_footer = ' · <a href="expanded/">Expanded archive (n&le;256)</a>' if has_expanded else ""
+        expanded_nav = expanded_note = expanded_footer = ""
+        if expanded_union is not None:
+            summary = expanded_union[0]
+            expanded_nav = f'<a href="expanded/">Expanded (n&le;{summary["max_n"]})</a>'
+            expanded_footer = ' · <a href="expanded/">Expanded archive</a>'
+            expanded_note = (
+                f' · <a href="expanded/">Explore {summary["total_cells"]:,} cells'
+                f' through n = {summary["max_n"]} &rarr;</a>'
+            )
         explorer = (
             template.replace("@@INTERVALS@@", table.decode("ascii"))
             .replace("@@EXPANDED_NAV@@", expanded_nav)
             .replace("@@EXPANDED_FOOTER@@", expanded_footer)
+            .replace("@@EXPANDED_NOTE@@", expanded_note)
         )
 
     _write_text(
@@ -455,6 +467,7 @@ def build_site(
             render_expanded_page(
                 exp_summary,
                 dataset=dataset,
+                script_sha256=hashlib.sha256((target_dir / "assets/expanded.js").read_bytes()).hexdigest(),
                 base=_base_prefix(exp_rel),
                 config=site_config,
                 has_extended=has_extended,

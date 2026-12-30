@@ -1709,3 +1709,134 @@ a.param-chip:hover {
   text-decoration: none;
 }
 
+
+/* Expanded archive. Keep the atlas palette local to this view. */
+body:has(.exp-main) {
+  --lumi-bright: #0c111b;
+  --lumi-ink: #edf3fc;
+  --lumi-primary: #97c6ff;
+  --lumi-muted: #a5b5cd;
+  --lumi-hairline: #2b384c;
+  --lumi-dim: #141e2d;
+  --lumi-container: #202e42;
+  --lumi-pos: #58e0be;
+  --lumi-pos-bg: #123731;
+  --lumi-accent-bg: #182d50;
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.exp-header, .exp-header nav, .exp-header h1 a, .exp-head, .exp-totals,
+.exp-paper, .exp-results, #exp-pages, .exp-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+}
+.exp-header {
+  border-bottom: 1px solid var(--lumi-hairline);
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+}
+.exp-header h1, .exp-main h2, .exp-main h3, .exp-head p, .exp-totals, .exp-totals dd {
+  margin: 0;
+}
+.exp-header h1 a { color: var(--lumi-ink); font-size: 21px; letter-spacing: -.6px; gap: 10px; }
+.exp-header nav a { color: #c0cde0; }
+.exp-header > a, .exp-results nav { margin-left: auto; }
+.exp-header svg, .exp-header [aria-current], .exp-totals div:nth-child(2) dd,
+.exp-main .ext-row-exact .exp-state { color: var(--lumi-pos); }
+.exp-header [aria-current] { font-weight: 650; }
+.exp-main [hidden] { display: none !important; }
+.exp-main :focus-visible, .exp-header :focus-visible { outline: 2px solid #b8e7ff; outline-offset: 2px; }
+.exp-main { gap: 20px; }
+.exp-head { justify-content: space-between; }
+.exp-main h2 { font-size: clamp(23px, 2.1vw, 30px); line-height: 1.25; letter-spacing: -.035em; }
+.exp-head p, .exp-totals dt, .exp-paper span, .exp-controls label, #exp-pages,
+.exp-main #exp-method p, .exp-main #evidence p { color: var(--lumi-muted); font-size: 13px; }
+.exp-head p { margin-top: 4px; }
+.exp-totals div { display: flex; flex-direction: column-reverse; padding-left: 22px; border-left: 1px solid var(--lumi-hairline); }
+.exp-totals dd { font-size: 22px; font-weight: 640; line-height: 1.25; }
+.exp-totals div:nth-child(3) dd, .exp-main .exp-state { color: #ffcd87; }
+.exp-paper, .exp-main #evidence {
+  border: 1px solid var(--lumi-hairline);
+  border-left: 3px solid var(--lumi-pos);
+  border-radius: 0 8px 8px 0;
+  background: var(--lumi-dim);
+  padding: 13px 16px;
+}
+.exp-paper { margin-top: 18px; gap: 8px 26px; }
+.exp-paper > div { margin-right: auto; }
+.exp-paper span { display: block; }
+.exp-paper #exp-doi { font-size: 12px; }
+.exp-main #evidence { scroll-margin: 16px; }
+.exp-main #evidence p { margin: 4px 0 10px; }
+.exp-main h3 { font-size: 17px; }
+.exp-links { font-size: 13px; gap: 6px 18px; }
+.exp-controls {
+  display: grid;
+  grid-template-columns: 1.6fr 1.2fr 1fr 1fr 1fr 1.4fr auto;
+  gap: 10px;
+  align-items: end;
+}
+.exp-controls label { display: grid; min-width: 0; gap: 5px; }
+.exp-main select, .exp-main input, .exp-main button {
+  font: inherit;
+  font-size: 14px;
+  min-width: 0;
+  min-height: 38px;
+  color: var(--lumi-ink);
+  background: var(--lumi-dim);
+  border: 1px solid #41536d;
+  border-radius: 7px;
+  padding: 6px 10px;
+}
+.exp-main button, .exp-main select { cursor: pointer; }
+.exp-main button:hover:enabled, .exp-main select:hover { border-color: #79a7e3; background: #21334c; }
+.exp-main button:disabled { opacity: .5; cursor: default; }
+.exp-main #exp-reset { color: var(--lumi-primary); }
+.exp-results { gap: 8px 18px; margin-bottom: 10px; font-size: 13px; }
+.exp-results strong { font-weight: 600; }
+#exp-pages { gap: 8px; }
+#exp-pages input, #exp-pages button { min-height: 32px; padding: 4px 9px; }
+#exp-pages input { width: 68px; text-align: center; }
+.exp-scroll { max-height: 58vh; }
+.exp-main .ext-table { border-collapse: separate; border-spacing: 0; }
+.exp-main .ext-table th { position: sticky; top: 0; color: #c0cde0; }
+.exp-main .ext-table th, .exp-main .ext-table td { padding: 8px 14px; }
+.exp-main .ext-table tr:last-child td { border-bottom: 0; }
+.exp-main .ext-table .mono { font-size: 13px; }
+.exp-main .ext-row-exact { color: inherit; background: rgba(88, 224, 190, .04); }
+.exp-main .ext-row-exact a { color: var(--lumi-primary); }
+.exp-main .ext-table tbody tr:hover { background: var(--lumi-dim); }
+.exp-main .ext-tag { font-family: inherit; font-size: 12px; border-color: transparent; }
+.exp-main .ext-tag-atlas { color: #c0cde0; }
+.exp-main .ext-empty { padding: 22px; text-align: center; white-space: normal; }
+.exp-main #exp-method p { margin: 8px 0 0; max-width: 110ch; }
+.exp-main #exp-method strong { color: #edf3fc; }
+.exp-main #exp-alphabet-summary h3 { margin-bottom: 10px; }
+@media (max-width: 920px) {
+  .exp-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .exp-totals div:first-child { border: none; padding: 0; }
+  .exp-header nav { order: 1; width: 100%; gap: 8px 16px; }
+  .exp-main .ext-table th, .exp-main .ext-table td { padding: 7px 9px; }
+}
+@media (max-width: 660px) {
+  .exp-header, .exp-main { gap: 12px; }
+  .exp-header { font-size: 12px; margin-bottom: 14px; padding-bottom: 12px; }
+  .exp-header h1 a { font-size: 18px; gap: 6px; }
+  .exp-header nav { gap: 8px 10px; }
+  .exp-paper { padding: 10px 12px; margin-top: 14px; }
+  .exp-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exp-controls label { gap: 3px; }
+  .exp-main select, .exp-main input, .exp-main button { font-size: 16px; padding: 5px 7px; }
+  #exp-reset { grid-column: span 2; min-height: 34px; font-size: 14px; }
+  .exp-totals { width: 100%; gap: 0; justify-content: space-between; }
+  .exp-totals div { padding-left: 10px; }
+  .exp-totals dd { font-size: 17px; }
+  .exp-totals dt { font-size: 12px; }
+  .exp-results { gap: 6px; justify-content: space-between; }
+  .exp-results nav { margin-left: 0; }
+  #exp-bounds-table :is(td, th):is(:nth-child(2), :nth-child(3), :nth-child(6), :nth-child(8)) { display: none; }
+  #exp-bounds-table th, #exp-bounds-table td { padding: 9px 5px; font-size: 12px; }
+}

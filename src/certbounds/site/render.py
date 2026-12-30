@@ -188,13 +188,26 @@ def _render_nav_chrome(
     has_extended: bool = False,
     has_expanded: bool = False,
 ) -> str:
+    if active_nav == "expanded":
+        # The full alphabet selector belongs alongside the length filters.
+        history = f'<a href="{_e(base)}atlas/">Version history</a>' if has_extended else ""
+        return f"""  <header class="exp-header">
+    <h1><a href="{_e(base)}"><svg width="29" height="29" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true">
+      <path d="M1 1h8v8H1zm0 10h8v8H1zm0 10h8v8H1zm10 0h8v8h-8z"/><path fill="#82aaff" d="M11 11h8v8h-8zm10 10h8v8h-8z"/>
+    </svg>CertBounds</a></h1>
+    <nav aria-label="Primary navigation">
+      <a href="{_e(base)}">Atlas</a>
+      <a href="{_e(base)}expanded/" aria-current="page">Expanded</a>
+      <a href="{_e(base)}highlights/">Highlights</a>
+      <a href="{_e(base)}papers/">Papers</a>
+      {history}
+    </nav>
+    <a href="{_e(base)}api/expanded/bounds.json" download>&darr; All bounds (JSON)</a>
+  </header>"""
     q_pills: list[str] = []
     for q in V1_Q_VALUES:
         cls = "seg-item seg-active" if (active_nav == "grid" and active_q == q) else "seg-item"
-        if active_nav == "expanded":
-            href = f"{base}expanded/?q={q}"
-        else:
-            href = f"{base}?q={q}" if has_extended else f"{base}q{q}/index.html"
+        href = f"{base}?q={q}" if has_extended else f"{base}q{q}/index.html"
         q_pills.append(f'<a class="{cls}" href="{_e(href)}">q={_e(q)}</a>')
     q_scope = _q_scope_label()
     if active_nav == "extended":
@@ -205,16 +218,6 @@ def _render_nav_chrome(
             )
         q_pills.append(
             '<a class="seg-item" href="#ext-alphabet-summary" '
-            'title="Jump to all 18 alphabets (q = 2..32)">q=17..32</a>'
-        )
-    elif active_nav == "expanded":
-        for q in DEFERRED_Q_VALUES:
-            q_pills.append(
-                f'<a class="seg-item" href="{_e(base)}expanded/?q={_e(q)}" '
-                f'title="View q={_e(q)} in Expanded Bounds Archive">q={_e(q)}</a>'
-            )
-        q_pills.append(
-            '<a class="seg-item" href="#exp-alphabet-summary" '
             'title="Jump to all 18 alphabets (q = 2..32)">q=17..32</a>'
         )
     elif has_extended:
@@ -236,8 +239,7 @@ def _render_nav_chrome(
     papers_href = f"{base}papers/index.html"
     expanded_link = ""
     if has_expanded:
-        exp_cls = "seg-item seg-active" if active_nav == "expanded" else "seg-item"
-        expanded_link = f'\n      <a class="{exp_cls}" href="{_e(base)}expanded/">Expanded</a>'
+        expanded_link = f'\n      <a class="seg-item" href="{_e(base)}expanded/">Expanded</a>'
     extended_link = ""
     if has_extended:
         ext_cls = "seg-item seg-active" if active_nav == "extended" else "seg-item"
@@ -283,7 +285,7 @@ def _render_footer(
     extended_links = ""
     if has_expanded:
         extended_links += (
-            f'\n      <a href="{_e(base)}expanded/">expanded archive (n&le;256)</a>'
+            f'\n      <a href="{_e(base)}expanded/">expanded archive</a>'
             f'\n      <a href="{_e(base)}api/expanded/summary.json">expanded summary (JSON)</a>'
         )
     if has_extended:

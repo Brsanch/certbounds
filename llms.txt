@@ -5,14 +5,15 @@
 ## Machine-Readable Feeds (Do Not Scrape HTML)
 All paths are relative to https://brsanch.github.io/certbounds/
 
-- Coverage, index, and highlights at /api/index.json and /api/highlights.json
-- Certification gaps by increasing q^n in /api/gaps.json and /api/gaps.csv
-- Full queue by increasing gap, unknowns last, in /api/gaps.json and /api/left-to-certify.csv
-- Literature queue at /api/literature-cited-claims.json
-- UTF-8 tables /api/cells.csv (3,465 slots, status and best bounds) and /api/claims.csv (paper claims)
+- Coverage and highlights /api/index.json and /api/highlights.json
+- Gaps by q^n /api/gaps.json and /api/gaps.csv
+- Queue by gap, unknowns last /api/gaps.json and /api/left-to-certify.csv
+- Literature /api/literature-cited-claims.json
+- /api/cells.csv (3,465 slots) and /api/claims.csv
 - Grids /api/grid-q<q>.json and /api/records-q<q>.json for q in {2,3,4,5,7,8,9}
 - Current machine-checked bounds /atlas/current.csv (q,n,k,lower,upper). 20,656/34,020 exact. History /atlas/ and /atlas/intervals.csv.
-- Expanded union (18 alphabets, n<=256; 24,844/84,842 exact): /expanded/, /api/expanded/{summary,bounds,q<q>}.json (tables/expanded/verify.sh).
+- Expanded union (18 alphabets, 48,264/169,672 exact, n<=256) /expanded/, /api/expanded/{summary,bounds,q<q>}.json. Standalone replay tables/expanded/verify.sh --with-tests.
+- shadow-quotient-quantum-bounds v1.1.0 (doi:10.5281/zenodo.25784456) supplies 82 upper bounds and 32 attaining matrices. See /expanded/?q=3&n=90&k=82#evidence and /api/expanded/paper/q3-n90-k82.json.
 - Previous table (14,767 exact) /extended/?q=&range=&status=&source=&k=, /api/extended/summary.json, /api/extended/bounds.json (tables/extended/verify.sh).
 - Atlas computations reuse verified bounds and 205 verified purity records. L2/L3 counts stay separate. Proofs doi:10.5281/zenodo.25509625 and doi:10.5281/zenodo.25509602.
 - Paper scorecards /api/papers/<kind>/<id>.json
@@ -23,7 +24,7 @@ All paths are relative to https://brsanch.github.io/certbounds/
 - Current table / (18 alphabets, n<=60). Select a cell or use /?q=5&n=28&k=19#evidence. Proofs /api/evidence/q<q>.json, raw inputs /api/evidence/inputs-q<q>.json (JSON strings preserve exact integers).
 - Individual cells (unpadded integers): /q<q>/n<n>/k<k>/ (e.g., /q4/n11/k3/; legacy /cells/q<q>-n<n>-k<k>/ keeps canonical pointing to it)
 - Highlights & paper scorecards: /highlights/, /papers/, /papers/<arxiv|doi>/<id>/
-- Every HTML page embeds schema.org JSON-LD (`Dataset` on grids, highlights, and cells; `ScholarlyArticle` + `Dataset` on paper scorecards).
+- HTML embeds schema.org Dataset JSON-LD, plus ScholarlyArticle on scorecards.
 
 ## Core Soundness Rules for Agents
 1. Check open PRs before running heavy search: `gh pr list --state open --search "q<q>-n<n>-k<k>"`

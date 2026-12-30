@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: MIT
 """Build and verify the expanded tables/expanded/ sidecar archive.
 
-Builds the standalone expanded archive across 18 prime-power alphabets:
-  - q = 2:            n = 1..256  (33,152 cells)
-  - q in {3,4,5,7,8,9}: n = 1..100  (5,150 cells each = 30,900 cells)
-  - q in {11..32}:    n = 1..60   (1,890 cells each = 20,790 cells)
-  Total: 84,842 cells across 18 prime powers.
+For the public horizon, reconstruct 169,672 intervals from the pinned
+proof inputs. Recheck the proposed archive, including every native obligation,
+before replacing either derivative or the manifest. No search or network
+access is needed. Use --metal for optional local acceleration.
 
+The older seed-generation path remains available for separate seed bundles.
 Preserves all existing verified raw-matrix lower witnesses and exact-Q Farkas
 upper certificates, optionally adds newly verified raw-matrix seeds for n > 60
 (quantum Hamming / affine-space Hermitian / CSS BCH / Hermitian GRS, all
@@ -1309,6 +1309,50 @@ def build_full_dag_and_table(
                                                 pending.add((nt, k_out))
                                                 pending_sums.add((nt, k_out))
 
+                # Two-level concatenation. Keep the parents used by each bound,
+                # including both outer codes when the second register is coded.
+                alphabets = {1: q, **outer_by_k}
+                pools = {q: frontiers, **frontiers_by_q}
+                active = set(active_keys)
+                for n0 in range(2, q_max_n // 2 + 1):
+                    for r, qa in alphabets.items():
+                        k0 = n0 - r
+                        if k0 < 1 or best_d[n0, k0] < 2:
+                            continue
+                        d0 = best_d[n0, k0]
+                        inner = next(ref for d, pt, ref in frontiers[n0, k0] if d == d0)
+                        qb = alphabets.get(k0)
+                        last = min(max_n_by_q[qa], q_max_n // n0)
+                        if (n0, k0) in active:
+                            lengths = range(2, last + 1)
+                        elif q in (qa, qb):
+                            lengths = sorted({n for n, _ in active_keys if 2 <= n <= last})
+                        else:
+                            continue
+                        for length in lengths:
+                            nt = n0 * length
+                            outer_a = [(k, d, pt, ref) for k in range(length + 1)
+                                       for d, pt, ref in pools[qa][length, k]
+                                       if d >= 2 and isinstance(pt, int) and pt >= 2]
+                            if not outer_a:
+                                continue
+                            outer_b = [(length, 1, math.inf, "")]
+                            if qb is not None and length <= max_n_by_q[qb]:
+                                outer_b.extend((k, d, pt, ref) for k in range(length + 1)
+                                               for d, pt, ref in pools[qb][length, k] if d >= 2)
+                            for ka, da, pa, ref_a in outer_a:
+                                limit = min(da, pa) if ka else pa
+                                for kb, db, pb, ref_b in outer_b:
+                                    target = nt, r * ka + k0 * kb
+                                    nd = min(limit, d0 * db) if kb else (
+                                        limit if ka else min(limit, d0 * pb))
+                                    if nd <= cov_pure[target] or nd > ds_table[nt][target[1]]:
+                                        continue
+                                    refs = [inner, ref_a] + ([ref_b] if ref_b else [])
+                                    if add_cand(target, nd, min(pa, d0 * pb), "gen_concat", refs):
+                                        pending.add(target)
+                                        pending_sums.add(target)
+
         frontiers_by_q[q] = frontiers
         lo_by_q[q] = best_d
 
@@ -1522,6 +1566,7 @@ ALLOWED_PUBLISH_RELPATHS = frozenset({
     "data/upper_certificates.jsonl",
     "data/upper_certificates.jsonl.gz",
     "data/propagation_dag.jsonl",
+    "data/horizon_dag.jsonl.gz",
     "data/bounds_table.json",
     "manifest.json",
 })
@@ -1736,75 +1781,122 @@ def _publish_staged_bundle(
         # algebra/C++ distance/purity checks + all exact-Q Farkas duals + DAG + replay).
         ext_verify.verify_bundle(stage_dir, checker_bin, workers, 120.0, skip_lower=False)
 
-        # Persist durable tx-specific backup + fsynced recovery journal BEFORE touching any live file.
-        backup_root = Path(
-            tempfile.mkdtemp(dir=bundle_dir.parent, prefix=f".{bundle_dir.name}.publish.bak-")
-        )
-        journal_published = False
-        try:
-            for rel in all_publish_relpaths:
-                live_p = bundle_dir / rel
-                if live_p.exists() or live_p.is_symlink():
-                    lst = os.lstat(live_p)
-                    if stat.S_ISLNK(lst.st_mode) or not stat.S_ISREG(lst.st_mode):
-                        raise ValueError(f"Refusing to overwrite non-regular target: {live_p}")
-                    bak_p = backup_root / rel
-                    bak_p.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(live_p, bak_p, follow_symlinks=False)
-                    _fsync_file(bak_p)
-            if (backup_root / "data").is_dir():
-                _fsync_dir(backup_root / "data")
-            _fsync_dir(backup_root)
-            # Barrier: persist backup_root directory entry before journal_path references it.
-            _fsync_dir(bundle_dir.parent)
+        _commit_stage(bundle_dir, stage_dir, all_publish_relpaths, expected_manifest_sha256,
+                      journal_path, _inject_failure_after)
 
-            jfd, tmp_jname = tempfile.mkstemp(
-                dir=bundle_dir.parent, prefix=f".{bundle_dir.name}.journal-"
-            )
-            tmp_journal = Path(tmp_jname)
-            try:
-                payload = (
-                    json.dumps({
-                        "relpaths": list(all_publish_relpaths),
-                        "prev_manifest_sha256": expected_manifest_sha256,
-                        "backup_dir": backup_root.name,
-                    })
-                    + "\n"
-                ).encode("utf-8")
-                with os.fdopen(jfd, "wb") as jf:
-                    jf.write(payload)
-                    jf.flush()
-                    os.fsync(jf.fileno())
-                os.replace(tmp_journal, journal_path)
-                journal_published = True
-                _fsync_dir(bundle_dir.parent)
-            except Exception:
-                tmp_journal.unlink(missing_ok=True)
-                raise
-        except Exception:
-            if not journal_published:
-                shutil.rmtree(backup_root, ignore_errors=True)
-            raise
 
-        # Atomic per-file replacement; any interruption leaves journal + backup intact for recovery.
-        for idx, rel in enumerate(all_publish_relpaths):
-            if _inject_failure_after is not None and idx == _inject_failure_after:
-                raise RuntimeError("Injected publication crash for recovery testing")
+def _commit_stage(bundle_dir, stage_dir, all_publish_relpaths, expected_manifest_sha256,
+                  journal_path, _inject_failure_after=None):
+    ext_verify.verify_manifest(bundle_dir)
+    if ext_verify._sha256_file(bundle_dir / "manifest.json") != expected_manifest_sha256:
+        raise ValueError("Bundle generation changed during verification")
+    ext_verify.verify_manifest(stage_dir)
+    # Persist durable tx-specific backup + fsynced recovery journal BEFORE touching any live file.
+    backup_root = Path(
+        tempfile.mkdtemp(dir=bundle_dir.parent, prefix=f".{bundle_dir.name}.publish.bak-")
+    )
+    journal_published = False
+    try:
+        for rel in all_publish_relpaths:
             live_p = bundle_dir / rel
-            live_p.parent.mkdir(parents=True, exist_ok=True)
-            os.replace(stage_dir / rel, live_p)
-            _fsync_dir(live_p.parent)
-
-        # Publication complete: remove recovery journal and backups.
-        journal_path.unlink(missing_ok=True)
+            if live_p.exists() or live_p.is_symlink():
+                lst = os.lstat(live_p)
+                if stat.S_ISLNK(lst.st_mode) or not stat.S_ISREG(lst.st_mode):
+                    raise ValueError(f"Refusing to overwrite non-regular target: {live_p}")
+                bak_p = backup_root / rel
+                bak_p.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(live_p, bak_p, follow_symlinks=False)
+                _fsync_file(bak_p)
+        if (backup_root / "data").is_dir():
+            _fsync_dir(backup_root / "data")
+        _fsync_dir(backup_root)
+        # Barrier: persist backup_root directory entry before journal_path references it.
         _fsync_dir(bundle_dir.parent)
-        shutil.rmtree(backup_root, ignore_errors=True)
+
+        jfd, tmp_jname = tempfile.mkstemp(
+            dir=bundle_dir.parent, prefix=f".{bundle_dir.name}.journal-"
+        )
+        tmp_journal = Path(tmp_jname)
+        try:
+            payload = (
+                json.dumps({
+                    "relpaths": list(all_publish_relpaths),
+                    "prev_manifest_sha256": expected_manifest_sha256,
+                    "backup_dir": backup_root.name,
+                })
+                + "\n"
+            ).encode("utf-8")
+            with os.fdopen(jfd, "wb") as jf:
+                jf.write(payload)
+                jf.flush()
+                os.fsync(jf.fileno())
+            os.replace(tmp_journal, journal_path)
+            journal_published = True
+            _fsync_dir(bundle_dir.parent)
+        except Exception:
+            tmp_journal.unlink(missing_ok=True)
+            raise
+    except Exception:
+        if not journal_published:
+            shutil.rmtree(backup_root, ignore_errors=True)
+        raise
+
+    # Atomic per-file replacement; any interruption leaves journal + backup intact for recovery.
+    for idx, rel in enumerate(all_publish_relpaths):
+        if _inject_failure_after is not None and idx == _inject_failure_after:
+            raise RuntimeError("Injected publication crash for recovery testing")
+        live_p = bundle_dir / rel
+        live_p.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(stage_dir / rel, live_p)
+        _fsync_dir(live_p.parent)
+
+    # Publication complete: remove recovery journal and backups.
+    journal_path.unlink(missing_ok=True)
+    _fsync_dir(bundle_dir.parent)
+    shutil.rmtree(backup_root, ignore_errors=True)
+
+
+
+
+def _rebuild_horizon(bundle_dir: Path, workers: int, metal: bool) -> None:
+    """Regenerate both derivatives, then use the existing durable transaction."""
+    if bundle_dir.resolve() != EXPANDED_DIR.resolve():
+        raise ValueError("Use the builder distributed with this checkout for the horizon")
+    if not 1 <= workers <= 6:
+        raise ValueError("Expected between one and six workers")
+    if metal:
+        ext_verify.require_metal_lease()
+    from horizon.pipeline import DAG, TABLE, generate
+
+    old = ext_verify._sha256_file(bundle_dir / "manifest.json")
+    _, journal = _journal_paths(bundle_dir)
+    with tempfile.TemporaryDirectory(dir=bundle_dir.parent, prefix=".horizon-stage-") as directory:
+        stage = Path(directory) / "bundle"
+        for rel in _assert_clean_bundle_tree(bundle_dir):
+            if rel in (DAG, TABLE, "manifest.json"):
+                continue
+            dest = stage / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(bundle_dir / rel, dest, follow_symlinks=False)
+        generate(stage)
+        _write_manifest(stage)
+        paths = (DAG, TABLE, "manifest.json")
+        for rel in paths:
+            _fsync_file(stage / rel)
+        _fsync_dir(stage / "data")
+        _fsync_dir(stage)
+        command = ["bash", str(stage / "verify.sh"), "--jobs", str(workers)]
+        if metal:
+            command.append("--metal")
+        subprocess.run(command, check=True)
+        _commit_stage(bundle_dir, stage, paths, old, journal)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build expanded tables/expanded/ sidecar archive.")
     ap.add_argument("--bundle-dir", type=Path, default=EXPANDED_DIR)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--metal", action="store_true")
     ap.add_argument("--lp-timeout", type=float, default=1.0)
     ap.add_argument("--stride-gt-100", type=int, default=4)
     ap.add_argument("--skip-lp-sweep", action="store_true")
@@ -1829,6 +1921,11 @@ def main() -> int:
             # 1. Fail-closed validation of existing bundle integrity (no symlinks, valid manifest & schemas).
             _assert_clean_bundle_tree(bundle_dir)
             ext_verify.verify_manifest(bundle_dir)
+            if bundle_dir.resolve() == EXPANDED_DIR.resolve() or (bundle_dir / "horizon").exists():
+                _rebuild_horizon(bundle_dir, args.workers, args.metal)
+                return 0
+            if args.metal:
+                raise ValueError("Metal acceleration applies only to the full horizon")
             initial_manifest_sha = hashlib.sha256((bundle_dir / "manifest.json").read_bytes()).hexdigest()
             lowers: list[dict[str, Any]] = []
             seen_lower_ids: set[str] = set()

@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import csv
+import gzip
+import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 import sys
 from typing import Any
@@ -13,7 +16,14 @@ import pytest
 
 from certbounds.site.builder import build_site
 from certbounds.site.data import load_site_dataset
-from certbounds.site.expanded import build_expanded_union, load_expanded_table
+from certbounds.site.expanded import (
+    PAPER,
+    PAPER_DATA,
+    _paper_bounds,
+    build_expanded_union,
+    expanded_paper_feeds,
+    load_expanded_table,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXPANDED_DIR = REPO_ROOT / "tables" / "expanded"
@@ -37,7 +47,12 @@ def _load_expanded_verify_module() -> Any:
 def test_expanded_manifest_integrity() -> None:
     exp_verify = _load_expanded_verify_module()
     hashed_count = exp_verify.verify_manifest(EXPANDED_DIR)
-    assert hashed_count == 13
+    manifest = json.loads((EXPANDED_DIR / "manifest.json").read_bytes())
+    assert hashed_count == len(manifest["files"])
+    assert {"data/bounds_table.json", "data/seed_bounds_table.json", "horizon/shadow/verify.py",
+            "horizon/shadow/data/comparison.csv", "horizon/shadow/data/matrices.jsonl.gz",
+            "horizon/shadow/data/31-q2.jsonl.gz", "horizon/shadow/data/32-q2.jsonl.gz",
+            "horizon/shadow/data/33-q2.jsonl.gz", "horizon/shadow/data/33-q3.jsonl.gz"} <= manifest["files"].keys()
 
 
 def test_expanded_monotone_union_zero_conflicts_and_zero_regressions() -> None:
@@ -51,18 +66,18 @@ def test_expanded_monotone_union_zero_conflicts_and_zero_regressions() -> None:
     expected_qs = [2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 17, 19, 23, 25, 27, 29, 31, 32]
     assert exp_summary["qs"] == expected_qs
     assert exp_summary["max_n"] == 256
-    assert exp_summary["max_n_by_q"]["2"] == 256
-    assert exp_summary["max_n_by_q"]["3"] == 100
-    assert exp_summary["max_n_by_q"]["9"] == 100
-    assert exp_summary["max_n_by_q"]["11"] == 60
-    assert exp_summary["total_cells"] == 84842
+    expected_maxima = [256, 160, 160, 160, 130, 130, 130, 130, 180] + [100] * 9
+    expected_by_q = dict(zip(map(str, expected_qs), expected_maxima, strict=True))
+    assert exp_summary["max_n_by_q"] == expected_by_q
+    assert exp_summary["total_cells"] == len(exp_cells) == 169672
     assert exp_summary["conflicts"] == 0
-    assert exp_summary["lower_witnesses"] == 2040
-    assert exp_summary["algebraic_witnesses"] == 4825
-    assert exp_summary["upper_certificates"] == 17688
-    assert exp_summary["propagation_edges"] == 106325
-    assert exp_summary["exact_cells"] == 20768
-    assert len(exp_cells) == 84842
+    assert exp_summary["exact_cells"] == 47692
+    assert exp_summary["open_cells"] == 121980
+    seed = json.loads((EXPANDED_DIR / "data" / "seed_bounds_table.json").read_bytes())
+    for key in ("lower_witnesses", "algebraic_witnesses", "upper_certificates", "propagation_edges"):
+        assert exp_summary[key] > seed["summary"][key]
+    for cid, (lo, hi) in seed["cells"].items():
+        assert lo <= exp_cells[cid][0] <= exp_cells[cid][1] <= hi, cid
 
     for cid, (e_lo, e_hi) in exp_cells.items():
         assert e_lo <= e_hi, f"Expanded internal conflict at {cid}: {e_lo} > {e_hi}"
@@ -70,20 +85,30 @@ def test_expanded_monotone_union_zero_conflicts_and_zero_regressions() -> None:
     union_pair = build_expanded_union(REPO_ROOT, dataset)
     assert union_pair is not None
     summary_feed, bounds_feed = union_pair
-    assert summary_feed["total_cells"] == 84842
-    assert summary_feed["expanded_standalone_exact"] == 20768
+    assert summary_feed["total_cells"] == 169672
+    assert summary_feed["expanded_standalone_exact"] == 47692
     assert summary_feed["atlas_cells"] == 34020
     assert summary_feed["atlas_exact"] == 20656
-    assert summary_feed["lower_improved_over_atlas"] == 1625
-    assert summary_feed["upper_improved_over_atlas"] == 0
-    assert summary_feed["all_union_exact"] == 24844
-    assert summary_feed["all_union_open"] == 84842 - 24844
-    assert summary_feed["algebraic_witnesses"] == 4825
+    assert summary_feed["lower_improved_over_atlas"] == 6461
+    assert summary_feed["upper_improved_over_atlas"] == 15
+    assert summary_feed["all_union_exact"] == 48264
+    assert summary_feed["all_union_open"] == 169672 - 48264
+    for key in ("lower_witnesses", "algebraic_witnesses", "upper_certificates", "propagation_edges"):
+        assert summary_feed[key] == exp_summary[key]
+    assert summary_feed["max_n_by_q"] == expected_by_q
+    assert [summary_feed["by_q"][str(q)]["union_exact"] for q in expected_qs] == [
+        3795, 1806, 1653, 1518, 1310, 2399, 2550, 2405, 3935, 3650,
+        2236, 2315, 2598, 2779, 3248, 3022, 3187, 3858,
+    ]
     assert summary_feed["n_31_60_cells"] == 9765
-    assert summary_feed["n_gt_60_cells"] == 50822
-    assert summary_feed["q_ge_11_cells"] == 20790
+    assert summary_feed["n_gt_60_cells"] == 135652
+    assert summary_feed["n_gt_60_exact"] == 27286
+    assert summary_feed["q_ge_11_cells"] == 71465
     assert summary_feed["conflicts"] == 0
-    assert len(bounds_feed["cells"]) == 84842
+    assert len(bounds_feed["cells"]) == 169672
+    assert bounds_feed["cells"]["q3-n90-k82"] == [3, 3, "expanded_tier1"]
+    assert len(bounds_feed["paper_bounds"]) == summary_feed["paper"]["bounds"] == 82
+    assert summary_feed["paper"]["attained"] == 32
 
     # Zero regressions over v1.2 cells/
     for cid, cs in dataset.cells_by_id.items():
@@ -104,7 +129,7 @@ def test_expanded_monotone_union_zero_conflicts_and_zero_regressions() -> None:
             assert u_lo <= u_hi
 
 
-def test_expanded_witness_8way_shard_partition_exact_and_disjoint() -> None:
+def test_expanded_seed_witness_8way_shard_partition_exact_and_disjoint() -> None:
     exp_verify = _load_expanded_verify_module()
     witness_path = EXPANDED_DIR / "data" / "lower_witnesses.jsonl"
     meta = []
@@ -116,7 +141,7 @@ def test_expanded_witness_8way_shard_partition_exact_and_disjoint() -> None:
         assert rec["id"] not in seen_ids
         seen_ids.add(rec["id"])
         meta.append({"id": rec["id"], "q": rec["q"], "m": rec["m"], "n": rec["n"], "d": rec["d"]})
-    assert len(meta) == 2040
+    assert len(meta) == 2058
     for retired_id in ("w-0078", "w-0293", "w-0298", "w-0577", "w-0598"):
         assert retired_id not in seen_ids
 
@@ -125,7 +150,7 @@ def test_expanded_witness_8way_shard_partition_exact_and_disjoint() -> None:
     covered = [idx for bucket in buckets for idx in bucket]
     assert sorted(covered) == list(range(len(meta)))
     assert len(covered) == len(set(covered))
-    assert sorted(len(bucket) for bucket in buckets) == [255, 255, 255, 255, 255, 255, 255, 255]
+    assert sorted(len(bucket) for bucket in buckets) == [257] * 6 + [258] * 2
 
 
 def test_build_site_emits_expanded_union_view_and_feeds(tmp_path: Path) -> None:
@@ -138,19 +163,26 @@ def test_build_site_emits_expanded_union_view_and_feeds(tmp_path: Path) -> None:
     assert (out_dir / "assets" / "expanded.js").is_file()
 
     summary = json.loads((out_dir / "api" / "expanded" / "summary.json").read_text(encoding="utf-8"))
-    assert summary["total_cells"] == 84842
-    assert summary["all_union_exact"] == 24844
+    assert summary["total_cells"] == 169672
+    assert summary["all_union_exact"] == 48264
     assert summary["conflicts"] == 0
 
     bounds = json.loads((out_dir / "api" / "expanded" / "bounds.json").read_text(encoding="utf-8"))
-    assert len(bounds["cells"]) == 84842
+    assert len(bounds["cells"]) == 169672
     assert set(bounds["source_tags"]) == {"v1_core", "atlas", "expanded_tier1", "union"}
 
     partition_cells: dict[str, Any] = {}
+    partition_paper: dict[str, Any] = {}
     for q in summary["qs"]:
         qf_path = out_dir / "api" / "expanded" / f"q{q}.json"
         assert qf_path.is_file(), f"Missing per-q feed {qf_path}"
-        q_feed = json.loads(qf_path.read_text(encoding="utf-8"))
+        payload = qf_path.read_bytes()
+        assert len(payload) < 1_500_000
+        assert len(gzip.compress(payload)) < 128 * 1024
+        q_feed = json.loads(payload)
+        assert q_feed["generation"] == summary["generation"] == bounds["generation"]
+        assert q_feed.get("paper_bounds", {}).keys() <= q_feed["cells"].keys()
+        partition_paper.update(q_feed.get("paper_bounds", {}))
         q_max_n = int(summary["max_n_by_q"][str(q)])
         assert q_feed["q"] == q
         assert q_feed["max_n"] == q_max_n
@@ -159,15 +191,39 @@ def test_build_site_emits_expanded_union_view_and_feeds(tmp_path: Path) -> None:
             assert cid not in partition_cells
             assert bounds["cells"][cid] == val
             partition_cells[cid] = val
-    assert len(partition_cells) == len(bounds["cells"]) == 84842
+    assert len(partition_cells) == len(bounds["cells"]) == 169672
+    assert len(partition_paper) == 82 and partition_paper == bounds["paper_bounds"]
+    paper_dir = out_dir / "api" / "expanded" / "paper"
+    assert {f.stem for f in paper_dir.glob("*.json")} == set(partition_paper)
+    assert sum(entry["matched"] for entry in partition_paper.values()) == 32
+    for cid, entry in partition_paper.items():
+        proof = json.loads((paper_dir / f"{cid}.json").read_bytes())
+        assert proof["source"] == PAPER
+        assert proof["cell"] == cid
+        cert = proof["certificate"]
+        assert "q{q}-n{n}-k{k}".format(**cert) == cid
+        assert cert["d"] - 1 == entry["upper"] == partition_cells[cid][1]
+        if entry["matched"]:
+            assert "q{q}-n{n}-k{k}".format(**proof["matrix"]) == cid
+            assert proof["matrix"]["d"] == partition_cells[cid][0] == entry["upper"]
+        else:
+            assert proof["matrix"] is None
+    assert partition_paper["q3-n90-k82"] == {"upper": 3, "matched": True, "batch": 33, "line": 81}
 
     home_html = (out_dir / "index.html").read_text(encoding="utf-8")
     assert 'href="expanded/"' in home_html
+    assert "169,672 cells" in home_html
 
     exp_html = (out_dir / "expanded" / "index.html").read_text(encoding="utf-8")
-    assert "84,842" in exp_html
-    assert "24,844" in exp_html
-    assert "expanded.js" in exp_html
+    assert "169,672" in exp_html
+    assert "48,264" in exp_html
+    digest = hashlib.sha256((out_dir / "assets/expanded.js").read_bytes()).hexdigest()
+    assert f'src="../assets/expanded.js?v={digest}"' in exp_html
+    generation = summary["generation"]
+    assert re.fullmatch("[0-9a-f]{64}", generation)
+    assert f'data-generation="{generation}"' in exp_html
+    assert bounds["cells"]["q2-n149-k138"][:2] == [3, 3]
+    assert bounds["paper_bounds"]["q2-n149-k138"]["matched"]
     assert 'id="exp-status-filter"' in exp_html
     assert 'id="exp-source-filter"' in exp_html
     assert 'id="exp-alphabet-summary"' in exp_html
@@ -175,7 +231,18 @@ def test_build_site_emits_expanded_union_view_and_feeds(tmp_path: Path) -> None:
     assert 'value="1-60"' in exp_html
     for q in summary["qs"]:
         assert f'href="?q={q}"' in exp_html
-    assert "https://" not in exp_html.split("<main", 1)[1].split("</main>", 1)[0]
+    assert 'href="?q=3&amp;n=90&amp;k=82#evidence"' in exp_html
+    assert 'id="exp-n-filter"' in exp_html and 'id="exp-page"' in exp_html
+    assert 'id="evidence"' in exp_html
+    assert 'href="https://doi.org/10.5281/zenodo.25784456"' in exp_html
+    assert summary["paper"]["version"] == "v1.1.0"
+    assert summary["paper"]["commit"] == "baad3fa96df8f5355d745755c40f69fcd256d2df"
+    main = exp_html.split("<main", 1)[1].split("</main>", 1)[0]
+    source = f"{PAPER['repo_url']}/blob/{PAPER['commit']}"
+    assert set(re.findall(r'href="(https://[^"]+)"', main)) == {
+        f"https://doi.org/{PAPER['doi']}", f"{source}/data/comparison.csv", f"{source}/verify.py",
+        "https://github.com/Brsanch/certbounds/tree/main/tables/expanded",
+    }
 
     exp_js = (out_dir / "assets" / "expanded.js").read_text(encoding="utf-8")
     assert "URLSearchParams" in exp_js
@@ -183,7 +250,36 @@ def test_build_site_emits_expanded_union_view_and_feeds(tmp_path: Path) -> None:
     assert "exp-source-filter" in exp_js
     assert "showPlaceholderRow" in exp_js
     assert "activeFetchToken" in exp_js
+    assert "data.generation !== generation" in exp_js
+    assert 'key + ".json" + version' in exp_js
     assert "innerHTML" not in exp_js
+    assert "api/expanded/bounds.json" not in exp_js
+    assert "api/expanded/paper/" in exp_js
+
+
+def test_published_inputs_are_pinned_and_must_agree_with_union(tmp_path: Path) -> None:
+    directory = tmp_path / PAPER_DATA
+    directory.mkdir(parents=True)
+    original = REPO_ROOT / PAPER_DATA
+    comparison = (original / "comparison.csv").read_bytes()
+    (directory / "comparison.csv").write_bytes(comparison.replace(b"33,3,90,82,", b"33,3,90,81,"))
+    with pytest.raises(ValueError, match="SHA-256"):
+        _paper_bounds(tmp_path, {})
+    (directory / "comparison.csv").write_bytes(comparison)
+    cells = json.loads((EXPANDED_DIR / "data/bounds_table.json").read_bytes())["cells"]
+    index = _paper_bounds(tmp_path, cells)
+    for pair in ([3, 4], [2, 3]):
+        cells["q3-n90-k82"] = pair
+        with pytest.raises(ValueError, match="published result at q3-n90-k82"):
+            _paper_bounds(tmp_path, cells)
+    for path in original.glob("*.gz"):
+        (directory / path.name).write_bytes(path.read_bytes())
+    for name in ("33-q3.jsonl.gz", "matrices.jsonl.gz"):
+        target = directory / name
+        target.write_bytes(target.read_bytes()[:-1])
+        with pytest.raises(ValueError, match="SHA-256"):
+            list(expanded_paper_feeds(tmp_path, {"paper_bounds": index}))
+        target.write_bytes((original / name).read_bytes())
 
 
 def test_load_expanded_table_verifies_manifest_digest(tmp_path: Path) -> None:
@@ -203,7 +299,6 @@ def test_load_expanded_table_verifies_manifest_digest(tmp_path: Path) -> None:
 
 
 def test_expanded_fallbacks_and_conflict_rejection(tmp_path: Path) -> None:
-    import hashlib
     from certbounds.site.expanded import _load_atlas_bounds
 
     # 1. Absent tables/expanded/ returns None cleanly and emits no broken expanded/ links.
@@ -239,8 +334,27 @@ def test_expanded_fallbacks_and_conflict_rejection(tmp_path: Path) -> None:
     assert pair[0]["atlas_cells"] == 0
     assert pair[0]["total_cells"] == 2
 
-    # Force a conflict with v1.2 cell q2-n1-k0 (certified d = 1) by claiming d_lower = 2.
-    bt_obj["cells"]["q2-n1-k0"] = [2, 2]
+    # Mutations with a recomputed manifest must still fail semantic checks.
+    for change in (
+        {"cells": {"q2-n1-k0": [True, 1], "q2-n1-k1": [1, 1]}},
+        {"cells": {"q2-n1-k0": [1, 1.0], "q2-n1-k1": [1, 1]}},
+        {"cells": {**bt_obj["cells"], "q2-n2-k0": [1, 1]}},
+        {"summary": {**bt_obj["summary"], "max_n_by_q": {"2": 2}}},
+        {"summary": {**bt_obj["summary"], "conflicts": 1}},
+        {"summary": {**bt_obj["summary"], "exact_cells": 1}},
+    ):
+        changed = json.dumps({**bt_obj, **change}).encode()
+        (exp_dir / "data/bounds_table.json").write_bytes(changed)
+        (exp_dir / "manifest.json").write_text(
+            json.dumps({"files": {"data/bounds_table.json": hashlib.sha256(changed).hexdigest()}}),
+            encoding="utf-8",
+        )
+        with pytest.raises(ValueError):
+            build_expanded_union(tmp_path, dataset)
+
+    # Even an internally consistent interval can conflict with the v1.2 registry.
+    bt_obj["summary"].update(max_n=2, max_n_by_q={"2": 2})
+    bt_obj["cells"].update({"q2-n2-k0": [1, 1], "q2-n2-k1": [1, 1], "q2-n2-k2": [1, 1]})
     bt_bytes = (json.dumps(bt_obj) + "\n").encode("utf-8")
     (exp_dir / "data" / "bounds_table.json").write_bytes(bt_bytes)
     (exp_dir / "manifest.json").write_text(
@@ -262,6 +376,7 @@ def test_explorer_omits_expanded_links_when_tables_expanded_absent(tmp_path: Pat
     assert 'href="expanded/"' not in home_html
     assert "@@EXPANDED_NAV@@" not in home_html
     assert "@@EXPANDED_FOOTER@@" not in home_html
+    assert "@@EXPANDED_NOTE@@" not in home_html
 
 
 def test_expanded_archive_and_site_code_have_zero_external_table_names() -> None:

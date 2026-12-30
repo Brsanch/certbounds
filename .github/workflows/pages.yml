@@ -24,12 +24,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  manual-proof:
+    if: github.event_name == 'workflow_dispatch' && github.event.repository.private == false
+    uses: ./.github/workflows/verify-expanded.yml
+
   build:
+    needs: manual-proof
     name: Build site
     # A slower verification of an earlier push must not republish an old grid.
     if: >-
-      github.event.repository.private == false &&
-      (github.event_name == 'workflow_dispatch' ||
+      !cancelled() && github.event.repository.private == false &&
+      ((github.event_name == 'workflow_dispatch' && needs.manual-proof.result == 'success') ||
        (github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_sha == github.sha &&
         github.event.workflow_run.event == 'push'))

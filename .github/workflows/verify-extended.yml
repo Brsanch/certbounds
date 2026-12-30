@@ -74,7 +74,7 @@ jobs:
             site/assets/style.css \
             README.md \
             llms.txt \
-            AI_USAGE.md
+            AI_DISCLOSURE.md
 
   extended-witnesses:
     name: Extended witnesses shard ${{ matrix.shard }}/8

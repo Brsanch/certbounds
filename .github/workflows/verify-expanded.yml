@@ -1,32 +1,7 @@
 name: Verify Expanded Archive
 
 on:
-  pull_request:
-    paths:
-      - "tables/expanded/**"
-      - "tables/atlas.csv"
-      - "tests/test_expanded_union.py"
-      - "tests/test_build_expanded_bounds.py"
-      - "scripts/build_expanded_bounds.py"
-      - "src/certbounds/site/**"
-      - "site/explorer.html"
-      - "site/assets/expanded.js"
-      - "site/assets/style.css"
-      - ".github/workflows/verify-expanded.yml"
-  push:
-    branches:
-      - main
-    paths:
-      - "tables/expanded/**"
-      - "tables/atlas.csv"
-      - "tests/test_expanded_union.py"
-      - "tests/test_build_expanded_bounds.py"
-      - "scripts/build_expanded_bounds.py"
-      - "src/certbounds/site/**"
-      - "site/explorer.html"
-      - "site/assets/expanded.js"
-      - "site/assets/style.css"
-      - ".github/workflows/verify-expanded.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -36,7 +11,9 @@ jobs:
   expanded-fast:
     name: Expanded manifest, algebraic, Farkas, DAG, union & policy checks
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 100
+    outputs:
+      native-shards: ${{ steps.plan.outputs.shards }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -51,27 +28,21 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
 
-      - name: Build expanded distance_checker
-        run: |
-          c++ -O3 -std=c++17 -Wall -Wextra -Werror \
-            tables/expanded/distance_checker.cpp \
-            -o "$RUNNER_TEMP/distance_checker"
+      - name: Run mutation tests and the structural proof, including all conditional premises
+        run: bash tables/expanded/verify.sh --with-tests --skip-lower --jobs 4
 
-      - name: Run tamper-resistance, algebraic verifier, gauge-invariance, and shard unit tests
+      - name: Enumerate every mandatory native shard
+        id: plan
+        working-directory: tables/expanded
         run: |
-          python3 -B tables/expanded/tests/test_tamper.py \
-            --bundle-dir tables/expanded \
-            --checker "$RUNNER_TEMP/distance_checker"
-          python3 -B tables/expanded/tests/test_algebraic_verifier.py
-          CERTBOUNDS_CHECKER="$RUNNER_TEMP/distance_checker" \
-            python3 -B tables/expanded/tests/test_algebraic_verifier_v2.py
-
-      - name: Verify manifest, lower schema/IDs/count, algebraic witnesses, exact-Q Farkas certs, DAG & fixpoint replay
-        run: |
-          python3 -B tables/expanded/verify.py \
-            --bundle-dir tables/expanded \
-            --skip-lower \
-            --jobs "$(nproc)"
+          python3 -B - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from horizon.native import SHARDS, catalogue, plan
+          bins = plan(catalogue())
+          if not (len(bins) == SHARDS == 224 and all(bins)):
+              raise ValueError("incomplete native work partition")
+          print("shards=" + json.dumps(list(range(1, SHARDS + 1))))
+          PY
 
       - name: Run expanded union and builder safeguard tests
         run: pytest -q tests/test_expanded_union.py tests/test_build_expanded_bounds.py
@@ -86,12 +57,13 @@ jobs:
             site/assets/style.css \
             site/explorer.html \
             README.md \
-            llms.txt
+            llms.txt \
+            AI_DISCLOSURE.md
 
   expanded-witnesses:
     name: Expanded witnesses shard ${{ matrix.shard }}/8
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -120,9 +92,28 @@ jobs:
             --shard "${{ matrix.shard }}/8" \
             --jobs "$(nproc)"
 
+  expanded-native:
+    name: Horizon CPU shard ${{ matrix.shard }}/224
+    needs: expanded-fast
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.expanded-fast.outputs.native-shards) }}
+    steps:
+      - name: Checkout standalone archive
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          sparse-checkout: tables/expanded
+      - name: Exact CPU distance and support verification
+        run: |
+          test "$(uname -m)" = "aarch64"
+          python3 -B tables/expanded/verify.py --jobs 4 --native-shard "${{ matrix.shard }}"
+
   expanded-gate:
     name: Expanded archive gate
-    needs: [expanded-fast, expanded-witnesses]
+    needs: [expanded-fast, expanded-witnesses, expanded-native]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -131,4 +122,5 @@ jobs:
         run: |
           test "${{ needs.expanded-fast.result }}" = "success"
           test "${{ needs.expanded-witnesses.result }}" = "success"
-          echo "All expanded checks and 8/8 witness shards passed."
+          test "${{ needs.expanded-native.result }}" = "success"
+          echo "Structural checks, 8 seed shards and all 224 horizon shards passed."

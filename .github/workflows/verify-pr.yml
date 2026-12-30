@@ -10,6 +10,9 @@ permissions:
   contents: read
 
 jobs:
+  expanded:
+    uses: ./.github/workflows/verify-expanded.yml
+
   verify:
     needs: lean
     runs-on: ubuntu-latest

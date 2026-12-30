@@ -251,3 +251,95 @@ def test_main_cli_executes_cleanly_on_tiny_bundle(tmp_path: Path, monkeypatch: p
     rc = builder.main()
     assert rc == 0
     assert builder.ext_verify.verify_manifest(bdir) == 4
+
+
+def test_horizon_derivatives_share_the_rollback_journal(tmp_path: Path) -> None:
+    import shutil
+
+    builder = _load_module("_horizon_builder", REPO_ROOT / "scripts/build_expanded_bounds.py")
+    live, *_ = _make_tiny_bundle(tmp_path, builder)
+    dag, table = "data/horizon_dag.jsonl.gz", "data/bounds_table.json"
+    (live / dag).write_bytes(b"previous trace")
+    builder._write_manifest(live)
+    before = {name: (live / name).read_bytes() for name in (dag, table, "manifest.json")}
+    stage = tmp_path / "stage"
+    shutil.copytree(live, stage)
+    for name in (dag, table):
+        (stage / name).write_bytes(b"new generation")
+    builder._write_manifest(stage)
+    _, journal = builder._journal_paths(live)
+    with pytest.raises(RuntimeError, match="Injected publication crash"):
+        builder._commit_stage(live, stage, tuple(before), hashlib.sha256(before["manifest.json"]).hexdigest(),
+                              journal, _inject_failure_after=2)
+    assert journal.exists()
+    assert builder._recover_interrupted_publish(live)
+    assert not journal.exists()
+    assert {name: (live / name).read_bytes() for name in before} == before
+
+
+def test_horizon_refuses_partial_or_substituted_bundles(tmp_path: Path) -> None:
+    builder = _load_module("_horizon_builder_guard", REPO_ROOT / "scripts/build_expanded_bounds.py")
+    live, *_ = _make_tiny_bundle(tmp_path, builder)
+    (live / "data/seed_bounds_table.json").write_bytes((live / "data/bounds_table.json").read_bytes())
+    builder._write_manifest(live)
+    with pytest.raises(ValueError, match="complete horizon verifier"):
+        builder.ext_verify.verify_bundle(live, None, 1, 120.0, skip_lower=True)
+    with pytest.raises(ValueError, match="native shard"):
+        builder.ext_verify.verify_bundle(EXPANDED_DIR, None, 1, 120.0, native_shard=1, skip_lower=True)
+    with pytest.raises(ValueError, match="Metal"):
+        builder.ext_verify.verify_bundle(EXPANDED_DIR, None, 1, 120.0, native_shard=1, metal=True)
+
+
+def test_separate_seed_builder_generalized_concatenation(tmp_path: Path) -> None:
+    builder = _load_module("_gc_builder", REPO_ROOT / "scripts/build_expanded_bounds.py")
+    grid = {2: 18, 4: 3}
+    seeds = [
+        dict(id="w-0001", q=2, n=6, k=4, d=2, pure=True),
+        dict(id="w-0002", q=4, n=3, k=1, d=2, pure=True),
+    ]
+    edges, table = builder.build_full_dag_and_table(list(grid), grid, seeds, [])
+    assert table["cells"]["q2-n18-k14"][0] == 2
+    assert any(e["rule"] == "gen_concat" and len(e["parents"]) == 2 for e in edges)
+    lo, hi = builder.ext_verify.replay_textbook_grid(list(grid), grid, seeds, [])
+    expected = {key: (lo[key], hi[key]) for key in lo}
+    path = tmp_path / "edges.jsonl"
+    path.write_text("".join(json.dumps(e) + "\n" for e in edges))
+    assert builder.ext_verify.verify_dag(
+        path, list(grid), grid, {w["id"]: w for w in seeds}, {}, expected,
+    ) == len(edges)
+
+
+def test_manifest_rechecked_after_replay(tmp_path: Path) -> None:
+    builder = _load_module("_generation_builder", REPO_ROOT / "scripts/build_expanded_bounds.py")
+    live, *_ = _make_tiny_bundle(tmp_path, builder)
+    verifier = builder.ext_verify
+    digest = verifier._sha256_file(live / "manifest.json")
+    verifier._confirm_generation(live, digest)
+    (live / "unlisted").write_text("changed")
+    with pytest.raises(ValueError):
+        verifier._confirm_generation(live, digest)
+    builder._write_manifest(live)
+    with pytest.raises(ValueError, match="manifest changed"):
+        verifier._confirm_generation(live, digest)
+
+
+def test_ci_requires_full_cpu_matrix() -> None:
+    import yaml
+
+    workflows = REPO_ROOT / ".github/workflows"
+    gate = yaml.safe_load((workflows / "verify-expanded.yml").read_text())
+    jobs = gate["jobs"]
+    assert set(jobs["expanded-gate"]["needs"]) == {"expanded-fast", "expanded-witnesses", "expanded-native"}
+    native = jobs["expanded-native"]
+    assert native["runs-on"] == "ubuntu-24.04-arm"
+    assert native["timeout-minutes"] < 360
+    assert native["strategy"]["fail-fast"] is False
+    assert "native-shards" in native["strategy"]["matrix"]["shard"]
+    assert "--native-shard" in native["steps"][-1]["run"]
+    assert not any(job.get("continue-on-error") for job in jobs.values())
+    assert "needs.expanded-native.result" in jobs["expanded-gate"]["steps"][-1]["run"]
+    parent = yaml.safe_load((workflows / "verify-pr.yml").read_text())
+    assert parent["jobs"]["expanded"]["uses"] == "./.github/workflows/verify-expanded.yml"
+    pages = yaml.safe_load((workflows / "pages.yml").read_text())
+    assert pages["jobs"]["manual-proof"]["uses"] == parent["jobs"]["expanded"]["uses"]
+    assert "needs.manual-proof.result == 'success'" in pages["jobs"]["build"]["if"]

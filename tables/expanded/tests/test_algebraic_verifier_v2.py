@@ -46,7 +46,7 @@ else:
         check=True,
     )
 
-PHASE2_BOUNDS_PATH = BUNDLE_ROOT / "data" / "bounds_table.json"
+PHASE2_BOUNDS_PATH = BUNDLE_ROOT / "data" / "seed_bounds_table.json"
 PHASE2_ALG_PATH = BUNDLE_ROOT / "data" / "algebraic_witnesses.jsonl"
 PHASE3_SEEDS_PATH = PHASE2_ALG_PATH
 
@@ -348,7 +348,7 @@ class TestBackwardCompatibility(unittest.TestCase):
         bt = json.loads(PHASE2_BOUNDS_PATH.read_text(encoding="utf-8"))
         expected_n = bt["summary"]["algebraic_witnesses"]
         res = av2.verify_algebraic_jsonl(PHASE2_ALG_PATH)
-        self.assertGreaterEqual(len(res), 450)
+        self.assertEqual(expected_n, 5414)
         self.assertEqual(len(res), expected_n)
         self.assertEqual(res[0]["id"], "a-0001")
         self.assertEqual(res[-1]["id"], f"a-{expected_n:04d}")
