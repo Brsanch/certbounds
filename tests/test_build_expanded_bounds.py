@@ -343,3 +343,6 @@ def test_ci_requires_full_cpu_matrix() -> None:
     pages = yaml.safe_load((workflows / "pages.yml").read_text())
     assert pages["jobs"]["manual-proof"]["uses"] == parent["jobs"]["expanded"]["uses"]
     assert "needs.manual-proof.result == 'success'" in pages["jobs"]["build"]["if"]
+    deploy_if = pages["jobs"]["deploy"]["if"]
+    assert "!cancelled()" in deploy_if
+    assert "needs.build.result == 'success'" in deploy_if
