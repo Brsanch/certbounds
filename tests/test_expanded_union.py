@@ -212,15 +212,44 @@ def test_build_site_emits_expanded_union_view_and_feeds(tmp_path: Path) -> None:
 
     home_html = (out_dir / "index.html").read_text(encoding="utf-8")
     assert 'href="expanded/"' in home_html
+    assert 'href="expanded/current.csv"' in home_html
     assert "169,672 cells" in home_html
+    assert "lengths 1&ndash;256" in home_html
+    assert "Stabilizer code distances through length 256" in home_html
+    assert 'id="dx-band"' in home_html
+    assert 'id="dx-expanded"' in home_html
+    assert 'id="dx-provenance"' in home_html
+    assert 'id="dx-table-link"' in home_html
+    assert "@@" not in home_html
+    generation = summary["generation"]
+    assert re.fullmatch("[0-9a-f]{64}", generation)
+    assert generation in home_html
+    for rel_asset in ("assets/explorer.css", "assets/evidence.js", "assets/explorer.js"):
+        asset_v = hashlib.sha256((out_dir / rel_asset).read_bytes()).hexdigest()[:12]
+        assert f"{rel_asset}?v={asset_v}" in home_html
+
+    exp_csv_path = out_dir / "expanded" / "current.csv"
+    assert exp_csv_path.is_file()
+    exp_csv_rows = list(csv.reader(exp_csv_path.read_text(encoding="ascii").splitlines()))
+    assert exp_csv_rows[0] == ["q", "n", "k", "lower", "upper"]
+    assert len(exp_csv_rows) - 1 == 169672
+    for row in exp_csv_rows[1:]:
+        q_i, n_i, k_i, lo_i, hi_i = map(int, row)
+        assert bounds["cells"][f"q{q_i}-n{n_i}-k{k_i}"][:2] == [lo_i, hi_i]
+
+    explorer_js = (out_dir / "assets" / "explorer.js").read_text(encoding="utf-8")
+    evidence_js = (out_dir / "assets" / "evidence.js").read_text(encoding="utf-8")
+    assert "innerHTML" not in explorer_js
+    assert "innerHTML" not in evidence_js
+    assert "data.generation !== expandedSummary.generation" in explorer_js
+    assert 'fetch("api/expanded/q"' in explorer_js
+    assert "api/expanded/paper/" in evidence_js
 
     exp_html = (out_dir / "expanded" / "index.html").read_text(encoding="utf-8")
     assert "169,672" in exp_html
     assert "48,264" in exp_html
     digest = hashlib.sha256((out_dir / "assets/expanded.js").read_bytes()).hexdigest()
     assert f'src="../assets/expanded.js?v={digest}"' in exp_html
-    generation = summary["generation"]
-    assert re.fullmatch("[0-9a-f]{64}", generation)
     assert f'data-generation="{generation}"' in exp_html
     assert bounds["cells"]["q2-n149-k138"][:2] == [3, 3]
     assert bounds["paper_bounds"]["q2-n149-k138"]["matched"]
@@ -374,9 +403,18 @@ def test_explorer_omits_expanded_links_when_tables_expanded_absent(tmp_path: Pat
     assert not (out_dir / "expanded").exists()
     home_html = (out_dir / "index.html").read_text(encoding="utf-8")
     assert 'href="expanded/"' not in home_html
-    assert "@@EXPANDED_NAV@@" not in home_html
-    assert "@@EXPANDED_FOOTER@@" not in home_html
-    assert "@@EXPANDED_NOTE@@" not in home_html
+    assert 'href="expanded/current.csv"' not in home_html
+    assert 'href="atlas/current.csv"' in home_html
+    assert "34,020 cells" in home_html
+    assert "Stabilizer code distances through length 60" in home_html
+    assert '<script type="application/json" id="dx-expanded">{}</script>' in home_html
+    assert "@@" not in home_html
+    for html_path in sorted(out_dir.rglob("*.html")):
+        text = html_path.read_text(encoding="utf-8")
+        assert "expanded/" not in text, f"Unexpected expanded/ link in {html_path.relative_to(out_dir)}"
+        assert "@@" not in text, f"Unreplaced template marker in {html_path.relative_to(out_dir)}"
+    atlas_html = (out_dir / "atlas" / "index.html").read_text(encoding="utf-8")
+    assert "169,672" not in atlas_html and "n = 256" not in atlas_html
 
 
 def test_expanded_archive_and_site_code_have_zero_external_table_names() -> None:
@@ -392,6 +430,9 @@ def test_expanded_archive_and_site_code_have_zero_external_table_names() -> None
         REPO_ROOT / "scripts" / "build_expanded_bounds.py",
         REPO_ROOT / "src" / "certbounds" / "site" / "expanded.py",
         REPO_ROOT / "site" / "assets" / "expanded.js",
+        REPO_ROOT / "site" / "assets" / "explorer.js",
+        REPO_ROOT / "site" / "assets" / "evidence.js",
+        REPO_ROOT / "site" / "explorer.html",
     ]
     for path in paths_to_check:
         text = path.read_text(encoding="utf-8").lower()

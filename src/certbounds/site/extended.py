@@ -231,6 +231,8 @@ def render_extended_page(
     dataset: SiteDataset,
     base: str,
     config: SiteConfig,
+    has_expanded: bool = False,
+    expanded_summary: dict[str, Any] | None = None,
 ) -> str:
     """Render the static /extended/ monotone union viewer consuming /api/extended/*.json."""
     qs: list[int] = [int(q) for q in summary["qs"]]
@@ -282,7 +284,7 @@ def render_extended_page(
             "isPartOf": _nested_dataset_ref(
                 dataset_id=config.abs_url(""),
                 name=config.site_name,
-                description=_root_dataset_description(dataset),
+                description=_root_dataset_description(dataset, expanded_summary=expanded_summary),
                 config=config,
             ),
             "distribution": [
@@ -305,8 +307,9 @@ def render_extended_page(
         active_nav="extended",
         active_q=None,
         has_extended=True,
+        has_expanded=has_expanded,
     )
-    footer_html = _render_footer(base=base, active_q=None, has_extended=True)
+    footer_html = _render_footer(base=base, active_q=None, has_extended=True, has_expanded=has_expanded)
     exact_delta = int(summary["n_le_30_union_exact"]) - int(summary["n_le_30_v1_exact"])
     body = f"""{nav_html}
   <main class="ext-main" data-ext-base="{_e(base)}">

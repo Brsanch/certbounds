@@ -434,8 +434,18 @@ def _nested_dataset_ref(
     }
 
 
-def _root_dataset_description(dataset: SiteDataset) -> str:
+def _root_dataset_description(
+    dataset: SiteDataset,
+    expanded_summary: Mapping[str, Any] | None = None,
+) -> str:
     # Home and nested Dataset references share an ID and description.
+    if expanded_summary is not None:
+        return (
+            f"Explore the latest machine-checked bounds for {expanded_summary['total_cells']:,} "
+            f"stabilizer code parameters across {len(expanded_summary['qs'])} alphabets "
+            f"through length {expanded_summary['max_n']}, including "
+            f"{expanded_summary['all_union_exact']:,} exact distances."
+        )
     if (dataset.repo_root / "tables" / "extended" / "manifest.json").is_file():
         return (
             "Explore the latest machine-checked bounds for 34,020 stabilizer code parameters "
@@ -715,6 +725,7 @@ def _build_grid_json_ld(
     config: SiteConfig,
     is_home: bool,
     highlights: SiteHighlights | None = None,
+    expanded_summary: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     creator = _creator_json_ld(config)
     if is_home:
@@ -788,7 +799,7 @@ def _build_grid_json_ld(
         "isPartOf": _nested_dataset_ref(
             dataset_id=config.abs_url(""),
             name=config.site_name,
-            description=_root_dataset_description(dataset),
+            description=_root_dataset_description(dataset, expanded_summary=expanded_summary),
             config=config,
         ),
         "keywords": list(config.keywords) + [f"q={q}", dim_label],
@@ -803,6 +814,7 @@ def _build_cell_json_ld(
     canonical_url: str,
     description: str,
     config: SiteConfig,
+    expanded_summary: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     creator = _creator_json_ld(config)
     measured: list[dict[str, Any]] = [
@@ -870,7 +882,7 @@ def _build_cell_json_ld(
             description=(
                 _q_grid_dataset_description(dataset, summary.q)
                 if summary.q in V1_Q_VALUES
-                else _root_dataset_description(dataset)
+                else _root_dataset_description(dataset, expanded_summary=expanded_summary)
             ),
             config=config,
         ),
@@ -962,6 +974,7 @@ def _build_papers_index_json_ld(
     canonical_url: str,
     description: str,
     config: SiteConfig,
+    expanded_summary: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     creator = _creator_json_ld(config)
     parts: list[dict[str, Any]] = []
@@ -1008,7 +1021,7 @@ def _build_papers_index_json_ld(
         "isPartOf": _nested_dataset_ref(
             dataset_id=config.abs_url(""),
             name=config.site_name,
-            description=_root_dataset_description(dataset),
+            description=_root_dataset_description(dataset, expanded_summary=expanded_summary),
             config=config,
         ),
         "keywords": list(config.keywords),
@@ -1102,10 +1115,11 @@ def _wrap_page(
     data_q: int | None = None,
     extra_scripts: Sequence[str] = (),
     explorer: str = "",
+    explorer_style_href: str = "assets/explorer.css",
 ) -> str:
     q_attr = f' data-q="{_e(data_q)}"' if data_q is not None else ""
     ld_html = ("\n" + "\n".join(_serialize_json_ld(obj) for obj in json_ld)) if json_ld else ""
-    explorer_style = '<link rel="stylesheet" href="assets/explorer.css">' if explorer else ""
+    explorer_style = f'<link rel="stylesheet" href="{_e(explorer_style_href)}">' if explorer else ""
     extra_script_html = "".join(
         f'\n  <script src="{_e(src)}" defer></script>' for src in extra_scripts
     )
@@ -1483,13 +1497,13 @@ def _grid_bound_html(bound: BestBound | None) -> str:
     return _e(bound.value) + (f'<sup>{marker}</sup>' if marker else "")
 
 
-def _render_registry_banner(*, base: str, q: int | None) -> str:
+def _render_registry_banner(*, base: str, q: int | None, max_n: int = 60) -> str:
     """Fallback for archived certificate index links without scripting."""
     target = f"?q={q}" if q is not None else "#grid"
     return (
         f'    <aside class="ext-q-banner" aria-label="Registry coverage">'
         f'<span>Individual certificates through length 30. For the latest bounds open the full table.</span> '
-        f'<a href="{_e(base)}{target}">Current bounds through length 60 &rarr;</a>'
+        f'<a href="{_e(base)}{target}">Current bounds through length {_e(max_n)} &rarr;</a>'
         f'</aside>'
     )
 
@@ -1505,6 +1519,8 @@ def render_grid_page(
     has_extended: bool = False,
     has_expanded: bool = False,
     extended_summary: dict[str, Any] | None = None,
+    expanded_summary: Mapping[str, Any] | None = None,
+    explorer_asset_versions: Mapping[str, str] | None = None,
 ) -> str:
     """Render the v1 Grid View page for q in {2, 3, 4, 5, 7, 8, 9}, n = 1..30, 0 <= k <= n."""
     if q not in V1_Q_VALUES:
@@ -1661,7 +1677,12 @@ def render_grid_page(
     )
     extended_callout_html = ""
     if extended_summary is not None:
-        extended_callout_html = _render_registry_banner(base=base, q=None if is_home else q) + "\n"
+        if expanded_summary is not None:
+            by_q_max = expanded_summary.get("max_n_by_q") or {}
+            banner_max_n = int(expanded_summary["max_n"]) if is_home else int(by_q_max.get(str(q), expanded_summary["max_n"]))
+        else:
+            banner_max_n = 60
+        extended_callout_html = _render_registry_banner(base=base, q=None if is_home else q, max_n=banner_max_n) + "\n"
 
     body = f"""{_render_nav_chrome(base=base, active_nav="grid", active_q=q, has_extended=has_extended, has_expanded=has_expanded)}
 
@@ -1720,7 +1741,7 @@ def render_grid_page(
     dim_label = _Q_DIM_LABELS.get(q, f"q={q}")
     if is_home:
         page_title = "CertBounds — Machine-Checked [[n, k, d]]_q Quantum Error-Correcting Code Bounds"
-        page_desc = _root_dataset_description(dataset)
+        page_desc = _root_dataset_description(dataset, expanded_summary=expanded_summary)
         canonical_url = site_cfg.abs_url("")
     else:
         page_title = f"q={q} ({dim_label}) [[n, k, d]]_{q} Quantum Code Bounds Grid (n <= {V1_N_MAX}) — CertBounds"
@@ -1735,16 +1756,32 @@ def render_grid_page(
         config=site_cfg,
         is_home=is_home,
         highlights=home_highlights,
+        expanded_summary=expanded_summary,
     )
+    def _versioned(path: str) -> str:
+        digest = (explorer_asset_versions or {}).get(path)
+        return f"{path}?v={digest}" if digest else path
+
     # Keep certificate downloads available alongside the current bounds.
     if explorer:
+        max_n = int(expanded_summary["max_n"]) if expanded_summary is not None else 60
+        csv_href = "expanded/current.csv" if expanded_summary is not None else "atlas/current.csv"
+        atlas_csv_note = (
+            ' or the <a href="atlas/current.csv">n &le; 60 distance atlas CSV</a>'
+            if expanded_summary is not None
+            else ""
+        )
         body = f"""    <noscript><p>Enable JavaScript for cell evidence or
-    <a href="atlas/current.csv">download the current bounds</a>.</p>
+    <a href="{csv_href}">download the current bounds</a>{atlas_csv_note}.</p>
     {home_highlights_html}
     {_render_footer(base=base, active_q=None, has_extended=True, has_expanded=has_expanded)}</noscript>"""
-        page_title = "CertBounds — Stabilizer code distances through length 60"
+        page_title = f"CertBounds — Stabilizer code distances through length {max_n}"
+        if expanded_summary is not None:
+            grid_ld["distribution"].insert(0, _data_download_ld(
+                "Distance atlas bounds (n <= 60)", "text/csv", site_cfg.abs_url("atlas/current.csv")
+            ))
         grid_ld["distribution"].insert(0, _data_download_ld(
-            "Current bounds", "text/csv", site_cfg.abs_url("atlas/current.csv")
+            "Current bounds", "text/csv", site_cfg.abs_url(csv_href)
         ))
     return _wrap_page(
         title=page_title,
@@ -1757,7 +1794,8 @@ def render_grid_page(
         json_ld=(grid_ld,),
         data_q=q,
         explorer=explorer,
-        extra_scripts=(("assets/evidence.js", "assets/explorer.js") if explorer else
+        explorer_style_href=_versioned("assets/explorer.css"),
+        extra_scripts=((_versioned("assets/evidence.js"), _versioned("assets/explorer.js")) if explorer else
                        (("../assets/legacy-grid.js",) if has_extended else ())),
     )
 
@@ -1843,6 +1881,7 @@ def render_cell_page(
     proof_doc: str | None = None,
     has_extended: bool = False,
     has_expanded: bool = False,
+    expanded_summary: Mapping[str, Any] | None = None,
 ) -> str:
     """Render standalone static Cell Drawer page (pretty /q<q>/n<n>/k<k>/ and legacy /cells/<cell_id>/)."""
     site_cfg = config if config is not None else make_site_config()
@@ -1901,6 +1940,7 @@ def render_cell_page(
         canonical_url=canonical_url,
         description=page_desc,
         config=site_cfg,
+        expanded_summary=expanded_summary,
     )
     return _wrap_page(
         title=page_title,
@@ -2369,6 +2409,7 @@ def render_papers_index_page(
     config: SiteConfig | None = None,
     has_extended: bool = False,
     has_expanded: bool = False,
+    expanded_summary: Mapping[str, Any] | None = None,
 ) -> str:
     """Render /papers/index.html listing all identifier-indexed papers and status totals."""
     site_cfg = config if config is not None else make_site_config()
@@ -2475,6 +2516,7 @@ def render_papers_index_page(
         canonical_url=canonical_url,
         description=page_desc,
         config=site_cfg,
+        expanded_summary=expanded_summary,
     )
     return _wrap_page(
         title=page_title,
@@ -2598,6 +2640,7 @@ def _build_highlights_json_ld(
     canonical_url: str,
     description: str,
     config: SiteConfig,
+    expanded_summary: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     creator = _creator_json_ld(config)
     extra_keywords = [
@@ -2627,7 +2670,7 @@ def _build_highlights_json_ld(
         "isPartOf": _nested_dataset_ref(
             dataset_id=config.abs_url(""),
             name=config.site_name,
-            description=_root_dataset_description(dataset),
+            description=_root_dataset_description(dataset, expanded_summary=expanded_summary),
             config=config,
         ),
         "keywords": keywords,
@@ -2650,6 +2693,7 @@ def render_highlights_page(
     config: SiteConfig | None = None,
     has_extended: bool = False,
     has_expanded: bool = False,
+    expanded_summary: Mapping[str, Any] | None = None,
 ) -> str:
     """Render /highlights/index.html summarizing verified counts, obstructions, and exact parameters."""
     site_cfg = config if config is not None else make_site_config()
@@ -2775,6 +2819,7 @@ def render_highlights_page(
         canonical_url=canonical_url,
         description=page_desc,
         config=site_cfg,
+        expanded_summary=expanded_summary,
     )
     return _wrap_page(
         title=page_title,

@@ -520,7 +520,7 @@ def render_expanded_page(
             "isPartOf": _nested_dataset_ref(
                 dataset_id=config.abs_url(""),
                 name=config.site_name,
-                description=_root_dataset_description(dataset),
+                description=_root_dataset_description(dataset, expanded_summary=summary),
                 config=config,
             ),
             "distribution": [
@@ -660,7 +660,7 @@ def render_expanded_page(
         Their difference is the gap. An exact cell has gap zero. At k = 0, distance means the minimum
         nonzero stabilizer weight.</p>
       <p><strong>Core</strong> retains the v1.2 interval through n = 30.
-        <strong>Atlas</strong> uses the <a href="{_e(base)}">distance atlas</a> through n = 60 together with any core bound.
+        <strong>Atlas</strong> uses the <a href="{_e(base)}atlas/">distance atlas</a> through n = 60 together with any core bound.
         <strong>Tightened</strong> marks a further improvement from the expanded archive.
         <strong>Expanded</strong> covers lengths beyond 60.
         Select a cell to see its bounds and available evidence.</p>{paper_note}

@@ -338,6 +338,7 @@ def build_site(
 
     expanded_union = build_expanded_union(root, dataset)
     has_expanded = expanded_union is not None
+    exp_summary_for_pages = expanded_union[0] if expanded_union is not None else None
     if expanded_union is not None:
         exp_summary, exp_bounds = expanded_union
         _write_bytes("api/expanded/summary.json", _dump_json_bytes(exp_summary))
@@ -352,12 +353,21 @@ def build_site(
                 f"api/expanded/q{q_val}.json",
                 (json.dumps(q_feed, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
             )
+        exp_csv_lines = ["q,n,k,lower,upper"]
+        for q_val in exp_summary["qs"]:
+            q_max_n = int(exp_summary["max_n_by_q"][str(q_val)])
+            for n_val in range(1, q_max_n + 1):
+                for k_val in range(0, n_val + 1):
+                    lo_val, hi_val, _ = exp_bounds["cells"][f"q{q_val}-n{n_val}-k{k_val}"]
+                    exp_csv_lines.append(f"{q_val},{n_val},{k_val},{lo_val},{hi_val}")
+        _write_text("expanded/current.csv", "\n".join(exp_csv_lines) + "\n")
 
     # 5. Emit HTML views and collect canonical public URLs for sitemap.xml
     sitemap_urls: list[str] = []
 
     # Build the current table and the evidence behind every endpoint.
     explorer = ""
+    explorer_asset_versions: dict[str, str] = {}
     if extended_union is not None:
         table = (root / "tables" / "atlas.csv").read_bytes().replace(b"\r\n", b"\n")
         if hashlib.sha256(table).hexdigest() != "d8fdb5f150fad9a2687f2362b5b0b37f3df3b5195fd7390acb7bb23f438a83c6":
@@ -365,28 +375,79 @@ def build_site(
         for name, payload in evidence_feeds(root, dataset, table):
             _write_bytes(name, payload)
         template = (root / "site" / "explorer.html").read_text(encoding="utf-8")
-        if (
-            template.count("@@INTERVALS@@") != 1
-            or template.count("@@EXPANDED_NAV@@") != 1
-            or template.count("@@EXPANDED_FOOTER@@") != 1
-            or template.count("@@EXPANDED_NOTE@@") != 1
-        ):
+        expected_markers = {
+            "@@INTERVALS@@": 1,
+            "@@EXPANDED_SUMMARY@@": 1,
+            "@@SCOPE_SUBTITLE@@": 1,
+            "@@CSV_HREF@@": 1,
+            "@@MAX_N@@": 2,
+            "@@EXPANDED_NAV@@": 1,
+            "@@EXPANDED_FOOTER@@": 1,
+            "@@EXPANDED_NOTE@@": 1,
+        }
+        if any(template.count(marker) != expected for marker, expected in expected_markers.items()):
             raise ValueError("Missing or repeated grid data marker")
         expanded_nav = expanded_note = expanded_footer = ""
+        scope_subtitle = "34,020 cells · 18 alphabets · lengths 1&ndash;60"
+        csv_href = "atlas/current.csv"
+        max_n_str = "60"
+        dx_expanded_json = "{}"
         if expanded_union is not None:
             summary = expanded_union[0]
-            expanded_nav = f'<a href="expanded/">Expanded (n&le;{summary["max_n"]})</a>'
-            expanded_footer = ' · <a href="expanded/">Expanded archive</a>'
-            expanded_note = (
-                f' · <a href="expanded/">Explore {summary["total_cells"]:,} cells'
-                f' through n = {summary["max_n"]} &rarr;</a>'
+            expanded_nav = '<a href="expanded/">Table view</a>'
+            expanded_footer = ' · <a href="expanded/">Expanded table</a>'
+            expanded_note = ' · <a href="expanded/">Filterable table &amp; paper bounds &rarr;</a>'
+            scope_subtitle = (
+                f"{summary['total_cells']:,} cells · {len(summary['qs'])} alphabets"
+                f" · lengths 1&ndash;{summary['max_n']}"
+            )
+            csv_href = "expanded/current.csv"
+            max_n_str = str(summary["max_n"])
+            dx_expanded_obj: dict[str, Any] = {
+                "generation": summary["generation"],
+                "manifest_sha256": summary["manifest_sha256"],
+                "total_cells": summary["total_cells"],
+                "all_union_exact": summary["all_union_exact"],
+                "all_union_open": summary["all_union_open"],
+                "max_n": summary["max_n"],
+                "max_n_by_q": summary["max_n_by_q"],
+                "qs": summary["qs"],
+                "lower_witnesses": summary["lower_witnesses"],
+                "algebraic_witnesses": summary.get("algebraic_witnesses", 0),
+                "upper_certificates": summary["upper_certificates"],
+                "propagation_edges": summary["propagation_edges"],
+                "repo_url": site_config.repo_url,
+                "by_q": {
+                    str(q_val): {
+                        "total_cells": summary["by_q"][str(q_val)]["total_cells"],
+                        "union_exact": summary["by_q"][str(q_val)]["union_exact"],
+                        "union_open": summary["by_q"][str(q_val)]["union_open"],
+                        "max_n": summary["by_q"][str(q_val)]["max_n"],
+                    }
+                    for q_val in summary["qs"]
+                },
+            }
+            if summary.get("paper"):
+                dx_expanded_obj["paper"] = summary["paper"]
+            dx_expanded_json = (
+                json.dumps(dx_expanded_obj, separators=(",", ":"), sort_keys=True, ensure_ascii=False)
+                .replace("</", "<\\/")
+                .replace("<!--", "\\u003c!--")
             )
         explorer = (
             template.replace("@@INTERVALS@@", table.decode("ascii"))
+            .replace("@@EXPANDED_SUMMARY@@", dx_expanded_json)
+            .replace("@@SCOPE_SUBTITLE@@", scope_subtitle)
+            .replace("@@CSV_HREF@@", csv_href)
+            .replace("@@MAX_N@@", max_n_str)
             .replace("@@EXPANDED_NAV@@", expanded_nav)
             .replace("@@EXPANDED_FOOTER@@", expanded_footer)
             .replace("@@EXPANDED_NOTE@@", expanded_note)
         )
+        for rel_asset in ("assets/explorer.css", "assets/evidence.js", "assets/explorer.js"):
+            asset_file = target_dir / rel_asset
+            if asset_file.is_file():
+                explorer_asset_versions[rel_asset] = hashlib.sha256(asset_file.read_bytes()).hexdigest()[:12]
 
     _write_text(
         "index.html",
@@ -400,6 +461,8 @@ def build_site(
             has_extended=has_extended,
             has_expanded=has_expanded,
             extended_summary=ext_summary_for_pages,
+            expanded_summary=exp_summary_for_pages,
+            explorer_asset_versions=explorer_asset_versions,
         ),
     )
     sitemap_urls.append(site_config.abs_url(""))
@@ -417,6 +480,7 @@ def build_site(
                 has_extended=has_extended,
                 has_expanded=has_expanded,
                 extended_summary=ext_summary_for_pages,
+                expanded_summary=exp_summary_for_pages,
             ),
         )
         sitemap_urls.append(site_config.abs_url(f"q{q}/"))
@@ -430,6 +494,7 @@ def build_site(
                 proof_doc=proof_docs.get(cell_id),
                 has_extended=has_extended,
                 has_expanded=has_expanded,
+                expanded_summary=exp_summary_for_pages,
             ),
         )
         sitemap_urls.append(site_config.abs_url(cell_pretty_url_path(summary.q, summary.n, summary.k)))
@@ -443,6 +508,7 @@ def build_site(
                 proof_doc=proof_docs.get(cell_id),
                 has_extended=has_extended,
                 has_expanded=has_expanded,
+                expanded_summary=exp_summary_for_pages,
             ),
         )
 
@@ -455,6 +521,7 @@ def build_site(
             config=site_config,
             has_extended=has_extended,
             has_expanded=has_expanded,
+            expanded_summary=exp_summary_for_pages,
         ),
     )
     sitemap_urls.append(site_config.abs_url("highlights/"))
@@ -481,16 +548,37 @@ def build_site(
         _write_text(
             ext_rel,
             render_extended_page(
-                ext_summary, dataset=dataset, base=_base_prefix(ext_rel), config=site_config
+                ext_summary,
+                dataset=dataset,
+                base=_base_prefix(ext_rel),
+                config=site_config,
+                has_expanded=has_expanded,
+                expanded_summary=exp_summary_for_pages,
             ),
         )
         sitemap_urls.append(site_config.abs_url("extended/"))
 
         # Historical comparison only. No atlas record enters the official feeds.
         page = (root / "site" / "atlas.html").read_text(encoding="utf-8")
-        if page.count("@@INTERVALS@@") != 1 or page.count("@@METADATA@@") != 1:
+        if (
+            page.count("@@INTERVALS@@") != 1
+            or page.count("@@METADATA@@") != 1
+            or page.count("@@EXPANDED_NOTE@@") != 1
+        ):
             raise ValueError("Missing or repeated atlas template marker")
-        page = page.replace("@@METADATA@@", atlas_metadata(site_config))
+        atlas_expanded_note = ""
+        if expanded_union is not None:
+            exp_meta = expanded_union[0]
+            atlas_expanded_note = (
+                f' The <a href="../">current live table</a> now extends further across '
+                f'{len(exp_meta["qs"])} alphabets through n = {exp_meta["max_n"]} '
+                f'({exp_meta["total_cells"]:,} cells, {exp_meta["all_union_exact"]:,} exact; '
+                f'<a href="../expanded/">tabular view</a>).'
+            )
+        page = (
+            page.replace("@@METADATA@@", atlas_metadata(site_config))
+            .replace("@@EXPANDED_NOTE@@", atlas_expanded_note)
+        )
         _write_text("atlas/index.html", page.replace("@@INTERVALS@@", table.decode("ascii")))
         _write_bytes("atlas/intervals.csv", table)
         # The pinned comparison contains only integers and unquoted ASCII headers.
@@ -510,6 +598,7 @@ def build_site(
             config=site_config,
             has_extended=has_extended,
             has_expanded=has_expanded,
+            expanded_summary=exp_summary_for_pages,
         ),
     )
     sitemap_urls.append(site_config.abs_url("papers/"))

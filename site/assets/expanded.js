@@ -134,7 +134,9 @@
       evidence.append(element("p", labels[tag] + " · Lower bound " + lo + " · Upper bound " + hi));
     }
     if (n <= 30 && q <= 9) links.append(link(base + "q" + q + "/n" + n + "/k" + k + "/", "Core record"));
-    if (n <= 60 && main.dataset.hasAtlas === "1") links.append(link(base + cellQuery(q, n, k), "Atlas evidence"));
+    if (main.dataset.hasAtlas === "1") {
+      links.append(link(base + cellQuery(q, n, k), n <= 60 ? "Grid & atlas evidence" : "Open in 2D grid"));
+    }
     links.append(link(base + "api/expanded/q" + q + ".json" + version, "q" + q + ".json"),
       link(byId("exp-archive").href, "Standalone archive"));
     evidence.append(links);

@@ -156,7 +156,7 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     home = (out_dir / "index.html").read_text(encoding="utf-8")
     assert intervals in home and "@@INTERVALS@@" not in home
     assert 'id="dx-grid"' in home and 'id="qec-grid"' not in home
-    assert "Stabilizer code distances through length 60" in home
+    assert "Stabilizer code distances through length 256" in home
     assert "Machine-checked bounds" in home
     assert "data-source=" not in home and "Preprint atlas" not in home
     assert "Version history" in comparison and "How verification works" in comparison
@@ -167,6 +167,7 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     for asset in ("assets/explorer.css", "assets/explorer.js"):
         assert asset in home and (out_dir / asset).is_file()
     assert 'href="#registry"' not in home
+    assert 'href="expanded/current.csv"' in home
     assert 'href="atlas/current.csv"' in home
     assert 'href="atlas/"' in (out_dir / "index.html").read_text(encoding="utf-8")
     assert 'href="../atlas/"' in (out_dir / "extended" / "index.html").read_text(encoding="utf-8")
