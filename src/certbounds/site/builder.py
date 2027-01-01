@@ -46,6 +46,7 @@ from certbounds.site.expanded import (
     expanded_paper_feeds,
     render_expanded_page,
     split_expanded_bounds_by_q,
+    split_expanded_grid_by_q,
 )
 from certbounds.site.extended import build_extended_union, render_extended_page
 from certbounds.site.highlights import build_highlights_feed
@@ -353,6 +354,11 @@ def build_site(
                 f"api/expanded/q{q_val}.json",
                 (json.dumps(q_feed, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
             )
+        for q_val, grid_feed in split_expanded_grid_by_q(root, exp_bounds).items():
+            _write_bytes(
+                f"api/expanded/grid-q{q_val}.json",
+                (json.dumps(grid_feed, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"),
+            )
         exp_csv_lines = ["q,n,k,lower,upper"]
         for q_val in exp_summary["qs"]:
             q_max_n = int(exp_summary["max_n_by_q"][str(q_val)])
@@ -434,8 +440,9 @@ def build_site(
                 .replace("</", "<\\/")
                 .replace("<!--", "\\u003c!--")
             )
+        inline_intervals = "" if expanded_union is not None else table.decode("ascii")
         explorer = (
-            template.replace("@@INTERVALS@@", table.decode("ascii"))
+            template.replace("@@INTERVALS@@", inline_intervals)
             .replace("@@EXPANDED_SUMMARY@@", dx_expanded_json)
             .replace("@@SCOPE_SUBTITLE@@", scope_subtitle)
             .replace("@@CSV_HREF@@", csv_href)

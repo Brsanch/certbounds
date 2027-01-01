@@ -400,18 +400,39 @@
     }
   }
 
+  function prefetchSelection() {
+    const cell = selection;
+    if (!cell) return;
+    if (!cell.hasExpanded || (cell.n <= 60 && cell.atlasLo !== null && cell.atlasHi !== null)) {
+      load("q" + cell.q).catch(() => {});
+    }
+    if (cell.paper) {
+      loadPaperProof("q" + cell.q + "-n" + cell.n + "-k" + cell.k, cell.generation).catch(() => {});
+    }
+  }
+
   proof.onclose = () => {
     if (location.hash === "#evidence") {
       try { history.replaceState(null, "", location.pathname + location.search); } catch { /* Local copies. */ }
     }
   };
   document.getElementById("dx-close").onclick = () => proof.close();
-  document.getElementById("dx-open-proof").onclick = show;
-  document.getElementById("dx-readout").onclick = show;
+  const openBtn = document.getElementById("dx-open-proof");
+  const readoutBtn = document.getElementById("dx-readout");
+  openBtn.onclick = show;
+  readoutBtn.onclick = show;
+  for (const btn of [openBtn, readoutBtn]) {
+    btn.addEventListener("pointerenter", prefetchSelection);
+    btn.addEventListener("focus", prefetchSelection);
+  }
   document.getElementById("dx").addEventListener("distance-selection", event => {
     selection = event.detail;
     document.getElementById("dx-proof-label").textContent = parameters(selection) + " · d = " +
       (selection.lo === selection.hi ? selection.lo : selection.lo + "–" + selection.hi);
     if (selection.open) show();
+    else if (!(navigator.connection && navigator.connection.saveData)) {
+      if (typeof requestIdleCallback === "function") requestIdleCallback(prefetchSelection, {timeout: 1500});
+      else setTimeout(prefetchSelection, 400);
+    }
   });
 })();

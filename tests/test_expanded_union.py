@@ -193,6 +193,48 @@ def test_build_site_emits_expanded_union_view_and_feeds(tmp_path: Path) -> None:
             partition_cells[cid] = val
     assert len(partition_cells) == len(bounds["cells"]) == 169672
     assert len(partition_paper) == 82 and partition_paper == bounds["paper_bounds"]
+
+    # Verify compact flat-array grid feeds match bounds.json, atlas.csv, and paper_bounds cell-for-cell.
+    atlas_by_cid: dict[str, list[int]] = {}
+    with (REPO_ROOT / "tables" / "atlas.csv").open(encoding="ascii") as f:
+        for row in csv.DictReader(f):
+            atlas_by_cid[f"q{row['q']}-n{row['n']}-k{row['k']}"] = [int(row["lower"]), int(row["upper"])]
+    grid_cells_checked = 0
+    grid_paper_checked = 0
+    for q in summary["qs"]:
+        gf_path = out_dir / "api" / "expanded" / f"grid-q{q}.json"
+        assert gf_path.is_file(), f"Missing compact grid feed {gf_path}"
+        g_payload = gf_path.read_bytes()
+        assert len(gzip.compress(g_payload)) < 24 * 1024
+        g_feed = json.loads(g_payload)
+        q_max_n = int(summary["max_n_by_q"][str(q)])
+        expected_n = q_max_n * (q_max_n + 3) // 2
+        assert g_feed["generation"] == summary["generation"]
+        assert g_feed["q"] == q and g_feed["max_n"] == q_max_n
+        assert g_feed["atlas_max_n"] == 60
+        assert len(g_feed["lo"]) == len(g_feed["hi"]) == len(g_feed["tag"]) == expected_n
+        deltas = g_feed.get("atlas_deltas", {})
+        g_paper = g_feed.get("paper", {})
+        idx = 0
+        for n_i in range(1, q_max_n + 1):
+            for k_i in range(0, n_i + 1):
+                cid = f"q{q}-n{n_i}-k{k_i}"
+                lo_i, hi_i = g_feed["lo"][idx], g_feed["hi"][idx]
+                tag_i = g_feed["tags"][ord(g_feed["tag"][idx]) - 48]
+                assert bounds["cells"][cid] == [lo_i, hi_i, tag_i]
+                if n_i <= g_feed["atlas_max_n"]:
+                    a_pair = deltas.get(str(idx), [lo_i, hi_i])
+                    assert atlas_by_cid[cid] == a_pair
+                if str(idx) in g_paper:
+                    pb = bounds["paper_bounds"][cid]
+                    assert g_paper[str(idx)] == [pb["upper"], int(pb["matched"]), pb["batch"], pb["line"]]
+                    grid_paper_checked += 1
+                else:
+                    assert cid not in bounds["paper_bounds"]
+                idx += 1
+                grid_cells_checked += 1
+    assert grid_cells_checked == 169672
+    assert grid_paper_checked == 82
     paper_dir = out_dir / "api" / "expanded" / "paper"
     assert {f.stem for f in paper_dir.glob("*.json")} == set(partition_paper)
     assert sum(entry["matched"] for entry in partition_paper.values()) == 32
@@ -211,8 +253,12 @@ def test_build_site_emits_expanded_union_view_and_feeds(tmp_path: Path) -> None:
     assert partition_paper["q3-n90-k82"] == {"upper": 3, "matched": True, "batch": 33, "line": 81}
 
     home_html = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert len(home_html.encode("utf-8")) < 60_000
     assert 'href="expanded/"' in home_html
     assert 'href="expanded/current.csv"' in home_html
+    assert '<noscript><link rel="stylesheet" href="assets/style.css"></noscript>' in home_html
+    assert 'src="assets/app.js"' not in home_html
+    assert "window.__dxPreload" in home_html
     assert "169,672 cells" in home_html
     assert "lengths 1&ndash;256" in home_html
     assert "Stabilizer code distances through length 256" in home_html
@@ -221,6 +267,11 @@ def test_build_site_emits_expanded_union_view_and_feeds(tmp_path: Path) -> None:
     assert 'id="dx-provenance"' in home_html
     assert 'id="dx-table-link"' in home_html
     assert "@@" not in home_html
+    atlas_html = (out_dir / "atlas" / "index.html").read_text(encoding="utf-8")
+    assert "169,672 cells, 48,264 exact" in atlas_html
+    assert "Current bounds through length 256" in (out_dir / "q2" / "index.html").read_text(encoding="utf-8")
+    assert "Current bounds through length 160" in (out_dir / "q3" / "index.html").read_text(encoding="utf-8")
+    assert "Current bounds through length 130" in (out_dir / "q7" / "index.html").read_text(encoding="utf-8")
     generation = summary["generation"]
     assert re.fullmatch("[0-9a-f]{64}", generation)
     assert generation in home_html
@@ -242,7 +293,8 @@ def test_build_site_emits_expanded_union_view_and_feeds(tmp_path: Path) -> None:
     assert "innerHTML" not in explorer_js
     assert "innerHTML" not in evidence_js
     assert "data.generation !== expandedSummary.generation" in explorer_js
-    assert 'fetch("api/expanded/q"' in explorer_js
+    assert 'fetch("api/expanded/grid-q"' in explorer_js
+    assert "window.__dxPreload" in explorer_js
     assert "api/expanded/paper/" in evidence_js
 
     exp_html = (out_dir / "expanded" / "index.html").read_text(encoding="utf-8")
@@ -408,6 +460,8 @@ def test_explorer_omits_expanded_links_when_tables_expanded_absent(tmp_path: Pat
     assert "34,020 cells" in home_html
     assert "Stabilizer code distances through length 60" in home_html
     assert '<script type="application/json" id="dx-expanded">{}</script>' in home_html
+    assert "window.__dxPreload" not in home_html
+    assert (out_dir / "atlas" / "intervals.csv").read_text(encoding="ascii") in home_html
     assert "@@" not in home_html
     for html_path in sorted(out_dir.rglob("*.html")):
         text = html_path.read_text(encoding="utf-8")

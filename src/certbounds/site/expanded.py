@@ -454,6 +454,75 @@ def split_expanded_bounds_by_q(bounds_feed: dict[str, Any]) -> dict[int, dict[st
     return out
 
 
+def split_expanded_grid_by_q(
+    repo_root: Path,
+    bounds_feed: dict[str, Any],
+) -> dict[int, dict[str, Any]]:
+    """Build compact flat-array per-alphabet feeds for fast homepage 2D explorer loading."""
+    qs = [int(q) for q in bounds_feed["qs"]]
+    max_n_by_q = {int(k): int(v) for k, v in bounds_feed["max_n_by_q"].items()}
+    all_cells = bounds_feed["cells"]
+    paper_bounds = bounds_feed.get("paper_bounds") or {}
+    atlas_cells = _load_atlas_bounds(repo_root)
+    tag_index = {tag: str(i) for i, tag in enumerate(EXPANDED_SOURCE_TAGS)}
+    if len(tag_index) > 10:
+        raise ValueError("Compact grid feed supports at most 10 source tags")
+
+    out: dict[int, dict[str, Any]] = {}
+    for q in qs:
+        q_max_n = max_n_by_q[q]
+        lo_arr: list[int] = []
+        hi_arr: list[int] = []
+        tag_chars: list[str] = []
+        atlas_max_n = 0
+        atlas_count = 0
+        atlas_deltas: dict[str, list[int]] = {}
+        paper_compact: dict[str, list[int]] = {}
+        idx = 0
+        for n in range(1, q_max_n + 1):
+            for k in range(0, n + 1):
+                cid = f"q{q}-n{n}-k{k}"
+                lo, hi, tag = all_cells[cid]
+                lo_arr.append(lo)
+                hi_arr.append(hi)
+                tag_chars.append(tag_index[tag])
+                if cid in atlas_cells:
+                    a_lo, a_hi = atlas_cells[cid]
+                    atlas_count += 1
+                    if n > atlas_max_n:
+                        atlas_max_n = n
+                    if a_lo != lo or a_hi != hi:
+                        atlas_deltas[str(idx)] = [a_lo, a_hi]
+                if cid in paper_bounds:
+                    pb = paper_bounds[cid]
+                    paper_compact[str(idx)] = [
+                        int(pb["upper"]),
+                        1 if pb["matched"] else 0,
+                        int(pb["batch"]),
+                        int(pb["line"]),
+                    ]
+                idx += 1
+        expected_atlas = atlas_max_n * (atlas_max_n + 3) // 2
+        if atlas_count != expected_atlas:
+            raise ValueError(f"Non-triangular atlas coverage for q={q}: {atlas_count} != {expected_atlas}")
+        feed: dict[str, Any] = {
+            "generation": bounds_feed["generation"],
+            "q": q,
+            "max_n": q_max_n,
+            "tags": list(EXPANDED_SOURCE_TAGS),
+            "lo": lo_arr,
+            "hi": hi_arr,
+            "tag": "".join(tag_chars),
+            "atlas_max_n": atlas_max_n,
+        }
+        if atlas_deltas:
+            feed["atlas_deltas"] = atlas_deltas
+        if paper_compact:
+            feed["paper"] = paper_compact
+        out[q] = feed
+    return out
+
+
 def render_expanded_page(
     summary: dict[str, Any],
     *,
@@ -576,6 +645,7 @@ def render_expanded_page(
         has_extended=has_extended,
         has_expanded=True,
     )
+    atlas_ref = f'<a href="{_e(base)}atlas/">distance atlas</a>' if has_extended else "distance atlas"
     body = f"""{nav_html}
   <main class="ext-main exp-main" data-ext-base="{_e(base)}" data-generation="{_e(generation)}" data-has-atlas="{int(has_extended)}">
     <section aria-label="Expanded union summary">
@@ -660,7 +730,7 @@ def render_expanded_page(
         Their difference is the gap. An exact cell has gap zero. At k = 0, distance means the minimum
         nonzero stabilizer weight.</p>
       <p><strong>Core</strong> retains the v1.2 interval through n = 30.
-        <strong>Atlas</strong> uses the <a href="{_e(base)}atlas/">distance atlas</a> through n = 60 together with any core bound.
+        <strong>Atlas</strong> uses the {atlas_ref} through n = 60 together with any core bound.
         <strong>Tightened</strong> marks a further improvement from the expanded archive.
         <strong>Expanded</strong> covers lengths beyond 60.
         Select a cell to see its bounds and available evidence.</p>{paper_note}

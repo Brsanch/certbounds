@@ -154,7 +154,7 @@ def test_build_site_emits_extended_union_view_and_ux(tmp_path: Path) -> None:
     intervals = (out_dir / "atlas" / "intervals.csv").read_text(encoding="ascii")
     assert intervals in comparison and "@@INTERVALS@@" not in comparison
     home = (out_dir / "index.html").read_text(encoding="utf-8")
-    assert intervals in home and "@@INTERVALS@@" not in home
+    assert "@@INTERVALS@@" not in home
     assert 'id="dx-grid"' in home and 'id="qec-grid"' not in home
     assert "Stabilizer code distances through length 256" in home
     assert "Machine-checked bounds" in home

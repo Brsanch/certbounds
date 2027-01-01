@@ -1116,10 +1116,19 @@ def _wrap_page(
     extra_scripts: Sequence[str] = (),
     explorer: str = "",
     explorer_style_href: str = "assets/explorer.css",
+    explorer_head_extra: str = "",
 ) -> str:
     q_attr = f' data-q="{_e(data_q)}"' if data_q is not None else ""
     ld_html = ("\n" + "\n".join(_serialize_json_ld(obj) for obj in json_ld)) if json_ld else ""
-    explorer_style = f'<link rel="stylesheet" href="{_e(explorer_style_href)}">' if explorer else ""
+    if explorer:
+        style_html = (
+            f'  <link rel="stylesheet" href="{_e(explorer_style_href)}">\n'
+            f'  <noscript><link rel="stylesheet" href="{_e(base)}assets/style.css"></noscript>'
+        )
+        base_script_html = ""
+    else:
+        style_html = f'  <link rel="stylesheet" href="{_e(base)}assets/style.css">'
+        base_script_html = f'\n  <script src="{_e(base)}assets/app.js" defer></script>'
     extra_script_html = "".join(
         f'\n  <script src="{_e(src)}" defer></script>' for src in extra_scripts
     )
@@ -1129,13 +1138,12 @@ def _wrap_page(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 {_page_metadata(title, description, canonical_url, config, og_type)}
-  <link rel="stylesheet" href="{_e(base)}assets/style.css">{ld_html}{explorer_style}
+{style_html}{explorer_head_extra}{ld_html}
 </head>
 <body data-base="{_e(base)}"{q_attr}>
 {explorer}  <div class="page-shell">
 {body_html}
-  </div>
-  <script src="{_e(base)}assets/app.js" defer></script>{extra_script_html}
+  </div>{base_script_html}{extra_script_html}
 </body>
 </html>
 """
@@ -1763,6 +1771,7 @@ def render_grid_page(
         return f"{path}?v={digest}" if digest else path
 
     # Keep certificate downloads available alongside the current bounds.
+    explorer_head_extra = ""
     if explorer:
         max_n = int(expanded_summary["max_n"]) if expanded_summary is not None else 60
         csv_href = "expanded/current.csv" if expanded_summary is not None else "atlas/current.csv"
@@ -1780,6 +1789,22 @@ def render_grid_page(
             grid_ld["distribution"].insert(0, _data_download_ld(
                 "Distance atlas bounds (n <= 60)", "text/csv", site_cfg.abs_url("atlas/current.csv")
             ))
+            qs_list = [int(qv) for qv in expanded_summary["qs"]]
+            def_q = 5 if 5 in qs_list else qs_list[0]
+            qs_map = json.dumps({str(qv): 1 for qv in qs_list}, separators=(",", ":"), sort_keys=True)
+            gen_js = json.dumps(str(expanded_summary["generation"]))
+            explorer_head_extra = (
+                "\n  <script>(function(){"
+                "document.documentElement.style.background='#0c111b';"
+                "var s=location.search,h=location.hash;"
+                "if(/[?&]source=archive(?:&|$)/.test(s)&&(!h||h==='#grid'))return;"
+                f"var qs={qs_map},m=h.match(/^#cell=q(\\d+)-/)||s.match(/[?&]q=(\\d+)/),q=m&&qs[m[1]]?m[1]:'{def_q}';"
+                f"var u='api/expanded/grid-q'+q+'.json?v='+encodeURIComponent({gen_js});"
+                "window.__dxPreload={q:Number(q),p:fetch(u).then(function(r){"
+                "if(!r.ok)throw Error('HTTP '+r.status);return r.json();"
+                "}).then(function(d){return{ok:true,d:d};},function(e){return{ok:false,e:e};})};"
+                "})();</script>"
+            )
         grid_ld["distribution"].insert(0, _data_download_ld(
             "Current bounds", "text/csv", site_cfg.abs_url(csv_href)
         ))
@@ -1795,6 +1820,7 @@ def render_grid_page(
         data_q=q,
         explorer=explorer,
         explorer_style_href=_versioned("assets/explorer.css"),
+        explorer_head_extra=explorer_head_extra,
         extra_scripts=((_versioned("assets/evidence.js"), _versioned("assets/explorer.js")) if explorer else
                        (("../assets/legacy-grid.js",) if has_extended else ())),
     )

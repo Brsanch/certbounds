@@ -1,4 +1,5 @@
-body:has(#dx:not([hidden])) { background:#0c111b; }
+#dx, #dx *, #dx *::before, #dx *::after { box-sizing:border-box; }
+body:has(#dx:not([hidden])) { margin:0; padding:0; background:#0c111b; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 #dx:not([hidden]) + .page-shell { display:none; }
 #dx {
   --edge:#2b384c; --muted:#a5b5cd; --text:#edf3fc; --panel:#141e2d; --cyan:#58e0be;
