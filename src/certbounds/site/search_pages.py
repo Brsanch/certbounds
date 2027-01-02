@@ -38,6 +38,7 @@ _VERSION_DOI = "10.5281/zenodo.25200278"
 _NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 _SITEMAP_LIMIT = 44_999
 _COVERAGE_HEADING = "## Generated coverage"
+_K_ZERO_NOTE = "At k = 0, distance is minimum nonidentity stabilizer weight."
 
 _ALPHABETS = {2: "qubit", 3: "qutrit", 4: "ququart", 5: "ququint"}
 _CLOSED_FORM_SOURCE = {"quantum_singleton": "quantum Singleton bound", "quantum_hamming": "quantum Hamming bound"}
@@ -89,7 +90,7 @@ class _BoundSources:
 class _TableViews:
     expanded: bool
     explorer: bool
-    registry_only: bool
+    snapshot: str | None
     alphabet_grids: frozenset[int]
 
     def alphabet_href(self, q: int) -> str | None:
@@ -180,18 +181,18 @@ def _cell_label(cell: _Cell, *, html: bool = True, with_d: bool = False) -> str:
     return f"{parameters}<sub>{q}</sub>" if html else f"{parameters}_{q}"
 
 
-def _cell_metadata(cell: _Cell, bounds: _Bounds, *, registry_only: bool) -> tuple[str, str, str]:
+def _cell_metadata(cell: _Cell, bounds: _Bounds, *, snapshot: str | None) -> tuple[str, str, str]:
     q, _, _ = cell
     lower, upper = bounds
     alpha = _ALPHABETS.get(q, f"{q}-level qudit")
     label = _cell_label(cell, html=False)
     code = _cell_label(cell, html=False, with_d=True)
     suffix = "exact" if lower == upper else f"upper bound {upper}"
-    if registry_only:
+    if snapshot:
         metric = "distance" if lower == upper else "lower bound"
-        heading = f"registry snapshot {metric}: {lower} ({suffix})"
+        heading = f"{snapshot} {metric}: {lower} ({suffix})"
         title = f"{label} {heading} | CertBounds {alpha} stabilizer code table"
-        description = f"Registry snapshot for {label}. " + (
+        description = f"{snapshot.capitalize()} for {label}. " + (
             f"The verified minimum distance is d = {lower} (exact)." if lower == upper else
             f"The snapshot verifies d >= {lower} and d <= {upper}. A higher distance may already be known."
         )
@@ -268,13 +269,13 @@ def _endpoint(
     return source, tier, detail, artifacts
 
 
-def _record_answer(cell: _Cell, bounds: _Bounds, *, registry_only: bool) -> str:
+def _record_answer(cell: _Cell, bounds: _Bounds, *, snapshot: str | None) -> str:
     lower, upper = bounds
-    if registry_only:
+    if snapshot:
         if lower == upper:
-            return f"The registry snapshot verifies an exact distance of d = {lower}."
+            return f"The {snapshot} verifies an exact distance of d = {lower}."
         return (
-            f"d = {lower} matches the registry snapshot’s lower bound. "
+            f"d = {lower} matches the {snapshot}’s lower bound. "
             f"A code with {lower} &lt; d &lt;= {upper} would improve that lower bound. "
             "A higher distance may already be known."
         )
@@ -333,16 +334,17 @@ def _summary(
         cell, "upper", upper, evidence, registry, sources,
     )
     code = _cell_label(cell, with_d=True)
+    snapshot = views.snapshot
     if lower == upper:
-        distance = "Registry snapshot minimum distance" if views.registry_only else "Best known minimum distance"
+        distance = f"{snapshot.capitalize()} minimum distance" if snapshot else "Best known minimum distance"
         lead = (
             f"{distance}: d = {lower} (exact). "
             f"Lower bound source: {lower_source}. Upper bound source: {upper_source}."
         )
-    elif views.registry_only:
+    elif snapshot:
         lead = (
-            f"Registry snapshot lower bound: d >= {lower} ({lower_source}). "
-            f"Registry snapshot upper bound: d <= {upper} ({upper_source})."
+            f"{snapshot.capitalize()} lower bound: d >= {lower} ({lower_source}). "
+            f"{snapshot.capitalize()} upper bound: d <= {upper} ({upper_source})."
         )
     else:
         lead = (
@@ -363,7 +365,7 @@ def _summary(
     check = _link(f"{base}check/?{query}", f"Check your own {code} code")
     return (
         f'<section class="search-summary" id="best-known">{h}<p>{escape(lead)}</p>'
-        f'<div class="record-answer"><p>{_record_answer(cell, bounds, registry_only=views.registry_only)}</p></div>'
+        f'<div class="record-answer"><p>{_record_answer(cell, bounds, snapshot=snapshot)}</p></div>'
         f'<p class="proof-tier">{escape(tier_text)}</p>'
         f'<section id="verification-evidence" aria-label="Evidence"><ul>{evidence_list}</ul></section>'
         f'<p>{check}</p></section>'
@@ -467,7 +469,7 @@ def _length_row(
     )
     return (
         f'<tr id="k{k}"><th scope="row">{label}</th><td>{lower}</td><td>{upper_display}</td>'
-        f"<td>{_record_answer(cell, bounds, registry_only=views.registry_only)}</td>"
+        f"<td>{_record_answer(cell, bounds, snapshot=views.snapshot)}</td>"
         f"<td>Lower: {escape(lower_detail)}.<br>Upper: {escape(upper_detail)}.</td>"
         f"<td>Lower: {escape(lower_source)}.<br>Upper: {escape(upper_source)}.</td>"
         f'<td>{"<br>".join(links)}</td></tr>\n'
@@ -488,10 +490,10 @@ def _length_page(
         "best known lower and upper bounds, record checks and verification evidence."
     )
     heading = f"best known distances for n = {n}"
-    if views.registry_only:
-        title = f"[[{n},k]]_{q} registry snapshot | CertBounds {alpha} stabilizer code table"
-        description = f"Registry snapshot bounds for [[{n},k]]_{q} {alpha} stabilizer codes at n = {n}."
-        heading = f"registry snapshot bounds for n = {n}"
+    if views.snapshot:
+        title = f"[[{n},k]]_{q} {views.snapshot} | CertBounds {alpha} stabilizer code table"
+        description = f"{views.snapshot.capitalize()} bounds for [[{n},k]]_{q} {alpha} stabilizer codes at n = {n}."
+        heading = f"{views.snapshot} bounds for n = {n}"
     canonical = config.abs_url(_length_route(q, n))
     structured = {
         "@context": "https://schema.org",
@@ -516,13 +518,14 @@ def _length_page(
         for cell in sorted(cells)
     )
     bound_headings = (
-        ("Snapshot lower bound", "Snapshot upper bound", "Snapshot check") if views.registry_only else
+        ("Snapshot lower bound", "Snapshot upper bound", "Snapshot check") if views.snapshot else
         ("Best known lower bound", "Best upper bound", "Record check")
     )
     headings = ("Parameters", *bound_headings, "Proof tier", "Bound sources", "Evidence")
     header_row = "".join(f'<th scope="col">{heading}</th>' for heading in headings)
     body = (
         f"<h1>[[{n},k]]<sub>{q}</sub> {heading}</h1>{neighbors}"
+        f"<p>{_K_ZERO_NOTE}</p>"
         f'<div class="length-table"><table><thead><tr>{header_row}</tr></thead>\n'
         f"<tbody>\n{table_rows}</tbody></table></div>\n{citation}"
     )
@@ -625,13 +628,8 @@ def _source_links(page: str) -> str:
 
 _FAQ = (
     (
-        "How do I know if my quantum code is a record?",
-        "Look up q, n and k and compare your distance with both bounds. A distance above the lower "
-        "bound and at or below the upper bound would set a record after independent verification.",
-    ),
-    (
-        "What does best known distance mean?",
-        "The best known lower bound is a distance that has been demonstrated. The upper bound rules "
+        "How do I read the lower and upper bounds?",
+        "The lower bound certifies that a code attains at least that distance. The upper bound rules "
         "out higher distances. When the bounds agree, the best possible distance is known exactly.",
     ),
     (
@@ -644,7 +642,7 @@ _FAQ = (
 _CHECK_JS = """(() => {
   const form = document.querySelector(".check-form");
   const result = document.getElementById("check-result");
-  const registryOnly = form.hasAttribute("data-registry-only");
+  const snapshot = form.dataset.snapshot;
   const fields = ["q", "n", "k", "d"].map(name => form.elements.namedItem(name));
   const query = new URLSearchParams(location.search);
   for (const field of fields) {
@@ -686,14 +684,14 @@ _CHECK_JS = """(() => {
     }
     const [lower, upper] = row;
     const code = `[[${n},${k}]]_${q}`;
-    const lowerLabel = registryOnly ? "registry snapshot’s lower bound" : "best known lower bound";
+    const lowerLabel = snapshot ? "snapshot’s lower bound" : "best known lower bound";
     if (d > upper) {
       return `d = ${d} is above the upper bound ${upper}: no such stabilizer code exists (or the parameters are outside the stabilizer setting).`;
     }
     if (d > lower) {
-      if (registryOnly) {
+      if (snapshot) {
         const closes = d === upper ? " It would also match the snapshot’s upper bound." : "";
-        return `d = ${d} beats the registry snapshot’s lower bound ${lower} for ${code}.${closes}`;
+        return `d = ${d} beats the ${lowerLabel} ${lower} for ${code}.${closes}`;
       }
       const closes = d === upper ? " It would also close this cell." : "";
       return `d = ${d} beats the best known lower bound ${lower} for ${code}. If correct, it is a new record.${closes}`;
@@ -728,7 +726,7 @@ _CHECK_JS = """(() => {
       return;
     }
     if (submission !== latest) return;
-    const scope = registryOnly ? "Registry snapshot only. " : "";
+    const scope = snapshot ? `Comparison with the ${snapshot}. ` : "";
     result.textContent = scope + answer(table, q, n, k, d);
     if (!table.bounds.has(`${q},${n},${k}`)) return;
     const link = document.createElement("a");
@@ -772,23 +770,45 @@ def _check_page(
         table_options.append(f"the alphabet tables for {tables}")
     alternatives = f" You can also use {' or '.join(table_options)}." if table_options else ""
     repo = config.repo_url.rstrip("/")
-    faq_html = "\n".join(f"<h3>{escape(question)}</h3><p>{escape(answer)}</p>" for question, answer in _FAQ)
+    snapshot = views.snapshot
+    if snapshot:
+        comparison_faq = (
+            "How do I compare my code with the snapshot?",
+            f"Look up q, n and k in the {snapshot}. A distance above its lower bound and at or below "
+            "its upper bound would improve the snapshot’s lower bound. A higher distance may already be known.",
+        )
+    else:
+        comparison_faq = (
+            "How do I know if my quantum code is a record?",
+            "Look up q, n and k and compare your distance with both bounds. A distance above the lower "
+            "bound and at or below the upper bound would set a record after independent verification.",
+        )
+    questions = (comparison_faq, *_FAQ)
+    faq_html = "\n".join(
+        f"<h3>{escape(question)}</h3><p>{escape(answer)}</p>" for question, answer in questions
+    )
     faq = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
             {"@type": "Question", "name": question, "acceptedAnswer": {"@type": "Answer", "text": answer}}
-            for question, answer in _FAQ
+            for question, answer in questions
         ],
     }
-    snapshot_flag = " data-registry-only" if views.registry_only else ""
-    snapshot_note = (
-        "<p>This checker compares only with the registry snapshot. A higher distance may already be known.</p>"
-        if views.registry_only else ""
-    )
+    title = "Check your code: is your [[n,k,d]]_q a record?"
+    description = "Compare your stabilizer code's minimum distance with the current CertBounds table."
+    snapshot_flag = snapshot_note = ""
+    if snapshot:
+        title = f"Check your code against the {snapshot}"
+        description = f"Compare your stabilizer code's minimum distance with the {snapshot}."
+        snapshot_flag = f' data-snapshot="{snapshot}"'
+        snapshot_note = (
+            f"<p>This checker compares with the {snapshot}. A higher distance may already be known.</p>"
+        )
     body = f"""
 <h1>Check your code</h1>
 {snapshot_note}
+<p>{_K_ZERO_NOTE}</p>
 <form class="check-form" data-csv="../{csv_path}"{snapshot_flag}>{inputs}<button type="submit">Check</button></form>
 <div id="check-result" aria-live="polite"></div>
 <noscript><p>This check needs JavaScript. Look up q, n and k in the
@@ -802,8 +822,8 @@ Records are accepted only after independent verification.</p></section>
 <section><h2>Frequently asked questions</h2>{faq_html}</section>
 """
     return _standalone(
-        title="Check your code: is your [[n,k,d]]_q a record? | CertBounds",
-        description="Compare your stabilizer code's minimum distance with the current CertBounds table.",
+        title=f"{title} | CertBounds",
+        description=description,
         canonical=config.abs_url("check/"), config=config, base="../", structured=faq, body=body,
         script="assets/check.js",
     )
@@ -996,9 +1016,9 @@ def _sitemap_files(
 
 def add_search_pages(
     *, root: Path, out_dir: Path, config: SiteConfig, dataset: SiteDataset,
-    expanded_union: tuple[dict, dict] | None, sitemap_urls: list[str],
+    expanded_union: tuple[dict, dict] | None, sitemap_urls: list[str], built_files: list[str],
 ) -> list[str]:
-    """Extend an already-built site and return the POSIX paths written in this pass."""
+    """Extend the current build and return the POSIX paths written in this pass."""
     written: list[str] = []
 
     def write(relative: str, text: str) -> None:
@@ -1007,16 +1027,19 @@ def add_search_pages(
         path.write_text(text, encoding="utf-8", newline="\n")
         written.append(relative)
 
-    existing_html = sorted(out_dir.rglob("*.html"))
+    emitted = set(built_files)
     registry = {(item.q, item.n, item.k): item for item in dataset.cells_by_id.values()}
     atlas = _load_atlas_bounds(root)
     has_expanded = expanded_union is not None
+    snapshot = None
+    if not has_expanded:
+        snapshot = "atlas plus registry snapshot" if atlas else "registry-only snapshot"
     home_path = out_dir / "index.html"
     views = _TableViews(
         expanded=has_expanded,
-        explorer=home_path.is_file() and '<main id="dx"' in home_path.read_text(encoding="utf-8"),
-        registry_only=not (has_expanded or atlas),
-        alphabet_grids=frozenset(q for q in V1_Q_VALUES if (out_dir / f"q{q}/index.html").is_file()),
+        explorer="index.html" in emitted and '<main id="dx"' in home_path.read_text(encoding="utf-8"),
+        snapshot=snapshot,
+        alphabet_grids=frozenset(q for q in V1_Q_VALUES if f"q{q}/index.html" in emitted),
     )
     csv_path = _CSV if has_expanded else _FALLBACK_CSV
     standalone = load_expanded_table(root) if has_expanded else None
@@ -1025,7 +1048,7 @@ def add_search_pages(
         rows = _read_bounds(out_dir / csv_path)
         published = {
             cid: proof for cid, proof in expanded_union[1].get("paper_bounds", {}).items()
-            if (out_dir / f"api/expanded/paper/{cid}.json").is_file()
+            if f"api/expanded/paper/{cid}.json" in emitted
         }
     else:
         rows = {cell: pair for cid, pair in atlas.items() if (cell := parse_cell_id(cid)) is not None}
@@ -1054,12 +1077,14 @@ def add_search_pages(
     alphabets = sorted({q for q, _, _ in rows})
     atlas_source = csv_path
     if atlas:
-        atlas_source = "atlas/current.csv" if (out_dir / "atlas/current.csv").is_file() else "tables/atlas.csv"
+        atlas_source = "atlas/current.csv" if "atlas/current.csv" in emitted else "tables/atlas.csv"
     home_description, coverage = _coverage(rows, atlas, atlas_source, dataset, alphabets, csv_path)
     evidence_by_q = {}
     for q in alphabets:
-        path = out_dir / f"api/evidence/q{q}.json"
-        evidence_by_q[q] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        relative = f"api/evidence/q{q}.json"
+        evidence_by_q[q] = (
+            json.loads((out_dir / relative).read_text(encoding="utf-8")) if relative in emitted else {}
+        )
 
     lengths: dict[_Length, list[_Cell]] = {}
     cell_order = list(rows)
@@ -1071,15 +1096,14 @@ def add_search_pages(
             continue
         evidence = evidence_by_q[q]
         bounds = rows[cell]
-        title, description, heading = _cell_metadata(cell, bounds, registry_only=views.registry_only)
+        title, description, heading = _cell_metadata(cell, bounds, snapshot=snapshot)
         pretty = cell_pretty_relpath(*cell)
-        has_pretty = (out_dir / pretty).is_file()
         previous = cell_order[index - 1] if index else None
         following = cell_order[index + 1] if index + 1 < len(cell_order) else None
         base = "../../../"
         summary = _summary(cell, bounds, heading, base, evidence, item, sources, views=views)
         neighbors = _neighbors(cell, previous, following, rows, registry, base, views)
-        if has_pretty:
+        if pretty in emitted:
             page = (out_dir / pretty).read_text(encoding="utf-8")
             page = _rewrite_registry(
                 page, title, description, summary, neighbors, citation, cell=cell, base=base, views=views,
@@ -1095,13 +1119,12 @@ def add_search_pages(
             ))
 
         legacy = cell_legacy_relpath(f"q{q}-n{n}-k{k}")
-        legacy_path = out_dir / legacy
-        if legacy_path.is_file():
+        if legacy in emitted:
             base = "../../"
             summary = _summary(cell, bounds, heading, base, evidence, item, sources, views=views)
             neighbors = _neighbors(cell, previous, following, rows, registry, base, views)
             page = _rewrite_registry(
-                legacy_path.read_text(encoding="utf-8"), title, description, summary,
+                (out_dir / legacy).read_text(encoding="utf-8"), title, description, summary,
                 neighbors, citation, cell=cell, base=base, views=views,
             )
             write(legacy, _fix_structured_data(_source_links(page), config, home=False))
@@ -1112,11 +1135,10 @@ def add_search_pages(
         ))
 
     already_written = set(written)
-    for path in existing_html:
-        relative = path.relative_to(out_dir).as_posix()
-        if relative in already_written or relative == "check/index.html":
+    for relative in sorted(emitted - already_written):
+        if not relative.endswith(".html"):
             continue
-        original = path.read_text(encoding="utf-8")
+        original = (out_dir / relative).read_text(encoding="utf-8")
         home = relative == "index.html"
         page = _rewrite_home(original, home_description, citation) if home else original
         page = _fix_structured_data(_source_links(page), config, home=home)
@@ -1132,17 +1154,15 @@ def add_search_pages(
 
     robots = out_dir / "robots.txt"
     sitemap_directive = f'Sitemap: {config.abs_url("sitemap.xml")}'
-    robots_text = robots.read_text(encoding="utf-8") if robots.is_file() else "User-agent: *\nAllow: /\n"
+    robots_text = robots.read_text(encoding="utf-8") if "robots.txt" in emitted else "User-agent: *\nAllow: /\n"
     if sitemap_directive not in robots_text.splitlines():
         write("robots.txt", robots_text.rstrip() + "\n\n" + sitemap_directive + "\n")
 
     css_path = out_dir / "assets/style.css"
-    css = css_path.read_text(encoding="utf-8") if css_path.is_file() else ""
+    css = css_path.read_text(encoding="utf-8") if "assets/style.css" in emitted else ""
     if _CSS.strip() not in css:
         write("assets/style.css", css.rstrip() + "\n" + _CSS)
 
-    llms_path = root / "llms.txt"
-    if not llms_path.is_file():
-        llms_path = out_dir / "llms.txt"
+    llms_path = (out_dir if "llms.txt" in emitted else root) / "llms.txt"
     write("llms.txt", _llms_with_coverage(llms_path.read_text(encoding="utf-8"), coverage))
     return written

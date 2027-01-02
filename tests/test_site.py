@@ -107,6 +107,46 @@ def test_rebuild_cleans_numbered_sitemaps_only(tmp_path: Path) -> None:
     assert directory.is_dir()
 
 
+def test_build_leaves_unrelated_output_files_untouched(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    for name in ("LICENSE", "LICENSE-DATA", "llms.txt"):
+        shutil.copy2(REPO_ROOT / name, repo / name)
+    assets = repo / "site" / "assets"
+    assets.mkdir(parents=True)
+    (assets / "style.css").write_text("body { color: black; }\n", encoding="utf-8")
+    out = tmp_path / "out"
+    unrelated = {
+        "other/index.html": (
+            b'<html><body><script type="application/ld+json">'
+            b'{"@type":"Dataset","name":"External data"}</script></body></html>'
+        ),
+        "other/data.csv": b"key,value\n1,2\n",
+        "sitemap-notes.xml": b"<notes/>\n",
+        "sitemaps/notes.txt": b"external notes\n",
+    }
+    for relative, data in unrelated.items():
+        path = out / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    stale_sitemap = out / "sitemaps/sitemap-8.xml"
+    stale_sitemap.write_text("stale sitemap", encoding="utf-8")
+
+    result = build_site(repo, out_dir=out)
+
+    assert set(result.files_written).isdisjoint(unrelated)
+    assert {relative: (out / relative).read_bytes() for relative in unrelated} == unrelated
+    assert not stale_sitemap.exists()
+    routes = ("", "highlights/", "papers/", "check/", *(f"q{q}/" for q in V1_Q_VALUES))
+    assert set(_all_sitemap_locs(out)) == {DEFAULT_SITE_BASE_URL + route for route in routes}
+    assert f"Sitemap: {DEFAULT_SITE_BASE_URL}sitemap.xml" in (out / "robots.txt").read_text(encoding="utf-8")
+    assert "Source code and README on GitHub" in (out / "index.html").read_text(encoding="utf-8")
+    css = (out / "assets/style.css").read_text(encoding="utf-8")
+    assert css.startswith("body { color: black; }")
+    assert ".record-answer" in css
+    assert "## Generated coverage" in (out / "llms.txt").read_text(encoding="utf-8")
+
+
 def test_site_build_emits_required_paths_and_excludes_deferred_q(
     built_repo_site_bundle: tuple[Path, Any], site_dataset: Any
 ) -> None:

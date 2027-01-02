@@ -112,14 +112,14 @@ def _small_dataset(root: Path, q: int, n: int, k: int, lower: int, upper: int) -
 
 
 @pytest.mark.parametrize(("has_atlas", "has_explorer"), [(False, False), (True, False), (True, True)])
-def test_fallback_checker_uses_atlas_or_identifies_registry_snapshot(
+def test_fallback_pages_identify_the_snapshot(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, has_atlas: bool, has_explorer: bool,
 ) -> None:
     dataset = _small_dataset(tmp_path, 3, 24, 13, 4, 5)
     if has_atlas:
         atlas = tmp_path / "tables/atlas.csv"
         atlas.parent.mkdir()
-        data = b"q,n,k,lower,upper\n3,24,13,5,5\n3,24,14,3,4\n"
+        data = b"q,n,k,lower,upper\n2,36,26,3,4\n3,24,13,5,5\n"
         atlas.write_bytes(data)
         monkeypatch.setattr(expanded, "ATLAS_CSV_SHA256", hashlib.sha256(data).hexdigest())
     site = tmp_path / "site"
@@ -139,16 +139,20 @@ def test_fallback_checker_uses_atlas_or_identifies_registry_snapshot(
         )
     search_pages.add_search_pages(
         root=tmp_path, out_dir=site, config=make_site_config(), dataset=dataset,
-        expanded_union=None, sitemap_urls=[],
+        expanded_union=None, sitemap_urls=[], built_files=["index.html", *routes],
     )
 
     rows = _rows(site, "check/current.csv")
-    assert rows == ({(3, 24, 13): (5, 5), (3, 24, 14): (3, 4)} if has_atlas else {(3, 24, 13): (4, 5)})
+    assert rows == ({(3, 24, 13): (5, 5), (2, 36, 26): (3, 4)} if has_atlas else {(3, 24, 13): (4, 5)})
     assert not (site / "expanded").exists()
     checker = (site / "check/index.html").read_text(encoding="utf-8")
+    snapshot = "atlas plus registry snapshot" if has_atlas else "registry-only snapshot"
     assert 'data-csv="../check/current.csv"' in checker
-    assert ("data-registry-only" in checker) is (not has_atlas)
-    assert ("compares only with the registry snapshot" in checker) is (not has_atlas)
+    assert f'data-snapshot="{snapshot}"' in checker
+    assert f"compares with the {snapshot}" in checker
+    assert "would set a record" not in checker
+    convention = "At k = 0, distance is minimum nonidentity stabilizer weight."
+    assert convention in checker
     assert ("home explorer" in checker) is has_explorer
     cell = (site / "q3/n24/k13/index.html").read_text(encoding="utf-8")
     assert "Upper bound: L2/L3 registry certificate (L2)" in cell
@@ -162,13 +166,15 @@ def test_fallback_checker_uses_atlas_or_identifies_registry_snapshot(
         page = (site / relative).read_text(encoding="utf-8")
         expected_h1 = "[[24,k]]" if relative == length_route else "[[24,13]]"
         assert re.findall(r'<h1\b[^>]*>(.*?)<sub>', page) == [expected_h1]
+        assert f"<sub>3</sub> {snapshot}" in page
+        assert "best known" not in page.lower()
+        assert "new record" not in page
         table = page.split('id="k13"', 1)[1].split("</tr>", 1)[0] if relative == length_route else page
         if has_atlas:
-            assert "d = 5 matches the best known distance" in table
+            assert f"The {snapshot} verifies an exact distance of d = 5." in table
         else:
-            assert "matches the registry snapshot’s lower bound" in table
+            assert f"matches the {snapshot}’s lower bound" in table
             assert "A higher distance may already be known" in table
-            assert "new record" not in table
         if has_explorer:
             evidence = f"{base}?q=3&amp;n=24&amp;k=13#evidence"
             table_href = f"{base}?q=3&amp;n=24&amp;k=13"
@@ -181,11 +187,19 @@ def test_fallback_checker_uses_atlas_or_identifies_registry_snapshot(
         if relative != length_route:
             assert f'href="{evidence}">See current bounds and evidence</a>' in page
 
-    if has_atlas and not has_explorer:
-        length = (site / length_route).read_text(encoding="utf-8")
-        atlas_row = length.split('id="k14"', 1)[1].split("</tr>", 1)[0]
-        assert 'href="../../q3/n24/#k14">Table view</a>' in atlas_row
-        assert "Verification evidence for this cell" not in atlas_row
+    assert convention in (site / length_route).read_text(encoding="utf-8")
+    if has_atlas:
+        length = (site / "q2/n36/index.html").read_text(encoding="utf-8")
+        atlas_row = length.split('id="k26"', 1)[1].split("</tr>", 1)[0]
+        assert f"d = 3 matches the {snapshot}’s lower bound" in atlas_row
+        assert "A code with 3 &lt; d &lt;= 4 would improve that lower bound" in atlas_row
+        assert "A higher distance may already be known" in atlas_row
+        assert "new record" not in atlas_row
+        assert "close this cell" not in atlas_row
+        assert not (site / "q2/n36/k26/index.html").exists()
+        if not has_explorer:
+            assert 'href="../../q2/n36/#k26">Table view</a>' in atlas_row
+            assert "Verification evidence for this cell" not in atlas_row
 
 
 @pytest.mark.parametrize(("rule", "certificate", "label"), [
@@ -233,7 +247,7 @@ def test_published_proof_links_require_matching_endpoint_and_output_file(
     }
     proof_dir = site / "api/expanded/paper"
     proof_dir.mkdir(parents=True)
-    for k in (81, 82):
+    for k in (80, 81, 82):
         (proof_dir / f"q3-n90-k{k}.json").write_text("{}", encoding="utf-8")
     legacy = site / "cells/q3-n90-k82/index.html"
     legacy.parent.mkdir(parents=True)
@@ -244,6 +258,10 @@ def test_published_proof_links_require_matching_endpoint_and_output_file(
     search_pages.add_search_pages(
         root=tmp_path, out_dir=site, config=make_site_config(), dataset=dataset,
         expanded_union=({}, {"paper_bounds": paper_index}), sitemap_urls=[],
+        built_files=[
+            "expanded/current.csv", "expanded/index.html", "cells/q3-n90-k82/index.html",
+            "api/expanded/paper/q3-n90-k81.json", "api/expanded/paper/q3-n90-k82.json",
+        ],
     )
 
     href = "api/expanded/paper/q3-n90-k82.json"

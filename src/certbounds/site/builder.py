@@ -382,10 +382,8 @@ def build_site(
     # Build the current table and the evidence behind every endpoint.
     explorer = ""
     explorer_asset_versions: dict[str, str] = {}
-    atlas_path = root / "tables/atlas.csv"
-    has_atlas_explorer = extended_union is not None and atlas_path.is_file()
-    if has_atlas_explorer:
-        table = atlas_path.read_bytes().replace(b"\r\n", b"\n")
+    if extended_union is not None:
+        table = (root / "tables" / "atlas.csv").read_bytes().replace(b"\r\n", b"\n")
         if hashlib.sha256(table).hexdigest() != "d8fdb5f150fad9a2687f2362b5b0b37f3df3b5195fd7390acb7bb23f438a83c6":
             raise ValueError("Unexpected distance atlas data")
         for name, payload in evidence_feeds(root, dataset, table):
@@ -575,7 +573,6 @@ def build_site(
         )
         sitemap_urls.append(site_config.abs_url("extended/"))
 
-    if has_atlas_explorer:
         # Historical comparison only. No atlas record enters the official feeds.
         page = (root / "site" / "atlas.html").read_text(encoding="utf-8")
         if (
@@ -651,6 +648,7 @@ def build_site(
             dataset=dataset,
             expanded_union=expanded_union,
             sitemap_urls=sitemap_urls,
+            built_files=written,
         )
     )
 
