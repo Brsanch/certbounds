@@ -81,7 +81,6 @@ _MANAGED_TOP_ENTRIES: tuple[str, ...] = (
     "api",
     "schemas",
     "assets",
-    "check",
 )
 
 
@@ -137,6 +136,12 @@ def _clean_managed_entries(out_dir: Path) -> None:
             shutil.rmtree(target)
         elif target.exists() or target.is_symlink():
             target.unlink()
+    check_dir = out_dir / "check"
+    if check_dir.is_dir() and not check_dir.is_symlink():
+        for name in ("index.html", "current.csv"):
+            target = check_dir / name
+            if target.is_file() or target.is_symlink():
+                target.unlink()
     for child in list(out_dir.iterdir()):
         if child.is_dir() and _MANAGED_Q_DIR_RE.fullmatch(child.name):
             shutil.rmtree(child)
@@ -652,10 +657,9 @@ def build_site(
         )
     )
 
-    written.sort()
     return SiteBuildResult(
         out_dir=target_dir,
-        files_written=tuple(written),
+        files_written=tuple(sorted(set(written))),
         cells_total=len(dataset.cells_by_id),
         papers_total=len(dataset.papers),
         claims_total=len(dataset.claims_by_id),

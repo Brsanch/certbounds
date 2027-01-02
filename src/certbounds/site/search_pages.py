@@ -33,6 +33,8 @@ _SOURCE_LABEL = "Source code and README on GitHub"
 _CSV = "expanded/current.csv"
 _FALLBACK_CSV = "check/current.csv"
 _CSV_FIELDS = ("q", "n", "k", "lower", "upper")
+_STANDARD_LOWER_SOURCE = "standard stabilizer construction"
+_STANDARD_UPPER_SOURCE = "quantum Singleton bound"
 _CONCEPT_DOI = "10.5281/zenodo.24740076"
 _VERSION_DOI = "10.5281/zenodo.25200278"
 _NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -84,6 +86,7 @@ class _BoundSources:
     atlas: dict[str, _Bounds]
     expanded: dict[str, list[int]]
     published: dict[str, dict]
+    standard: dict[_Cell, tuple[str, str]]
 
 
 @dataclass(frozen=True)
@@ -236,6 +239,9 @@ def _endpoint(
     else:
         cid = _cell_id(cell)
         index = 0 if side == "lower" else 1
+        standard_source = sources.standard.get(cell, ("", ""))[index]
+        if standard_source:
+            return standard_source, "standard bound", f"standard bound ({standard_source})", ()
         atlas, expanded = sources.atlas.get(cid), sources.expanded.get(cid)
         if atlas is not None and atlas[index] == value:
             tier = "verified distance atlas"
@@ -248,9 +254,9 @@ def _endpoint(
             tier = detail = fallback = "bound source unavailable"
         _, n, k = cell
         if side == "lower" and value == 1:
-            fallback = "standard stabilizer construction"
+            fallback = _STANDARD_LOWER_SOURCE
         elif side == "upper" and value == _quantum_singleton(n, k):
-            fallback = "quantum Singleton bound"
+            fallback = _STANDARD_UPPER_SOURCE
 
     nodes = _matching_evidence(evidence, cell, side, value)
     source = fallback
@@ -662,9 +668,9 @@ _CHECK_JS = """(() => {
           const bounds = new Map();
           const alphabets = new Set();
           for (const line of csv.trim().split(/\\r?\\n/).slice(1)) {
-            const [q, n, k, lower, upper] = line.split(",");
+            const [q, n, k, lower, upper, lowerSource, upperSource] = line.split(",");
             if (upper === undefined) continue;
-            bounds.set(`${q},${n},${k}`, [Number(lower), Number(upper)]);
+            bounds.set(`${q},${n},${k}`, [Number(lower), Number(upper), lowerSource, upperSource]);
             alphabets.add(Number(q));
           }
           return {bounds, alphabets: [...alphabets].sort((a, b) => a - b)};
@@ -728,7 +734,11 @@ _CHECK_JS = """(() => {
     if (submission !== latest) return;
     const scope = snapshot ? `Comparison with the ${snapshot}. ` : "";
     result.textContent = scope + answer(table, q, n, k, d);
-    if (!table.bounds.has(`${q},${n},${k}`)) return;
+    const row = table.bounds.get(`${q},${n},${k}`);
+    if (!row) return;
+    const [lower, upper, lowerSource, upperSource] = row;
+    if (lowerSource) result.append(` Lower bound ${lower}: ${lowerSource}.`);
+    if (upperSource) result.append(` Upper bound ${upper}: ${upperSource}.`);
     const link = document.createElement("a");
     link.href = cellHref(q, n, k);
     link.textContent = "View bounds and evidence";
@@ -980,8 +990,11 @@ def _sitemap_files(
         group.append(length)
 
     def entries() -> Iterator[tuple[str, str]]:
-        for cell in sorted(registry.keys() & rows.keys()):
-            yield config.abs_url(cell_pretty_url_path(*cell)), registry_dates[cell[0]]
+        existing_urls = set(sitemap_urls)
+        for cell in sorted(registry):
+            url = config.abs_url(cell_pretty_url_path(*cell))
+            if cell in rows or url in existing_urls:
+                yield url, registry_dates[cell[0]]
         for group in (changed, remaining):
             for length in group:
                 yield config.abs_url(_length_route(*length)), table_date
@@ -1044,6 +1057,7 @@ def add_search_pages(
     csv_path = _CSV if has_expanded else _FALLBACK_CSV
     standalone = load_expanded_table(root) if has_expanded else None
     published = {}
+    standard_sources: dict[_Cell, tuple[str, str]] = {}
     if expanded_union is not None:
         rows = _read_bounds(out_dir / csv_path)
         published = {
@@ -1058,8 +1072,14 @@ def add_search_pages(
                 atlas_lower, atlas_upper = rows[cell]
                 lower = max(atlas_lower, lower or atlas_lower)
                 upper = min(atlas_upper, upper or atlas_upper)
-            if lower is None or upper is None:
-                continue
+            standard_sources[cell] = (
+                _STANDARD_LOWER_SOURCE if lower is None else "",
+                _STANDARD_UPPER_SOURCE if upper is None else "",
+            )
+            if lower is None:
+                lower = 1
+            if upper is None:
+                upper = _quantum_singleton(item.n, item.k)
             if lower > upper:
                 raise ValueError(f"Registry and atlas bounds conflict at {item.cell_id}: {lower} > {upper}")
             rows[cell] = lower, upper
@@ -1067,10 +1087,14 @@ def add_search_pages(
         # Keep the checker usable without creating expanded-table output.
         buffer = io.StringIO(newline="")
         writer = csv.writer(buffer, lineterminator=chr(10))
-        writer.writerow(_CSV_FIELDS)
-        writer.writerows((*cell, *bounds) for cell, bounds in rows.items())
+        writer.writerow((*_CSV_FIELDS, "lower_source", "upper_source"))
+        writer.writerows(
+            (*cell, *bounds, *standard_sources.get(cell, ("", ""))) for cell, bounds in rows.items()
+        )
         write(csv_path, buffer.getvalue())
-    sources = _BoundSources(atlas, standalone[0]["cells"] if standalone is not None else {}, published)
+    sources = _BoundSources(
+        atlas, standalone[0]["cells"] if standalone is not None else {}, published, standard_sources,
+    )
 
     metadata = _citation_metadata(root)
     citation = _citation_box(metadata, config)

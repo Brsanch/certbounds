@@ -107,6 +107,18 @@ def test_rebuild_cleans_numbered_sitemaps_only(tmp_path: Path) -> None:
     assert directory.is_dir()
 
 
+def test_rebuild_cleans_only_generated_checker_files(tmp_path: Path) -> None:
+    check = tmp_path / "check"
+    check.mkdir()
+    for name in ("index.html", "current.csv", "notes.html"):
+        (check / name).write_text("sample", encoding="utf-8")
+
+    _clean_managed_entries(tmp_path)
+
+    assert [path.name for path in check.iterdir()] == ["notes.html"]
+    assert (check / "notes.html").read_text(encoding="utf-8") == "sample"
+
+
 def test_build_leaves_unrelated_output_files_untouched(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -135,6 +147,7 @@ def test_build_leaves_unrelated_output_files_untouched(tmp_path: Path) -> None:
     result = build_site(repo, out_dir=out)
 
     assert set(result.files_written).isdisjoint(unrelated)
+    assert result.to_dict()["files_written_count"] == len(set(result.files_written))
     assert {relative: (out / relative).read_bytes() for relative in unrelated} == unrelated
     assert not stale_sitemap.exists()
     routes = ("", "highlights/", "papers/", "check/", *(f"q{q}/" for q in V1_Q_VALUES))

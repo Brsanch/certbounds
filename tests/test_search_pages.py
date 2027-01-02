@@ -202,6 +202,48 @@ def test_fallback_pages_identify_the_snapshot(
             assert "Verification evidence for this cell" not in atlas_row
 
 
+def test_fallback_includes_registry_cells_with_missing_endpoints(tmp_path: Path) -> None:
+    (tmp_path / "llms.txt").write_text("# CertBounds\n", encoding="utf-8")
+    records = {
+        12: {"d_lower": {"value": 4, "trust_level": "L2"}},
+        13: {"d_upper": {"value": 5, "trust_level": "L3"}},
+        14: {},
+    }
+    cells = [summarize_cell(3, 24, k, {"certified": certified}) for k, certified in records.items()]
+    dataset = SiteDataset(tmp_path, {cell.cell_id: cell for cell in cells}, (), {}, {}, (), (), {})
+    site = tmp_path / "site"
+    routes = [f"q3/n24/k{k}/" for k in records]
+    for route in routes:
+        page = site / route / "index.html"
+        page.parent.mkdir(parents=True)
+        page.write_text('<h1 class="brand-title">CertBounds</h1><main></main>', encoding="utf-8")
+    urls = [BASE + route for route in routes]
+    search_pages.add_search_pages(
+        root=tmp_path, out_dir=site, config=make_site_config(), dataset=dataset,
+        expanded_union=None, sitemap_urls=urls, built_files=[route + "index.html" for route in routes],
+    )
+
+    assert _rows(site, "check/current.csv") == {
+        (3, 24, 12): (4, 7), (3, 24, 13): (1, 5), (3, 24, 14): (1, 6),
+    }
+    locs = _sitemap_locs(site)
+    assert all(locs.count(url) == 1 for url in urls)
+    lower_source = "standard stabilizer construction"
+    upper_source = "quantum Singleton bound"
+    with (site / "check/current.csv").open(encoding="utf-8", newline="") as stream:
+        assert {
+            int(row["k"]): (row["lower_source"], row["upper_source"]) for row in csv.DictReader(stream)
+        } == {12: ("", upper_source), 13: (lower_source, ""), 14: (lower_source, upper_source)}
+    length_page = (site / "q3/n24/index.html").read_text(encoding="utf-8")
+    for k, lower_detail, upper_detail in (
+        (12, "L2/L3 registry certificate (L2)", f"standard bound ({upper_source})"),
+        (13, f"standard bound ({lower_source})", "L2/L3 registry certificate (L3)"),
+        (14, f"standard bound ({lower_source})", f"standard bound ({upper_source})"),
+    ):
+        row = length_page.split(f'id="k{k}"', 1)[1].split("</tr>", 1)[0]
+        assert f"Lower: {lower_detail}.<br>Upper: {upper_detail}." in row
+
+
 @pytest.mark.parametrize(("rule", "certificate", "label"), [
     ("dual", {}, "exact linear-programming dual certificate"),
     ("base", {}, "earlier verified construction"),
@@ -220,7 +262,7 @@ def test_endpoint_labels_identify_the_proof_rule(rule: str, certificate: dict, l
         "cells": {"31-12": {"upper": ["proof"]}},
         "nodes": {"proof": {"d": 7, "rule": rule, "certificate": certificate}},
     }
-    sources = search_pages._BoundSources({"q2-n31-k12": (6, 7)}, {}, {})
+    sources = search_pages._BoundSources({"q2-n31-k12": (6, 7)}, {}, {}, {})
     source, *_ = search_pages._endpoint((2, 31, 12), "upper", 7, evidence, None, sources)
     assert source == label
 
@@ -235,6 +277,8 @@ def test_published_proof_links_require_matching_endpoint_and_output_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     dataset = _small_dataset(tmp_path, 3, 90, 82, 4, 4)
+    outside = summarize_cell(3, 91, 82, {"certified": {"d_lower": {"value": 4, "trust_level": "L2"}}})
+    dataset.cells_by_id[outside.cell_id] = outside
     site = tmp_path / "site"
     csv_path = site / "expanded/current.csv"
     csv_path.parent.mkdir(parents=True)
@@ -252,18 +296,24 @@ def test_published_proof_links_require_matching_endpoint_and_output_file(
     legacy = site / "cells/q3-n90-k82/index.html"
     legacy.parent.mkdir(parents=True)
     legacy.write_text('<h1 class="brand-title">CertBounds</h1><main></main>', encoding="utf-8")
+    outside_route = "q3/n91/k82/"
+    outside_page = site / outside_route / "index.html"
+    outside_page.parent.mkdir(parents=True)
+    outside_page.write_text("<main></main>", encoding="utf-8")
     archive = {"cells": {"q3-n90-k80": [3, 4], "q3-n90-k81": [3, 4], "q3-n90-k82": [4, 4]}}
     monkeypatch.setattr(search_pages, "load_expanded_table", lambda root: (archive, ""))
 
     search_pages.add_search_pages(
         root=tmp_path, out_dir=site, config=make_site_config(), dataset=dataset,
-        expanded_union=({}, {"paper_bounds": paper_index}), sitemap_urls=[],
+        expanded_union=({}, {"paper_bounds": paper_index}), sitemap_urls=[BASE + outside_route],
         built_files=[
             "expanded/current.csv", "expanded/index.html", "cells/q3-n90-k82/index.html",
             "api/expanded/paper/q3-n90-k81.json", "api/expanded/paper/q3-n90-k82.json",
+            outside_route + "index.html",
         ],
     )
 
+    assert _sitemap_locs(site).count(BASE + outside_route) == 1
     href = "api/expanded/paper/q3-n90-k82.json"
     length = (site / "q3/n90/index.html").read_text(encoding="utf-8")
     assert re.findall(r'href="[^"]*api/expanded/paper/[^/]+\.json"', length) == [f'href="../../{href}"']
