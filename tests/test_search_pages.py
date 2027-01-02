@@ -111,9 +111,9 @@ def _small_dataset(root: Path, q: int, n: int, k: int, lower: int, upper: int) -
     return SiteDataset(root, {cell.cell_id: cell}, (), {}, {}, (), (), {})
 
 
-@pytest.mark.parametrize("has_atlas", [True, False])
+@pytest.mark.parametrize(("has_atlas", "has_explorer"), [(False, False), (True, False), (True, True)])
 def test_fallback_checker_uses_atlas_or_identifies_registry_snapshot(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, has_atlas: bool,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, has_atlas: bool, has_explorer: bool,
 ) -> None:
     dataset = _small_dataset(tmp_path, 3, 24, 13, 4, 5)
     if has_atlas:
@@ -123,6 +123,20 @@ def test_fallback_checker_uses_atlas_or_identifies_registry_snapshot(
         atlas.write_bytes(data)
         monkeypatch.setattr(expanded, "ATLAS_CSV_SHA256", hashlib.sha256(data).hexdigest())
     site = tmp_path / "site"
+    site.mkdir()
+    home = '<main id="dx" hidden></main>' if has_explorer else '<main></main>'
+    (site / "index.html").write_text(home, encoding="utf-8")
+    routes = {"q3/n24/k13/index.html": "../../../", "cells/q3-n24-k13/index.html": "../../"}
+    for relative, base in routes.items():
+        page = site / relative
+        page.parent.mkdir(parents=True)
+        query = f"{base}?q=3&amp;n=24&amp;k=13"
+        page.write_text(
+            f'<h1 class="brand-title">CertBounds</h1><a href="{query}">Back to grid</a>'
+            f'<a href="{query}#evidence">See current bounds and evidence</a>'
+            '<main><div class="drawer-card-wrap" data-drawer-cell="q3-n24-k13"></div></main>',
+            encoding="utf-8",
+        )
     search_pages.add_search_pages(
         root=tmp_path, out_dir=site, config=make_site_config(), dataset=dataset,
         expanded_union=None, sitemap_urls=[],
@@ -135,10 +149,72 @@ def test_fallback_checker_uses_atlas_or_identifies_registry_snapshot(
     assert 'data-csv="../check/current.csv"' in checker
     assert ("data-registry-only" in checker) is (not has_atlas)
     assert ("compares only with the registry snapshot" in checker) is (not has_atlas)
+    assert ("home explorer" in checker) is has_explorer
     cell = (site / "q3/n24/k13/index.html").read_text(encoding="utf-8")
     assert "Upper bound: L2/L3 registry certificate (L2)" in cell
     lower_tier = "verified distance atlas" if has_atlas else "L2/L3 registry certificate (L3)"
     assert f"Lower bound: {lower_tier}" in cell
+    assert '<div class="drawer-card-wrap" id="verification-evidence"' in cell
+    assert cell.count('id="verification-evidence"') == 1
+
+    length_route = "q3/n24/index.html"
+    for relative, base in {**routes, length_route: "../../"}.items():
+        page = (site / relative).read_text(encoding="utf-8")
+        expected_h1 = "[[24,k]]" if relative == length_route else "[[24,13]]"
+        assert re.findall(r'<h1\b[^>]*>(.*?)<sub>', page) == [expected_h1]
+        table = page.split('id="k13"', 1)[1].split("</tr>", 1)[0] if relative == length_route else page
+        if has_atlas:
+            assert "d = 5 matches the best known distance" in table
+        else:
+            assert "matches the registry snapshot’s lower bound" in table
+            assert "A higher distance may already be known" in table
+            assert "new record" not in table
+        if has_explorer:
+            evidence = f"{base}?q=3&amp;n=24&amp;k=13#evidence"
+            table_href = f"{base}?q=3&amp;n=24&amp;k=13"
+        else:
+            evidence = f"{base}q3/n24/k13/#verification-evidence"
+            table_href = f"{base}q3/n24/#k13"
+            assert f'href="{base}?q=' not in page
+        assert f'href="{evidence}">Verification evidence for this cell</a>' in table
+        assert f'href="{table_href}">Table view</a>' in table
+        if relative != length_route:
+            assert f'href="{evidence}">See current bounds and evidence</a>' in page
+
+    if has_atlas and not has_explorer:
+        length = (site / length_route).read_text(encoding="utf-8")
+        atlas_row = length.split('id="k14"', 1)[1].split("</tr>", 1)[0]
+        assert 'href="../../q3/n24/#k14">Table view</a>' in atlas_row
+        assert "Verification evidence for this cell" not in atlas_row
+
+
+@pytest.mark.parametrize(("rule", "certificate", "label"), [
+    ("dual", {}, "exact linear-programming dual certificate"),
+    ("base", {}, "earlier verified construction"),
+    ("basepure", {}, "earlier construction with verified purity"),
+    ("binary", {}, "binary distance-eight exclusion"),
+    ("ternary", {}, "ternary distance-eight exclusion"),
+    ("holes", {}, "ten-hole obstruction"),
+    ("pairing", {}, "odd-field pairing obstruction"),
+    ("arc", {}, "projected-line obstruction"),
+    ("closed_form_bound", {"bound_formula": "quantum_hamming"}, "quantum Hamming bound"),
+    ("closed_form_bound", {"bound_formula": "quantum_singleton"}, "quantum Singleton bound"),
+    ("singleton_shortening", {}, "propagation from verified bounds (singleton_shortening)"),
+])
+def test_endpoint_labels_identify_the_proof_rule(rule: str, certificate: dict, label: str) -> None:
+    evidence = {
+        "cells": {"31-12": {"upper": ["proof"]}},
+        "nodes": {"proof": {"d": 7, "rule": rule, "certificate": certificate}},
+    }
+    sources = search_pages._BoundSources({"q2-n31-k12": (6, 7)}, {}, {})
+    source, *_ = search_pages._endpoint((2, 31, 12), "upper", 7, evidence, None, sources)
+    assert source == label
+
+
+def test_record_answer_uses_theme_colors() -> None:
+    style = re.search(r"\.record-answer\s*\{([^}]+)\}", search_pages._CSS).group(1)
+    assert "background: var(--lumi-container)" in style
+    assert "color: var(--lumi-ink)" in style
 
 
 def test_published_proof_links_require_matching_endpoint_and_output_file(
@@ -149,6 +225,7 @@ def test_published_proof_links_require_matching_endpoint_and_output_file(
     csv_path = site / "expanded/current.csv"
     csv_path.parent.mkdir(parents=True)
     csv_path.write_text("q,n,k,lower,upper\n3,90,80,3,4\n3,90,81,3,4\n3,90,82,4,4\n", encoding="utf-8")
+    (site / "expanded/index.html").write_text('<section id="evidence"></section>', encoding="utf-8")
     paper_index = {
         "q3-n90-k80": {"upper": 4, "matched": False},
         "q3-n90-k81": {"upper": 5, "matched": False},
@@ -172,6 +249,7 @@ def test_published_proof_links_require_matching_endpoint_and_output_file(
     href = "api/expanded/paper/q3-n90-k82.json"
     length = (site / "q3/n90/index.html").read_text(encoding="utf-8")
     assert re.findall(r'href="[^"]*api/expanded/paper/[^/]+\.json"', length) == [f'href="../../{href}"']
+    assert 'href="../../expanded/?q=3&amp;n=90&amp;k=82#evidence"' in length
     assert f'href="../../../{href}"' in (site / "q3/n90/k82/index.html").read_text(encoding="utf-8")
     assert f'href="../../{href}"' in legacy.read_text(encoding="utf-8")
 

@@ -199,13 +199,12 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(
         assert not (out_dir / "api" / f"grid-q{deferred_q}.json").exists()
         assert not (out_dir / "api" / f"records-q{deferred_q}.json").exists()
 
-    # llms.txt matches repo root verbatim, stays under official 1,500-token cap, and never uses legacy status name
+    # The generated coverage section is the only addition to the source llms.txt.
     root_llms = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
     built_llms = (out_dir / "llms.txt").read_text(encoding="utf-8")
-    # The build adds a generated coverage section to the source llms.txt.
-    assert built_llms.startswith(root_llms.split("\n\n", 1)[0])
-    for line in root_llms.splitlines():
-        assert line in built_llms, line
+    without_coverage, sections = re.subn(r"^## Generated coverage\n.*?(?=^## |\Z)", "", built_llms, flags=re.M | re.S)
+    assert sections == 1
+    assert without_coverage == root_llms
     assert "/api/literature-cited-claims.json" in built_llms
     assert "/api/cells.csv" in built_llms
     assert "/api/claims.csv" in built_llms
@@ -260,8 +259,6 @@ def test_footer_and_llms_txt_mention_both_licenses(built_repo_site: Path) -> Non
     assert "cite CertBounds and the original papers" in footer
 
     llms = (out_dir / "llms.txt").read_text(encoding="utf-8")
-    for line in (REPO_ROOT / "llms.txt").read_text(encoding="utf-8").splitlines():
-        assert line in llms, line
     assert "MIT" in llms
     assert "CC BY 4.0" in llms
     assert "LICENSE-DATA" in llms

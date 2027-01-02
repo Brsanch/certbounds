@@ -40,21 +40,30 @@ _SITEMAP_LIMIT = 44_999
 _COVERAGE_HEADING = "## Generated coverage"
 
 _ALPHABETS = {2: "qubit", 3: "qutrit", 4: "ququart", 5: "ququint"}
+_CLOSED_FORM_SOURCE = {"quantum_singleton": "quantum Singleton bound", "quantum_hamming": "quantum Hamming bound"}
 _RULE_SOURCE = {
     "matrix": "explicit stabilizer construction",
+    "dual": "exact linear-programming dual certificate",
     "stabilizer_cut_rank": "stabilizer cut-rank certificate",
     "stabilizer_and_lrat": "stabilizer SAT/LRAT certificate",
     "seed": "explicit construction",
+    "base": "earlier verified construction",
+    "basepure": "earlier construction with verified purity",
     "lp_farkas_exact": "exact linear-programming dual certificate",
     "class_nonexistence_lrat": "exhaustive exclusion certificate",
     "lean_theorem": "Lean-checked theorem",
-    "closed_form_bound": "quantum Singleton bound",
+    "closed_form_bound": "closed-form bound",
     "singleton": "quantum Singleton bound",
     "trivial": "standard stabilizer construction",
+    "binary": "binary distance-eight exclusion",
+    "ternary": "ternary distance-eight exclusion",
+    "holes": "ten-hole obstruction",
+    "pairing": "odd-field pairing obstruction",
+    "arc": "projected-line obstruction",
 }
 _PROPAGATION = frozenset(
-    "subcode dual lengthening puncturing_upper extend sub shortening puncturing concat "
-    "direct_sum lengthening_upper subcode_upper puncture sum short ternary base basepure".split()
+    "subcode lengthening puncturing_upper extend sub shortening puncturing concat "
+    "direct_sum lengthening_upper subcode_upper puncture sum short singleton_shortening".split()
 )
 _JSON_LD = re.compile(
     r"(<script\b[^>]*\btype\s*=\s*[\"']application/ld\+json[\"'][^>]*>)(.*?)(</script\s*>)",
@@ -74,6 +83,35 @@ class _BoundSources:
     atlas: dict[str, _Bounds]
     expanded: dict[str, list[int]]
     published: dict[str, dict]
+
+
+@dataclass(frozen=True)
+class _TableViews:
+    expanded: bool
+    explorer: bool
+    registry_only: bool
+    alphabet_grids: frozenset[int]
+
+    def alphabet_href(self, q: int) -> str | None:
+        if self.expanded and (q not in self.alphabet_grids or not self.explorer):
+            return f"expanded/?q={q}"
+        if self.explorer:
+            return f"?q={q}"
+        if q in self.alphabet_grids:
+            return f"q{q}/"
+        return None
+
+    def cell_hrefs(self, cell: _Cell, *, in_registry: bool) -> tuple[str | None, str]:
+        q, n, k = cell
+        query = f"?q={q}&n={n}&k={k}"
+        if self.explorer:
+            return query + "#evidence", ("expanded/" if self.expanded else "") + query
+        if self.expanded:
+            table = "expanded/" + query
+            return table + "#evidence", table
+        table = f"{_length_route(q, n)}#k{k}"
+        evidence = cell_pretty_url_path(*cell).lstrip("/") + "#verification-evidence" if in_registry else None
+        return evidence, table
 
 
 def _cell_id(cell: _Cell) -> str:
@@ -132,10 +170,6 @@ def _citation_box(metadata: dict[str, str], config: SiteConfig, cite_id: str = "
     )
 
 
-def _alphabet_href(base: str, q: int, has_expanded: bool) -> str:
-    return f"{base}{'expanded/' if has_expanded and q not in V1_Q_VALUES else ''}?q={q}"
-
-
 def _length_route(q: int, n: int) -> str:
     return f"q{q}/n{n}/"
 
@@ -146,13 +180,22 @@ def _cell_label(cell: _Cell, *, html: bool = True, with_d: bool = False) -> str:
     return f"{parameters}<sub>{q}</sub>" if html else f"{parameters}_{q}"
 
 
-def _cell_metadata(cell: _Cell, bounds: _Bounds) -> tuple[str, str, str]:
+def _cell_metadata(cell: _Cell, bounds: _Bounds, *, registry_only: bool) -> tuple[str, str, str]:
     q, _, _ = cell
     lower, upper = bounds
     alpha = _ALPHABETS.get(q, f"{q}-level qudit")
     label = _cell_label(cell, html=False)
     code = _cell_label(cell, html=False, with_d=True)
     suffix = "exact" if lower == upper else f"upper bound {upper}"
+    if registry_only:
+        metric = "distance" if lower == upper else "lower bound"
+        heading = f"registry snapshot {metric}: {lower} ({suffix})"
+        title = f"{label} {heading} | CertBounds {alpha} stabilizer code table"
+        description = f"Registry snapshot for {label}. " + (
+            f"The verified minimum distance is d = {lower} (exact)." if lower == upper else
+            f"The snapshot verifies d >= {lower} and d <= {upper}. A higher distance may already be known."
+        )
+        return title, description, heading
     heading = f"best known distance: {lower} ({suffix})"
     title = f"{label} {heading} | CertBounds {alpha} stabilizer code table"
     if lower == upper:
@@ -214,6 +257,9 @@ def _endpoint(
         rule = node.get("rule")
         if rule in _RULE_SOURCE:
             source = _RULE_SOURCE[rule]
+            if rule == "closed_form_bound":
+                formula = node.get("certificate", {}).get("bound_formula")
+                source = _CLOSED_FORM_SOURCE.get(formula, source)
             break
         if rule in _PROPAGATION:
             source = f"propagation from verified bounds ({rule})"
@@ -222,8 +268,16 @@ def _endpoint(
     return source, tier, detail, artifacts
 
 
-def _record_answer(cell: _Cell, bounds: _Bounds) -> str:
+def _record_answer(cell: _Cell, bounds: _Bounds, *, registry_only: bool) -> str:
     lower, upper = bounds
+    if registry_only:
+        if lower == upper:
+            return f"The registry snapshot verifies an exact distance of d = {lower}."
+        return (
+            f"d = {lower} matches the registry snapshot’s lower bound. "
+            f"A code with {lower} &lt; d &lt;= {upper} would improve that lower bound. "
+            "A higher distance may already be known."
+        )
     if lower == upper:
         return (
             f"d = {lower} matches the best known distance, and this cell is closed: "
@@ -242,17 +296,15 @@ def _record_answer(cell: _Cell, bounds: _Bounds) -> str:
 def _evidence_links(
     cell: _Cell, bounds: _Bounds, base: str, lower_artifacts: tuple[str, ...],
     upper_artifacts: tuple[str, ...], sources: _BoundSources,
-    *, has_expanded: bool, include_csv: bool = False,
+    *, views: _TableViews, in_registry: bool, include_csv: bool = False,
 ) -> list[str]:
-    q, n, k = cell
-    query = f"q={q}&n={n}&k={k}"
-    table = "expanded/" if has_expanded else ""
-    links = [
-        _link(f"{base}?{query}#evidence", "Verification evidence for this cell"),
-        _link(f"{base}{table}?{query}", "Table view"),
-    ]
+    evidence, table = views.cell_hrefs(cell, in_registry=in_registry)
+    links = []
+    if evidence is not None:
+        links.append(_link(base + evidence, "Verification evidence for this cell"))
+    links.append(_link(base + table, "Table view"))
     if include_csv:
-        links.append(_link(base + (_CSV if has_expanded else _FALLBACK_CSV), "Current bounds (CSV)"))
+        links.append(_link(base + (_CSV if views.expanded else _FALLBACK_CSV), "Current bounds (CSV)"))
     cid = _cell_id(cell)
     paper = sources.published.get(cid)
     if paper is not None and bounds[1] == paper["upper"]:
@@ -270,7 +322,7 @@ def _evidence_links(
 
 def _summary(
     cell: _Cell, bounds: _Bounds, heading: str, base: str, evidence: dict,
-    registry: CellSummary, sources: _BoundSources, *, has_expanded: bool,
+    registry: CellSummary, sources: _BoundSources, *, views: _TableViews,
 ) -> str:
     q, n, k = cell
     lower, upper = bounds
@@ -282,9 +334,15 @@ def _summary(
     )
     code = _cell_label(cell, with_d=True)
     if lower == upper:
+        distance = "Registry snapshot minimum distance" if views.registry_only else "Best known minimum distance"
         lead = (
-            f"Best known minimum distance: d = {lower} (exact). "
+            f"{distance}: d = {lower} (exact). "
             f"Lower bound source: {lower_source}. Upper bound source: {upper_source}."
+        )
+    elif views.registry_only:
+        lead = (
+            f"Registry snapshot lower bound: d >= {lower} ({lower_source}). "
+            f"Registry snapshot upper bound: d <= {upper} ({upper_source})."
         )
     else:
         lead = (
@@ -297,7 +355,7 @@ def _summary(
     query = f"q={q}&n={n}&k={k}"
     links = _evidence_links(
         cell, bounds, base, lower_artifacts, upper_artifacts, sources,
-        has_expanded=has_expanded, include_csv=True,
+        views=views, in_registry=True, include_csv=True,
     )
     evidence_list = "".join(f"<li>{link}</li>" for link in links)
     title_html = f"{_cell_label(cell)} {escape(heading)}"
@@ -305,15 +363,16 @@ def _summary(
     check = _link(f"{base}check/?{query}", f"Check your own {code} code")
     return (
         f'<section class="search-summary" id="best-known">{h}<p>{escape(lead)}</p>'
-        f'<div class="record-answer"><p>{_record_answer(cell, bounds)}</p></div>'
+        f'<div class="record-answer"><p>{_record_answer(cell, bounds, registry_only=views.registry_only)}</p></div>'
         f'<p class="proof-tier">{escape(tier_text)}</p>'
-        f'<section aria-label="Evidence"><ul>{evidence_list}</ul></section><p>{check}</p></section>'
+        f'<section id="verification-evidence" aria-label="Evidence"><ul>{evidence_list}</ul></section>'
+        f'<p>{check}</p></section>'
     )
 
 
 def _neighbors(
     cell: _Cell, previous: _Cell | None, following: _Cell | None,
-    rows: dict[_Cell, _Bounds], registry: dict[_Cell, CellSummary], base: str, has_expanded: bool,
+    rows: dict[_Cell, _Bounds], registry: dict[_Cell, CellSummary], base: str, views: _TableViews,
 ) -> str:
     q, n, k = cell
 
@@ -335,10 +394,10 @@ def _neighbors(
         links.append(cell_link(previous, "Previous: "))
     if following is not None:
         links.append(cell_link(following, "Next: "))
-    links.extend((
-        _link(_alphabet_href(base, q, has_expanded), f"q={q} table"),
-        _link(base + "check/", "Check your code"),
-    ))
+    alphabet = views.alphabet_href(q)
+    if alphabet is not None:
+        links.append(_link(base + alphabet, f"q={q} table"))
+    links.append(_link(base + "check/", "Check your code"))
     return '<nav class="cell-neighbors" aria-label="Nearby parameters">' + " · ".join(links) + "</nav>"
 
 
@@ -366,7 +425,7 @@ def _standalone(
 
 
 def _cell_dataset(
-    cell: _Cell, bounds: _Bounds, description: str, canonical: str, config: SiteConfig,
+    cell: _Cell, bounds: _Bounds, description: str, canonical: str, config: SiteConfig, csv_path: str,
 ) -> dict:
     return {
         "@context": "https://schema.org",
@@ -380,7 +439,7 @@ def _cell_dataset(
         "isAccessibleForFree": True,
         "distribution": {
             "@type": "DataDownload",
-            "contentUrl": config.abs_url(_CSV),
+            "contentUrl": config.abs_url(csv_path),
             "encodingFormat": "text/csv",
         },
         "variableMeasured": [
@@ -392,7 +451,7 @@ def _cell_dataset(
 
 def _length_row(
     cell: _Cell, bounds: _Bounds, base: str, evidence: dict, registry: CellSummary | None,
-    has_expanded: bool, sources: _BoundSources,
+    views: _TableViews, sources: _BoundSources,
 ) -> str:
     _, _, k = cell
     lower, upper = bounds
@@ -403,11 +462,12 @@ def _length_row(
         label = _link(f"k{k}/", label)
     upper_display = "exact" if lower == upper else str(upper)
     links = _evidence_links(
-        cell, bounds, base, lower_artifacts, upper_artifacts, sources, has_expanded=has_expanded,
+        cell, bounds, base, lower_artifacts, upper_artifacts, sources,
+        views=views, in_registry=registry is not None,
     )
     return (
         f'<tr id="k{k}"><th scope="row">{label}</th><td>{lower}</td><td>{upper_display}</td>'
-        f"<td>{_record_answer(cell, bounds)}</td>"
+        f"<td>{_record_answer(cell, bounds, registry_only=views.registry_only)}</td>"
         f"<td>Lower: {escape(lower_detail)}.<br>Upper: {escape(upper_detail)}.</td>"
         f"<td>Lower: {escape(lower_source)}.<br>Upper: {escape(upper_source)}.</td>"
         f'<td>{"<br>".join(links)}</td></tr>\n'
@@ -417,7 +477,7 @@ def _length_row(
 def _length_page(
     length: _Length, cells: list[_Cell], lengths: dict[_Length, list[_Cell]],
     rows: dict[_Cell, _Bounds], registry: dict[_Cell, CellSummary], evidence: dict,
-    config: SiteConfig, citation: str, has_expanded: bool, sources: _BoundSources,
+    config: SiteConfig, citation: str, views: _TableViews, sources: _BoundSources,
 ) -> str:
     q, n = length
     base = "../../"
@@ -427,6 +487,11 @@ def _length_page(
         f"Best known minimum distance of [[{n},k]]_{q} {alpha} stabilizer codes for every k from 0 to {n}: "
         "best known lower and upper bounds, record checks and verification evidence."
     )
+    heading = f"best known distances for n = {n}"
+    if views.registry_only:
+        title = f"[[{n},k]]_{q} registry snapshot | CertBounds {alpha} stabilizer code table"
+        description = f"Registry snapshot bounds for [[{n},k]]_{q} {alpha} stabilizer codes at n = {n}."
+        heading = f"registry snapshot bounds for n = {n}"
     canonical = config.abs_url(_length_route(q, n))
     structured = {
         "@context": "https://schema.org",
@@ -447,21 +512,24 @@ def _length_page(
         if nearby else ""
     )
     table_rows = "".join(
-        _length_row(cell, rows[cell], base, evidence, registry.get(cell), has_expanded, sources)
+        _length_row(cell, rows[cell], base, evidence, registry.get(cell), views, sources)
         for cell in sorted(cells)
     )
-    headings = ("Parameters", "Best known lower bound", "Best upper bound", "Record check",
-                "Proof tier", "Bound sources", "Evidence")
+    bound_headings = (
+        ("Snapshot lower bound", "Snapshot upper bound", "Snapshot check") if views.registry_only else
+        ("Best known lower bound", "Best upper bound", "Record check")
+    )
+    headings = ("Parameters", *bound_headings, "Proof tier", "Bound sources", "Evidence")
     header_row = "".join(f'<th scope="col">{heading}</th>' for heading in headings)
     body = (
-        f"<h1>[[{n},k]]<sub>{q}</sub> best known distances for n = {n}</h1>{neighbors}"
+        f"<h1>[[{n},k]]<sub>{q}</sub> {heading}</h1>{neighbors}"
         f'<div class="length-table"><table><thead><tr>{header_row}</tr></thead>\n'
         f"<tbody>\n{table_rows}</tbody></table></div>\n{citation}"
     )
-    nav = (
-        _link(base + "check/", "Check your code") + " · "
-        + _link(_alphabet_href(base, q, has_expanded), f"q={q} table") + " · "
-    )
+    nav = _link(base + "check/", "Check your code") + " · "
+    alphabet = views.alphabet_href(q)
+    if alphabet is not None:
+        nav += _link(base + alphabet, f"q={q} table") + " · "
     return _standalone(
         title=title, description=description, canonical=canonical, config=config, base=base,
         structured=structured, body=body, nav=nav,
@@ -488,8 +556,20 @@ def _insert_before(page: str, marker: str, fragment: str) -> str:
 
 def _rewrite_registry(
     page: str, title: str, description: str, summary: str, neighbors: str, citation: str,
+    *, cell: _Cell, base: str, views: _TableViews,
 ) -> str:
+    if not views.explorer:
+        q, n, k = cell
+        explorer = escape(f"{base}?q={q}&n={n}&k={k}")
+        evidence, table = views.cell_hrefs(cell, in_registry=True)
+        if evidence is not None:
+            page = page.replace(f'href="{explorer}#evidence"', f'href="{escape(base + evidence)}"')
+        page = page.replace(f'href="{explorer}"', f'href="{escape(base + table)}"')
     if 'id="best-known"' not in page:
+        drawer = '<div class="drawer-card-wrap"'
+        if drawer in page:
+            page = page.replace(drawer, drawer + ' id="verification-evidence"', 1)
+            summary = summary.replace(' id="verification-evidence"', "", 1)
         # Preserve the original verification wording for search and social previews.
         original = re.search(r'<meta name="description" content="([^"]*)">', page)
         if original and unescape(original[1]).strip():
@@ -663,7 +743,7 @@ _CHECK_JS = """(() => {
 _CSS = """
 /* Search pages */
 .search-summary, .cite-certbounds, .check-form {margin: 1rem 0; padding: 1rem; border: 1px solid var(--lumi-hairline); border-radius: .5rem;}
-.record-answer {padding: .15rem .75rem; background: var(--lumi-surface, #eff5fc); border-inline-start: .2rem solid var(--lumi-primary);}
+.record-answer {padding: .15rem .75rem; background: var(--lumi-container); color: var(--lumi-ink); border-inline-start: .2rem solid var(--lumi-primary);}
 .cite-certbounds pre {white-space: pre-wrap; overflow-wrap: anywhere;}
 .cell-neighbors {margin: 1rem 0; line-height: 1.9;}
 .length-table {overflow-x: auto;}
@@ -675,15 +755,22 @@ _CSS = """
 
 
 def _check_page(
-    config: SiteConfig, alphabets: list[int], csv_path: str, *, registry_only: bool,
+    config: SiteConfig, alphabets: list[int], csv_path: str, *, views: _TableViews,
 ) -> str:
-    has_expanded = csv_path == _CSV
     inputs = "".join(
         f'<label for="check-{name}">{name}<input type="number" id="check-{name}" name="{name}" '
         f'min="{minimum}" step="1" required></label>'
         for name, minimum in (("q", 2), ("n", 1), ("k", 0), ("d", 1))
     )
-    tables = ", ".join(_link(_alphabet_href("../", q, has_expanded), f"q={q}") for q in alphabets)
+    tables = ", ".join(
+        _link("../" + href, f"q={q}") for q in alphabets if (href := views.alphabet_href(q)) is not None
+    )
+    table_options = []
+    if views.explorer:
+        table_options.append(_link("../", "home explorer"))
+    if tables:
+        table_options.append(f"the alphabet tables for {tables}")
+    alternatives = f" You can also use {' or '.join(table_options)}." if table_options else ""
     repo = config.repo_url.rstrip("/")
     faq_html = "\n".join(f"<h3>{escape(question)}</h3><p>{escape(answer)}</p>" for question, answer in _FAQ)
     faq = {
@@ -694,10 +781,10 @@ def _check_page(
             for question, answer in _FAQ
         ],
     }
-    snapshot_flag = " data-registry-only" if registry_only else ""
+    snapshot_flag = " data-registry-only" if views.registry_only else ""
     snapshot_note = (
         "<p>This checker compares only with the registry snapshot. A higher distance may already be known.</p>"
-        if registry_only else ""
+        if views.registry_only else ""
     )
     body = f"""
 <h1>Check your code</h1>
@@ -705,8 +792,7 @@ def _check_page(
 <form class="check-form" data-csv="../{csv_path}"{snapshot_flag}>{inputs}<button type="submit">Check</button></form>
 <div id="check-result" aria-live="polite"></div>
 <noscript><p>This check needs JavaScript. Look up q, n and k in the
-{_link("../" + csv_path, "current bounds CSV")} and compare your distance with its lower and upper bounds.
-You can also use the {_link("../", "home explorer")} or an alphabet table: {tables}.</p></noscript>
+{_link("../" + csv_path, "current bounds CSV")} and compare your distance with its lower and upper bounds.{alternatives}</p></noscript>
 <section><h2>How to submit a new record</h2>
 <p>Open an issue using {_link(repo + "/issues/new?template=new-record.md", "New record or bound")}.
 Include q, n, k and d, an explicit stabilizer generator list or check matrix, and a verification
@@ -925,6 +1011,13 @@ def add_search_pages(
     registry = {(item.q, item.n, item.k): item for item in dataset.cells_by_id.values()}
     atlas = _load_atlas_bounds(root)
     has_expanded = expanded_union is not None
+    home_path = out_dir / "index.html"
+    views = _TableViews(
+        expanded=has_expanded,
+        explorer=home_path.is_file() and '<main id="dx"' in home_path.read_text(encoding="utf-8"),
+        registry_only=not (has_expanded or atlas),
+        alphabet_grids=frozenset(q for q in V1_Q_VALUES if (out_dir / f"q{q}/index.html").is_file()),
+    )
     csv_path = _CSV if has_expanded else _FALLBACK_CSV
     standalone = load_expanded_table(root) if has_expanded else None
     published = {}
@@ -978,27 +1071,26 @@ def add_search_pages(
             continue
         evidence = evidence_by_q[q]
         bounds = rows[cell]
-        title, description, heading = _cell_metadata(cell, bounds)
+        title, description, heading = _cell_metadata(cell, bounds, registry_only=views.registry_only)
         pretty = cell_pretty_relpath(*cell)
         has_pretty = (out_dir / pretty).is_file()
         previous = cell_order[index - 1] if index else None
         following = cell_order[index + 1] if index + 1 < len(cell_order) else None
         base = "../../../"
-        summary = _summary(cell, bounds, heading, base, evidence, item, sources, has_expanded=has_expanded)
-        neighbors = _neighbors(cell, previous, following, rows, registry, base, has_expanded)
+        summary = _summary(cell, bounds, heading, base, evidence, item, sources, views=views)
+        neighbors = _neighbors(cell, previous, following, rows, registry, base, views)
         if has_pretty:
             page = (out_dir / pretty).read_text(encoding="utf-8")
-            page = _rewrite_registry(page, title, description, summary, neighbors, citation)
+            page = _rewrite_registry(
+                page, title, description, summary, neighbors, citation, cell=cell, base=base, views=views,
+            )
             write(pretty, _fix_structured_data(_source_links(page), config, home=False))
         else:
             canonical = config.abs_url(cell_pretty_url_path(*cell))
-            nav = (
-                _link(base + "check/", "Check your code") + " · "
-                + _link(_alphabet_href(base, q, has_expanded), f"q={q} table") + " · "
-            )
+            nav = _link(base + "check/", "Check your code") + " · "
             write(pretty, _standalone(
                 title=title, description=description, canonical=canonical, config=config, base=base,
-                structured=_cell_dataset(cell, bounds, description, canonical, config),
+                structured=_cell_dataset(cell, bounds, description, canonical, config, csv_path),
                 body=summary + neighbors + citation, nav=nav,
             ))
 
@@ -1006,17 +1098,17 @@ def add_search_pages(
         legacy_path = out_dir / legacy
         if legacy_path.is_file():
             base = "../../"
-            summary = _summary(cell, bounds, heading, base, evidence, item, sources, has_expanded=has_expanded)
-            neighbors = _neighbors(cell, previous, following, rows, registry, base, has_expanded)
+            summary = _summary(cell, bounds, heading, base, evidence, item, sources, views=views)
+            neighbors = _neighbors(cell, previous, following, rows, registry, base, views)
             page = _rewrite_registry(
                 legacy_path.read_text(encoding="utf-8"), title, description, summary,
-                neighbors, citation,
+                neighbors, citation, cell=cell, base=base, views=views,
             )
             write(legacy, _fix_structured_data(_source_links(page), config, home=False))
 
     for length, cells in lengths.items():
         write(_length_route(*length) + "index.html", _length_page(
-            length, cells, lengths, rows, registry, evidence_by_q[length[0]], config, citation, has_expanded, sources,
+            length, cells, lengths, rows, registry, evidence_by_q[length[0]], config, citation, views, sources,
         ))
 
     already_written = set(written)
@@ -1031,7 +1123,7 @@ def add_search_pages(
         if page != original:
             write(relative, page)
 
-    write("check/index.html", _check_page(config, alphabets, csv_path, registry_only=not (has_expanded or atlas)))
+    write("check/index.html", _check_page(config, alphabets, csv_path, views=views))
     write("assets/check.js", _CHECK_JS)
     for relative, xml in _sitemap_files(
         root, config, rows, registry, lengths, atlas, sitemap_urls, metadata["date-released"],
