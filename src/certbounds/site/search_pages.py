@@ -884,6 +884,10 @@ def _llms_current_counts(
     for pattern, value in replacements:
         source = re.sub(pattern, lambda m: m[1] + value + m[2], source)
     if atlas:
+        source = source.replace(
+            "- Current machine-checked bounds /atlas/current.csv",
+            "- Distance atlas /atlas/current.csv",
+        )
         atlas_exact = sum(lo == hi for lo, hi in atlas.values())
         source = re.sub(
             r"(/atlas/current\.csv \(q,n,k,lower,upper\)\. )[\d,]+/[\d,]+( exact\.)",
@@ -898,9 +902,14 @@ def _llms_current_counts(
             lambda _: f"Expanded union ({alphabets} alphabets, {exact:,}/{len(rows):,} exact, n<={max_n})",
             source,
         )
+        min_n = min((n for _, n, _ in rows), default=0)
+        current = (
+            f"- Current table / ({alphabets} alphabets): n={min_n}–{max_n}, "
+            f"{len(rows):,} cells, {exact:,} exact. Cell: "
+        )
         source = re.sub(
-            r"(- Current table / \()\d+ alphabets",
-            lambda m: m[1] + f"{alphabets} alphabets", source,
+            r"^- Current table / \(.*(?=/\?q=5&n=28&k=19#evidence)",
+            lambda _: current, source, flags=re.MULTILINE,
         )
     if "api/extended/summary.json" in emitted:
         extended = json.loads((out_dir / "api/extended/summary.json").read_text(encoding="utf-8"))

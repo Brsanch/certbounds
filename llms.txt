@@ -11,7 +11,7 @@ All paths are relative to https://brsanch.github.io/certbounds/
 - Literature /api/literature-cited-claims.json
 - /api/cells.csv (3,465 slots) and /api/claims.csv
 - Grids /api/grid-q<q>.json and /api/records-q<q>.json for q in {2,3,4,5,7,8,9}
-- Current machine-checked bounds /atlas/current.csv (q,n,k,lower,upper). 20,656/34,020 exact. History /atlas/ and /atlas/intervals.csv.
+- Distance atlas /atlas/current.csv (q,n,k,lower,upper). 20,656/34,020 exact. History /atlas/ and /atlas/intervals.csv.
 - Expanded union (18 alphabets, 48,264/169,672 exact, n<=256) /expanded/, /api/expanded/{summary,bounds,q<q>}.json. Standalone replay tables/expanded/verify.sh --with-tests.
 - shadow-quotient-quantum-bounds v1.1.0 (doi:10.5281/zenodo.25784456) supplies 82 upper bounds and 32 attaining matrices. See /expanded/?q=3&n=90&k=82#evidence and /api/expanded/paper/q3-n90-k82.json.
 - Previous table (14,767 exact) /extended/?q=&range=&status=&source=&k=, /api/extended/summary.json, /api/extended/bounds.json (tables/extended/verify.sh).
@@ -21,7 +21,7 @@ All paths are relative to https://brsanch.github.io/certbounds/
 - JSON Schemas (Draft 2020-12, v1.2): /schemas/common.schema.json, /schemas/cell.schema.json, /schemas/claim.schema.json, /schemas/certificate.schema.json, /schemas/paper.schema.json
 
 ## Canonical URL Patterns & Structured Metadata
-- Current table / (18 alphabets, n<=60). Select a cell or use /?q=5&n=28&k=19#evidence. Proofs /api/evidence/q<q>.json, raw inputs /api/evidence/inputs-q<q>.json (JSON strings preserve exact integers).
+- Current table / (18 alphabets): n=1–256, 169,672 cells, 48,264 exact. Cell: /?q=5&n=28&k=19#evidence. Proofs /api/evidence/q<q>.json, raw inputs /api/evidence/inputs-q<q>.json (JSON strings preserve exact integers).
 - Individual cells (unpadded integers): /q<q>/n<n>/k<k>/ (e.g., /q4/n11/k3/; legacy /cells/q<q>-n<n>-k<k>/ keeps canonical pointing to it)
 - Highlights & paper scorecards: /highlights/, /papers/, /papers/<arxiv|doi>/<id>/
 - HTML embeds schema.org Dataset JSON-LD, plus ScholarlyArticle on scorecards.

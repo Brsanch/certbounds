@@ -436,3 +436,17 @@ def test_generated_llms_txt_reports_current_counts(built_repo_site: Path, site_d
         and f"atlas/current.csv has {counts[2]:,} exact distances." in desc
         and f"The L2/L3 registry has {counts[3]:,} exact of {counts[4]:,} cells." in desc
     )
+
+
+def test_llms_txt_current_table_reports_full_generated_coverage(built_repo_site: Path) -> None:
+    rows = _rows(built_repo_site)
+    ns = [n for _, n, _ in rows]
+    alphabets = len({q for q, _, _ in rows})
+    exact = sum(lower == upper for lower, upper in rows.values())
+    text = (built_repo_site / "llms.txt").read_text(encoding="utf-8")
+    line = next(line for line in text.splitlines() if line.startswith("- Current table /"))
+    assert line.startswith(
+        f"- Current table / ({alphabets} alphabets): n={min(ns)}–{max(ns)}, "
+        f"{len(rows):,} cells, {exact:,} exact. Cell: /?q=5&n=28&k=19#evidence."
+    )
+    assert "n<=60" not in line and "n ≤ 60" not in line
