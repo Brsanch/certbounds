@@ -3,10 +3,18 @@
 from __future__ import annotations
 
 import csv
+from dataclasses import replace
+import hashlib
 import json
 import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
+
+import pytest
+
+from certbounds.site import expanded, search_pages
+from certbounds.site.config import make_site_config
+from certbounds.site.data import SiteDataset, summarize_cell
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://brsanch.github.io/certbounds/"
@@ -14,8 +22,8 @@ REPO = "https://github.com/Brsanch/certbounds"
 SOURCE_LABEL = "Source code and README on GitHub"
 
 
-def _rows(site: Path) -> dict[tuple[int, int, int], tuple[int, int]]:
-    with (site / "expanded" / "current.csv").open(encoding="utf-8", newline="") as stream:
+def _rows(site: Path, relative: str = "expanded/current.csv") -> dict[tuple[int, int, int], tuple[int, int]]:
+    with (site / relative).open(encoding="utf-8", newline="") as stream:
         return {
             (int(r["q"]), int(r["n"]), int(r["k"])): (int(r["lower"]), int(r["upper"]))
             for r in csv.DictReader(stream)
@@ -28,26 +36,29 @@ def _sitemap_locs(site: Path) -> list[str]:
     locs: list[str] = []
     for sm in root.findall("{*}sitemap"):
         loc = sm.find("{*}loc").text or ""
-        assert loc.startswith(BASE + "sitemaps/")
+        assert re.fullmatch(re.escape(BASE) + r"sitemap-[1-9][0-9]*\.xml", loc)
         child = ET.parse(site / loc[len(BASE):]).getroot()
         urls = child.findall("{*}url")
-        assert 0 < len(urls) <= 50000
+        assert 0 < len(urls) <= 45_000
         for url in urls:
             assert (url.find("{*}lastmod").text or "").strip()
             locs.append(url.find("{*}loc").text or "")
     return locs
 
 
-def test_every_cell_has_a_crawlable_address(built_repo_site: Path) -> None:
+def test_every_cell_has_a_crawlable_address(built_repo_site: Path, site_dataset: SiteDataset) -> None:
     rows = _rows(built_repo_site)
     assert len(rows) == 169672
+    expected_by_length: dict[tuple[int, int], set[int]] = {}
     for q, n, k in rows:
-        cell = built_repo_site / f"q{q}" / f"n{n}" / f"k{k}" / "index.html"
-        if cell.is_file():
-            continue
-        length = built_repo_site / f"q{q}" / f"n{n}" / "index.html"
-        assert length.is_file(), (q, n, k)
-        assert f'id="k{k}"' in length.read_text(encoding="utf-8"), (q, n, k)
+        expected_by_length.setdefault((q, n), set()).add(k)
+    for (q, n), ks in expected_by_length.items():
+        length = built_repo_site / f"q{q}/n{n}"
+        page = (length / "index.html").read_text(encoding="utf-8")
+        anchors = [int(k) for k in re.findall(r'<tr id="k(\d+)">', page)]
+        assert anchors == sorted(ks), (q, n)
+        standalone = {path.parent.name for path in length.glob("k*/index.html")}
+        assert standalone == {f"k{k}" for k in ks if f"q{q}-n{n}-k{k}" in site_dataset.cells_by_id}
 
 
 def test_registry_cell_titles_state_best_known_distance(built_repo_site: Path) -> None:
@@ -60,6 +71,8 @@ def test_registry_cell_titles_state_best_known_distance(built_repo_site: Path) -
     assert f"best known distance: {lower}" in title
     assert 'id="best-known"' in page
     assert '<h1 class="search-h1">[[23,11]]<sub>3</sub> best known distance:' in page
+    assert '<div class="brand-title">' in page
+    assert len(re.findall(r"<h1\b", page)) == 1
     assert "Best known lower bound" in page or "Best known minimum distance" in page
     assert "record-answer" in page
     assert "Proof tier:" in page
@@ -82,6 +95,85 @@ def test_length_page_lists_every_k_with_anchor(built_repo_site: Path) -> None:
         assert f"<td>{lower}</td>" in row
     assert 'id="cite"' in page
     assert '<link rel="canonical" href="https://brsanch.github.io/certbounds/q3/n90/">' in page
+    published_row = page.split('id="k82"', 1)[1].split("</tr>", 1)[0]
+    assert 'href="../../api/expanded/paper/q3-n90-k82.json"' in published_row
+    atlas_page = (built_repo_site / "q2/n39/index.html").read_text(encoding="utf-8")
+    atlas_row = atlas_page.split('id="k32"', 1)[1].split("</tr>", 1)[0]
+    assert "Upper: verified distance atlas (tables/atlas.csv)." in atlas_row
+
+
+def _small_dataset(root: Path, q: int, n: int, k: int, lower: int, upper: int) -> SiteDataset:
+    cell = replace(
+        summarize_cell(q, n, k, None), certified_d_lower=lower, certified_d_upper=upper,
+        certified_d_lower_trust="L3", certified_d_upper_trust="L2",
+    )
+    (root / "llms.txt").write_text("# CertBounds\n", encoding="utf-8")
+    return SiteDataset(root, {cell.cell_id: cell}, (), {}, {}, (), (), {})
+
+
+@pytest.mark.parametrize("has_atlas", [True, False])
+def test_fallback_checker_uses_atlas_or_identifies_registry_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, has_atlas: bool,
+) -> None:
+    dataset = _small_dataset(tmp_path, 3, 24, 13, 4, 5)
+    if has_atlas:
+        atlas = tmp_path / "tables/atlas.csv"
+        atlas.parent.mkdir()
+        data = b"q,n,k,lower,upper\n3,24,13,5,5\n3,24,14,3,4\n"
+        atlas.write_bytes(data)
+        monkeypatch.setattr(expanded, "ATLAS_CSV_SHA256", hashlib.sha256(data).hexdigest())
+    site = tmp_path / "site"
+    search_pages.add_search_pages(
+        root=tmp_path, out_dir=site, config=make_site_config(), dataset=dataset,
+        expanded_union=None, sitemap_urls=[],
+    )
+
+    rows = _rows(site, "check/current.csv")
+    assert rows == ({(3, 24, 13): (5, 5), (3, 24, 14): (3, 4)} if has_atlas else {(3, 24, 13): (4, 5)})
+    assert not (site / "expanded").exists()
+    checker = (site / "check/index.html").read_text(encoding="utf-8")
+    assert 'data-csv="../check/current.csv"' in checker
+    assert ("data-registry-only" in checker) is (not has_atlas)
+    assert ("compares only with the registry snapshot" in checker) is (not has_atlas)
+    cell = (site / "q3/n24/k13/index.html").read_text(encoding="utf-8")
+    assert "Upper bound: L2/L3 registry certificate (L2)" in cell
+    lower_tier = "verified distance atlas" if has_atlas else "L2/L3 registry certificate (L3)"
+    assert f"Lower bound: {lower_tier}" in cell
+
+
+def test_published_proof_links_require_matching_endpoint_and_output_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dataset = _small_dataset(tmp_path, 3, 90, 82, 4, 4)
+    site = tmp_path / "site"
+    csv_path = site / "expanded/current.csv"
+    csv_path.parent.mkdir(parents=True)
+    csv_path.write_text("q,n,k,lower,upper\n3,90,80,3,4\n3,90,81,3,4\n3,90,82,4,4\n", encoding="utf-8")
+    paper_index = {
+        "q3-n90-k80": {"upper": 4, "matched": False},
+        "q3-n90-k81": {"upper": 5, "matched": False},
+        "q3-n90-k82": {"upper": 4, "matched": True},
+    }
+    proof_dir = site / "api/expanded/paper"
+    proof_dir.mkdir(parents=True)
+    for k in (81, 82):
+        (proof_dir / f"q3-n90-k{k}.json").write_text("{}", encoding="utf-8")
+    legacy = site / "cells/q3-n90-k82/index.html"
+    legacy.parent.mkdir(parents=True)
+    legacy.write_text('<h1 class="brand-title">CertBounds</h1><main></main>', encoding="utf-8")
+    archive = {"cells": {"q3-n90-k80": [3, 4], "q3-n90-k81": [3, 4], "q3-n90-k82": [4, 4]}}
+    monkeypatch.setattr(search_pages, "load_expanded_table", lambda root: (archive, ""))
+
+    search_pages.add_search_pages(
+        root=tmp_path, out_dir=site, config=make_site_config(), dataset=dataset,
+        expanded_union=({}, {"paper_bounds": paper_index}), sitemap_urls=[],
+    )
+
+    href = "api/expanded/paper/q3-n90-k82.json"
+    length = (site / "q3/n90/index.html").read_text(encoding="utf-8")
+    assert re.findall(r'href="[^"]*api/expanded/paper/[^/]+\.json"', length) == [f'href="../../{href}"']
+    assert f'href="../../../{href}"' in (site / "q3/n90/k82/index.html").read_text(encoding="utf-8")
+    assert f'href="../../{href}"' in legacy.read_text(encoding="utf-8")
 
 
 def test_sitemap_index_covers_cells_and_length_pages(built_repo_site: Path) -> None:

@@ -47,6 +47,7 @@ from certbounds.site import (
     create_preview_server,
     normalize_base_url,
 )
+from certbounds.site.builder import _clean_managed_entries
 from certbounds.site.citations import collect_citations
 from certbounds.site.data import grid_fill, load_site_dataset, summarize_cell, weakest_trust_level
 from certbounds.site.left_to_certify import PROBLEM_STATUS_CLASSES, PROBLEM_STATUS_LABELS
@@ -82,12 +83,29 @@ def _all_sitemap_locs(out_dir: Path) -> list[str]:
     if root_el.tag.endswith("sitemapindex"):
         locs: list[str] = []
         for sm in root_el.findall("{*}sitemap"):
-            child = (sm.find("{*}loc").text or "").split("/certbounds/", 1)[-1]
-            if "/table/" in (sm.find("{*}loc").text or ""):
-                child = (sm.find("{*}loc").text or "").split("/table/", 1)[-1]
+            child = (sm.find("{*}loc").text or "").rsplit("/", 1)[-1]
+            assert re.fullmatch(r"sitemap-[1-9][0-9]*\.xml", child)
             locs.extend(el.text or "" for el in ET.parse(out_dir / child).findall(".//{*}loc"))
         return locs
     return [el.text or "" for el in root_el.findall("{*}url/{*}loc")]
+
+
+def test_rebuild_cleans_numbered_sitemaps_only(tmp_path: Path) -> None:
+    legacy = tmp_path / "sitemaps"
+    legacy.mkdir()
+    directory = tmp_path / "sitemap-2.xml"
+    directory.mkdir()
+    stale = [tmp_path / "sitemap-1.xml", tmp_path / "sitemap-48.xml", legacy / "sitemap-1.xml"]
+    unrelated = [tmp_path / "sitemap-notes.xml", tmp_path / "sitemap-1.xml.bak", legacy / "notes.txt"]
+    for file in stale + unrelated:
+        file.write_text("sample", encoding="utf-8")
+
+    _clean_managed_entries(tmp_path)
+
+    assert all(not file.exists() for file in stale)
+    assert all(file.read_text(encoding="utf-8") == "sample" for file in unrelated)
+    assert directory.is_dir()
+
 
 def test_site_build_emits_required_paths_and_excludes_deferred_q(
     built_repo_site_bundle: tuple[Path, Any], site_dataset: Any

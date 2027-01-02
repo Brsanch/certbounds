@@ -82,7 +82,6 @@ _MANAGED_TOP_ENTRIES: tuple[str, ...] = (
     "schemas",
     "assets",
     "check",
-    "sitemaps",
 )
 
 
@@ -126,6 +125,7 @@ def _base_prefix(rel_posix_path: str) -> str:
 
 
 _MANAGED_Q_DIR_RE = re.compile(r"^q[0-9]+$")
+_CHILD_SITEMAP_RE = re.compile(r"sitemap-[1-9][0-9]*\.xml")
 
 
 def _clean_managed_entries(out_dir: Path) -> None:
@@ -140,6 +140,12 @@ def _clean_managed_entries(out_dir: Path) -> None:
     for child in list(out_dir.iterdir()):
         if child.is_dir() and _MANAGED_Q_DIR_RE.fullmatch(child.name):
             shutil.rmtree(child)
+    # Also retire children from builds that put them in the old subdirectory.
+    for directory in (out_dir, out_dir / "sitemaps"):
+        if directory.is_dir() and not directory.is_symlink():
+            for child in directory.iterdir():
+                if _CHILD_SITEMAP_RE.fullmatch(child.name) and (child.is_file() or child.is_symlink()):
+                    child.unlink()
 
 
 def _resolve_schemas_dir(repo_root: Path) -> Path:
@@ -376,8 +382,10 @@ def build_site(
     # Build the current table and the evidence behind every endpoint.
     explorer = ""
     explorer_asset_versions: dict[str, str] = {}
-    if extended_union is not None:
-        table = (root / "tables" / "atlas.csv").read_bytes().replace(b"\r\n", b"\n")
+    atlas_path = root / "tables/atlas.csv"
+    has_atlas_explorer = extended_union is not None and atlas_path.is_file()
+    if has_atlas_explorer:
+        table = atlas_path.read_bytes().replace(b"\r\n", b"\n")
         if hashlib.sha256(table).hexdigest() != "d8fdb5f150fad9a2687f2362b5b0b37f3df3b5195fd7390acb7bb23f438a83c6":
             raise ValueError("Unexpected distance atlas data")
         for name, payload in evidence_feeds(root, dataset, table):
@@ -567,6 +575,7 @@ def build_site(
         )
         sitemap_urls.append(site_config.abs_url("extended/"))
 
+    if has_atlas_explorer:
         # Historical comparison only. No atlas record enters the official feeds.
         page = (root / "site" / "atlas.html").read_text(encoding="utf-8")
         if (

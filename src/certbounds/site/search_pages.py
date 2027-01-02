@@ -8,6 +8,7 @@ import json
 import re
 import subprocess
 from collections.abc import Iterator
+from dataclasses import dataclass
 from html import escape, unescape
 from itertools import islice
 from pathlib import Path
@@ -22,7 +23,9 @@ from certbounds.site.data import (
     cell_legacy_relpath,
     cell_pretty_relpath,
     cell_pretty_url_path,
+    parse_cell_id,
 )
+from certbounds.site.expanded import _load_atlas_bounds, _quantum_singleton, load_expanded_table
 from certbounds.site.render import _creator_json_ld, _page_metadata, _serialize_json_ld
 
 _REPO = "https://github.com/Brsanch/certbounds"
@@ -64,6 +67,18 @@ _ANCHOR = re.compile(r"<a\b[^>]*\bhref\s*=\s*([\"'])(.*?)\1[^>]*>(.*?)</a\s*>", 
 _Cell = tuple[int, int, int]
 _Bounds = tuple[int, int]
 _Length = tuple[int, int]
+
+
+@dataclass(frozen=True)
+class _BoundSources:
+    atlas: dict[str, _Bounds]
+    expanded: dict[str, list[int]]
+    published: dict[str, dict]
+
+
+def _cell_id(cell: _Cell) -> str:
+    q, n, k = cell
+    return f"q{q}-n{n}-k{k}"
 
 
 def _link(href: str, label_html: str) -> str:
@@ -163,30 +178,34 @@ def _matching_evidence(evidence: dict, cell: _Cell, side: str, value: int) -> tu
 
 
 def _endpoint(
-    cell: _Cell, side: str, value: int, evidence: dict, registry: CellSummary | None
-) -> tuple[str, str, bool, tuple[str, ...]]:
+    cell: _Cell, side: str, value: int, evidence: dict, registry: CellSummary | None,
+    sources: _BoundSources,
+) -> tuple[str, str, str, tuple[str, ...]]:
     certified, trust = None, None
     if registry is not None:
         certified = getattr(registry, f"certified_d_{side}")
         trust = getattr(registry, f"certified_d_{side}_trust")
-    is_certified = certified == value and trust in {"L2", "L3"}
-    if is_certified:
-        tier = f"L2/L3 registry certificate ({trust})"
+    if certified == value and trust in {"L2", "L3"}:
+        tier = "L2/L3 certificate"
+        detail = f"L2/L3 registry certificate ({trust})"
         fallback = "certified construction" if side == "lower" else "certified upper bound"
     else:
-        improves = certified is not None and (
-            value > certified if side == "lower" else value < certified
-        )
-        provenance = (
-            f"improves the L2/L3 registry value {certified}" if improves
-            else "tables/expanded archive, manifest-verified"
-        )
-        tier = f"expanded-table checker ({provenance})"
+        cid = _cell_id(cell)
+        index = 0 if side == "lower" else 1
+        atlas, expanded = sources.atlas.get(cid), sources.expanded.get(cid)
+        if atlas is not None and atlas[index] == value:
+            tier = "verified distance atlas"
+            detail = f"{tier} (tables/atlas.csv)"
+            fallback = "distance atlas"
+        elif expanded is not None and expanded[index] == value:
+            tier = fallback = "expanded-table checker"
+            detail = f"{tier} (tables/expanded archive, manifest-verified)"
+        else:
+            tier = detail = fallback = "bound source unavailable"
         _, n, k = cell
-        fallback = "expanded-table checker"
         if side == "lower" and value == 1:
             fallback = "standard stabilizer construction"
-        elif side == "upper" and value == (n - k) // 2 + 1:
+        elif side == "upper" and value == _quantum_singleton(n, k):
             fallback = "quantum Singleton bound"
 
     nodes = _matching_evidence(evidence, cell, side, value)
@@ -200,7 +219,7 @@ def _endpoint(
             source = f"propagation from verified bounds ({rule})"
             break
     artifacts = tuple(dict.fromkeys(node["artifact"] for node in nodes if node.get("artifact")))
-    return source, tier, is_certified, artifacts
+    return source, tier, detail, artifacts
 
 
 def _record_answer(cell: _Cell, bounds: _Bounds) -> str:
@@ -221,16 +240,26 @@ def _record_answer(cell: _Cell, bounds: _Bounds) -> str:
 
 
 def _evidence_links(
-    query: str, base: str, lower_artifacts: tuple[str, ...], upper_artifacts: tuple[str, ...],
-    *, has_expanded: bool = True, include_csv: bool = False,
+    cell: _Cell, bounds: _Bounds, base: str, lower_artifacts: tuple[str, ...],
+    upper_artifacts: tuple[str, ...], sources: _BoundSources,
+    *, has_expanded: bool, include_csv: bool = False,
 ) -> list[str]:
+    q, n, k = cell
+    query = f"q={q}&n={n}&k={k}"
     table = "expanded/" if has_expanded else ""
     links = [
         _link(f"{base}?{query}#evidence", "Verification evidence for this cell"),
         _link(f"{base}{table}?{query}", "Table view"),
     ]
     if include_csv:
-        links.append(_link(base + _CSV, "Current bounds (CSV)"))
+        links.append(_link(base + (_CSV if has_expanded else _FALLBACK_CSV), "Current bounds (CSV)"))
+    cid = _cell_id(cell)
+    paper = sources.published.get(cid)
+    if paper is not None and bounds[1] == paper["upper"]:
+        label = "Published upper bound certificate"
+        if paper["matched"] and bounds[0] == paper["upper"]:
+            label += " and attaining matrix"
+        links.append(_link(f"{base}api/expanded/paper/{cid}.json", f"{label} (JSON)"))
     for label, artifacts in (("Lower", lower_artifacts), ("Upper", upper_artifacts)):
         links.extend(
             _link(f"{_REPO}/blob/main/{quote(artifact)}", f"{label} bound certificate (JSON)")
@@ -241,15 +270,15 @@ def _evidence_links(
 
 def _summary(
     cell: _Cell, bounds: _Bounds, heading: str, base: str, evidence: dict,
-    registry: CellSummary | None, *, existing: bool, has_expanded: bool = True,
+    registry: CellSummary, sources: _BoundSources, *, has_expanded: bool,
 ) -> str:
     q, n, k = cell
     lower, upper = bounds
-    lower_source, lower_tier, lower_certified, lower_artifacts = _endpoint(
-        cell, "lower", lower, evidence, registry
+    lower_source, lower_tier, lower_detail, lower_artifacts = _endpoint(
+        cell, "lower", lower, evidence, registry, sources,
     )
-    upper_source, upper_tier, upper_certified, upper_artifacts = _endpoint(
-        cell, "upper", upper, evidence, registry
+    upper_source, upper_tier, upper_detail, upper_artifacts = _endpoint(
+        cell, "upper", upper, evidence, registry, sources,
     )
     code = _cell_label(cell, with_d=True)
     if lower == upper:
@@ -263,15 +292,13 @@ def _summary(
             f"Best upper bound: d <= {upper} ({upper_source})."
         )
 
-    if lower_certified and upper_certified:
-        tier = "L2/L3 certificate"
-    elif lower_certified or upper_certified:
-        tier = "mixed: L2/L3 certificate and expanded-table checker"
-    else:
-        tier = "expanded-table checker"
-    tier_text = f"Lower bound: {lower_tier}. Upper bound: {upper_tier}. Proof tier: {tier}."
+    tier = lower_tier if lower_tier == upper_tier else f"mixed: {lower_tier} and {upper_tier}"
+    tier_text = f"Lower bound: {lower_detail}. Upper bound: {upper_detail}. Proof tier: {tier}."
     query = f"q={q}&n={n}&k={k}"
-    links = _evidence_links(query, base, lower_artifacts, upper_artifacts, has_expanded=has_expanded, include_csv=True)
+    links = _evidence_links(
+        cell, bounds, base, lower_artifacts, upper_artifacts, sources,
+        has_expanded=has_expanded, include_csv=True,
+    )
     evidence_list = "".join(f"<li>{link}</li>" for link in links)
     title_html = f"{_cell_label(cell)} {escape(heading)}"
     h = '<h1 class="search-h1">' + title_html + '</h1>'
@@ -365,23 +392,23 @@ def _cell_dataset(
 
 def _length_row(
     cell: _Cell, bounds: _Bounds, base: str, evidence: dict, registry: CellSummary | None,
-    has_expanded: bool,
+    has_expanded: bool, sources: _BoundSources,
 ) -> str:
-    q, n, k = cell
+    _, _, k = cell
     lower, upper = bounds
-    lower_source, lower_tier, _, lower_artifacts = _endpoint(cell, "lower", lower, evidence, registry)
-    upper_source, upper_tier, _, upper_artifacts = _endpoint(cell, "upper", upper, evidence, registry)
+    lower_source, _, lower_detail, lower_artifacts = _endpoint(cell, "lower", lower, evidence, registry, sources)
+    upper_source, _, upper_detail, upper_artifacts = _endpoint(cell, "upper", upper, evidence, registry, sources)
     label = _cell_label(cell)
     if registry is not None:
         label = _link(f"k{k}/", label)
     upper_display = "exact" if lower == upper else str(upper)
     links = _evidence_links(
-        f"q={q}&n={n}&k={k}", base, lower_artifacts, upper_artifacts, has_expanded=has_expanded,
+        cell, bounds, base, lower_artifacts, upper_artifacts, sources, has_expanded=has_expanded,
     )
     return (
         f'<tr id="k{k}"><th scope="row">{label}</th><td>{lower}</td><td>{upper_display}</td>'
         f"<td>{_record_answer(cell, bounds)}</td>"
-        f"<td>Lower: {escape(lower_tier)}.<br>Upper: {escape(upper_tier)}.</td>"
+        f"<td>Lower: {escape(lower_detail)}.<br>Upper: {escape(upper_detail)}.</td>"
         f"<td>Lower: {escape(lower_source)}.<br>Upper: {escape(upper_source)}.</td>"
         f'<td>{"<br>".join(links)}</td></tr>\n'
     )
@@ -390,7 +417,7 @@ def _length_row(
 def _length_page(
     length: _Length, cells: list[_Cell], lengths: dict[_Length, list[_Cell]],
     rows: dict[_Cell, _Bounds], registry: dict[_Cell, CellSummary], evidence: dict,
-    config: SiteConfig, citation: str, has_expanded: bool,
+    config: SiteConfig, citation: str, has_expanded: bool, sources: _BoundSources,
 ) -> str:
     q, n = length
     base = "../../"
@@ -420,7 +447,7 @@ def _length_page(
         if nearby else ""
     )
     table_rows = "".join(
-        _length_row(cell, rows[cell], base, evidence, registry.get(cell), has_expanded)
+        _length_row(cell, rows[cell], base, evidence, registry.get(cell), has_expanded, sources)
         for cell in sorted(cells)
     )
     headings = ("Parameters", "Best known lower bound", "Best upper bound", "Record check",
@@ -537,6 +564,7 @@ _FAQ = (
 _CHECK_JS = """(() => {
   const form = document.querySelector(".check-form");
   const result = document.getElementById("check-result");
+  const registryOnly = form.hasAttribute("data-registry-only");
   const fields = ["q", "n", "k", "d"].map(name => form.elements.namedItem(name));
   const query = new URLSearchParams(location.search);
   for (const field of fields) {
@@ -547,7 +575,7 @@ _CHECK_JS = """(() => {
   let latest = 0;
   function loadTable() {
     if (!tablePromise) {
-      tablePromise = fetch("../expanded/current.csv")
+      tablePromise = fetch(form.dataset.csv)
         .then(response => {
           if (!response.ok) throw new Error("CSV unavailable");
           return response.text();
@@ -578,18 +606,23 @@ _CHECK_JS = """(() => {
     }
     const [lower, upper] = row;
     const code = `[[${n},${k}]]_${q}`;
+    const lowerLabel = registryOnly ? "registry snapshot’s lower bound" : "best known lower bound";
     if (d > upper) {
       return `d = ${d} is above the upper bound ${upper}: no such stabilizer code exists (or the parameters are outside the stabilizer setting).`;
     }
     if (d > lower) {
+      if (registryOnly) {
+        const closes = d === upper ? " It would also match the snapshot’s upper bound." : "";
+        return `d = ${d} beats the registry snapshot’s lower bound ${lower} for ${code}.${closes}`;
+      }
       const closes = d === upper ? " It would also close this cell." : "";
       return `d = ${d} beats the best known lower bound ${lower} for ${code}. If correct, it is a new record.${closes}`;
     }
     if (d === lower) {
       const exact = lower === upper ? " The distance is known exactly." : "";
-      return `d = ${d} matches the best known lower bound for ${code}.${exact}`;
+      return `d = ${d} matches the ${lowerLabel} for ${code}.${exact}`;
     }
-    return `d = ${d} is below the best known lower bound ${lower}; a code with distance ${lower} is already known.`;
+    return `d = ${d} is below the ${lowerLabel} ${lower}. A code with distance ${lower} is already known.`;
   }
 
   function cellHref(q, n, k) {
@@ -615,7 +648,8 @@ _CHECK_JS = """(() => {
       return;
     }
     if (submission !== latest) return;
-    result.textContent = answer(table, q, n, k, d);
+    const scope = registryOnly ? "Registry snapshot only. " : "";
+    result.textContent = scope + answer(table, q, n, k, d);
     if (!table.bounds.has(`${q},${n},${k}`)) return;
     const link = document.createElement("a");
     link.href = cellHref(q, n, k);
@@ -640,7 +674,10 @@ _CSS = """
 """
 
 
-def _check_page(config: SiteConfig, alphabets: list[int], has_expanded: bool) -> str:
+def _check_page(
+    config: SiteConfig, alphabets: list[int], csv_path: str, *, registry_only: bool,
+) -> str:
+    has_expanded = csv_path == _CSV
     inputs = "".join(
         f'<label for="check-{name}">{name}<input type="number" id="check-{name}" name="{name}" '
         f'min="{minimum}" step="1" required></label>'
@@ -657,12 +694,18 @@ def _check_page(config: SiteConfig, alphabets: list[int], has_expanded: bool) ->
             for question, answer in _FAQ
         ],
     }
+    snapshot_flag = " data-registry-only" if registry_only else ""
+    snapshot_note = (
+        "<p>This checker compares only with the registry snapshot. A higher distance may already be known.</p>"
+        if registry_only else ""
+    )
     body = f"""
 <h1>Check your code</h1>
-<form class="check-form">{inputs}<button type="submit">Check</button></form>
+{snapshot_note}
+<form class="check-form" data-csv="../{csv_path}"{snapshot_flag}>{inputs}<button type="submit">Check</button></form>
 <div id="check-result" aria-live="polite"></div>
 <noscript><p>This check needs JavaScript. Look up q, n and k in the
-{_link("../" + _CSV, "current bounds CSV")} and compare your distance with its lower and upper bounds.
+{_link("../" + csv_path, "current bounds CSV")} and compare your distance with its lower and upper bounds.
 You can also use the {_link("../", "home explorer")} or an alphabet table: {tables}.</p></noscript>
 <section><h2>How to submit a new record</h2>
 <p>Open an issue using {_link(repo + "/issues/new?template=new-record.md", "New record or bound")}.
@@ -681,14 +724,13 @@ Records are accepted only after independent verification.</p></section>
 
 
 def _coverage(
-    rows: dict[_Cell, _Bounds], atlas_csv: Path, dataset: SiteDataset, alphabets: list[int],
+    rows: dict[_Cell, _Bounds], atlas: dict[str, _Bounds], atlas_source: str,
+    dataset: SiteDataset, alphabets: list[int], csv_path: str,
 ) -> tuple[str, str]:
     exact = sum(lower == upper for lower, upper in rows.values())
     max_n = max((n for _, n, _ in rows), default=0)
     through_60 = {cell: bounds for cell, bounds in rows.items() if cell[1] <= 60}
-    atlas = _read_bounds(atlas_csv) if atlas_csv.is_file() else through_60
-    atlas_source = "atlas/current.csv" if atlas is not through_60 else _CSV
-    atlas_exact = sum(lower == upper for lower, upper in atlas.values())
+    atlas_exact = sum(lower == upper for lower, upper in (atlas or through_60).values())
     registry_exact = sum(
         cell.is_exact_certified and not cell.has_gap for cell in dataset.cells_by_id.values()
     )
@@ -701,7 +743,7 @@ def _coverage(
     # The source already uses most of the 1,500-token budget. Keep its prose intact.
     coverage = f"""{_COVERAGE_HEADING}
 
-{_CSV}={len(rows):,}cells,{exact:,}exact,{len(rows) - exact:,}open,{len(alphabets)}alphabets,n≤{max_n}
+{csv_path}={len(rows):,}cells,{exact:,}exact,{len(rows) - exact:,}open,{len(alphabets)}alphabets,n≤{max_n}
 n≤60={len(through_60):,}cells,{atlas_exact:,}exact({atlas_source})
 L2/L3(n≤30)={len(dataset.cells_by_id):,}cells,{registry_exact:,}certified-exact
 {_REPO}
@@ -817,10 +859,9 @@ def _git_date(root: Path, path: str | None = None) -> str:
 
 def _sitemap_files(
     root: Path, config: SiteConfig, rows: dict[_Cell, _Bounds], registry: dict[_Cell, CellSummary],
-    lengths: dict[_Length, list[_Cell]], sitemap_urls: list[str], release_date: str,
+    lengths: dict[_Length, list[_Cell]], atlas: dict[str, _Bounds],
+    sitemap_urls: list[str], release_date: str,
 ) -> Iterator[tuple[str, str]]:
-    atlas_path = root / "tables/atlas.csv"
-    atlas = _read_bounds(atlas_path) if atlas_path.is_file() else {}
     head_date = _git_date(root) or release_date
     table_date = max(_git_date(root, "tables/expanded"), _git_date(root, "tables/atlas.csv")) or head_date
     registry_dates = {
@@ -829,7 +870,7 @@ def _sitemap_files(
     }
     changed, remaining = [], []
     for length, cells in lengths.items():
-        group = changed if any(atlas.get(cell) != rows[cell] for cell in cells) else remaining
+        group = changed if any(atlas.get(_cell_id(cell)) != rows[cell] for cell in cells) else remaining
         group.append(length)
 
     def entries() -> Iterator[tuple[str, str]]:
@@ -850,7 +891,7 @@ def _sitemap_files(
     children = []
     urls = entries()
     while chunk := list(islice(urls, _SITEMAP_LIMIT)):
-        relative = f"sitemaps/sitemap-{len(children) + 1}.xml"
+        relative = f"sitemap-{len(children) + 1}.xml"
         children.append(relative)
         lines = [f'<urlset xmlns="{_NAMESPACE}">']
         lines.extend(
@@ -882,28 +923,46 @@ def add_search_pages(
 
     existing_html = sorted(out_dir.rglob("*.html"))
     registry = {(item.q, item.n, item.k): item for item in dataset.cells_by_id.values()}
-    current = out_dir / _CSV
-    use_fallback_csv = not current.is_file()
-    has_expanded = expanded_union is not None or (out_dir / "expanded/index.html").is_file()
-    if current.is_file():
-        rows = _read_bounds(current)
+    atlas = _load_atlas_bounds(root)
+    has_expanded = expanded_union is not None
+    csv_path = _CSV if has_expanded else _FALLBACK_CSV
+    standalone = load_expanded_table(root) if has_expanded else None
+    published = {}
+    if expanded_union is not None:
+        rows = _read_bounds(out_dir / csv_path)
+        published = {
+            cid: proof for cid, proof in expanded_union[1].get("paper_bounds", {}).items()
+            if (out_dir / f"api/expanded/paper/{cid}.json").is_file()
+        }
     else:
-        rows: dict[_Cell, _Bounds] = {}
-        for cell, item in sorted(registry.items()):
+        rows = {cell: pair for cid, pair in atlas.items() if (cell := parse_cell_id(cid)) is not None}
+        for cell, item in registry.items():
             lower, upper = item.certified_d_lower, item.certified_d_upper
-            if lower is not None and upper is not None:
-                rows[cell] = lower, upper
+            if cell in rows:
+                atlas_lower, atlas_upper = rows[cell]
+                lower = max(atlas_lower, lower or atlas_lower)
+                upper = min(atlas_upper, upper or atlas_upper)
+            if lower is None or upper is None:
+                continue
+            if lower > upper:
+                raise ValueError(f"Registry and atlas bounds conflict at {item.cell_id}: {lower} > {upper}")
+            rows[cell] = lower, upper
+        rows = dict(sorted(rows.items()))
         # Keep the checker usable without creating expanded-table output.
         buffer = io.StringIO(newline="")
         writer = csv.writer(buffer, lineterminator=chr(10))
         writer.writerow(_CSV_FIELDS)
         writer.writerows((*cell, *bounds) for cell, bounds in rows.items())
-        write(_FALLBACK_CSV, buffer.getvalue())
+        write(csv_path, buffer.getvalue())
+    sources = _BoundSources(atlas, standalone[0]["cells"] if standalone is not None else {}, published)
 
     metadata = _citation_metadata(root)
     citation = _citation_box(metadata, config)
     alphabets = sorted({q for q, _, _ in rows})
-    home_description, coverage = _coverage(rows, out_dir / "atlas/current.csv", dataset, alphabets)
+    atlas_source = csv_path
+    if atlas:
+        atlas_source = "atlas/current.csv" if (out_dir / "atlas/current.csv").is_file() else "tables/atlas.csv"
+    home_description, coverage = _coverage(rows, atlas, atlas_source, dataset, alphabets, csv_path)
     evidence_by_q = {}
     for q in alphabets:
         path = out_dir / f"api/evidence/q{q}.json"
@@ -925,7 +984,7 @@ def add_search_pages(
         previous = cell_order[index - 1] if index else None
         following = cell_order[index + 1] if index + 1 < len(cell_order) else None
         base = "../../../"
-        summary = _summary(cell, bounds, heading, base, evidence, item, existing=has_pretty, has_expanded=has_expanded)
+        summary = _summary(cell, bounds, heading, base, evidence, item, sources, has_expanded=has_expanded)
         neighbors = _neighbors(cell, previous, following, rows, registry, base, has_expanded)
         if has_pretty:
             page = (out_dir / pretty).read_text(encoding="utf-8")
@@ -947,7 +1006,7 @@ def add_search_pages(
         legacy_path = out_dir / legacy
         if legacy_path.is_file():
             base = "../../"
-            summary = _summary(cell, bounds, heading, base, evidence, item, existing=True, has_expanded=has_expanded)
+            summary = _summary(cell, bounds, heading, base, evidence, item, sources, has_expanded=has_expanded)
             neighbors = _neighbors(cell, previous, following, rows, registry, base, has_expanded)
             page = _rewrite_registry(
                 legacy_path.read_text(encoding="utf-8"), title, description, summary,
@@ -957,7 +1016,7 @@ def add_search_pages(
 
     for length, cells in lengths.items():
         write(_length_route(*length) + "index.html", _length_page(
-            length, cells, lengths, rows, registry, evidence_by_q[length[0]], config, citation, has_expanded,
+            length, cells, lengths, rows, registry, evidence_by_q[length[0]], config, citation, has_expanded, sources,
         ))
 
     already_written = set(written)
@@ -972,10 +1031,10 @@ def add_search_pages(
         if page != original:
             write(relative, page)
 
-    write("check/index.html", _check_page(config, alphabets, has_expanded))
+    write("check/index.html", _check_page(config, alphabets, csv_path, registry_only=not (has_expanded or atlas)))
     write("assets/check.js", _CHECK_JS)
     for relative, xml in _sitemap_files(
-        root, config, rows, registry, lengths, sitemap_urls, metadata["date-released"],
+        root, config, rows, registry, lengths, atlas, sitemap_urls, metadata["date-released"],
     ):
         write(relative, xml)
 
@@ -994,18 +1053,4 @@ def add_search_pages(
     if not llms_path.is_file():
         llms_path = out_dir / "llms.txt"
     write("llms.txt", _llms_with_coverage(llms_path.read_text(encoding="utf-8"), coverage))
-    if use_fallback_csv:
-        for relative in dict.fromkeys(written):
-            path = out_dir / relative
-            text = path.read_text(encoding="utf-8")
-            if relative == "llms.txt":
-                start = text.index(_COVERAGE_HEADING)
-                end = text.find(chr(10) + "## ", start + len(_COVERAGE_HEADING))
-                if end < 0:
-                    end = len(text)
-                updated = text[:start] + text[start:end].replace(_CSV, _FALLBACK_CSV) + text[end:]
-            else:
-                updated = text.replace(_CSV, _FALLBACK_CSV)
-            if updated != text:
-                path.write_text(updated, encoding="utf-8", newline="")
     return written
