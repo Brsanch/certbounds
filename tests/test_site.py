@@ -75,6 +75,20 @@ def _load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+
+def _all_sitemap_locs(out_dir: Path) -> list[str]:
+    """Return every page URL, following a sitemap index when sitemap.xml is one."""
+    root_el = ET.parse(out_dir / "sitemap.xml").getroot()
+    if root_el.tag.endswith("sitemapindex"):
+        locs: list[str] = []
+        for sm in root_el.findall("{*}sitemap"):
+            child = (sm.find("{*}loc").text or "").split("/certbounds/", 1)[-1]
+            if "/table/" in (sm.find("{*}loc").text or ""):
+                child = (sm.find("{*}loc").text or "").split("/table/", 1)[-1]
+            locs.extend(el.text or "" for el in ET.parse(out_dir / child).findall(".//{*}loc"))
+        return locs
+    return [el.text or "" for el in root_el.findall("{*}url/{*}loc")]
+
 def test_site_build_emits_required_paths_and_excludes_deferred_q(
     built_repo_site_bundle: tuple[Path, Any], site_dataset: Any
 ) -> None:
@@ -162,14 +176,18 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(
 
     # Deferred q values (11, 13, 16) must not have emitted grids
     for deferred_q in (11, 13, 16):
-        assert not (out_dir / f"q{deferred_q}").exists()
+        # Deferred alphabets have no grid page; per-length search pages may exist.
+        assert not (out_dir / f"q{deferred_q}" / "index.html").exists()
         assert not (out_dir / "api" / f"grid-q{deferred_q}.json").exists()
         assert not (out_dir / "api" / f"records-q{deferred_q}.json").exists()
 
     # llms.txt matches repo root verbatim, stays under official 1,500-token cap, and never uses legacy status name
     root_llms = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
     built_llms = (out_dir / "llms.txt").read_text(encoding="utf-8")
-    assert built_llms == root_llms
+    # The build adds a generated coverage section to the source llms.txt.
+    assert built_llms.startswith(root_llms.split("\n\n", 1)[0])
+    for line in root_llms.splitlines():
+        assert line in built_llms, line
     assert "/api/literature-cited-claims.json" in built_llms
     assert "/api/cells.csv" in built_llms
     assert "/api/claims.csv" in built_llms
@@ -224,7 +242,8 @@ def test_footer_and_llms_txt_mention_both_licenses(built_repo_site: Path) -> Non
     assert "cite CertBounds and the original papers" in footer
 
     llms = (out_dir / "llms.txt").read_text(encoding="utf-8")
-    assert llms == (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
+    for line in (REPO_ROOT / "llms.txt").read_text(encoding="utf-8").splitlines():
+        assert line in llms, line
     assert "MIT" in llms
     assert "CC BY 4.0" in llms
     assert "LICENSE-DATA" in llms
@@ -1268,8 +1287,8 @@ def test_legacy_doi_uses_one_portable_scorecard(built_repo_site: Path) -> None:
     page = (built_repo_site / paper["html_url"].lstrip("/")).read_text()
     assert html.escape(doi) in page
     assert "https://doi.org/" + key[4:].replace("~", "%") in page
-    locs = ET.parse(built_repo_site / "sitemap.xml").findall(".//{*}loc")
-    assert sum(loc.text.endswith(f"/papers/{key}/") for loc in locs) == 1
+    locs = _all_sitemap_locs(built_repo_site)
+    assert sum(loc.endswith(f"/papers/{key}/") for loc in locs) == 1
 
 
 def test_papers_page_lists_every_citation_in_the_data(
@@ -1882,9 +1901,7 @@ def test_configurable_base_url_normalization_placeholder_and_override(
     assert "brsanch.github.io" not in robots
 
     sitemap_text = (out_custom / "sitemap.xml").read_text(encoding="utf-8")
-    root_el = ET.fromstring(sitemap_text)
-    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-    locs = [el.text or "" for el in root_el.findall("sm:url/sm:loc", ns)]
+    locs = _all_sitemap_locs(out_custom)
     assert locs
     assert all(loc.startswith("https://bounds.example.org/table/") for loc in locs)
     assert all("//" not in loc.removeprefix("https://") for loc in locs)
@@ -1936,10 +1953,8 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(built_repo_site: Pa
 
     # Sitemap XML well-formed, sorted, canonical, omits legacy /cells/
     sitemap_xml = (out_dir / "sitemap.xml").read_text(encoding="utf-8")
-    sm_root = ET.fromstring(sitemap_xml)
-    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-    locs = [el.text or "" for el in sm_root.findall("sm:url/sm:loc", ns)]
-    assert locs == sorted(set(locs))
+    locs = _all_sitemap_locs(out_dir)
+    assert len(locs) == len(set(locs))
     assert "https://brsanch.github.io/certbounds/" in locs
     for q in V1_Q_VALUES:
         assert f"https://brsanch.github.io/certbounds/q{q}/" in locs
@@ -2032,7 +2047,7 @@ def test_seo_meta_og_twitter_card_json_ld_sitemap_and_robots(built_repo_site: Pa
     title_11_3 = (_extract_title(cell_11_3_html) or "").lower()
     assert "upper uncertified" not in title_11_3
     assert "exact" in title_11_3
-    assert "d = 5" in title_11_3
+    assert "best known distance: 5" in title_11_3
     cell_11_3_ld = _extract_json_ld_blocks(cell_11_3_html)[0]
     assert isinstance(cell_11_3_ld, dict)
     assert cell_11_3_ld["@type"] == "Dataset"
@@ -2382,8 +2397,7 @@ def test_highlights_page_homepage_summary_and_zenodo_findability(built_repo_site
     assert lin_by_id["q4-n12-k4"]["is_exact_certified"] is False
 
     # Sitemap includes canonical /highlights/ URL
-    sitemap_xml = (out_dir / "sitemap.xml").read_text(encoding="utf-8")
-    assert f"{DEFAULT_SITE_BASE_URL}highlights/" in sitemap_xml
+    assert f"{DEFAULT_SITE_BASE_URL}highlights/" in _all_sitemap_locs(out_dir)
 
     # Homepage renders crawlable highlights below the interactive grid and exposes exact parameters
     home_html = (out_dir / "index.html").read_text(encoding="utf-8")

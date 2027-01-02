@@ -81,6 +81,8 @@ _MANAGED_TOP_ENTRIES: tuple[str, ...] = (
     "api",
     "schemas",
     "assets",
+    "check",
+    "sitemaps",
 )
 
 
@@ -628,6 +630,20 @@ def build_site(
     # 6. Emit crawl discovery files (sitemap.xml + robots.txt)
     _write_text("sitemap.xml", render_sitemap_xml(sitemap_urls))
     _write_text("robots.txt", render_robots_txt(site_config))
+
+    # Search landing pages, citation boxes, sitemaps and generated llms.txt coverage.
+    from certbounds.site.search_pages import add_search_pages
+
+    written.extend(
+        add_search_pages(
+            root=root,
+            out_dir=target_dir,
+            config=site_config,
+            dataset=dataset,
+            expanded_union=expanded_union,
+            sitemap_urls=sitemap_urls,
+        )
+    )
 
     written.sort()
     return SiteBuildResult(
