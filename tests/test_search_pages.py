@@ -48,7 +48,12 @@ def _sitemap_locs(site: Path) -> list[str]:
 
 def test_every_cell_has_a_crawlable_address(built_repo_site: Path, site_dataset: SiteDataset) -> None:
     rows = _rows(built_repo_site)
-    assert len(rows) == 169672
+    assert rows
+    # The published union covers every k for each alphabet and length it contains.
+    lengths: dict[int, int] = {}
+    for q, n, _ in rows:
+        lengths[q] = max(n, lengths.get(q, 0))
+    assert len(rows) == sum(max_n * (max_n + 3) // 2 for max_n in lengths.values())
     expected_by_length: dict[tuple[int, int], set[int]] = {}
     for q, n, k in rows:
         expected_by_length.setdefault((q, n), set()).add(k)
@@ -400,13 +405,34 @@ def test_github_source_link_citation_and_check_page(built_repo_site: Path) -> No
     assert (REPO_ROOT / ".github/ISSUE_TEMPLATE/new-record.md").is_file()
 
 
-def test_generated_llms_txt_reports_current_counts(built_repo_site: Path) -> None:
+def test_generated_llms_txt_reports_current_counts(built_repo_site: Path, site_dataset: SiteDataset) -> None:
     text = (built_repo_site / "llms.txt").read_text(encoding="utf-8")
     assert len(re.findall(r"\S+", text)) < 1500
-    for needle in ("169,672", "48,264", "20,656", "2,174", "3,465", REPO, "./certify verify-diff",
+    rows = _rows(built_repo_site)
+    atlas = _rows(built_repo_site, "atlas/current.csv")
+    counts = [
+        len(rows),
+        sum(lo == hi for lo, hi in rows.values()),
+        sum(lo == hi for lo, hi in atlas.values()),
+        sum(cell.is_exact_certified and not cell.has_gap for cell in site_dataset.cells_by_id.values()),
+        len(site_dataset.cells_by_id),
+    ]
+    generated = text.split("## Generated coverage", 1)[1].split("\n## ", 1)[0]
+    pattern = r"expanded/current\.csv=([\d,]+)cells,([\d,]+)exact"
+    match = re.search(pattern, generated)
+    assert match
+    assert [int(v.replace(",", "")) for v in match.groups()] == counts[:2]
+    assert f"{counts[2]:,}exact(atlas/current.csv)" in generated
+    assert f"={counts[4]:,}cells,{counts[3]:,}certified-exact" in generated
+    assert f"{counts[1]:,}/{counts[0]:,} exact" in text
+    for needle in (*[f"{count:,}" for count in counts], REPO, "./certify verify-diff",
                    "tables/expanded/verify.sh --with-tests", "MIT", "CC BY 4.0"):
         assert needle in text, needle
     home = (built_repo_site / "index.html").read_text(encoding="utf-8")
     desc = re.search(r'<meta name="description" content="([^"]*)"', home).group(1)
-    for needle in ("169,672", "48,264", "20,656", "2,174"):
-        assert needle in desc, needle
+    assert (
+        f"CertBounds covers {counts[0]:,} stabilizer code parameters" in desc
+        and f"with {counts[1]:,} exact distances." in desc
+        and f"atlas/current.csv has {counts[2]:,} exact distances." in desc
+        and f"The L2/L3 registry has {counts[3]:,} exact of {counts[4]:,} cells." in desc
+    )

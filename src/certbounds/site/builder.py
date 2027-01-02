@@ -130,6 +130,11 @@ _CHILD_SITEMAP_RE = re.compile(r"sitemap-[1-9][0-9]*\.xml")
 def _clean_managed_entries(out_dir: Path) -> None:
     if not out_dir.exists():
         return
+    check_dir = out_dir / "check"
+    if check_dir.is_symlink() or any(
+        (check_dir / name).is_symlink() for name in ("index.html", "current.csv")
+    ):
+        raise ValueError(f"Refusing to write checker output through a symlink: {check_dir}")
     for name in _MANAGED_TOP_ENTRIES:
         target = out_dir / name
         if target.is_dir():

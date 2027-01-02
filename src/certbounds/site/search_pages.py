@@ -861,7 +861,7 @@ def _coverage(
 
 {csv_path}={len(rows):,}cells,{exact:,}exact,{len(rows) - exact:,}open,{len(alphabets)}alphabets,n≤{max_n}
 n≤60={len(through_60):,}cells,{atlas_exact:,}exact({atlas_source})
-L2/L3(n≤30)={len(dataset.cells_by_id):,}cells,{registry_exact:,}certified-exact
+L2/L3(n≤{max((cell.n for cell in dataset.cells_by_id.values()), default=0)})={len(dataset.cells_by_id):,}cells,{registry_exact:,}certified-exact
 {_REPO}
 Offline: ./certify verify-diff
 tables/expanded/verify.sh --with-tests
@@ -869,6 +869,48 @@ MIT/CC BY 4.0
 Registry:`/q<q>/n<n>/k<k>/`|All:`/q<q>/n<n>/#k<k>` `/check/`
 """
     return description, coverage
+
+
+def _llms_current_counts(
+    source: str, *, rows: dict[_Cell, _Bounds], atlas: dict[str, _Bounds],
+    dataset: SiteDataset, has_expanded: bool, out_dir: Path, emitted: set[str],
+) -> str:
+    """Refresh the numeric summaries copied from the repository's llms.txt."""
+    replacements: list[tuple[str, str]] = []
+    replacements.append((
+        r"(/api/cells\.csv \()[\d,]+( slots\) and /api/claims\.csv)",
+        f"{len(dataset.cells_by_id):,}",
+    ))
+    for pattern, value in replacements:
+        source = re.sub(pattern, lambda m: m[1] + value + m[2], source)
+    if atlas:
+        atlas_exact = sum(lo == hi for lo, hi in atlas.values())
+        source = re.sub(
+            r"(/atlas/current\.csv \(q,n,k,lower,upper\)\. )[\d,]+/[\d,]+( exact\.)",
+            lambda m: m[1] + f"{atlas_exact:,}/{len(atlas):,}" + m[2], source,
+        )
+    if has_expanded:
+        exact = sum(lo == hi for lo, hi in rows.values())
+        alphabets = len({q for q, _, _ in rows})
+        max_n = max((n for _, n, _ in rows), default=0)
+        source = re.sub(
+            r"Expanded union \(\d+ alphabets, [\d,]+/[\d,]+ exact, n<=\d+\)",
+            lambda _: f"Expanded union ({alphabets} alphabets, {exact:,}/{len(rows):,} exact, n<={max_n})",
+            source,
+        )
+        source = re.sub(
+            r"(- Current table / \()\d+ alphabets",
+            lambda m: m[1] + f"{alphabets} alphabets", source,
+        )
+    if "api/extended/summary.json" in emitted:
+        extended = json.loads((out_dir / "api/extended/summary.json").read_text(encoding="utf-8"))
+        if "all_union_exact" in extended:
+            count = int(extended["all_union_exact"])
+            source = re.sub(
+                r"(- (?:Previous table|Extended union) \()[\d,]+( exact\))",
+                lambda m: m[1] + f"{count:,}" + m[2], source,
+            )
+    return source
 
 
 def _llms_with_coverage(source: str, section: str) -> str:
@@ -897,6 +939,15 @@ def _rewrite_home(page: str, description: str, citation: str) -> str:
         page = page[:explorer.start(1)] + body + page[explorer.end(1):]
         citation = citation.replace('id="cite"', 'id="cite-fallback"', 1)
     page = _insert_before(page, r'<footer class="site-footer">|</body>', citation + summary)
+
+    def add_footer_source(match: re.Match[str]) -> str:
+        footer = match[0]
+        if _SOURCE_LINK in footer:
+            return footer
+        closing = footer.rfind("</footer>")
+        return footer[:closing] + _SOURCE_LINK + "\n" + footer[closing:]
+
+    page = re.sub(r"<footer\b[^>]*>.*?</footer>", add_footer_source, page, flags=re.DOTALL | re.IGNORECASE)
     footer_links = '<div class="footer-links">'
     if footer_links in page:
         page = page.replace(footer_links, footer_links + "\n" + _link("check/", "Check your code"), 1)
@@ -1034,8 +1085,19 @@ def add_search_pages(
     """Extend the current build and return the POSIX paths written in this pass."""
     written: list[str] = []
 
+    checked_dirs: set[Path] = set()
+
     def write(relative: str, text: str) -> None:
         path = out_dir / relative
+        if path.parent not in checked_dirs:
+            for candidate in path.parent, *path.parent.parents:
+                if candidate == out_dir:
+                    break
+                if candidate.is_symlink():
+                    raise ValueError(f"Refusing to write search output through a symlink: {candidate}")
+            checked_dirs.add(path.parent)
+        if path.is_symlink():
+            raise ValueError(f"Refusing to write search output through a symlink: {path}")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
         written.append(relative)
@@ -1188,5 +1250,11 @@ def add_search_pages(
         write("assets/style.css", css.rstrip() + "\n" + _CSS)
 
     llms_path = (out_dir if "llms.txt" in emitted else root) / "llms.txt"
-    write("llms.txt", _llms_with_coverage(llms_path.read_text(encoding="utf-8"), coverage))
+    write("llms.txt", _llms_with_coverage(
+        _llms_current_counts(
+            llms_path.read_text(encoding="utf-8"), rows=rows, atlas=atlas, dataset=dataset,
+            has_expanded=has_expanded, out_dir=out_dir, emitted=emitted,
+        ),
+        coverage,
+    ))
     return written

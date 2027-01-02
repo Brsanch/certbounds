@@ -252,8 +252,20 @@ def test_site_build_emits_required_paths_and_excludes_deferred_q(
         assert not (out_dir / "api" / f"grid-q{deferred_q}.json").exists()
         assert not (out_dir / "api" / f"records-q{deferred_q}.json").exists()
 
-    # The generated coverage section is the only addition to the source llms.txt.
-    root_llms = (REPO_ROOT / "llms.txt").read_text(encoding="utf-8")
+    # Apart from generated coverage, only documented count summaries may change.
+    from certbounds.site import search_pages
+    from certbounds.site.data import load_site_dataset
+    from certbounds.site.expanded import _load_atlas_bounds
+
+    root_llms = search_pages._llms_current_counts(
+        (REPO_ROOT / "llms.txt").read_text(encoding="utf-8"),
+        rows=search_pages._read_bounds(out_dir / "expanded/current.csv"),
+        atlas=_load_atlas_bounds(REPO_ROOT),
+        dataset=load_site_dataset(REPO_ROOT),
+        has_expanded=True,
+        out_dir=out_dir,
+        emitted={"api/extended/summary.json"} if (out_dir / "api/extended/summary.json").is_file() else set(),
+    )
     built_llms = (out_dir / "llms.txt").read_text(encoding="utf-8")
     without_coverage, sections = re.subn(r"^## Generated coverage\n.*?(?=^## |\Z)", "", built_llms, flags=re.M | re.S)
     assert sections == 1
